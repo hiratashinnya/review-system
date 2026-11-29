@@ -83,6 +83,7 @@ FR-17／傘 SPEC-61／PROMPT-8〜20）。**`.claude/` 全体をハーネス＝�
     としてモデル化された対象）だから含有される側、`archive/docidx-v1/` はその skill が指す**v1 アーカイブ
     専用の退役ツール実装**で、v1 archive 化とともにどちらの現行システムの成果物でもなくなったため別物）・
     `archive/backref-v1`（v1 専用の辺逆転ツール・issue #76 で retire 済み・同じ理由で対象システムを失った）
+  - 設計発掘 Skill：`architecture-recovery`（汎用開発基盤の現行実装を対象とし、doc_system / review_system の製品・ノード体系は対象外）
   - CI 定義（`.github/workflows/`）
 
 **根拠**：どちらに分類しても理由は同じ——**どちらのシステムの成果物でもない**（＝そのシステムの仕様
