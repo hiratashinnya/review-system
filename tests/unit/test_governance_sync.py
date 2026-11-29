@@ -314,6 +314,14 @@ class TestHarnessClassificationTable(unittest.TestCase):
                 f"{name} の区分を `.claude/rules/02-decision-process.md` の判定表から直接引けるようにすること。",
             )
 
+    def test_architecture_recovery_is_generic_harness(self):
+        rule = DECISION_PROCESS_RULE.read_text(encoding="utf-8")
+        generic = rule.split("**どちらのシステムにも含有されない汎用開発ハーネス**", 1)[1]
+        generic = generic.split("**根拠**", 1)[0]
+        self.assertIn("`architecture-recovery`", generic)
+        copy = DELIVERY_COPY.read_text(encoding="utf-8")
+        self.assertIn("`architecture-recovery`", copy)
+
     def test_decision_table_declares_follow_up_when_new_generic_harnesses_are_added(self):
         text = DECISION_PROCESS_RULE.read_text(encoding="utf-8")
         self.assertIn("新しい汎用ハーネス", text)
