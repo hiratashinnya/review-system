@@ -1,9 +1,9 @@
 """Load a complete, explicit policy matrix without implicit exemptions."""
 import json
 import re
-from fnmatch import fnmatchcase
 from pathlib import Path
 
+from .globs import path_matches
 from .model import Policy, Rule
 
 
@@ -39,7 +39,24 @@ def _file_types(raw: object) -> dict[str, tuple[str, ...]]:
     return {name: tuple(globs) for name, globs in types.items()}
 
 
-def _rules(raw: object) -> dict[str, Rule]:
+def _remediations(raw: object) -> dict[str, str]:
+    entries = _object(raw, "remediations")
+    _require(bool(entries), "no remediations defined")
+    _require(all(_string(k) and _string(v) for k, v in entries.items()),
+             "invalid remediation")
+    return entries
+
+
+def _compile(name: str, regex: str) -> re.Pattern[str]:
+    try:
+        pattern = re.compile(regex)
+        _require(pattern.search("") is None, f"empty match: {name}")
+    except (re.error, OverflowError, RecursionError) as exc:
+        raise ValueError(f"invalid regex: {name}: {exc}") from exc
+    return pattern
+
+
+def _rules(raw: object, remediations: dict[str, str]) -> dict[str, Rule]:
     rules = _object(raw, "rules")
     _require(bool(rules), "no rules defined")
     result = {}
@@ -48,9 +65,9 @@ def _rules(raw: object) -> dict[str, Rule]:
         item = _object(item, name)
         _require(set(item) == {"regex", "remediation"}, f"invalid rule keys: {name}")
         _require(all(_string(v) for v in item.values()), f"invalid rule: {name}")
-        pattern = re.compile(item["regex"])
-        _require(pattern.search("") is None, f"empty match: {name}")
-        result[name] = Rule(pattern, item["remediation"])
+        ref = item["remediation"]
+        _require(ref in remediations, f"unknown remediation: {name}: {ref}")
+        result[name] = Rule(_compile(name, item["regex"]), remediations[ref])
     return result
 
 
@@ -68,14 +85,14 @@ def _matrix(raw: object, rules: dict, types: dict) -> dict:
 def load_policy(path: Path) -> Policy:
     raw = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     raw = _object(raw, "policy")
-    _require(set(raw) == {"file_types", "rules", "matrix"}, "invalid policy keys")
+    _require(set(raw) == {"file_types", "rules", "matrix", "remediations"}, "invalid policy keys")
     types = _file_types(raw["file_types"])
-    rules = _rules(raw["rules"])
+    rules = _rules(raw["rules"], _remediations(raw["remediations"]))
     return Policy(types, rules, _matrix(raw["matrix"], rules, types))
 
 
 def classify(policy: Policy, path: str) -> str:
     matches = [name for name, globs in policy.file_types.items()
-               if any(fnmatchcase(path, glob) for glob in globs)]
+               if any(path_matches(path, glob) for glob in globs)]
     _require(len(matches) <= 1, f"ambiguous file type: {path}: {matches}")
     return matches[0] if matches else "default"
