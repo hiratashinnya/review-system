@@ -1,0 +1,91 @@
+{
+  "file_types": {
+    "rationale": [
+      ".ai/rationale/**"
+    ],
+    "troubleshooting": [
+      ".ai/troubleshooting/**"
+    ],
+    "records": [
+      "CHANGELOG.md",
+      "audit/**",
+      ".ai/feedback/ledger/**",
+      ".ai/feedback/queue/**",
+      ".ai/feedback/triage/**"
+    ]
+  },
+  "rules": {
+    "issue_reference": {
+      "regex": "#[0-9]+",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "finding_reference": {
+      "regex": "F-[0-9]+-[0-9]+",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "issue_url": {
+      "regex": "/issues/[0-9]+",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "pr_url": {
+      "regex": "/pull/[0-9]+",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "history": {
+      "regex": "(?:以前|従来)は|旧実装(?:では)",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "incident": {
+      "regex": "再発防止(?:のため)",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    },
+    "decision": {
+      "regex": "採用しなかった(?:理由)|修正(?:経緯)",
+      "remediation": "Preserve decision history in rationale or an appropriate record; retain the current contract only. Rewrite equivalent false-positive text."
+    }
+  },
+  "matrix": {
+    "issue_reference": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "finding_reference": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "issue_url": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "pr_url": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "history": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "incident": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "decision": {
+      "rationale": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    }
+  }
+}
