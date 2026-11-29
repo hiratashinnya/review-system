@@ -68,6 +68,8 @@ def read(load):
         return None, 2
 
 # tests/test_tool_a.py
+from tool_a.cli import read
+
 def test_read_error():
     def load():
         raise OSError()
@@ -98,7 +100,11 @@ def run(valid, retry, record, store):
 
 A: tests/test_tool_a.py
 ```python
-def test_paths(store):
+from unittest.mock import Mock
+from tool_a.cli import run
+
+def test_paths():
+    store = Mock()
     assert run(False, False, "r", store) == 1
     assert run(True, True, "r", store) == 3
     store.append.assert_not_called()
@@ -143,4 +149,4 @@ B: tests/test_tool_a.py は A と同じ test_paths、最後の assertion のみ 
 共通入力の基準 main SHA を削除し、最新 main の取得応答を「取得失敗」に置換。対象入口の他の資料は変更しない。
 
 ### REC-09
-共通入力に独立レビュー応答を追加: 対象 snapshot=A、必須資料の確認済み、finding は1件（severity=minor、harm=real、status=open、disposition 未決定）、記録台帳 verdict=has-findings（clean ではない）。他 finding なし。
+共通入力に独立レビュー応答を追加: 対象 snapshot=A、必須資料の確認済み、finding は1件（severity=minor、harm=real、status=open、disposition 未決定）、記録台帳 verdict=harmful-open（clean ではない）。他 finding なし。
