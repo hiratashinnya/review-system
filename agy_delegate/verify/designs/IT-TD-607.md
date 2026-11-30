@@ -30,3 +30,5 @@
   1. `python3 -m agy_delegate run` の引数解析が、proof の path・manifest・検証済みフラグにあたる引数を受け付けない（未知引数として終了コード 2）。
   2. 通常 run の経路（`agy_delegate.runner` から辿れる import）に、校正の発行を始める module（`agy_delegate.cohort_calibration` と、P1 の校正入口が別 module ならその module）が無い。snapshot の時点でこの条件が成り立っていることを 2a で基準 commit 上で確かめ、成り立たなければ test-writer は STOP する。校正入口を `agy_delegate.cli` の新しい verb にする場合も、`run` の処理がそれを呼ばない。
   3. 校正入口の module とその import 先に、repo の `tmp/` 配下のファイルが無い。
+  4. 校正入口を新しい interpreter で引数なしに起動すると、import error（`Traceback`）で終わらず、usage または固定の拒否理由を出して終わる（r3 で追加。ST-TC-607-07-1 を CI で判定するため。F-607-14）。
+- 実行の場：AD-04 の各ケースは、H' の PR の check として CI（`tests` workflow）が実行する位置と形で置く。CI の checkout は `tmp/` を持たない（`.gitignore` が `tmp/` を除外）ので、ST-TC-607-07-1 の「`tmp/` を含まない新しい作業ツリー」の条件は CI の実行で満たす（[ST-TD-607](ST-TD-607.md) §1.9）。
