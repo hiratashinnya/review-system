@@ -1,0 +1,40 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261130-agyの実機設定は復元せず恒久変更する"
+topic = "agyの実機設定は復元せず恒久変更する"
+theme = "実行体制"
+occurred_at = 2026-11-30
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "docs/methods/agy-runtime-cohort-628.md"]
+supersedes = "FBK-20261130-agyの実機global設定はaiが変更する"
+
+[[source]]
+issue = 607
+pr = 0
+round = 2
+finding_ids = ["F-607-01"]
+
+[narrative]
+background = '''
+先の決定「agyの実機global設定はAIが変更する」の選択肢に、主文脈は #628 方式（一時変更、校正、実 run、元へ復元）を書いた。しかし AC8 は、設定が受理条件を満たす状態での保全を求める。復元すると、AC8 の状態が実 run の後に崩れ、校正の証明書も設定 hash の変化で失効して毎回再校正が要る。ac-designer が VD の作成中にこの食い違いを見つけて停止した。
+'''
+recommendation = '''
+復元しない。設定を file-only 条件に恒久変更し、変更前のバックアップを保全する。変更の直前にオーナーへ再確認する。
+'''
+recommendation_reason = '''
+AC8 の文言と一致し、再校正が24時間ごと、または agy や設定が変わったときだけで済むため。
+'''
+uncertainty = '''
+オーナーは「そもそもなんで毎回更生せなあかんの?」と問い、設計文書（docs/methods/agy-runtime-cohort-628.md の22行目と59行目）で理由を確認した上で、復元しないを選んだ。校正の有効期間（24時間）の見直しは、オーナーが今回は見直さないと選んだ。「恒久変更0」を述べる現行文書（README:36、cohort-628:59）の書き換えは AC11 の対象になる。実際の設定変更は未実施で、変更直前の再確認は残る。
+'''
+owner_verbatim = '''
+そもそもなんで毎回更生せなあかんの?
+A: 復元しない（恒久変更・バックアップ保全）（推奨）
+今回は見直さない
+'''
+inferred_reason = '''
+推測：毎回の再校正は、設定を元に戻す設計が生む結果であり、オーナーはその負担を避けたい。AC8 とも一致する恒久変更を選んだ。
+'''
