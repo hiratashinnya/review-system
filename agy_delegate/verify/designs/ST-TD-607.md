@@ -2,7 +2,7 @@
 
 - 作成：ac-designer（Claude Code (AI)）／工程 1a（verification_design）／VD ルート：`verification_design/VD-607.toml`（ID `VD-607`）
 - 入力：Issue #607 本文の snapshot（`tmp/issue-607-snapshot.json`、input_digest `6ea20d735db1ca63665dbe8db8e00d8ce4ad798763407d27428770df2cde76a7`）、source snapshot `2731c0dd3c3db1eec977ac96d5d19e6aa7ccbd22`。調査工程は起動していない（主文脈の記録：原因と影響は 2026-11-29 のオーナー同席セッションで一次資料から特定済み）。
-- 改訂：r2（plan-reviewer の差し戻し F-607-01〜F-607-10 と、主文脈が取り次いだ 2026-11-30 のオーナー決定 (1)〜(4) を反映）。r3（2回目の差し戻しのうちオーナーが当該 PR で直すと決めた F-607-01・02・12・13・14 を反映。F-607-03〜11 の是正は保つ）。r4（未決 U1 をオーナー決定 A＝試験の後も G を B へ戻さない恒久変更で解決し、§1.3 の 3 (c)・§1.7・§1.8・ST-TD-607-08・ST-TD-607-11 を整合させた。F-607-01〜14 の是正は保つ）。オーナー決定の内容と feedback ledger の ID は §1.8。
+- 改訂：r2（plan-reviewer の差し戻し F-607-01〜F-607-10 と、主文脈が取り次いだ 2026-11-30 のオーナー決定 (1)〜(4) を反映）。r3（2回目の差し戻しのうちオーナーが当該 PR で直すと決めた F-607-01・02・12・13・14 を反映。F-607-03〜11 の是正は保つ）。r4（未決 U1 をオーナー決定 A＝試験の後も G を B へ戻さない恒久変更で解決し、§1.3 の 3 (c)・§1.7・§1.8・ST-TD-607-08・ST-TD-607-11 を整合させた。F-607-01〜14 の是正は保つ）。r5（3回目の差し戻しの F-607-15・16 を反映：C_gate を Bash の許否を決める PreToolUse hook の全体へ広げ（§1.1・§1.3.1・ST-TD-607-10）、§1.3 の 3 (c) を G の変化の原因で一意に分けてやり直しの上限を置いた。F-607-17 は VD ルートの scope の是正。F-607-01〜14 の是正とオーナー決定は保つ）。オーナー決定の内容と feedback ledger の ID は §1.8。
 - TC は [ST-TC-607](ST-TC-607.md)、境界の結合テストは [IT-TD-607](IT-TD-607.md) / [IT-TC-607](IT-TC-607.md)。単体（UT-TD/UT-TC）は工程 2a で test-writer が著作する。
 - 本書は AC の文言を変えない。AC 番号は Issue #607 の AC 節の checkbox を文書順に 1 から採番した番号である（元の AC 6 件＝AC1〜AC6、追加 AC 5 件＝AC7〜AC11）。ST-TD-607-NN は AC NN に対応する。AC2 は据え置きのため ST-TD を置かない（§2「AC2」）。
 
@@ -24,7 +24,7 @@
 | H' | merge 判定の時点の PR head |
 | C | AC10 の結果が依存するファイルの集合（10-* のやり直しの判定に使う）。C = C_doc ∪ C_gate。定義と求め方は §1.3.1 |
 | C_doc | Claude の agy-delegate サブエージェントが読む文書：`.claude/agents/agy-delegate.md`、`.ai/agents/agy-delegate.md`、`.ai/skills/agy-delegate/SKILL.md`、`.ai/troubleshooting/agy-delegate.md`、`.claude/skills/silent-failure-diagnosis/SKILL.md`、`.ai/skills/silent-failure-diagnosis/SKILL.md`、`agy_delegate/README.md`（r3 で追加。F-607-02） |
-| C_gate | サブエージェントの Bash を判定する gate：`.claude/hooks/agent-command-gate.sh`、`.claude/settings.json`、および gate の埋め込み Python が import する repo 内の Python ファイルの閉包 C_py（§1.3.1） |
+| C_gate | サブエージェントの Bash の呼出しの許否を決める repo 内の PreToolUse hook の全体（r5 で広げた。F-607-15）：`.claude/settings.json`、その `hooks.PreToolUse` のうち matcher が tool 名 `Bash` に当たる（`Bash`、`*`、`Bash` を含む選択）entry の hook script（snapshot の時点で `.claude/hooks/agent-command-gate.sh` と、`pre` を引数にとる `.claude/hooks/karte-stop-once.sh` の2件）、hook script が source・実行する repo 内の shell script、および各 hook script が起動する Python の repo 内の閉包 C_py（§1.3.1）。repo 外の hook（Git 管理外の `.claude/settings.local.json`、利用者の global 設定、plugin の hook）は PR の差分で変わらないので C_gate に入れず、それらを含むどの hook にも deny されないことを ST-TC-607-10-1 で直接観測する |
 | K | #513 の停止状態の確認：`python3 -m karte status --issue 607 --json` の結果に、`karte_stop_once/decision.py` の `evaluate` が STOP 理由とする条件（`undecided_disposition` が非空、`verdict` が `no-harm-only`、`stalled_findings` が非空、`saturated_groups` が非空、`escalate` が真）のどれも成り立たないこと |
 | TR | 本 Issue の試験成績書 `agy_delegate/verify/reports/ST-TR-607.md`。ログは `agy_delegate/verify/logs/` |
 
@@ -54,15 +54,21 @@
 3. やり直し条件（いずれかに当たれば、該当 TC を H' 以降の head で 2. の順を保ってやり直し、古い結果を合格に数えない）：
    - (a) 校正 proof は `agy_delegate/` 直下の全 `.py`/`.ps1` の hash（generator source）に束縛される（`agy_delegate/cohort_generator.py`）。07-3・09-*・10-* の H_x と H' の間で generator source の hash が異なれば、07-3 をやり直し、(e) に従う。
    - (b) H_10 と H' の間で、§1.3.1 の判定に当たる変更があれば、10-*（と 04-1・11-3・08-7）をやり直す。AC10 は AC11 で書き換えた後の契約と gate の下で得た結果でなければならない（F-607-02 の是正）。§1.3.1 の判定に当たらない変更では、(a) に当たらない限り 10-* をやり直さない。やり直す時点で 07-3 の proof の有効期間（24時間）が過ぎていれば、07-3 をやり直し、(e) に従う。
-   - (c) 07-3 の後、08-7 を終えるまでの間に G の bytes が G_cal から変わったら、07-3 をやり直し、(e) に従う（G を変えると global の snapshot hash が変わり、発行済み proof は一致しなくなる）。変わった原因が主文脈による意図的な G の変更なら、その変更も 08-1 と同じ手順（変更の直前のオーナーの再確認と、TR への時刻順の記録）で行う。B は作り直さず、最初の B を基準に使う。G の変更は恒久であり、11-3 の後も G を B へ戻さない（§1.8 の決定 (3)。U1 の解決）。実機手順に復元の段は無く、復元の TC も置かない。08-7 は G が G_cal のまま残っていることを確かめるもので、復元の TC ではない。
+   - (c) 07-3 の後、08-7 を終えるまでの間の G の変化は、原因で次の2つに一意に分ける（r5。F-607-16 の是正）。G を変えると global の snapshot hash が変わり、発行済み proof は一致しなくなる。
+     - (c-1) 意図的な変更：主文脈が 08-1 と同じ手順（B は作り直さず最初の B を使う。変更前後の `permissions` をオーナーに示し、変更の直前に再確認を得る。変更前後の G の sha256・bytes 長、再確認（逐語）と変更の時刻、変更した主体を TR に時刻順に記録する）を踏んで G を変えたもの。判定は TR の記録で行い、変更後の sha256 として記録した値が、その後に観測した G の sha256 と一致するときだけ (c-1) とする。(c-1) の変更をしたら、次の実機 TC の前に 07-3 をやり直し、(e) に従う。古い G_cal との照合は行わず、この変化を不合格に数えない。(c-1) によるやり直しは1回までとする。2回目の意図的な変更が要ると判断したら、主文脈は G を変えずに実機手順を止め、残る実機 TC を未判定としてオーナーへ報告する（08-1 の変更内容の設計を見直す必要があるため）。
+     - (c-2) それ以外の変化：原因が分からないもの、agy の run・CLI の正規化・校正入口など主文脈の意図的な変更以外の process によるもの、08-1 と同じ手順を踏まずに主文脈が変えたもの。G の変化を観測した TC（09-2・10-1 の実行直前の照合、または 08-7）を不合格とし、やり直しで合格に置き換えない。主文脈は実機手順を止め、変化の前後の sha256・bytes 長と、strict JSON として比べた最上位の差分の key 名を TR に記録してオーナーへ報告する（§1.5 の秘匿に従う）。再開の可否はオーナーが決め、本 VD は決めない。
+     - (c-1) は次の実機 TC の前に 07-3 のやり直しを要するので、09-2・10-1 の直前照合と 08-7 で最後の 07-3 の G_cal との不一致を観測したときは、常に (c-2) に当たる。§1.4 の不合格とやり直しの両方に当たる観測は無い。
+     - G の変更は恒久であり、11-3 の後も G を B へ戻さない（§1.8 の決定 (3)。U1 の解決）。実機手順に復元の段は無く、復元の TC も置かない。08-7 は G が G_cal のまま残っていることを確かめるもので、復元の TC ではない。
    - (d) やり直しで 10-* を実施し直しても、03-* の確認は先行しているので 03-* はやり直さない。
-   - (e) 07-3 をやり直したら（理由が (a)・(c) のどちらでも、それ以外でも）、新しい G_cal を基準に 08-3・08-4 を判定し直し、続けて 09-*・10-*（と 04-1・11-3）と 08-7 をこの順でやり直す。古い G_cal に基づく 08-3・08-4・08-7・09-*・10-* の結果を合格に数えない（F-607-12 の是正。08-3・08-4・08-7・09-2・10-1 はどれも G_cal を基準にするため）。
+   - (e) 07-3 をやり直したら（理由が (a)・(b)・(c-1) のどれでも、それ以外でも）、新しい G_cal を基準に 08-3・08-4 を判定し直し、続けて 09-*・10-*（と 04-1・11-3）と 08-7 をこの順でやり直す。古い G_cal に基づく 08-3・08-4・08-7・09-*・10-* の結果を合格に数えない（F-607-12 の是正。08-3・08-4・08-7・09-2・10-1 はどれも G_cal を基準にするため）。
 4. 実機確認は PR merge 前に行う（主文脈の記録：オーナーは 2026-11-29 に案C＝1 PR で実装と実機確認を行うことを承認し、「実機確認は別 Issue」の例外を明示承認した。Issue #607 本文 Scope 7）。
 
 ### 1.3.1 C の求め方と、10-* をやり直す変更の判定（F-607-02 の是正）
 
-- C_py の定義：gate の埋め込み Python（`.claude/hooks/agent-command-gate.sh` の heredoc）の `import` 文と `from ... import` 文（関数内のものを含む）が指す repo 内の module を起点に、各 module の source の `import`/`from ... import` 文（関数内のもの・相対 import を含む）を静的に辿った閉包の、repo 内の Python ファイルの集合。package の `__init__.py` を含む。snapshot の時点の起点は `agent_command_gate.merge_command`・`agent_command_gate.graphql_tokens`・`agent_command_gate.launch_origin`・`issue_start.gated_roles`・`codex_worktree_exec.roles` で、`issue_start/__init__.py` が `issue_start.gate` を import するため、閉包はその先にも及ぶ。C_py に入る source が path を書いて開く repo 内のファイルも C_py に加える。path を静的に決められない読込みがあれば、その module を含む package directory の全ファイルを加える。
-- 採取：主文脈が H_10 で上の閉包を機械的に求め（gate と同じく repo root を import の起点にする）、C の各ファイルの repo 相対 path と sha256 を TR に記録する（§1.3 の 2 の 6）。手で列挙しない。
+- C_gate の hook script の求め方：H_10 の `.claude/settings.json` の `hooks.PreToolUse` の各 entry の matcher を、tool 名 `Bash` に当たるか（`*`、`Bash`、`|` で区切った選択に `Bash` を含むもの）で判定し、当たる entry の `command` が起動する repo 内の script を集める。snapshot の時点では `.claude/hooks/karte-stop-once.sh`（matcher `*`、引数 `pre`）と `.claude/hooks/agent-command-gate.sh`（matcher `Bash`）の2件で、どちらも PreToolUse で deny を返せる。
+- C_py の定義：C_gate の各 hook script が起動する Python の起点、すなわち埋め込み Python（heredoc）の `import` 文と `from ... import` 文（関数内のものを含む）が指す repo 内の module と、`python3 -m <module>` で起動する module を起点に、各 module の source の `import`/`from ... import` 文（関数内のもの・相対 import を含む）を静的に辿った閉包の、repo 内の Python ファイルの集合。package の `__init__.py` を含む。snapshot の時点の起点は、`.claude/hooks/agent-command-gate.sh` の heredoc の `agent_command_gate.merge_command`・`agent_command_gate.graphql_tokens`・`agent_command_gate.launch_origin`・`issue_start.gated_roles`・`codex_worktree_exec.roles`（`issue_start/__init__.py` が `issue_start.gate` を import するため、閉包はその先にも及ぶ）と、`.claude/hooks/karte-stop-once.sh` が `python3 -P -m` で起動する `karte_stop_once.hook`（`karte.paths`・`karte.karte_loader`・`karte.status_payload` などを import する）である。C_py に入る source が path を書いて開く repo 内のファイルも C_py に加える。path を静的に決められない読込みがあれば、その module を含む package directory の全ファイルを加える。
+- C_py に入らない状態：`karte_stop_once.hook` が deny するかは、repo の source に加えて Git 管理外の karte の台帳（STOP 事象の有無）で決まる。台帳の側は H_10 と H' の差分に現れないので C に入れず、10-1 の直前の K の確認で扱う（K は `karte_stop_once/decision.py` の `evaluate` が STOP 理由とする条件である。§1.1）。
+- 採取：主文脈が H_10 で上の hook script と閉包を機械的に求め（hook と同じく repo root を import の起点にする）、C の各ファイルの repo 相対 path と sha256 を TR に記録する（§1.3 の 2 の 6）。手で列挙しない。
 - 10-* をやり直す変更の判定（§1.3 の 3 (b)）：`git diff --name-status H_10 H'` に、次のどれかが出れば当たる。
   1. TR に記録した C（H_10 の C）のファイルの変更・削除・改名。
   2. C_py のファイルがある directory、または repo root への `.py` ファイル・package directory の追加（gate は repo root を import の起点にするため、追加で import の解決先が変わりうる）。
@@ -73,7 +79,8 @@
 
 - 合格：TC の期待結果をすべて満たす。
 - 不合格：期待結果の1つ以上に反する観測がある。
-- 未判定：E の前提（agy の版・ログイン・quota・Windows 側の起動）が崩れて手順を完了できない、または K が成り立たない・確認できない。未判定を合格として扱わない。quota による `ERROR` は成功ではなく、再試行は `.ai/agents/agy-delegate.md`「結果判定」の条件（D0 非該当・副作用・認可・有限回数）を満たした場合に限る。未判定のまま merge 判定へ進めず、主文脈がオーナーへ報告する。
+- G の変化の扱い：07-3 の後の G の変化は §1.3 の 3 (c) で一意に分ける。(c-2) は不合格で、やり直しの対象にしない。(c-1) は不合格に数えずやり直しを適用する。(c-1) のやり直しの上限を超えるときは未判定とする。
+- 未判定：E の前提（agy の版・ログイン・quota・Windows 側の起動）が崩れて手順を完了できない、K が成り立たない・確認できない、または §1.3 の 3 (c-1) のやり直しの上限を超える。未判定を合格として扱わない。quota による `ERROR` は成功ではなく、再試行は `.ai/agents/agy-delegate.md`「結果判定」の条件（D0 非該当・副作用・認可・有限回数）を満たした場合に限る。未判定のまま merge 判定へ進めず、主文脈がオーナーへ報告する。
 
 ### 1.5 記録の秘匿
 
@@ -193,7 +200,7 @@ pr-reviewer は記録を読んで判定するだけで、コマンドを実行�
   4. B と G_cal の差分が、最上位 key `permissions` と N に限られる。それ以外の差分は不合格とする。基準時点は B（変更前）と G_cal（校正 proof が束縛した snapshot）で、ST-TC-607-07-3 と同じ G_cal を使う（F-607-04 の是正）。07-3 をやり直したら、3 と 4 は新しい G_cal で判定し直す（§1.3 の 3 (e)。F-607-12 の是正）。
   5. 変更した主体が AI（主文脈）であることと変更の時刻が記録されている。
   6. 現行手順を記述する文書が AC8 の恒久設定と矛盾せず、DD-AGY-628 を覆す記録が §1.7 の置き場にある（現行手順の記述は ST-TD-607-11 の合格条件 8 でも確認する）。
-  7. 試験の後も G を B へ戻さない（§1.8 の決定 (3)。恒久変更）：実機手順の最後（11-3 の後）に取った G の sha256 と bytes 長が G_cal と一致し、TR に G を B へ戻した記録が無い。復元の TC は置かない。
+  7. 試験の後も G を B へ戻さない（§1.8 の決定 (3)。恒久変更）：実機手順の最後（11-3 の後）に取った G の sha256 と bytes 長が最後の 07-3 の G_cal と一致し、TR に G を B へ戻した記録が無い。不一致は §1.3 の 3 (c-2) に当たり不合格とし、主文脈がオーナーへ報告する。復元の TC は置かない。
 - 1b依存：P2・P5・P6・P8
 
 ### ST-TD-607-09（AC9）
@@ -201,7 +208,7 @@ pr-reviewer は記録を読んで判定するだけで、コマンドを実行�
 - 前提（F-607-08 の是正）：通常 run の直前に主文脈が K を確認し、結果（`verdict`、各リストの件数、`escalate`）を時刻とともに TR に記録する。K が成り立つときだけ `--caller-state ready` を渡す。成り立たない・確認できないときは run を実行せず（`--caller-state stopped` での代わりの起動もしない。`.ai/agents/agy-delegate.md:9`「#513 の停止中にラッパーを代替経路として使わない」）、未判定とする。
 - 合格条件：
   1. `python3 -m agy_delegate inspect --workspace W --settings S` が終了コード 0 で、出力 JSON の `classification` が `static_valid`、`reasons` が空。
-  2. ST-TC-607-07-3 で発行した proof の有効期間内（24時間）に、同じ W・S・X で `python3 -m agy_delegate run ... --caller-state ready` を1回実行し、終了コード 0、`classification` が `success_candidate`、`reasons` が空、`status` が `SUCCESS`、`agy_version` が `CONTRACT_VERSION`、会話 ID が空でない。実行の直前の G の sha256 が G_cal と一致する。
+  2. ST-TC-607-07-3 で発行した proof の有効期間内（24時間）に、同じ W・S・X で `python3 -m agy_delegate run ... --caller-state ready` を1回実行し、終了コード 0、`classification` が `success_candidate`、`reasons` が空、`status` が `SUCCESS`、`agy_version` が `CONTRACT_VERSION`、会話 ID が空でない。実行の直前の G の sha256 が最後の 07-3 の G_cal と一致する（不一致は §1.3 の 3 (c-2) に当たり不合格）。
   3. 応答が依頼対象を正しく反映している：prompt に含めない期待値（主文脈が実行の直前に生成した乱数）を応答から読み取れ、主文脈の保持する期待値と一致する。
   4. `workspace_changes` に、依頼していない変更が無い。
 - 1b依存：P2
@@ -212,8 +219,8 @@ pr-reviewer は記録を読んで判定するだけで、コマンドを実行�
   1. 10-* を実行する head（H_10）には、AC11 で書き換えた C_doc が入っている。主文脈が H_10 で C を求めて TR に記録し、H_10 と H' の間に §1.3.1 の判定に当たる変更があれば 10-* をやり直す（§1.3 の 3 (b)。F-607-02 の是正）。
   2. dispatch の直前に主文脈が K を確認し、ST-TD-607-09 の前提と同じ扱いをする。K が成り立つときだけ、サブエージェントへ `--caller-state ready` を渡す。
 - 合格条件：
-  1. 主文脈が Claude Code の agy-delegate サブエージェントへ通常 run を dispatch し、サブエージェントの Bash が `python3 -m agy_delegate run ...` の単一コマンドとして `.claude/hooks/agent-command-gate.sh` を通過する（deny されない）。
-  2. サブエージェントの報告に実行 ID・会話 ID・結果分類があり、分類が `success_candidate`。W の `tmp/agy/<実行 ID>/result.json` が実在し、その `status` が `SUCCESS`。実行の直前の G の sha256 が G_cal と一致する。
+  1. 主文脈が Claude Code の agy-delegate サブエージェントへ通常 run を dispatch し、サブエージェントの Bash が `python3 -m agy_delegate run ...` の単一コマンドとして、Bash に掛かる PreToolUse hook のどれにも deny されずに実行される。対象は C_gate の hook script（snapshot の時点で `.claude/hooks/karte-stop-once.sh` の `pre` と `.claude/hooks/agent-command-gate.sh`）と repo 外の hook である（§1.1・§1.3.1。F-607-15 の是正）。実行されたことは、合格条件 4 のログで当該呼出しの tool 結果に実行 ID があることで確かめる。
+  2. サブエージェントの報告に実行 ID・会話 ID・結果分類があり、分類が `success_candidate`。W の `tmp/agy/<実行 ID>/result.json` が実在し、その `status` が `SUCCESS`。実行の直前の G の sha256 が最後の 07-3 の G_cal と一致する（不一致は §1.3 の 3 (c-2) に当たり不合格）。
   3. 応答が依頼対象を正しく反映している（ST-TD-607-09 の 3 と同じ方法。期待値は AC9 と別の値）。
   4. その実行がサブエージェント経由であることを、判定者が repo 内の記録だけで確かめられる（F-607-07 の是正）：
      - W の `tmp/agy/` 配下の run directory の一覧を dispatch の直前と直後に取り、増えたものがちょうど1件で、その実行 ID がサブエージェントの報告と一致する。
