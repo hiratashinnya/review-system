@@ -39,9 +39,9 @@ tests/ 配下 2,436 件・311 ファイル。規則別: finding_reference 1,223 
 - blocker_gate 77: スナップショット JSON の `"roots":["example/repo#10"]` 等。`graph_273_anonymized.json`（13 件）のみ実測グラフ由来。番号置換時もブロック・親子の参照関係を保つ必要。
 
 ## (a) 記録資産
-- tests/reports 215: TR 146／REVIEW 37／TD の写し 25／OBS（JSON）7。ファイル名にコミット SHA、frontmatter `log_ref` で tests/logs を指す。Finding ID/Issue 番号は「何に対する検証か」を示す必須情報。`TD-agy-runtime-628.md:12` に「以前の TR/log を遡及変更しない」、`REVIEW-gitgate-copilot-629-*.md` は「履歴として当時のまま保持する」と宣言。
+- tests/reports 215: TR 146／REVIEW 37／TD に実行結果を付加した結果書 25／OBS（JSON）7。ファイル名にコミット SHA、frontmatter `log_ref` で tests/logs を指す。Finding ID/Issue 番号は「何に対する検証か」を示す必須情報。`TD-agy-runtime-628.md:12` に「以前の TR/log を遡及変更しない」、`REVIEW-gitgate-copilot-629-*.md` は「履歴として当時のまま保持する」と宣言。
 - tests/logs 150: 実行ログ（TD 系 105、TR 系 41）。書き換えは実測値の改ざんに近い。
-- tests/designs 27: 実行前に書く試験設計書（TD）で成績書でもログでもない。`tests/reports/` にコミット固定の写し（例 `TD-asset-parity-637-313e6f3.md`）があり二重管理。原本だけ直すと写しと差が出る。禁止維持か三点セットの一部として許可かはオーナー判断。
+- tests/designs 27: 実行前に書く試験設計書（TD）で成績書でもログでもない。`tests/reports/` の結果書（例 `TD-asset-parity-637-313e6f3.md`）は、実行時点の TD 本文に result・log_ref・実測を付加したもので、二重管理ではない（オーナー訂正 2026-11-30: TD はテスト設計の正本、結果書は何を実行してどうなったかの正本で別の正本。TD を直しても結果書が壊れないよう本文を持たせている）。当初の「二重管理」という根拠は撤回。tests/designs の許可可否は別途判断。
 
 ## その他 12 件
 `tests/issue_start/` の docstring 1 行目 10 件・`tests/codex_worktree_exec/` 1 件は (b)。`tests/conflict_repair/test_baseline_merge.py:9` の `'source': 'Issue #539 measured repository state'` はテストデータ文字列で、assert 対象かは未確認。
@@ -54,5 +54,5 @@ tests/ 配下 2,436 件・311 ファイル。規則別: finding_reference 1,223 
 1. 計画 U7（fixture は等価変更）は実測と食い違う。
 2. 検査器の是正指示「意味・動作を保持した等価な記述へ変更」は ID 形式そのものを検証するテストでは実行不能。
 3. テストが本番側の経緯文言を assert しているため、A 側の是正と順序・同時 PR 化の調整が要る。
-4. tests/designs と tests/reports に TD の二重管理がある。
+4. （撤回）TD と結果書は別の正本であり二重管理ではない（オーナー訂正 2026-11-30）。
 5. (b) と (e) の境界は近似（コメント中の例示 ID にはデータ連動で直すべきものも含む）。
