@@ -1,6 +1,6 @@
 # 現在有効な恒常規範（毎ターン注入・正本＝`CLAUDE.md` ＋ `.claude/rules/*.md` ＋ `.ai/guidance/common.md` ＋ `.claude/main-context/*.md` の抜粋）
 
-<!-- synced-from: CLAUDE.md@3b8672533eee -->
+<!-- synced-from: CLAUDE.md@bf25d1b0728c -->
 <!-- 変更・同期判断の履歴は .ai/rationale/governance-directives.md に保管。 -->
 
 
@@ -43,6 +43,9 @@ additionalContext として注入する本文。正本は `CLAUDE.md`、`.claude
    ——だから本項（AI が独断で処置不要を決めない）を運用規律として守る必要が残る。
 4. **スケジュール独断禁止** — `scheduled:` の繰り越し（次スプリント以降）は
    オーナー確認なしに設定しない。「実害ゼロ・軽微・後でよい」は独断の根拠にならない。
+   **着手 Issue・対応内容・順序の決定はオーナー専権**。承認済み範囲内は再質問不要。
+   起票時の Priority/Horizon は指定優先・未指定なら AI 推奨値を設定し、通常値のために停止しない。
+   P0/Now・Ready・依存解消・先行完了・ゲート ALLOW・起票許可は着手認可ではない。Deferred の承認は維持する。
 5. **ノード著作は必ず委譲** — VAL/SR/FR/NFR→`requirements-author`、SPEC→`spec-author`、
    ACTOR/I/O/D/P/E/TERM→`analysis-author`、設計層→`design-author`、
    TD/TC/TR/VERIFY/FND/DD/Q/PEND→`verification-author`。主文脈で直接書かない。
