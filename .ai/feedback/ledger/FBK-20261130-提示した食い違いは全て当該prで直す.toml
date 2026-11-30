@@ -1,0 +1,40 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261130-提示した食い違いは全て当該prで直す"
+topic = "提示した食い違いは全て当該PRで直す"
+theme = "品質原則"
+occurred_at = 2026-11-30
+decision_point = "scope-split"
+overridden_role = "plan-reviewer"
+divergence = "approval"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/agents/agy-delegate.md", ".ai/troubleshooting/agy-delegate.md", "agy_delegate/README.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 2
+finding_ids = ["F-607-10", "F-607-13"]
+
+[narrative]
+background = '''
+Issue #607 の作業中に、文書と実装の食い違いが複数見つかった（.ai/agents/agy-delegate.md の :41・:62、agy_delegate/README.md の :16・:64、.ai/troubleshooting/agy-delegate.md の :5・:11）。オーナーは 2026-11-29 に「提示した食い違いは全て直す」と指示していた。1a の独立審査で、スコープ外の指摘（F-607-10、F-607-13）として食い違いが追加で挙がった。
+'''
+recommendation = '''
+AC の文言は変えず、F-607-10 と F-607-13 を AC11 の検証対象に加えて当該 PR で直す。
+'''
+recommendation_reason = '''
+AC10 のサブエージェントが必読とする文書に現状と反する記述が残ると、実機確認の結果が信用できなくなるため。
+'''
+uncertainty = '''
+2026-11-29 の指示は食い違いの範囲を限定していない。今回の F-607-10・F-607-13 を含むかは、オーナーが 2026-11-30 に選択肢で明示した。
+'''
+owner_verbatim = '''
+今提示した食い違いは全て直すこと。その前提で進めてください
+指摘1〜9を直し、指摘10はAC11に含める（推奨）
+5件とも当該 PR で直す（推奨）
+'''
+inferred_reason = '''
+推測：食い違いを後回しにすると、実機確認の前提になる文書が現状と食い違ったまま残る。そのため範囲外の指摘でも、同じ PR で直す方針を取る。
+'''

@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261130-agyの実機global設定はaiが変更する"
+topic = "agyの実機global設定はAIが変更する"
+theme = "実行体制"
+occurred_at = 2026-11-30
+decision_point = "policy"
+overridden_role = "plan-reviewer"
+divergence = "approval"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = ["F-607-01"]
+
+[narrative]
+background = '''
+Issue #607 の AC8（実機 global 設定を file-only 条件へ変更）で、設定を変更する主体が VD の未決事項 P4 になった。現行文書（agy_delegate/README.md:16、.ai/agents/agy-delegate.md:11）は設定の適用をオーナーの手作業とする。
+'''
+recommendation = '''
+AI が変更する。バックアップを取り、一時変更、校正、実 run、復元の順で行い、変更の直前にオーナーへ再確認する。
+'''
+recommendation_reason = '''
+#628 で成功した手順と同じ方式であり、オーナーの手作業を減らせるため。
+'''
+uncertainty = '''
+変更の直前にオーナーへ再確認する条件が付く。実際の変更は未実施で、変更時の再確認で別の判断が出る可能性は残る。
+'''
+owner_verbatim = '''
+AI が変更する（推奨）
+'''
+inferred_reason = '''
+推測：実機設定の変更を AI が行う方式を、バックアップと直前の再確認を条件に認めた。
+'''

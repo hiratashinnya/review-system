@@ -1,0 +1,39 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261130-過去の確認をオーナー記憶で判定するacを作らない"
+topic = "過去の確認をオーナー記憶で判定するACを作らない"
+theme = "検証・追跡"
+occurred_at = 2026-11-30
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/skills/issue-pipeline/SKILL.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+Issue #607 の AC2「実行前に、削除対象（MCP 登録・ディレクトリ）をオーナーが確認している」は、撤去（2026-11-29）前の出来事を測る基準だった。主文脈は 1a の VD 著作の準備で、この確認の有無をオーナーに尋ね、オーナーの申告を VD の根拠にしようとした。
+'''
+recommendation = '''
+オーナーの申告（逐語）を AC2 の根拠として VD に記録する。
+'''
+recommendation_reason = '''
+AI は確認の記録を作れないため、オーナーの申告が唯一の根拠になると考えた。
+'''
+uncertainty = '''
+オーナーは確認したか「あんま覚えてないけど撤去対象パスは確認したとおもう」と述べたが、確定の根拠にはならない。AC2 を AC 文言のまま未達とするか、記録で判定できる文言へ差し替えるか、削除するかを選択肢で示し、オーナーは未達のまま据え置くことを選んだ。AC2 の行への注記追記は、この文面で承認した。
+'''
+owner_verbatim = '''
+いや、いちいち覚えてるわけ無いやろ。俺の記憶を当てにしたacを作るな
+未チェックでいいけど、未チェックを許容して先に進めたことはacに追記が必要では？後からみたらわからんやろ
+'''
+inferred_reason = '''
+推測：オーナーの記憶は後から検証できないため、過去の出来事をオーナーの記憶で判定する AC は成立しない。未達を許容して進めるときは、許容した事実と理由を AC 自体に残さないと、後から読む人が経緯を追えない。
+'''
