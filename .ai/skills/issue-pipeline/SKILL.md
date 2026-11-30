@@ -43,7 +43,7 @@ PR 作成担当は作成前に対象 Issue ごとの `Closes #N`（close 承認�
 
 ## ② 1 Issue を完結
 
-前の Issue をオーナーが merge し、close を確認してから次へ進む。各 Issue は次の順序を崩さない。
+前の Issue をオーナーが merge し、close を確認してから、①でオーナーが明示承認した次の Issue に限り進む。未承認の Issue を自動選択・着手しない。Priority/Horizon、Ready、blocker 解消、着手ゲートの ALLOW は着手認可の代替ではない（`.ai/guidance/common.md`）。各 Issue は次の順序を崩さない。
 
 ### 作成工程（1a/1b/2a）
 

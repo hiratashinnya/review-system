@@ -26,13 +26,30 @@ class OperationConfirmationPolicyTests(unittest.TestCase):
         text = (ROOT / '.ai/skills/gh-create-issue/SKILL.md').read_text(encoding='utf-8')
         for phrase in ('依頼内の非破壊の通常操作は追加の事前確認なく',
                        '対象と操作が依頼の範囲に一致', 'ユーザーの選択を得る',
-                       'Horizon は preview の提示だけを承認とみなさず',
+                       '推奨値の確認・承認要求・起票停止をしない',
+                       'オーナー指定を優先し、未指定なら',
+                       'owner が理由と先送りを明示承認した場合だけ設定',
+                       '管理値はレポート・意思決定支援の評価情報であり、着手認可ではない',
                        '追加の実行確認を求めず',
                        'Issue のクローズとAC文言の追加・変更・削除',
                        'AC文言変更を除き追加確認を要しない',
                        'clean後の充足済みAC checkbox付与'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
+
+    def test_issue_selection_is_not_delegated_by_management_metadata(self):
+        for path, phrases in (
+            ('.ai/guidance/common.md', ('着手順の決定はオーナー専権', '明示指示のない対象に着手しない', '着手認可の代替にならない')),
+            ('.ai/skills/issue-pipeline/SKILL.md', ('未承認の Issue を自動選択・着手しない', '着手認可の代替ではない')),
+            ('.claude/hooks/governance-directives.md', ('着手 Issue・対応内容・順序の決定はオーナー専権', 'ゲート ALLOW・起票許可は着手認可ではない')),
+            ('.claude/agents/gh-create-issue.md', ('確認のための `QUESTIONS` を返さない',)),
+            ('.ai/troubleshooting/gh-create-issue.md', ('通常値の確認を求めない',)),
+            ('.ai/skills/weekly-report/SKILL.md', ('オーナーの着手決定とは区別する',)),
+            ('project_status_sync/README.md', ('`Ready` は依存関係上の状態であり、オーナーの着手認可ではない',)),
+        ):
+            for phrase in phrases:
+                with self.subTest(path=path, phrase=phrase):
+                    self.assertIn(phrase, (ROOT / path).read_text(encoding='utf-8'))
 
     def test_common_policy_covers_normal_and_restricted_operations(self):
         text = (ROOT / '.ai/guidance/common.md').read_text(encoding='utf-8')
