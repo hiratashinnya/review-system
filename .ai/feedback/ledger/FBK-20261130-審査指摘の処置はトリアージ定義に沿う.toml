@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261130-審査指摘の処置はトリアージ定義に沿う"
+topic = "審査指摘の処置はトリアージ定義に沿う"
+theme = "AI判定"
+occurred_at = 2026-11-30
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "alternative-means"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/guidance/triage-policy-v1.json", ".ai/rationale/triage-policy.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 3
+finding_ids = ["F-607-15", "F-607-16", "F-607-17"]
+
+[narrative]
+background = '''
+Issue #607 の 1a の独立審査が3回続き、毎回、前回の指摘が解消され新しい minor の指摘が出た。主文脈は、処置方針を毎回オーナーに確認していた。3回目に、主文脈は「AC 文言・スコープに影響しない minor は当該 PR で直す扱いを既定にしてよいか」を選択肢で尋ねた。
+'''
+recommendation = '''
+AC 文言・スコープに影響しない minor の指摘は、当該 PR で直す（fix-here）扱いを既定にし、毎回の確認をやめる。据え置き・別 Issue 化・AC 文言の変更・スコープの拡張は従来どおり都度確認する。
+'''
+recommendation_reason = '''
+毎回同じ回答になる確認を減らすため。
+'''
+uncertainty = '''
+オーナーは主文脈の選択肢を選ばず、トリアージ定義に沿って対応するよう指示した。定義（.ai/rationale/triage-policy.md、方針は status:draft・自動適用は無効）は、AC・承認済み設計・必須の契約への違反と退行を fix-here とし、害の無い任意の改善を advisory、既存の軽微な指摘を deferred の候補とし、それ以外をオーナー判断とする。主文脈は、定義上 fix-here になる指摘は確認せずに直して事後に報告し、advisory・deferred・オーナー判断になる指摘は従来どおり確認する、と読んだ。この読みはオーナーが明示したものではない。
+'''
+owner_verbatim = '''
+トリアージ定義に沿って対応して
+'''
+inferred_reason = '''
+推測：毎回確認するのではなく、リポジトリに定めたトリアージの定義で処置を決めてほしい。定義が自動適用を許さない範囲（advisory・deferred・オーナー判断）では、従来どおりオーナーが決める。
+'''
