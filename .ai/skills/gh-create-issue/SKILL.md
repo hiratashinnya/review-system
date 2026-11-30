@@ -15,15 +15,15 @@ Issue 作成の明示依頼は、別 repository、追加 Issue、先送り、課
 
 作成前に毎回、対象 repository の全 label と、対象 repository に紐づく GitHub Project 候補を実環境から取得する。ユーザーが Project を明示していなければ、候補が1件の時だけ選択する。0件または複数件なら候補と推奨を提示して、Issue または Project への write 前に停止する。ユーザーが Project を明示した場合も、その Project が対象 repository を扱うことを確認する。draft-only では候補を提示するだけで選択・変更しない。
 
-選択した Project の必要な fields/options、`viewerCanUpdate` 相当の update 権限、Issue を同 Project へ手動追加する権限と手段を live で確認する。いずれかを確認できなければ write 前に停止する。ただし Project の `Harness` field は使用しないため、その field/options の取得・更新可否は停止条件にしない。Auto-add は公開APIから取得できる workflow の名前と enabled 状態だけを参考情報として確認する。repository/filter の適用条件詳細は公開APIから検証できないため、確認不能を停止条件にしない。label 名、Project number、field ID、option ID、repository ID、Issue ID を記憶や本文例からハードコードしない。
+選択した Project の必要な fields/options、`viewerCanUpdate` 相当の update 権限、Issue を同 Project へ手動追加する権限と手段を live で確認する。Project の特定・更新権限・追加手段または必須 fields/options を確認できなければ write 前に停止する。ただし通常の Priority/Horizon と、Deferred を指定していない場合の Review date は停止条件にしない。Project の `Harness` field は使用しないため、その field/options の取得・更新可否は停止条件にしない。Auto-add は公開APIから取得できる workflow の名前と enabled 状態だけを参考情報として確認する。repository/filter の適用条件詳細は公開APIから検証できないため、確認不能を停止条件にしない。label 名、Project number、field ID、option ID、repository ID、Issue ID を記憶や本文例からハードコードしない。
 
-最低限、次を取得して名前とIDを対応付ける。
+次を取得して名前とIDを対応付ける。任意の評価情報の欠落時は下記例外を適用する。
 
 - labels: `area:*`、`type:*`、`concern:*`
 - Project fields: `Status`、`Workstream`、`Priority`、`Horizon`、`Review date`。`Harness` は取得・更新対象にしない
 - relation 候補: parent、sub-issues、blocked-by/blocking
 
-期待する名前が live metadata にない、表記が異なる、同義候補が複数ある場合は勝手に label/option を作らず停止する。差分と推奨案を示し、対話的な確認手段でユーザー判断を得る。ただし通常の Priority/Horizon の field/option の欠落・不一致だけでは停止・質問せず、当該値は設定せず理由と推奨値を事後報告する。オーナー明示の Deferred/Review date の不一致、Project の特定・権限・他の必須項目の不備は従来どおり扱う。Project の `Harness` field はこの確認対象に含めない。
+期待する名前が live metadata にない、表記が異なる、同義候補が複数ある場合は勝手に label/option を作らず停止する。差分と推奨案を示し、対話的な確認手段でユーザー判断を得る。ただし通常の Priority/Horizon の field/option の欠落・不一致だけでは停止・質問せず、当該値は設定せず理由と推奨値を事後報告する。Deferred を指定していない場合は Review date の欠落・不一致も確認対象外とする。オーナー明示の Deferred/Review date の不一致、Project の特定・権限・他の必須項目の不備は従来どおり扱う。Project の `Harness` field はこの確認対象に含めない。
 
 ## 3. open/closed の重複を調べる
 
@@ -157,7 +157,7 @@ parent と blocker を同義に扱わない。既存 relation を読み、self r
 1. title/body/labels を指定して Issue を1件作成する。
 2. 短時間 poll/read-back し、選択した Project の confirmed Project item として auto-add されたか確認する。
 3. 未追加なら選択した同じ Project へ明示追加する。別 Project を推測しない。追加に失敗したら fail-close で停止し、Issue URL、Project 未追加、fields 未設定という部分成功状態と回復案を報告する。Project を扱う手段自体が無い場合は §5 と [troubleshooting](../../troubleshooting/gh-create-issue.md) に従う。
-4. Project item を確認できた後、live に解決した field/option ID で `Status=Inbox`、Workstream、§5 の Priority/Horizon（オーナー指定または AI 推奨値）、必要な Review date を設定する。Project の `Harness` field は設定しない。対象 harness は Issue 本文に記載する。
+4. Project item を確認できた後、live に解決した field/option ID で `Status=Inbox`、Workstream、§5 の Priority/Horizon（オーナー指定または AI 推奨値）、必要な Review date を設定する。通常の Priority/Horizon の field/option を解決できない場合は §2 の例外に従い当該項目を設定せず、他の処理を継続する。Project の `Harness` field は設定しない。対象 harness は Issue 本文に記載する。
 5. parent/sub-issue と blocked-by/blocking を設定する。
 6. Issue と Project item を再取得し、本文、labels、更新した fields、relations が意図どおりか照合する。`Harness` field は照合対象にしない。
 
