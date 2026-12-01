@@ -1,0 +1,105 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "CP-607-agy-delegate"
+producer = "change-planner"
+phase = "solution_planning"
+artifact_type = "ChangePlan"
+issue = 607
+run_id = "run-607-20261130-2"
+target_key = "issue-607-ac-designer-1a"
+input_refs = ["VD-607"]
+input_digest = "8ddeea798870ed755fd18264354cc05b71e29690dc1ef19cd33ec668bd1f0d48"
+snapshot_oid = "2731c0dd3c3db1eec977ac96d5d19e6aa7ccbd22"
+status = "ready"
+verification = ["IT の対応の正本は VD-607-agy-delegate と agy_delegate/verify/designs/IT-TD-607.md・IT-TC-607.md で、本 CP は写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "実行順と他の work unit の正本は CP-607 の work_units で、本 node の WU-1 は CP-607 の WU-1 と同じ unit（id・depends_on・scope・ac_refs が同じ）。"]
+unresolved_findings = []
+owner_decisions = ["FBK-20261130-agyの実機設定は復元せず恒久変更する"]
+unresolved_owner_decisions = []
+next_expected_artifact = "TestDesign"
+stop_reason = ''
+scope = ["agy_delegate", "tests"]
+parent = "CP-607"
+children = []
+depends_on = []
+selected_solution = '''
+WU-1（本 node の唯一の work unit。CP-607 の WU-1 と同じ）は、AC7 のうち「校正を行う入口が、リポジトリで管理されるコードとして整備され」の部分を作る。決定の理由と代替案は ADR-20261201-agy校正入口と実機確認の解決設計 の P1・P5〜P7。
+新しい module agy_delegate/calibrate.py を CLI の入口（python3 -m agy_delegate.calibrate）とし、処理は agy_delegate 直下の新しい補助 module に責務ごとに分ける。各 module は100物理行以内とし、名前は責務が一意に伝わるものにする。Windows 側の処理が要れば agy_delegate 直下の .ps1 に置く。これらはすべて generator source（agy_delegate/cohort_generator.py が hash する agy_delegate 直下の .py/.ps1）に入る。
+既存の cohort 系 module（cohort_calibration・cohort_publication・windows_probe・windows_binding_values・settings_sources・permissions・native_policy・launch_profile・process など）は呼ぶだけで、意味を変えない。変える必要が分かったら担当は STOP して主文脈へ返す。agy_delegate.cli・runner・runtime は変えない。
+publish の処理の流れ:
+(1) begin_source を current_generator_sha256() で取る。
+(2) read-only の Windows helper で global・project・shared の存在と sha256 を取る（files_before）。
+(3) 明示 selector（default-cli-project）を付けた準備の zero-turn 表示で、CLI による global の正規化（ST-TD-607 §1.1 の N）を先に起こす。
+(4) baseline（binding と files）を取る。
+(5) 観測7項目（cohort_fields.OBSERVATIONS）を集める。global_template_match は G の permissions が expected_file_only_rules(W) と厳密に一致し strict decoder が受理すること、explicit_selector_verified・project_scope_empty・shared_scope_empty は明示 selector の3 scope の表示、relative_cwd_witness は本番の WSL process adapter で cwd=W の native run が入口の作った anchor を相対 path で読み返すこと、update_disabled_for_child は launch_profile.child_environment の継承を Windows 側で確かめること、admin_gateway_candidate_absent は固定の ProgramData 候補の不存在である。
+(6) --owner-record の申告記録を検査して bytes の sha256 を取る。
+(7) cohort_calibration.publish_session_calibration を呼ぶ。
+(8) files_after を取り、結果を出力する。
+観測の取り方は、#628 の Git 管理外の tmp/agy_live_probe.py・agy_live_probe_wsl.py・agy_live_probe_cohort.py・agy_live_probe_cohort_baseline.py と、同じ directory の .ps1（tests/reports/OBS-agy-runtime-628-live-provenance.json の entry が指すもの）を参照資料として読んで移植する。参照資料は移植のために読むだけで、import・実行・file の複製はしない。主文脈が primary checkout の tmp の絶対 path を dispatch で渡す。G への一時適用・復元・原 file の memory 保持の部分は移植しない（P5）。
+relative_cwd_witness の anchor は、W の tmp 配下の新しい directory に入口が排他作成する file とし、W の Git 管理下の file に触れない。
+入口が書くのは、publish_session_calibration を通した private state と、write-template の S だけである。G・project・shared の設定と B を書かない。
+pending marker: publish は当該 workspace の pending marker があると固定の理由で止まる。--clear-pending を明示したときだけ、その marker を取り除いてから発行する（docs/methods/agy-runtime-cohort-628.md:20 の明示再校正）。marker 以外の proof・index には触れない。
+2a で test-writer が VD の IT-TC-607-AD-01-1〜AD-04-3 と WU-1 の UT を tests/agy_delegate/ に Red で置き、2b で issue-implementer が WU-1 を実装して Green にし、draft PR を作る。
+'''
+interfaces = '''
+CLI（本 node が正本）: python3 -m agy_delegate.calibrate <verb>。module は agy_delegate/calibrate.py、関数 main(argv=None) -> int。
+- publish --workspace W --settings S --executable X --owner-record FILE [--clear-pending]
+  stdout に1つの JSON object を出す。state（not_started・pending・committed）、proof_sha256（committed のときだけ64桁の小文字16進、それ以外は null）、durability_confirmed（bool）、phase（固定の operation 名）、agy_version（観測できたら CONTRACT_VERSION、できなければ null）、generator_source_sha256、files_before と files_after（global・project・shared ごとに exists と sha256。原 bytes を出さない）。発行に至らないときは reason（固定の理由）を出す。
+  終了コードは committed のとき 0。argparse の誤りは 2、校正の拒否・失敗は 1。
+- write-template --workspace W --settings S
+  S を排他作成し（既存なら固定の理由で拒否）、mode 0600 で {"permissions": agy_delegate.permissions.expected_rules(W)} の JSON を書く。stdout に settings_sha256 を出す。python3 -m agy_delegate inspect --workspace W --settings S が static_valid になる内容にする。
+- expected-global --workspace W
+  読取りだけ。stdout に {"permissions": agy_delegate.native_policy.expected_file_only_rules(W)} を出す。主文脈が G を書き換えるときに使う。出力は W の native path（利用者名を含む）を含むので TR へ写さない。
+- check-global --workspace W --file PATH [--baseline-report REPORT]
+  読取りだけ。PATH（G か B）を strict JSON として読み、sha256、bytes、permissions_match（permissions の allow・ask・deny が expected_file_only_rules(W) と要素の集合として一致し、他の rule が無い）、top_level（最上位の key ごとの canonical JSON の値の sha256）を出す。REPORT（以前の check-global の出力）を受けたら、diff_keys（追加・削除・値の変わった最上位の key 名）と normalization_only（差が ST-TD-607 §1.1 の N だけか）を加える。原 bytes・値・path を出さない。
+- source-fingerprint
+  読取りだけ。stdout に generator_source_sha256（current_generator_sha256() の値）を出す。
+- 引数なし・未知の verb・必須引数の欠落は argparse の usage と終了コード 2（IT-TC-607-AD-04-3）。
+入力の契約:
+- --owner-record: symlink でない通常 file。strict JSON object で、declaration が "personal"、statement が空でない文字列、account_machine_verified が false。入口は内容を書き換えず、bytes の sha256 を owner_record_sha256 に束縛する。
+- S: write-template が作る論理 template。X: agy の実行ファイル（既存の cohort_executable の検査に従う）。W: 既存の checked_directory の検査に従う directory。
+既存の API（変えない）: cohort_calibration.publish_session_calibration、cohort_generator.current_generator_sha256、permissions.expected_rules、native_policy.expected_file_only_rules、windows_probe.read_windows_binding、windows_binding_values.current_binding_values、settings_sources.resolve_candidate_sources、process（相対 cwd の witness の native 起動）、launch_profile。
+通常 run の CLI（agy_delegate.cli の inspect・run）の引数と出力は変えない。
+'''
+invariants = '''
+1. agy_delegate.runner から辿れる import に、agy_delegate.calibrate、その補助 module、agy_delegate.cohort_calibration が入らない（IT-TC-607-AD-04-2）。
+2. agy_delegate.cli を変えない。run に proof の path・manifest・検証済みフラグを受ける引数が無い（IT-TC-607-AD-04-1）。
+3. 入口とその import 先に repo の tmp/ 配下の file が無い（IT-TC-607-AD-04-2）。#628 の参照資料を import・実行・複製しない。
+4. 入口のコードはすべて agy_delegate 直下の .py/.ps1 で、generator source に入る。
+5. 入口は G・project・shared の設定、B、W の Git 管理下の file を書かない。原 bytes・認証情報・agy の応答本文を保存・出力しない。
+6. 観測 bool のどれかが偽、申告記録の欠落、generator source の変化のどれでも、proof と index を作らない（IT-TC-607-AD-02-1）。
+7. pending marker は --clear-pending の明示指定でだけ取り除き、自動で処置しない。
+8. 失敗は固定の理由と0以外の終了コードで返し、stderr に Traceback を出さない。
+9. 新しい module は100物理行以内で標準ライブラリだけを使う。@dataclass と具体ロジックの class を同じ file に置かない。連続するコメントは3行以内。
+10. テストは実機・network を使わない。Windows helper と agy 子プロセスは既存の cohort 系テストと同じ fake で置き換え、private state は一時 home へ向け、repo の file を書き換えない（IT-TD-607）。wall clock と比べる値は now の注入か patch で固定する（.claude/rules/04-test-data.md）。
+'''
+failure_behavior = '''
+publish:
+- 引数・申告記録・S・X の検査に失敗したら、何も起動せず、固定の理由と終了コード 1 で終わる。
+- 既存の pending marker があり --clear-pending が無ければ、発行せず固定の理由（pending marker の存在）と終了コード 1 で終わる。
+- 観測が1つでも偽か取れない、generator source が途中で変わった（cohort_generator_mismatch）、binding・files が baseline と変わった、G が受理条件を満たさない、のどれでも proof と index を作らず、固定の理由と終了コード 1 で終わる。
+- publication の結果が not_started なら marker は無く、原因を除いて再実行できる。pending なら marker が残り、通常 run は agy を起動しない（IT-TC-607-AD-02-2）。再校正は --clear-pending を明示して行う。
+- committed で durability_confirmed が false なら、警告を stdout の JSON と stderr の固定文で示し、終了コードは 0 とする（DD-AGY-628 の commit 後の durability 警告）。
+write-template: S が既にある、または W が不正なら、書かずに固定の理由と終了コード 1 で終わる。
+expected-global・check-global・source-fingerprint: 読取りや strict JSON の解釈に失敗したら、部分的な結果を出さず、固定の理由と終了コード 1 で終わる。
+例外は入口で固定の理由に写し、Traceback を出さない。想定外の例外も固定の理由にして終了コード 1 とする。理由の一覧は agy_delegate/README.md の校正手順の節（WU-2）に書く。
+'''
+oos = '''
+G を書き換える verb と G の復元。#628 の一時保全 session（P5）。
+通常 run（agy_delegate.cli・runner・runtime）の変更。
+proof の schema・binding・有効期間（24時間）・publication の commitpoint の変更。
+複数の W と並列の校正。
+実機での実行（WU-5 で主文脈が行う）。文書の変更（WU-2・WU-3）。
+'''
+operational_verification = '''
+2a: test-writer が VD-607-agy-delegate の IT-TC-607-AD-01-1・AD-02-1・AD-02-2・AD-03-1・AD-04-1・AD-04-2・AD-04-3 と、WU-1 の UT（verb ごとの正常・境界・失敗、固定の理由、--clear-pending、check-global の N の判定、write-template の排他作成）を tests/agy_delegate/ に Red で置く。python3 -m unittest discover tests が発見する package 構成にする。Red の原因が入口の未実装であることを確かめ、import error や収集失敗を Red としない。
+2b: issue-implementer が WU-1 を実装して Green にし、draft PR を作る。PR 本文には CP-607 の closure 宣言案を置く。
+CI（H' の PR の check）: tests workflow が IT-TC と UT、maintainability_lint check、time_fixture_lint check を実行する。ST-TC-607-07-1・07-4 は IT-TC-607-AD-04-1〜04-3 の CI の合格で判定する（ST-TD-607 §1.9）。
+実機での publish の実行は、WU-5 の ST-TC-607-07-3 で主文脈が行う。07-3 の後に agy_delegate 直下の .py/.ps1 を変えたら、ST-TD-607 §1.3 の 3 (a)・(e) により 07-3 からやり直す。
+'''
+adr_refs = ["ADR-20261201-agy校正入口と実機確認の解決設計"]
+
+[[work_units]]
+id = "WU-1"
+depends_on = []
+scope = ["agy_delegate", "tests"]
+ac_refs = ["ST-TD-607-07"]

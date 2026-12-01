@@ -1,0 +1,81 @@
+schema = "harness-adr/v1.0"
+id = "ADR-20261201-agy実機設定を恒久file-onlyにする"
+topic = "agy実機設定を恒久file-onlyにする"
+decided_at = 2026-12-01
+phase = "solution_planning"
+recorded_by = "Claude Code (AI) change-planner"
+affected_assets = [".ai/rationale/agy-delegate.md", "agy_delegate/README.md", "docs/methods/agy-runtime-cohort-628.md"]
+supersedes = ""
+owner_decision_refs = ["FBK-20261130-agyの実機設定は復元せず恒久変更する"]
+
+[[source]]
+issue = 607
+pr = 0
+
+[context]
+problem = '''
+DD-AGY-628（docs/methods/agy-runtime-cohort-628.md の「bindingと通常runの順序」節の既定運用の段落、snapshot の :59）と agy_delegate/README.md の「設定層の根拠と限定cohort（§6）」節（snapshot の :36）は、既定の校正と通常 run を承認済みの一時保全 session（原 4 file を Windows 親の memory に保持し、safe policy を一時適用して proof を発行し、通常 run の後に finally で元へ復元する）で行い、恒久設定変更と元 raw の新しい永続 backup を 0 に保つとしている。これは #628 で文書化された意図的な設計である。
+Issue #607 の AC8（2026-11-29 にオーナーの指示・承認で追加）は、実機の global 設定 G が受理条件を満たし、変更前のバックアップが保全されていることを求める。オーナーは 2026-11-30 に、試験の後も G を戻さない恒久変更を決めた（FBK-20261130-agyの実機設定は復元せず恒久変更する）。両者は両立しないので、DD-AGY-628 の該当判断を置き換える記録が要る（ST-TD-607 §1.7）。
+'''
+constraints = '''
+校正 proof の有効期間（24時間）と binding の変化での失効は変えない（docs/methods/agy-runtime-cohort-628.md:22。オーナーが今回は見直さないと決定）。
+proof の schema・binding・publication の commitpoint は変えない。
+#628 の実測記録（tests/reports/TR-agy-runtime-628-live-five-uc.md、tests/reports/OBS-agy-runtime-628-*.json、Issue のコメント）は経緯の記録として書き換えない。
+オーナーの逐語は本 ADR へ写さず、feedback ledger の ID で参照する。置き換えられた旧記録 FBK-20261130-agyの実機global設定はaiが変更する を現行の根拠にしない。
+'''
+
+[decision]
+chosen = '''
+AC8 の運用について、DD-AGY-628 の既定運用（一時保全 session、恒久設定変更 0、元 raw の新しい永続 backup 0）を次で置き換える。
+(1) G を workspace W に対する file-only 条件（agy_delegate.native_policy.expected_file_only_rules(W) の allow 2件・ask 空・deny 2件）へ恒久に変える。変更は主文脈が行い、B を作った後、変更の直前に変更前後の permissions をオーナーへ示して再確認を得る。
+(2) B（変更前の G の bytes）を Git 管理外に1つ保全し、上書き・削除しない。
+(3) 試験の後も G を B へ戻さない。復元の段と手順を置かない。
+(4) 校正は恒久に変えた G を観測して行う。proof が有効期間（24時間）か binding の変化で失効したら、明示的に再校正する。
+置き換える範囲は G の扱いと backup の有無だけで、proof の schema・binding・有効期間・発行の commitpoint は DD-AGY-628 のままとする。
+根拠は Issue #607 の AC8 と FBK-20261130-agyの実機設定は復元せず恒久変更する である。変更の時点の一次記録は agy_delegate/verify/reports/ST-TR-607.md の ST-TC-607-08-1（B の作成、オーナーの再確認の逐語、変更の時刻と主体）と ST-TC-607-08-7（実機手順の最後に G が最後の G_cal のまま残ること）の記録とする。
+P8（記録の置き場）: 本 ADR を agy_delegate/adr/ に置く。現行手順の記述（agy_delegate/README.md の該当段落と、docs/methods/agy-runtime-cohort-628.md の既定運用の段落）は書き換えて本 ADR を参照させる。置き換えた段落の原文と、恒久変更を 0 とした理由は、.ai/rationale/agy-delegate.md の新しい節へ移す（.claude/rules/01-principles.md「PR8「消さない」の適用範囲」の区分1）。
+'''
+rationale = '''
+一時保全 session のまま元へ戻すと、G の snapshot hash が変わって発行済みの proof が自然失効するので、通常 run のたびに一時適用と再校正が要る（docs/methods/agy-runtime-cohort-628.md の既定運用の段落）。AC8 は変更後の状態と変更前のバックアップの保全を受理条件にしており、一時適用と復元では AC8 の状態が試験の後に残らない。
+DD-AGY-628 の恒久変更 0 は意図的な設計なので（.claude/rules/01-principles.md「意図的設計の尊重」）、覆す根拠に AC8 とオーナー決定を挙げ、変更の時点の再確認を一次記録として TR に残す。
+'''
+tracking_status = "filed"
+tracking_issue = 607
+no_tracking_reason = ''
+
+[[alternatives]]
+option = '''
+G を恒久に変え、B を作らない（DD-AGY-628 の新しい永続 backup 0 を保つ）。
+'''
+rejection_reason = '''
+AC8 が変更前のバックアップの保全を受理条件にしている。
+'''
+
+[[alternatives]]
+option = '''
+一時保全 session を既定運用として残し、AC8 の確認の間だけ G を変える。
+'''
+rejection_reason = '''
+AC8 の状態が試験の後に残らず、試験の後も戻さないとするオーナー決定に反する。通常 run のたびに再校正が要る。
+'''
+
+[[alternatives]]
+option = '''
+置き換えた段落の経緯を本 ADR にだけ残し、rationale へ移さない。
+'''
+rejection_reason = '''
+ADR は判断の要約で、置き換えた段落の原文（#628 の手順の細部と自然失効の説明）を保つには足りない。経緯の置き場として .ai/rationale/agy-delegate.md がすでにある。
+'''
+
+[consequences]
+positive = '''
+AC8 の状態が試験の後も残り、通常 run は24時間ごとか binding が変わったときだけ再校正すればよい。
+'''
+negative = '''
+実機の global 設定が恒久に file-only になり、W 以外の workspace での agy の file 操作は許可されない。
+G の原 bytes の永続 backup（B）が1つ Git 管理外に残る。
+'''
+followups = '''
+書換えと移設は CP-607 の WU-2（agy_delegate/README.md）と WU-3（docs/methods/agy-runtime-cohort-628.md、.ai/rationale/agy-delegate.md）で行う。G の変更と記録は WU-5 の ST-TC-607-08-1・08-2、G が残ることの確認は WU-6 の ST-TC-607-08-7 で行う。
+VD（ST-TD-607 §1.7 の 1、ST-TC-607-08-6）は本 ADR の置き場を agy_delegate/adr/607-<slug>.toml と書くが、adr/store.py は file 名を id と一致させるので、本 ADR は agy_delegate/adr/ に id の名で置いた（[[source]] の issue は 607）。
+'''

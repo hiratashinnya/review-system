@@ -1,0 +1,205 @@
+schema = "harness-adr/v1.0"
+id = "ADR-20261201-agy校正入口と実機確認の解決設計"
+topic = "agy校正入口と実機確認の解決設計"
+decided_at = 2026-12-01
+phase = "solution_planning"
+recorded_by = "Claude Code (AI) change-planner"
+affected_assets = [".ai/agents/agy-delegate.md", ".ai/troubleshooting/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cohort_calibration.py", "agy_delegate/native_policy.py", "agy_delegate/permissions.py"]
+supersedes = ""
+owner_decision_refs = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261130-agyの実機設定は復元せず恒久変更する", "FBK-20261130-審査指摘の処置はトリアージ定義に沿う", "FBK-20261130-提示した食い違いは全て当該prで直す"]
+
+[[source]]
+issue = 607
+pr = 0
+
+[context]
+problem = '''
+Issue #607 で agy-mcp-bridge を撤去した後、agy-delegate の通常 run は成立していない。原因は2つある。(1) 実機の global 設定 G が file-only の受理条件を満たしていない。(2) 通常 run に要る校正 proof を発行する入口が repo に無く、#628 の成功時は Git 管理外の tmp/agy_live_probe*.py で発行していた。
+合格済みの VD-607 は、形を固定しない P1〜P3・P5〜P7 と、実機手順の順序に関わる審査指摘 F-607-22〜26（F-607-26 は観察）を 1b に委ねた。P4（G は主文脈が変え、試験の後も戻さない）は FBK-20261130-agyの実機設定は復元せず恒久変更する で決まっている。P8（DD-AGY-628 の置き換えの記録）は ADR-20261201-agy実機設定を恒久file-onlyにする が扱う。
+AC2 は FBK-20261130-過去の確認をオーナー記憶で判定するacを作らない により据え置かれ、1 PR で満たせない AC として扱いを決める必要がある。
+'''
+constraints = '''
+AC の文言と checkbox を変えない。
+通常 run の入口に proof の path・manifest・検証済みフラグを渡す経路を作らない（agy_delegate/README.md:30、docs/methods/agy-runtime-cohort-628.md:13）。
+proof の有効期間（24時間）と binding の変化での失効は変えない（オーナーが今回は見直さないと決定）。
+校正 proof は agy_delegate 直下の全 .py/.ps1（generator source）の hash に束縛される（agy_delegate/cohort_generator.py）。
+VD の不活性 path の一覧 I に入らない path（C）を H_10 の後に変えると 10-* をやり直す（ST-TD-607 §1.3.1）。
+実機操作は主文脈だけが行う（ST-TD-607 §1.2）。主文脈は .claude/settings.json の permissions.deny により python3 -c を使えない。
+新しい Python module は100物理行以内・標準ライブラリだけ（.ai/guidance/common.md「コード構築原則（Issue #539）」）。
+karte の STOP 理由（未決の処置方針・no-harm-only・stall・saturation）があると K が成り立たず、09-2・10-1 を実行できない（karte_stop_once/decision.py の evaluate）。
+'''
+
+[decision]
+chosen = '''
+P1 校正入口: agy_delegate 直下に新しい module agy_delegate/calibrate.py を置き、python3 -m agy_delegate.calibrate の verb として publish・write-template・expected-global・check-global・source-fingerprint を持たせる。CLI の正本は CP-607-agy-delegate の interfaces。補助の処理は agy_delegate 直下の新しい module に責務ごとに分け、すべて generator source に入れる。agy_delegate.cli と runner は変えない。publish は既存の cohort_calibration.publish_session_calibration を呼ぶ。pending marker は publish --clear-pending の明示指定でだけ取り除く。#628 の tmp/agy_live_probe*.py と同じ directory の関連 file は移植の参照資料として読むだけで、import・実行・複製しない。
+P2 W: primary checkout の外の専用 directory に、本 repo の linked worktree を detached で1つ作り、それを W とする。作るのは主文脈で、path は利用者の WSL home 配下にあり primary checkout の祖先でも子孫でもないものとする。AC7〜AC10 とその後の通常運用で同じ W を使う。10-* を行う H_10 の作業ツリーは W の外に置く。
+P3 校正手順の文書: agy_delegate/README.md に「校正手順」節を新設する（C 側）。.ai/agents/agy-delegate.md の「現在の利用制約（運用状態の正本）」節はこの節を参照する。docs/methods には手順を置かない。
+P5 #628 の一時保全 session: 新しい入口に入れない。入口は G・project・shared の設定を書き換えず、file-only に恒久変更済みの G を観測して proof を発行する。G が受理条件を満たさなければ固定の理由で止まる。
+P6 B の置き場: WSL 側の Git 管理外の operator directory（<WSL home>/.local/share/agy-delegate-operator/、directory 0700）に、排他作成の file 0600 として置き、上書き・削除しない。S（論理 template）と account 申告記録も同じ directory に置く。G の生 bytes の写しは B 以外に作らない。G1 と G_cal の比較は check-global の最上位 key ごとの hash の報告で行う。
+P7 account 申告記録: publish は --owner-record で受けた既存 file を strict JSON として読み、declaration が personal で statement が空でないことを確かめ、その bytes の sha256 を owner_record_sha256 に束縛する。入口は記録を作らず、欠けていれば発行しない。記録は、08-1 の再確認と同じ機会にオーナーへ現在の account の種別を尋ね、その回答を主文脈が逐語で書く。
+AC2: 分割せず、子 Issue を作らない。オーナー決定の据え置きに従い、PR は Refs #607 とし、AC2 を未チェックのまま #607 を閉じることへのオーナーの承認を得たときだけ Closes にする。
+順序: WU-1→WU-2→WU-3 の 2a と実装を続けて行い、AC 判定付きの 2b レビューは実機手順の前に1回だけ行う。その回の C に効く finding を是正した head で、WU-5（08-1・07-3・09）と WU-6（H_10・10-*・11-3・08-7）を続けて行い、TR を commit してから 2b を再レビューする。generator source は 07-3 の前に確定する（F-607-25）。H_10 の後に入れる変更は I の path に限る（F-607-26）。
+F-607-22: P2 で W を H_10 の作業ツリーと primary checkout の .git の外に置く。O_s・O_b・O_a の不一致や空でない出力は、run かサブエージェントに帰属すればやり直さずに止め、それ以外はやり直しを1回までとする（規則の正本は CP-607 の operational_verification）。
+F-607-23: P3 を C 側に置き、C の文書が I の文書を必読や手順の正本として参照しないことを、WU-2 の 2b と H_10 の直前に確かめる。
+F-607-24: .claude/rules/*.md と .ai/guidance/common.md は変えない。2b で必要と分かったら担当は STOP し、VD・CP の scope を改めてから H_10 の前に入れる。
+'''
+rationale = '''
+P1: 入口を generator source に入れると、入口のコードを変えるたびに発行済みの proof が失効し、07-3 からやり直しになる。それでも、DD-AGY-628 は生成者を校正 source 全依存の hash で束縛する（docs/methods/agy-runtime-cohort-628.md の「bindingと通常runの順序」節）ので、観測を集める入口自身を束縛の外に置かない。やり直しの費用は、generator source を 07-3 の前に確定する順序で抑える。cli の verb にしないのは、通常 run の入口の file を変えずに ST-TC-607-07-4 と IT-TC-607-AD-04-2 の条件を保つためと、agy-delegate 担当の gate（python3 -m agy_delegate inspect|run だけを許す）から module 名の上で届かなくするためである。write-template・expected-global・check-global・source-fingerprint は、主文脈が python3 -c を使えない中で、S の作成、08-1 の G の書換え、07-3・08-3・08-4・08-7 の比較、TR に記録する generator source の hash を、Git 管理のコードで再現するために置く。tmp の使い捨てコードで行えば AC7 が是正する状態を繰り返す。--clear-pending を置くのは、cohort_publication.publish_calibrated_cohort が marker を O_EXCL で作るため、pending marker が残ると以後の発行が必ず marker_create で not_started になり、docs/methods/agy-runtime-cohort-628.md:20 の「明示再校正だけがpending markerを処置する」を実現する経路が現行コードに無いからである。
+P2: W を primary checkout にすると、G の allow が primary の .git（全 worktree の HEAD と index を含む）と .claude/worktrees（H_10 の作業ツリーと各 role の worktree）に及び、F-607-22 の「run が H_10 の作業ツリーを書き換えうる」を構造で閉じられない。#628 の非 repo の directory は分離できるが、doc-system-v2/nodes の deny が空振りし、repo を対象にする以後の UC には G の再変更と再校正が要るので、恒久変更の目的に合わない。専用の linked worktree は repo の内容を持ち、corpus の deny が実体を守り、primary の .git と H_10 の作業ツリーの外にある。
+P3: VD は docs/methods を I（不活性）とするので、そこに手順を置いて C の正本から参照させると、H_10 の後の手順の変更が 10-* のやり直しを生まない（F-607-23）。
+P5: 恒久変更の決定の下で一時適用と復元を残すと、入口が G を書き換える経路が残り、07-3 の「G1 から G_cal への変化は N だけ」と 08-7 の「G が G_cal のまま残る」を入口自身が崩しうる。
+P6: B は AC8 の受理条件で、ST-TD-607 §1.5 は Git 管理外を求める。既存の cohorts directory は proof の private state 専用なので別の file を置かない。G の生 bytes の写しを増やさないのは、DD-AGY-628 が原 raw を保存しない方針を取っており、AC8 が求めるのは B だけだからである。
+P7: 2026-10-29 の #628 の申告記録は Git 管理外の tmp にあって保全されていない。過去の申告を現在の account の根拠に推定しないため、現在の申告を記録する。
+AC2: 撤去前の出来事は事後に満たせないので、子 Issue へ移しても満たせない。AC 文言の変更はしない。
+順序: AC 判定付きの 2b レビューは、実機確認の前の AC を未検証として harm: real の finding に関連付ける。実機手順の前にレビューを重ねると、同じ finding が3ラウンド続いて stall になり、K が成り立たず実機手順そのものが止まる。前に1回だけなら、その finding は実機手順の後の再レビューで解消でき、3ラウンドに届かない。generator source を 07-3 の前に確定するのは、07-3 の後の変更が proof を失効させ 07-3 からのやり直しを必ず生むからである。10-* を後段に寄せるのは、C の変更が H_10 の後に入るたびに 10-* のやり直しになるからである。
+F-607-22: 書込みが届かない配置にすれば、O_a が空でない原因から run とサブエージェントがほぼ除かれる。残った原因についても、観測を新しいセッションの結果で上書きしない規則と回数の上限を置けば、不具合を示す観測を合格で置き換える経路を閉じられる。
+F-607-24: .ai/guidance/common.md「正本・実装規約」の agy の項と .claude/rules/05-skills-agents.md の agy-delegate の項は、書込許可を対象ワークツリー全体とし corpus を deny で除くと書くだけで、設定の適用主体と通常 run の停止について書いていない。P4 と file-only の G と矛盾しないので、AC11 の整合のために直す必要が無い。
+'''
+tracking_status = "filed"
+tracking_issue = 607
+no_tracking_reason = ''
+
+[[alternatives]]
+option = '''
+F-607-22 案B: O_s・O_b・O_a による未判定からのやり直しを無制限のままにする。
+'''
+rejection_reason = '''
+run やサブエージェントが H_10 の作業ツリーを依頼外に書き換えても、新しいセッションからのやり直しで合格に置き換えられ、不具合の観測が残らない。
+'''
+
+[[alternatives]]
+option = '''
+F-607-24 案B: AC11 の整合のために .claude/rules/*.md と .ai/guidance/common.md の agy の記述を直す。
+'''
+rejection_reason = '''
+両者の agy の記述は P4 と file-only の G と矛盾しない。直すと VD の scope の外の変更になり、正本集合の写し（.claude/hooks/governance-directives.md）の同期も要る。
+'''
+
+[[alternatives]]
+option = '''
+P1 案B: 校正入口を agy_delegate.cli の新しい verb（python3 -m agy_delegate calibrate）にする。
+'''
+rejection_reason = '''
+通常 run の入口の file に校正の分岐が同居し、ST-TC-607-07-4 が読む file を変える。import の誤りで runner の閉包に校正の module が入る危険も増える。
+'''
+
+[[alternatives]]
+option = '''
+P1 案C: 校正入口を generator source の外（agy_delegate の下位 package や repo 直下）に置く。
+'''
+rejection_reason = '''
+入口のコードを変えても発行済みの proof が失効せず、観測を集めるコードが生成者の束縛の外に出る。DD-AGY-628 の生成者束縛を弱める。
+'''
+
+[[alternatives]]
+option = '''
+P1 案D: S の作成、G の点検、generator source の hash の記録に verb を設けず、主文脈が tmp のスクリプトか Read での目視で行う。
+'''
+rejection_reason = '''
+tmp の使い捨てコードは AC7 が是正する状態の再現であり、目視は strict JSON の比較にならない。主文脈は python3 -c を使えない。
+'''
+
+[[alternatives]]
+option = '''
+P1 案E: pending marker の処置を、主文脈が private state の marker を手で消す手順にする。
+'''
+rejection_reason = '''
+手順を再現できず、誤って proof や index を消す余地がある。明示再校正の入口に含めれば、対象を当該 workspace の marker に限定して検査できる。
+'''
+
+[[alternatives]]
+option = '''
+P2 案A: W を primary checkout にする。
+'''
+rejection_reason = '''
+G の allow が primary の .git と .claude/worktrees（H_10 の作業ツリーを含む）に及び、F-607-22 を構造で閉じられない。run の workspace_changes の観測範囲も role の worktree 全体に広がる。
+'''
+
+[[alternatives]]
+option = '''
+P2 案B: W を #628 の非 repo の directory（利用者の home 配下の ws_agy/test）にする。
+'''
+rejection_reason = '''
+分離はできるが、doc-system-v2/nodes の deny が空振りし、repo を対象にする以後の UC には G の再変更と再校正が要る。恒久変更の目的に合わない。
+'''
+
+[[alternatives]]
+option = '''
+P2 案C: W を H_10 の作業ツリーにする。
+'''
+rejection_reason = '''
+F-607-22 そのものであり、run の書込みが O_a に現れて未判定を繰り返しうる。
+'''
+
+[[alternatives]]
+option = '''
+P3 案B: 校正手順を docs/methods に置く。
+'''
+rejection_reason = '''
+VD の I に入る文書を C の正本から参照させることになり、H_10 の後の手順の変更が 10-* のやり直しを生まない（F-607-23）。
+'''
+
+[[alternatives]]
+option = '''
+P5 案B: 入口に #628 の一時保全 session を選べる mode として残す。
+'''
+rejection_reason = '''
+恒久変更の下で使わない経路であり、入口に G を書き換える能力が残る。
+'''
+
+[[alternatives]]
+option = '''
+P6 案B: B を Windows 側の G と同じ directory に置く。
+'''
+rejection_reason = '''
+WSL から file 0600・directory 0700 を確かめられず、agy の設定探索の対象の directory に余計な file を置く。
+'''
+
+[[alternatives]]
+option = '''
+P7 案B: #628 の申告記録（primary checkout の tmp/agy-personal-operator-attestation-628.json）を流用する。
+'''
+rejection_reason = '''
+Git 管理外の tmp にあって保全されず、2026-10-29 の申告を現在の account の根拠に推定することになる。
+'''
+
+[[alternatives]]
+option = '''
+分割 案B: AC2 を子 Issue へ移す。
+'''
+rejection_reason = '''
+撤去（2026-11-29）前の出来事なので、子 Issue でも事後に満たす手段が無い。オーナーは未達のまま据え置くと決めた。
+'''
+
+[[alternatives]]
+option = '''
+順序 案B: work unit の実装ごとに AC 判定付きの 2b レビューを行い、clean になってから実機手順へ進む。
+'''
+rejection_reason = '''
+実機確認の前の AC が未検証の finding として3ラウンド続き、karte の stall で K が成り立たなくなり、実機手順を始められない。
+'''
+
+[[alternatives]]
+option = '''
+順序 案C: 実装の後、2b レビューの前に実機手順を行う。
+'''
+rejection_reason = '''
+未レビューのコードで実機手順を行うことになり、初回レビューの是正が 07-3 からのやり直しをほぼ確実に生む。
+'''
+
+[consequences]
+positive = '''
+校正を repo のコードと文書で再現でき、tmp に依存しない。主文脈の点検（07-3・08-*）も同じコードで再現できる。
+W の配置により、run が H_10 の作業ツリーを書き換える経路が無くなる。
+順序の規則により、karte の stall による停止と、不要な 07-3・10-* のやり直しを避ける。
+'''
+negative = '''
+入口のコードを変えると proof が失効し、07-3 からのやり直しになる。
+専用の W の作成と、以後の利用で W の checkout を対象の commit へ合わせる運用が増える。W 以外の workspace は G と proof の対象外で、通常 run は停止する。
+1回目の 2b レビューの是正は、再レビューの前に実機手順で使われる。再レビューで C が変われば 10-* をやり直す。
+H_10 の後のオーナー判断の ledger 記録や VD・CP の改訂も、C の変更として 10-* のやり直しを生む。
+'''
+followups = '''
+実施は Issue #607 の同じ PR（CP-607 の WU-1〜WU-6）で行う。
+VD の ST-TD-607 §1.7 の 1 と ST-TC-607-08-6 は ADR を agy_delegate/adr/607-<slug>.toml に置くと書くが、adr/store.py の load は file 名と id（ADR-<YYYYMMDD>-<slug>）の一致を要し、issue_envelope の索引は adr という名の全 directory を読むので、その名では置けない。本 ADR と ADR-20261201-agy実機設定を恒久file-onlyにする は agy_delegate/adr/ に id の名で置いた（[[source]] の issue は 607）。VD の記述を改めるかは主文脈が判断する。
+'''
