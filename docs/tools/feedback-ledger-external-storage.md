@@ -1,0 +1,35 @@
+# フィードバック台帳の外部 checkout（移行準備）
+
+## CLI 契約
+
+コード checkout と台帳 checkout を独立させる。外部台帳は既存の
+`.ai/feedback/{ledger,queue,triage}` 構造と ID・TOML バイト列を維持する。
+`--root` はコード資産の検査対象、`--ledger-root` は台帳の Git checkout の
+絶対パスであり、両者は重ならず同じ Git common directory を共有しない。
+未指定時は従来の挙動を維持する（移行完了までの互換性）。
+
+```sh
+python3 -m feedback_ledger --ledger-root /absolute/private-checkout check --canonical --require-base
+python3 -m feedback_ledger --ledger-root /absolute/private-checkout status
+python3 -m feedback_ledger --ledger-root /absolute/private-checkout new-entry --from tmp/_feedback/example.toml
+```
+
+外部モードでは draft、writer lock、保存・参照、L6/P1 の Git base、
+render 設定・原史料は台帳 checkout を基準とする。L2 の資産存在検証のみ
+コード checkout を基準とする。検証例外は台帳 checkout の
+`.ai/feedback/migration_allowlist.json` から読み、コード側の実データへ
+fallback しない。外部モードの出力を公開ログへ書かない。
+
+## 移行完了条件（未完了の間は運用切替しない）
+
+- 保存先の Private 設定・アクセス権・バックアップを確認する。
+- 原本・改訂案・棚卸し・原史料・導出ビュー設定・実データ固有例外を
+  退避し、移行前後のパス集合・バイト列・参照整合性を検証する。
+- Karte/ADR/週次レポート等の直接参照、Skill、権限制御、CI を切り替える。
+  公開 CI では合成 fixture のみを用い、実台帳の検証は非公開環境で行う。
+- 公開側への新規記録・誤 push を拒否する検査を整備してから、
+  退避済みデータを公開ブランチから除去する。
+- 公開済み履歴・派生ログ・コメントの処置は別途決定する。
+
+外部パスの検査は GitHub の公開設定や remote のアクセス権を認証するものではない。
+実データの移行・削除・公開設定変更はこの準備変更に含まない。
