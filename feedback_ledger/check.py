@@ -46,6 +46,7 @@ from . import schema as schema_module
 from .model import ERROR, WARN, Finding
 from .paths import FeedbackPathError, resolve_within_repo
 from .schema import SPECS
+from .storage_context import asset_root
 from .store import Store, canonical_text, load_store
 
 LEDGER_PREFIX = ".ai/feedback/ledger/"
@@ -128,7 +129,7 @@ def check_paths_exist(store: Store) -> list[Finding]:
             for candidate in document.data.get(key, []):
                 where = f"{document.relpath}::{key}"
                 try:
-                    resolved = resolve_within_repo(candidate, store.root)
+                    resolved = resolve_within_repo(candidate, asset_root(store.root))
                 except FeedbackPathError as exc:
                     findings.append(Finding("L2", ERROR, where, str(exc)))
                     continue
