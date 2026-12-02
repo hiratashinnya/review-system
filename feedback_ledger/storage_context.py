@@ -20,6 +20,19 @@ def external_root():
     return _LEDGER_ROOT.get()
 
 
+def _git_path(root, option):
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--path-format=absolute", option], cwd=root,
+            capture_output=True, text=True, check=False,
+        )
+    except OSError as exc:
+        raise FeedbackPathError("cannot verify ledger Git checkout") from exc
+    if result.returncode or not result.stdout.strip():
+        raise FeedbackPathError("cannot verify Git checkout")
+    return Path(result.stdout.strip()).resolve()
+
+
 def _validate_checkout(code_root, given):
     code = Path(code_root).resolve()
     supplied = Path(given).expanduser()
@@ -30,15 +43,10 @@ def _validate_checkout(code_root, given):
         raise FeedbackPathError("ledger-root and code root must be disjoint")
     if not root.is_dir():
         raise FeedbackPathError("ledger-root does not exist")
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"], cwd=root,
-            capture_output=True, text=True, check=False,
-        )
-    except OSError as exc:
-        raise FeedbackPathError("cannot verify ledger Git checkout") from exc
-    if result.returncode or Path(result.stdout.strip()).resolve() != root:
+    if _git_path(root, "--show-toplevel") != root:
         raise FeedbackPathError("ledger-root must be a separate Git checkout root")
+    if _git_path(root, "--git-common-dir") == _git_path(code, "--git-common-dir"):
+        raise FeedbackPathError("ledger-root cannot share the code Git repository")
     for name in ("ledger", "queue", "triage"):
         subdir(root, name)
     return root
