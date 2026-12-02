@@ -29,6 +29,7 @@ from .model import ERROR, WARN, DocumentError, Finding
 from .paths import FeedbackMissing, FeedbackPathError
 from .render import RenderError, render_ledger
 from .schema import PROPOSAL_SPEC, SPECS, TRIAGE_SPEC
+from .storage_context import use_external_storage
 from .store import Document, canonical_text, load_draft, load_store, write_document
 
 
@@ -37,7 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     args.root = Path(args.root).resolve() if args.root else paths_module.repo_root()
     try:
-        return args.func(args)
+        with use_external_storage(args.root, args.ledger_root) as root:
+            args.root = root
+            return args.func(args)
     except FeedbackMissing as exc:
         print(f"NOT_FOUND: {exc}", file=sys.stderr)
         return EXIT_NOT_FOUND
