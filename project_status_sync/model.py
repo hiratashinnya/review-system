@@ -12,7 +12,7 @@ from typing import Any
 REPORT_SCHEMA = "project-status-sync-report/v1"
 
 # 読む/書く single-select field はこの1つだけ。ここを増やさない限り、
-# 下記 OWNER_ONLY_FIELDS（本同期ツールの更新禁止 field）へは構造的に書けない。
+# オーナー専権 field（下記 OWNER_ONLY_FIELDS）へは構造的に書けない。
 STATUS_FIELD_NAME = "Status"
 
 INBOX = "Inbox"
@@ -37,8 +37,8 @@ BLOCKABLE_STATUSES = frozenset({INBOX, READY})
 # 等価になるため（自動化に close 権限を持たせない）。
 WRITABLE_TARGETS = frozenset({READY, BLOCKED})
 
-# 本同期ツールの更新禁止フィールド。起票 Skill の管理値設定権限とは別の境界。
-# STATUS_FIELD_NAME しか読み書きせず、この一覧は test の固定点（既存の定数名を維持）。
+# 触れてはならないオーナー専権フィールド。本ツールは STATUS_FIELD_NAME しか
+# 読み書きしないので、この一覧は「守るべき対象の宣言」であり test の固定点。
 OWNER_ONLY_FIELDS = ("Horizon", "Priority", "Review date", "Workstream", "Harness")
 
 # snapshot の鮮度上限（秒）。gate の staleness 10 分は「着手を拒否してよいか」という

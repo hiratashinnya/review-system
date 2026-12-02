@@ -40,7 +40,7 @@ class OperationConfirmationPolicyTests(unittest.TestCase):
     def test_issue_selection_is_not_delegated_by_management_metadata(self):
         for path, phrases in (
             ('.ai/guidance/common.md', ('着手順の決定はオーナー専権', '明示指示のない対象に着手しない', '着手認可の代替にならない')),
-            ('.ai/skills/issue-pipeline/SKILL.md', ('未承認の Issue を自動選択・着手しない', '着手認可の代替ではない')),
+            ('.ai/skills/issue-pipeline/SKILL.md', ('未承認の Issue を自動選択・着手しない', '着手認可の代替ではない', '同じ着手判断を再質問しない', '未承認の対象や順序・範囲の変更は新たな承認', 'CP/VD の承認・機械ゲートその他の必須条件は省略しない')),
             ('.claude/hooks/governance-directives.md', ('着手 Issue・対応内容・順序の決定はオーナー専権', 'ゲート ALLOW・起票許可は着手認可ではない')),
             ('.claude/agents/gh-create-issue.md', ('確認のための `QUESTIONS` を返さない',)),
             ('.ai/troubleshooting/gh-create-issue.md', ('通常値の確認を求めない',)),
@@ -50,6 +50,19 @@ class OperationConfirmationPolicyTests(unittest.TestCase):
             for phrase in phrases:
                 with self.subTest(path=path, phrase=phrase):
                     self.assertIn(phrase, (ROOT / path).read_text(encoding='utf-8'))
+
+    def test_creation_metadata_and_owner_approval_are_separate(self):
+        skill = (ROOT / '.ai/skills/gh-create-issue/SKILL.md').read_text(encoding='utf-8')
+        for row in (
+            '| オーナー指定あり | 指定値を設定 | write 前に停止 |',
+            '| オーナー指定なし | AI 推奨値を設定、承認不要 | write 前に停止 |',
+            '| Deferred を明示承認済み | 承認済み先送り・日付を設定 | write 前に停止 |',
+            '| Deferred 以外かつ日付の明示指定あり | 指定日を設定 | write 前に停止 |',
+            '| Deferred 以外かつ日付の明示指定なし | 設定不要 | 設定不要 |',
+        ):
+            self.assertIn(row, skill)
+        self.assertNotIn('通常の Priority/Horizon の field/option の欠落・不一致だけでは停止・質問せず', skill)
+        self.assertIn('必要な field/option の解決・設定に失敗した場合は後続 write を停止', skill)
 
     def test_common_policy_covers_normal_and_restricted_operations(self):
         text = (ROOT / '.ai/guidance/common.md').read_text(encoding='utf-8')

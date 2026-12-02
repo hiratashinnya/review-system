@@ -171,7 +171,7 @@ Issue #363）に劣化するのは、ボード表示が gate に追いつくま�
   持たせないため。
 - **closed の Issue は対象外**。
 - **`Horizon` / `Priority` / `Review date` / `Workstream` / `Harness` に触らない**（本同期ツールの更新禁止。起票 Skill の管理値設定権限とは別の境界）
-  （`model.OWNER_ONLY_FIELDS`）。read query も mutation も `Status` field 1つしか扱わない。
+  （既存定数名 `model.OWNER_ONLY_FIELDS` は本ツールの禁止対象一覧を表す。起票時のオーナー専権を意味しない）。read query も mutation も `Status` field 1つしか扱わない。
 - **差分がない項目に書き込み API を呼ばない**（計画に載るのは実際の遷移だけ）。
 
 ## Status field id を live 解決する理由
