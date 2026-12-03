@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261204-設計書に無い規則は計画書に書かない"
+topic = "設計書に無い規則は計画書に書かない"
+theme = "AI判定"
+occurred_at = 2026-12-04
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "approval"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/change_plan/CP-607.toml", "change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 11
+finding_ids = ["F-607-63", "F-607-64", "F-607-65", "F-607-66", "F-607-67", "F-607-68"]
+
+[narrative]
+background = '''
+#607 の 1b の試験手順（r11）に、設計書（ST-TD-607・ST-TC-607）に無い再実行と除外の規則が残った（pending の明示再校正による再実行、pending で止まった試行の判定からの除外、G を変える前に止まったときの既存 B の再利用、申告記録の扱い）。審査（r11）で、設計書との食い違いとして指摘された。主文脈は、設計書に無い規則を計画書から削るか、設計書を改訂して正式に書くかを選択肢で尋ねた。
+'''
+recommendation = '''
+設計書に無い規則は計画書から削る。pending の再校正は削り、pending は不合格として止める。設計書が未判定とする原因（E の前提の崩れ）は、設計書どおり未判定とする。申告記録は設計書の P7 に従う。11-3 の前回の不合格を C の変更後に外すかどうかは、設計書の穴として別にオーナーが判断する。
+'''
+recommendation_reason = '''
+計画書を設計書の範囲に収めるため。設計書の改訂は 1a の審査のやり直しを伴うため、今は行わない。
+'''
+uncertainty = '''
+11-3 の前回の不合格の扱いは、設計書に定めが無く、削っても AC11 は進まない。この点は未決として残る。
+'''
+owner_verbatim = '''
+設計書に無い規則を計画書から削る（推奨）
+'''
+inferred_reason = '''
+推測：オーナーは、計画書を設計書の範囲に収めることを選んだ。11-3 の扱いは、後の判断に残すことを含むと推測する。
+'''
