@@ -8,18 +8,10 @@ from .paths_guard import FeedbackPathError, resolve_within_repo
 from .storage_context import external_root
 
 
-ALLOWLIST = tuple(
-    AllowlistEntry(**item) for item in json.loads(
-        Path(__file__).with_name("migration_allowlist.json").read_text(encoding="utf-8")
-    )
-)
+ALLOWLIST: tuple[AllowlistEntry, ...] | None = None
 
 
-def _active_allowlist():
-    root = external_root()
-    if root is None:
-        return ALLOWLIST
-    path = resolve_within_repo(".ai/feedback/migration_allowlist.json", root)
+def _load_allowlist(path: Path) -> tuple[AllowlistEntry, ...]:
     if not path.exists():
         return ()
     try:
@@ -27,7 +19,16 @@ def _active_allowlist():
             path.read_text(encoding="utf-8")
         ))
     except (OSError, ValueError, TypeError) as exc:
-        raise FeedbackPathError("invalid external ledger allowlist") from exc
+        raise FeedbackPathError("invalid ledger allowlist") from exc
+
+
+def _active_allowlist():
+    root = external_root()
+    if root is None:
+        if ALLOWLIST is not None:
+            return ALLOWLIST
+        return _load_allowlist(Path(__file__).with_name("migration_allowlist.json"))
+    return _load_allowlist(resolve_within_repo(".ai/feedback/migration_allowlist.json", root))
 
 
 def is_allowlisted(document_id: str, rule: str, term: str, value: str):
