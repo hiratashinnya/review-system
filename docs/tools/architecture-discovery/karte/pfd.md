@@ -23,16 +23,17 @@ flowchart TD
     HR["P0-10 申し送りを再照合する"]
   end
   GH["GitHub"]
+  Owner["オーナー"]
   A --> B --> P0 --> R
   A --> P0
   P0 -.->|対象 tool 実行後の一例| NH
-  NH -->|通知がある場合| R
+  NH -->|systemMessage がある場合に直送| Owner
   HC --> HR
   HR <--> GH
   HR --> R
 ```
 
-通知は取込成功に限定されず、下記の対象 tool 呼出後に独立して起動する。申し送り再照合は別要求であり、取込の後続として自動実行されない。
+通知は取込成功に限定されず、下記の対象 tool 呼出後に独立して起動し、モデルの出力を経ずオーナーのチャットへ届く。取込・再照合の結果を主文脈が受領する経路とは別である。申し送り再照合は別要求であり、取込の後続として自動実行されない（`karte_notify/hook.py:3-9`、`.ai/rationale/issue-pipeline.md`「karte 判定通知の配送と表示の実装」）。
 
 ## L1 — 入力・検証・反映・結果
 
@@ -133,7 +134,7 @@ flowchart TD
   ST["main worktree と既読パスを解決し status を取得"]
   RD["S7 既読を読み通知と次の既読を決定"]
   WR["S7 既読を更新"]
-  MSG(["systemMessage を出力"])
+  MSG(["systemMessage をオーナーへ直送"])
   NIL(["標準出力なし"])
   E --> T
   T -->|対象| ST -->|status・Issue 有効| RD --> WR

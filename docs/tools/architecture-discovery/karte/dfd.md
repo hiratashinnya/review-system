@@ -20,7 +20,7 @@ flowchart LR
   S -->|status| D0_N
   N[("S7 通知既読")] -->|既読| D0_N
   D0_N -->|次の既読| N
-  D0_N -->|通知がある場合 systemMessage| M
+  D0_N -->|通知がある場合 systemMessage を直送| Owner["オーナー"]
   M -->|handoff-recheck 要求| D0_H("D0-H 申し送り再照合")
   S -->|申し送り・finding| D0_H
   GH["GitHub"] -->|Issue・コメント・認証情報| D0_H
@@ -102,6 +102,7 @@ flowchart LR
   C[("カルテ")]
   A[("pointer")]
   I -->|受理候補・原文・既存状態| P
+  G -->|owner 印・reviewer 申告履歴| P
   P -->|受理候補・原文・反映済み状態| T
   T -->|Summary 原本| RR
   T -->|pending・committed| H
@@ -116,10 +117,12 @@ flowchart LR
 | 上位／下位 | 入力と出力の対応 | 状態・異常時の差 |
 | --- | --- | --- |
 | D0-D1 → D1-D1-01〜03 | 期待値・原本・既存 S3 → 検証結果・更新 S3・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
-| D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態 → G/H/RR/C/A、診断。 | 各段階が個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
+| D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴 → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
 | D1-D1-02 → L2 | 未分解 | 検証の条件は PFD 表と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
 
 `RR` 保存後、`C` 保存前に失敗すれば原本だけが残り、receipt／digest は永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
+
+`G` の読取は L1 の `G → P3` に対応する。保護 policy は申告履歴と owner 印を読み、owner 印があれば reviewer の異なる申告を記録しつつカルテの scope は owner 決定を保持する（`karte/reviewer_policy.py:32-59`）。
 
 ## L1 — D0-N 通知と D0-H 申し送り
 
@@ -130,10 +133,12 @@ flowchart LR
   N1 -->|status JSON| N2("D1-N-02 既読と通知の判定・更新")
   S7[("S7 通知既読")] -->|前回状態| N2
   N2 -->|次の既読| S7
-  N2 -->|systemMessage または無出力| M["主文脈"]
-  N1 -->|無出力| M
+  N2 -->|通知あり: systemMessage を直送| Owner["オーナー"]
+  N2 -->|通知なし| NIL["標準出力なし"]
+  N1 -->|対象外・skip| NIL
   N1 -->|skip 診断 stderr| LOG["診断ログ"]
   N2 -->|書込失敗・silent 等 stderr| LOG
+  M["主文脈"]
   M -->|handoff-recheck 要求・任意の finding 指定| H1("D1-H-01 対象読取・GitHub 観測")
   S3 -->|finding・申し送り| H1
   H1 -->|Issue・コメント・認証の取得要求| GH["GitHub"]
@@ -145,13 +150,13 @@ flowchart LR
   H2 -->|各件結果・終了コード・診断| M
 ```
 
-`D1-N-01` は対象 tool 呼出の入力を検出し `karte status --json` を別途実行する。tool の結果を status とみなさない。`D1-N-02` は既読の欠落／破損を初回扱いにして判定し、通知不要でも既読を出力前に更新する。status／Issue／既読パス取得失敗は skip、既読書込失敗は stderr に残し通知判定を継続する。S7 は `tmp/_karte/notified/issue-<N>.json` であり、上位 S7 の MCP cooldown はこの図の対象外。通知条件、根拠、assertion の範囲は [PFD の P0-07](pfd.md#l1--p0-07-通知-hook)。
+`D1-N-01` は対象 tool 呼出の入力を検出し `karte status --json` を別途実行する。tool の結果を status とみなさない。`D1-N-02` は既読の欠落／破損を初回扱いにして判定し、通知不要でも既読を出力前に更新する。`systemMessage` はモデル出力を経ずオーナーのチャットへ直送され、取込や再照合の結果を主文脈が受領する経路とは別（`karte_notify/hook.py:3-9`、`.ai/rationale/issue-pipeline.md`「karte 判定通知の配送と表示の実装」）。status／Issue／既読パス取得失敗は skip、既読書込失敗は stderr に残し通知判定を継続する。S7 は `tmp/_karte/notified/issue-<N>.json` であり、上位 S7 の MCP cooldown はこの図の対象外。通知条件、根拠、assertion の範囲は [PFD の P0-07](pfd.md#l1--p0-07-通知-hook)。
 
 `D1-H-01` は lock 外で現在の宛先、open Issue、記録コメントの URL・投稿者・転記内容と hash を照合する。観測成功は verified／時刻、観測失敗・不一致は invalid の候補となる。`D1-H-02` は lock 内で S3 を再読込し元 snapshot と一致した場合だけ保存する。競合・保存失敗は 4 で古い状態が残り得るため、観測失敗時も invalid の永続化は保証されない。件ごとの結果、終了コードとテスト根拠は [PFD の P0-10](pfd.md#l1--p0-10-申し送り再照合)。
 
 | 上位／下位 | 対応 |
 | --- | --- |
-| D0-N → D1-N-01／02 | tool 呼出・S3・S7 → S7 更新と通知または無出力・診断。 |
+| D0-N → D1-N-01／02 | tool 呼出・S3・S7 → S7 更新とオーナーへの通知または無出力・診断。 |
 | D0-H → D1-H-01／02 | 要求・S3・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
 | D0-O → D1-O-01 | owner 判断・S3 → owner 印とカルテまたは保存段階に応じた診断。 |
 

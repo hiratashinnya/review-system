@@ -11,7 +11,7 @@
 | 主体・入口 | 入出力・副作用 | 根拠 |
 | --- | --- | --- |
 | `python3 -m karte` | `__main__` が標準 verb に owner / reviewer / handoff の registrar を追加。`cli.main` 単独への追加登録とは区別する。 | E01 |
-| `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round、次 round、期待値を active pointer に記録。repair モードは scope 原本の修復。 | E02、E05 |
+| `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは scope 原本の修復。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
 | `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、所定 `pr-reviewer--*.md`、ヘッダ、必要な AC snapshot を照合して取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
 | `ingest-review` | 主文脈の入力ファイルまたは stdin から取込。期待値待ちの迂回を拒否。scope 原本が存在する保護モードでは既存 ID の変更を拒否し、新規追加に限る。 | E03、E06 |
 | `render` / `status [--json]` / `check` | 読取・導出。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は該当 round の Attempt、要診断 finding の網羅と全 Attempt のクローズを検査する。`check` は verdict そのものではない。 | E07、E08 |
@@ -131,22 +131,25 @@ flowchart LR
 | 判断の正当性 | 既存判断を索引化し、新 ADR は登録していない。候補・既存参照の計量と ADR/FBK の重複・一次資料調査、REC-02〜04 の確定判定は未完。 |
 | ドリフト | 基準 SHA と途中の main 再取得を記録。関連変更・受入キューの吸収と完了直前の最終照合は未完。 |
 | 安全・責務 | 元調査は静的読取で CLI・hook・テスト未実行。対象外変更・外部副作用の全体確認、REC-06/08 の隔離再検証は未完。 |
-| 独立レビュー | `20694b21` が試行節を除いてレビューし、下記4件を報告。是正中で再レビュー未完、カルテ verdict は未確認。clean としない。 |
+| 独立レビュー | `20694b21` が試行節を除いてレビューし、F-838-01〜04 を報告。再レビューで 01・03 は一部是正、02・04 の対象欠落は是正確認、05〜07 が新たに指摘された。全テスト assertion と今回の是正後再レビュー・カルテ verdict は未確認。clean としない。 |
 
 Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証と REC の隔離確認・必要な再実施を完了し、7軸と改善要否を再評価する。
 
 ### 独立レビュー
 
-独立レビュー担当 `20694b21` は試行節を除く範囲をレビューした。**試行節は未レビュー**。以下はすべて `harm: real`、`scope: in`、`severity: medium`、`status: open`。
+独立レビュー担当 `20694b21` は試行節を除く範囲をレビューした。**試行節は未レビュー**。F-838-01〜04 は `harm: real`、`scope: in`、`severity: medium`。全 finding は `status: open` のままとし、下表の再レビュー確認と修正状況を区別する。
 
 | finding | 内容 | 状態 |
 | --- | --- | --- |
-| F-838-01 | 通知経路が未展開。 | open |
-| F-838-02 | handoff recheck が未展開。 | open |
-| F-838-03 | owner 印の主体が混同されている。 | open |
-| F-838-04 | 原本と digest の保存時点が混同されている。 | open |
+| F-838-01 | 通知経路が未展開。 | open・再レビューで一部是正を確認。通知先の残件は F-838-05 として修正済／再レビュー待ち。 |
+| F-838-02 | handoff recheck が未展開。 | open・再レビューで対象欠落の是正を確認。全テスト assertion は未確認。 |
+| F-838-03 | owner 印の主体が混同されている。 | open・再レビューで一部是正を確認。L2 の残件は F-838-07 として修正済／再レビュー待ち。 |
+| F-838-04 | 原本と digest の保存時点が混同されている。 | open・再レビューで対象欠落の是正を確認。全テスト assertion は未確認。 |
+| F-838-05 | systemMessage の受信先と主文脈の結果受領の混同。 | open・修正済／再レビュー待ち。 |
+| F-838-06 | activate が次 round も pointer に保存するとの誤記。 | open・修正済／再レビュー待ち。 |
+| F-838-07 | DFD L2 の scope 原本から保護処理への読取欠落。 | open・修正済／再レビュー待ち。 |
 
-是正担当が PFD/DFD を編集中。是正後の独立再レビューは未完で、上記 finding の処置完了や clean を宣言しない。
+今回の修正後の別文脈レビューは主文脈が行う。未確認の assertion や再レビューの完了を推定せず、上記 finding の処置完了や clean を宣言しない。
 
 ## 根拠台帳
 
@@ -188,4 +191,4 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 | P0/D0 → L1/L2 の境界と図 | PFD/DFD の成果物、ID 対応と上位からのレベリングは未確認。図担当・独立レビューで照合する。 |
 | #745 C06 | #746〜749 の既存申し送りは [refactor-handoff](../refactor-handoff.md) を参照。追加調査の申し送りでは #750/#751 は open。発掘未完の現時点は変更側が #838 の受入キューへ申し送り、#838 側が取り込む。発掘完了後は変更側が発掘文書を更新する。双方が相手の完了を待つ運用にしない。基準に含まれる変更の詳細・受入判断は未照合で、D1 完了直前に最新 main と受入キューを再照合する。 |
 | 並行 PR | 追加調査の申し送りによると、[#881](https://github.com/hiratashinnya/review-system/pull/881) HEAD `dfeb9f951e7164342595cadb82b694281a0ff465` の変更14ファイル、[#886](https://github.com/hiratashinnya/review-system/pull/886) HEAD `4a7020873771165c36dd39e7896d7af3b257755b` の変更18ファイルは D1 指定文書・`karte/`・`karte_notify/` とファイル重複なし。#886 は baseline を変更。いずれも本担当では独立再取得しておらず、内容上の影響なし・将来の merge を保証しない。 |
-| F1 試行・独立レビュー | REC-01 再試行は出力が期待と一致、到達手順の確認は未記録。他は上記のとおり未確定または再実施が必要。D1 の7軸と Skill 改善要否は評価未完。独立レビューの4件は open、試行節は未レビュー、再レビュー未完・カルテ verdict 未確認であり、clean・完了を宣言しない。 |
+| F1 試行・独立レビュー | REC-01 再試行は出力が期待と一致、到達手順の確認は未記録。他は上記のとおり未確定または再実施が必要。D1 の7軸と Skill 改善要否は評価未完。独立レビューの7件は open、試行節は未レビュー、今回の修正後再レビュー・カルテ verdict は未確認であり、clean・完了を宣言しない。 |
