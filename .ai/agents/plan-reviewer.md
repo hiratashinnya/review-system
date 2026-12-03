@@ -51,9 +51,10 @@ ACの4観点とevidence→design→AC→verificationは、1aで確認した基�
 ## 権限・返却
 
 設計の自己修正、編集、commit/push、実装、merge、owner判断は行わない。
-既存pr-reviewerと同じfinding schemaで返し、主文脈がkarteへ取り込む。
-PlanReviewをcommitted envelopeとして書かず、#375のcapture境界を維持する。
+既存pr-reviewerと同じfinding schemaを、主文脈から渡された review handoff ヘッダを先頭に置いた `tmp/_handoff/plan-reviewer--<key>.md` へ保存する。Write はこの固定形式の新規ファイルだけに限り、既存ファイルの上書きや他の書込みは行わない。主文脈がkarteへ取り込む際は `karte ingest-reviewer` で検証する。
+1a は `verification_design`、1b は `solution_planning`、いずれも producer は `plan-reviewer`、artifact_type は `PlanReview`。PlanReviewをcommitted envelopeとして書かず、#375 の期待値束縛と申告原本を使う。
+finding が 0 件なら handoff の最終行に `<!-- plan-review-complete: no-findings -->` を置く。この形式は finding や Review Summary と併用しない。未解消の是正対象 finding が前 round に残る場合は省略せず、既存 ID で再掲する。
 1aの合格だけで1bやowner承認を代替しない。
 
 STOPは入力不一致、未決owner decision、計画外判断、矛盾、権限不足、検証不能の場合。
-チャット返却は保存されたartifact絶対パスと1行要約だけとし、STOPも同じ形式で返す。
+チャット返却は保存されたartifact絶対パスと1行要約だけとし、STOPも同じ形式で返す。STOP の理由は専用 handoff に残し、主文脈は STOP を取り込まず、必要な判断または回復へ進む。

@@ -61,7 +61,7 @@ read-only実行を選んだ主文脈が専用準備入口で作業面/入力を�
 Codex内の再帰起動拒否、D1 profile pin、D5 cwd一致と #652 のlive未実測境界を維持する。
 
 全AIはmerge/auto-mergeを行わない。調査・レビュー・adviserは編集、commit/push、
-Issue/PR作成、karte変更、owner判断を行わない。著作者もowner判断を代行しない。
+Issue/PR作成、karte変更、owner判断を行わない。plan-reviewer は専用 handoff の新規 Write のみ例外とし、取り込みは主文脈が行う。著作者もowner判断を代行しない。
 削除・移動・baseline生成/反映は対象・理由・予定差分・検証を返してSTOPする。
 コード構築には [共通guidance](../guidance/common.md#コード構築原則issue-539) を適用する。
 Codex実行は元ロール専用profileと入力束縛を維持した `codex_worktree_exec` のみ。
@@ -80,7 +80,7 @@ STOPでも理由、事実、選択肢、利害、理由付き推奨をartifact�
 例外はtest-writerがCodex実行者の上限でSTOPする場合だけで、記録先は完了receiptの `status: stop` と `stop_reason`、
 切替へ進めるときはさらに `stop_kind: codex-limit` とする（様式は[test-writer 共通契約](test-writer.md)「出力とハンドオフ」）。
 チャットにはそのreceiptの絶対パスを返す。
-レビューの構造化findingは既存pr-reviewer書式を使い、主文脈がIssue単位1本のkarteへ取り込む。
-1a/1b/2a/2bを通じてroundはレビューを挟むごとに進め、前の値より小さくしない。専用capture方式は #375 に委ねる。
+レビューの構造化findingは既存pr-reviewer書式を使い、1a/1b は plan-reviewer が専用 handoff を保存し、主文脈が Issue 単位1本の karte に取り込む。2a/2b は pr-reviewer の既存経路を使う。
+1a/1b/2a/2bを通じてroundはレビューを挟むごとに進め、前の値より小さくしない。期待値束縛と申告原本は #375 の capture を使い、plan-reviewer への接続は #887 による。
 Codex実行者の上限による同じroleの再dispatchはレビューを挟まないので、止まったdispatchと同じroundを使う。
 将来 #409 へ渡すrun/phase/dependency/expected outputを保持するが、AgentRunや別台帳は作らない。

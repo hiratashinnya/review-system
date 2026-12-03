@@ -13,7 +13,7 @@ def register(subparsers, add_issue, cmd_activate, cmd_decide) -> None:
     for flag, text in (
         ("run-id", "review run の識別子"), ("target-key", "review 対象の識別子"),
         ("snapshot-oid", "レビュー対象の snapshot（40桁 OID）"),
-        ("input-digest", "レビュー入力の sha256（64桁 hex）"), ("phase", "test_design | implementation"),
+        ("input-digest", "レビュー入力の sha256（64桁 hex）"), ("phase", "verification_design | solution_planning | test_design | implementation"),
     ):
         activate.add_argument(f"--{flag}", help=f"review envelope の期待値: {text}（5 項目を同時に指定）")
     activate.add_argument("--ac-snapshot-file", help="dispatch時に取得した元Issue本文のローカルUTF-8ファイル（AC凍結）")
