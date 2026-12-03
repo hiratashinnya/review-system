@@ -8,8 +8,8 @@ import subprocess
 from .paths_guard import FeedbackPathError
 from .paths_layout import subdir
 
-_ASSET_ROOT = ContextVar("feedback_asset_root", default=None)
-_LEDGER_ROOT = ContextVar("feedback_ledger_root", default=None)
+_ASSET_ROOT: ContextVar[Path | None] = ContextVar("feedback_asset_root", default=None)
+_LEDGER_ROOT: ContextVar[Path | None] = ContextVar("feedback_ledger_root", default=None)
 
 
 def asset_root(default):
