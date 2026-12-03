@@ -114,7 +114,7 @@ Issue の状態分類も再実装しない。`stateReason` が `DUPLICATE`（「
 
 `In progress` / `In review` を書き込み対象から外すことで、cron が進行中の作業を巻き戻す
 競合が検査ではなく構造で消える。`Blocked` に入るのが `{Inbox, Ready}` からだけなので、
-解除時に `Ready` へ戻しても情報を失わない。
+解除時に `Ready` へ戻しても情報を失わない。`Ready` は依存関係上の状態であり、オーナーの着手認可ではない（`.ai/guidance/common.md`）。
 
 ## 書かない・止める条件
 
@@ -170,8 +170,8 @@ Issue #363）に劣化するのは、ボード表示が gate に追いつくま�
   workflow `Auto-close issue` により Issue の close と等価であり、自動化に close 権限を
   持たせないため。
 - **closed の Issue は対象外**。
-- **`Horizon` / `Priority` / `Review date` / `Workstream` / `Harness` に触らない**
-  （`model.OWNER_ONLY_FIELDS`）。read query も mutation も `Status` field 1つしか扱わない。
+- **`Horizon` / `Priority` / `Review date` / `Workstream` / `Harness` に触らない**（本同期ツールの更新禁止。起票 Skill の管理値設定権限とは別の境界）
+  （既存定数名 `model.OWNER_ONLY_FIELDS` は本ツールの禁止対象一覧を表す。起票時のオーナー専権を意味しない）。read query も mutation も `Status` field 1つしか扱わない。
 - **差分がない項目に書き込み API を呼ばない**（計画に載るのは実際の遷移だけ）。
 
 ## Status field id を live 解決する理由

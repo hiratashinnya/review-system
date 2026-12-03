@@ -15,15 +15,27 @@ Issue 作成の明示依頼は、別 repository、追加 Issue、先送り、課
 
 作成前に毎回、対象 repository の全 label と、対象 repository に紐づく GitHub Project 候補を実環境から取得する。ユーザーが Project を明示していなければ、候補が1件の時だけ選択する。0件または複数件なら候補と推奨を提示して、Issue または Project への write 前に停止する。ユーザーが Project を明示した場合も、その Project が対象 repository を扱うことを確認する。draft-only では候補を提示するだけで選択・変更しない。
 
-選択した Project の必要な fields/options、`viewerCanUpdate` 相当の update 権限、Issue を同 Project へ手動追加する権限と手段を live で確認する。いずれかを確認できなければ write 前に停止する。ただし Project の `Harness` field は使用しないため、その field/options の取得・更新可否は停止条件にしない。Auto-add は公開APIから取得できる workflow の名前と enabled 状態だけを参考情報として確認する。repository/filter の適用条件詳細は公開APIから検証できないため、確認不能を停止条件にしない。label 名、Project number、field ID、option ID、repository ID、Issue ID を記憶や本文例からハードコードしない。
+選択した Project の必要な fields/options、`viewerCanUpdate` 相当の update 権限、Issue を同 Project へ手動追加する権限と手段を live で確認する。Project の特定・更新権限・追加手段または必要な fields/options を確認できなければ write 前に停止する。必要な項目は下記の判定表で決める。Project の `Harness` field は使用しないため、その field/options の取得・更新可否は停止条件にしない。Auto-add は公開APIから取得できる workflow の名前と enabled 状態だけを参考情報として確認する。repository/filter の適用条件詳細は公開APIから検証できないため、確認不能を停止条件にしない。label 名、Project number、field ID、option ID、repository ID、Issue ID を記憶や本文例からハードコードしない。
 
-最低限、次を取得して名前とIDを対応付ける。
+次を取得して名前とIDを対応付ける。
 
 - labels: `area:*`、`type:*`、`concern:*`
-- Project fields: `Status`、`Workstream`、`Priority`、`Horizon`、`Review date`。`Harness` は取得・更新対象にしない
+- Project fields: `Status`、`Workstream`、`Priority`、`Horizon`、必要な場合のみ `Review date`。`Harness` は取得・更新対象にしない
 - relation 候補: parent、sub-issues、blocked-by/blocking
 
 期待する名前が live metadata にない、表記が異なる、同義候補が複数ある場合は勝手に label/option を作らず停止する。差分と推奨案を示し、対話的な確認手段でユーザー判断を得る。Project の `Harness` field はこの確認対象に含めない。
+
+Priority/Horizon の値の承認と live metadata の検証は別の判定である。§5 の予定値を確定した上で、次の表を write 前に適用する。
+
+| 設定対象 | 条件 | live metadata が一致 | live metadata が欠落・不一致 |
+|---|---|---|---|
+| Priority/Horizon（Deferred 以外） | オーナー指定あり | 指定値を設定 | write 前に停止 |
+| Priority/Horizon（Deferred 以外） | オーナー指定なし | AI 推奨値を設定、承認不要 | write 前に停止 |
+| Horizon=Deferred / Review date | Deferred を明示承認済み | 承認済み先送り・日付を設定 | write 前に停止 |
+| Review date | Deferred 以外かつ日付の明示指定あり | 指定日を設定 | write 前に停止 |
+| Review date | Deferred 以外かつ日付の明示指定なし | 設定不要 | 設定不要 |
+
+Deferred の承認または必要な Review date が未確認の場合は §5 に従い write 前に停止する。必要な metadata を検証できない場合は指定値・推奨値を問わず fail-close とし、値の欠落だけでなく検証失敗の理由と回復案を報告する。AI 推奨値自体への承認は求めない。
 
 ## 3. open/closed の重複を調べる
 
@@ -120,11 +132,12 @@ live metadata に存在する namespaced label だけを使う。legacy の `bug
 
 - `Workstream`: 主担当を1つだけ選ぶ。複数領域への影響は `area:*` で表す。
 - `Status`: 新規は `Inbox`。作成時に `Done` にしない。
-- `Priority`: `P0` は即時対応が必要な重大障害、`P1` はblocker/高影響、`P2` は通常、`P3` は低緊急度。根拠付きで提案できるが、live の必須 field へ設定する最終値を作成前 preview に出す。根拠なしに上げない。
-- `Horizon`: `Now` は着手対象、`Next` は次候補、`Later` は時期未確定、`Deferred` は明示的な先送り。AI の既定値を持たない。ユーザー文面で値が明示されているか、作成前 preview で推奨値と根拠を示して対話的な確認を得た場合だけ設定する。未指定・未確認なら Issue/Project への write 前に停止する。
+- `Priority`: `P0` は即時対応を推奨する重大障害、`P1` はblocker/高影響、`P2` は通常、`P3` は低緊急度。オーナー指定を優先し、未指定なら影響・緊急度に基づく推奨値を設定する。根拠なしに上げない。
+- `Horizon`: `Now` は直近の着手推奨、`Next` は次候補、`Later` は時期未確定、`Deferred` は明示的な先送り。オーナー指定を優先し、未指定なら依存・緊急度・既知の計画に基づき `Now` / `Next` / `Later` から推奨値を設定する。時期の根拠が不足する場合は `Later`（時期未確定）とし、先送りを決定した扱いにしない。
 - `Deferred`: owner が理由と先送りを明示承認した場合だけ設定し、`Review date` も作成前に確認して必ず設定する。どちらかが未確認なら write 前に停止する。
+- `Review date`: Deferred 以外ではオーナーが日付を明示指定した場合に限り設定する。明確な指定は再確認せず、指定が曖昧な場合だけ確認する。指定なしでは設定しない。必要な metadata の検証は §2 に従う。
 
-作成前 preview には、選択 Project、labels、Workstream、Priority、Horizon、Review date、本文の対象 harness、relations の予定値と判断根拠を出す。対象 harness は本文に文字列で記載し、Project field としての設定・確認をしない。特に Horizon は preview の提示だけを承認とみなさず、対話的な確認でユーザーの承認を得る。
+作成前 preview には、選択 Project、labels、Workstream、Priority、Horizon、Review date、本文の対象 harness、relations の予定値と判断根拠を出す。対象 harness は本文に文字列で記載し、Project field としての設定・確認をしない。Priority/Horizon はオーナー指定か AI 推奨かを区別し、推奨値の確認・承認要求・起票停止をしない（値の承認だけを理由とする停止の禁止。Deferred の確認と §2 の metadata 検証は除く）。管理値はレポート・意思決定支援の評価情報であり、着手認可ではない。着手対象・対応内容・順序の決定は `.ai/guidance/common.md` のオーナー専権に従う。
 
 対象 harness の本文記載には、必要に応じて次の語彙を使う。
 
@@ -139,7 +152,7 @@ live metadata に存在する namespaced label だけを使う。legacy の `bug
 
 Project を読み書きする手段が無い場合は **§7 の fail-close で停止する**。停止を報告した上で、
 ユーザーが Issue の作成／更新を改めて明示指示した場合だけ Issue 本体を作成し、Project item と
-field は変更せず、未設定項目を本文末尾へ記載する。live metadata 未取得、Horizon／Deferred の
+field は変更せず、未設定項目を本文末尾へ記載する。live metadata 未取得、推奨値と Deferred の
 オーナー確認、部分成功の報告を含む記載形式は [gh-create-issue の troubleshooting](../../troubleshooting/gh-create-issue.md) に従う。
 
 ## 6. relation を設計する
@@ -157,7 +170,7 @@ parent と blocker を同義に扱わない。既存 relation を読み、self r
 1. title/body/labels を指定して Issue を1件作成する。
 2. 短時間 poll/read-back し、選択した Project の confirmed Project item として auto-add されたか確認する。
 3. 未追加なら選択した同じ Project へ明示追加する。別 Project を推測しない。追加に失敗したら fail-close で停止し、Issue URL、Project 未追加、fields 未設定という部分成功状態と回復案を報告する。Project を扱う手段自体が無い場合は §5 と [troubleshooting](../../troubleshooting/gh-create-issue.md) に従う。
-4. Project item を確認できた後、live に解決した field/option ID で `Status=Inbox`、Workstream、確認済みの Priority/Horizon、必要な Review date を設定する。Project の `Harness` field は設定しない。対象 harness は Issue 本文に記載する。
+4. Project item を確認できた後、live に解決した field/option ID で `Status=Inbox`、Workstream、§5 の Priority/Horizon（オーナー指定または AI 推奨値）、必要な Review date を設定する。必要な field/option の解決・設定に失敗した場合は後続 write を停止し、成功済みの Issue/Project 操作と未設定項目を read-back して部分成功・回復案を報告する。Project の `Harness` field は設定しない。対象 harness は Issue 本文に記載する。
 5. parent/sub-issue と blocked-by/blocking を設定する。
 6. Issue と Project item を再取得し、本文、labels、更新した fields、relations が意図どおりか照合する。`Harness` field は照合対象にしない。
 
@@ -172,7 +185,7 @@ parent と blocker を同義に扱わない。既存 relation を読み、self r
 - Issue のURLと番号
 - title
 - labels
-- Project 名、Status、Workstream、Priority、Horizon、Review date
+- Project 名、Status、Workstream、Priority、Horizon、Review date（Priority/Horizon の根拠とオーナー指定／AI 推奨の別）
 - Issue 本文に記載した対象 harness（`area:harness` の場合）
 - parent/sub-issues、blocked-by/blocking、related
 - 重複調査の主要結果

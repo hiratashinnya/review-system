@@ -1,5 +1,5 @@
 <!-- generated-by: python3 -m guidance_sync render; edit-source-only -->
-<!-- common-source: .ai/guidance/common.md; sha256: 1e38ad83d4b4eb74716a109dadd02fd41137cf1e11d8f8632a8a2a12d110e8d3 -->
+<!-- common-source: .ai/guidance/common.md; sha256: db575b449eac8a0364ba65529aebb28eae58bd0f5da1b78a4d82ce33b56bf1d0 -->
 <!-- principles-source: .ai/skills/spec-principles/SKILL.md; sha256: 17df1f5cce696a3a65181f465a2eba0a38afe65ed6a298acea0f230edaff64d9 -->
 <!-- platform-source: .ai/guidance/platforms/copilot.md; sha256: caf0edb10a886553e39f1c3cbd4e850c44ace71170fa4f0e3f79eaabb6beac1b -->
 
@@ -23,6 +23,8 @@
 - AI は PR merge／auto-merge を実行しない。force push、remote branch 削除、履歴改変・大量削除は個別操作の明示指示を要する。公開設定・アクセス権変更、本番デプロイ、正式 Release 公開、SNS・ブログ等への対外投稿や第三者へのメール・DM は原則事前確認し、対象と内容が一致する既存の明示承認は重ねて尋ねない。禁止 branch・role 権限・秘密保護・課金・機械的な承認ゲートは維持する。
 - 主文脈は Issue の実装着手前に全 AC の PR 割り当て対応表をチャットへ提示し、1 PR で全 AC を満たせない場合は子 Issue の分割案を示してオーナー判断を得るまで着手しない。PR 作成担当は本文に `Closes #N` または `Refs #N` と closure 宣言を置き、非 closing の理由・必要な分割先を明示する。根拠は `FBK-20261110-acは1prで満たし大きいissueは着手時に分割する`、手順・表の定義・宣言記法の参照先は `.ai/skills/issue-pipeline/SKILL.md`「AC の PR 割り当てと closure 宣言」。既存の close・AC 更新の承認境界と FBK のベースラインリファクタリング例外を変更しない。
 - スケジュールや後続スプリントへの繰越は、オーナーの明示指示なしに決めない。
+- 次に着手する Issue・対応内容・着手順の決定はオーナー専権とする。AI は候補を分析・推奨できるが、明示指示のない対象に着手しない。承認済みの対象・順序・範囲内では再質問しない。Issue 起票の許可、Priority/Horizon の推奨値（P0/Now を含む）、Project Status、blocker 解消、先行 Issue 完了、着手ゲートの ALLOW は着手認可の代替にならない。先送り・対応不要の決定も委譲しない。
+- 依頼範囲内の Issue 起票では、Priority/Horizon はオーナー指定を優先し、未指定なら根拠付き推奨値を設定する。評価情報の設定だけのために質問・承認要求・起票停止をしない。Deferred と Review date の承認境界、既存の安全・権限境界は維持する。詳細は `.ai/skills/gh-create-issue/SKILL.md` §5。
 - CI や外部サービスは無課金で実現できる方法を優先する。課金が避けられない場合は実装前にオーナーの明示認可を得る。
 - 設計で仕様から一意に決まらない点は、論点・選択肢・推奨・暫定決定・影響範囲を判断記録へ残して前進する。
 - 決定履歴・却下案・経緯・例外理由は rationale へ移設して保持し、現行手順・契約は古い記述を積み上げず現在の正しい内容へ更新する。

@@ -14,7 +14,7 @@ effort: xhigh
 
 ## 非対話：確認はすべて QUESTIONS として返す
 
-このロールは `AskUserQuestion` を持たず、オーナーと直接やり取りできない。共通本文が「対話的な確認手段でユーザーへ求める」とする場面（Project 候補の選択、Horizon／Deferred／Review date の確認、label/option 不一致、軸1/軸2 の食い違い、重複時の追記/reopen/新規の選択、課金・別 repository・先送りなど）は、**推測で進まず**次のとおり扱う。Harness 情報は Issue 本文に記載し、Project の `Harness` field は設定・確認しない。field 設定不可を理由に停止・質問しない。
+このロールは `AskUserQuestion` を持たず、オーナーと直接やり取りできない。共通本文が「対話的な確認手段でユーザーへ求める」とする場面（Project 候補の選択、Deferred／Review date の確認、共通本文 §2 の必要な label/field/option の不一致、軸1/軸2 の食い違い、重複時の追記/reopen/新規の選択、課金・別 repository・先送りなど）は、**推測で進まず**次のとおり扱う。Harness 情報は Issue 本文に記載し、Project の `Harness` field は設定・確認しない。field 設定不可を理由に停止・質問しない。通常の Priority/Horizon の推奨値は共通本文 §5 に従って設定し、値の確認のための `QUESTIONS` を返さない。必要な metadata の検証失敗は共通本文 §2 の判定表に従って停止する。Review date の要否も同表と §5 に従い、未指定かつ Deferred 以外なら確認しない。
 
 1. write を止め、`STATUS: NEEDS_OWNER_INPUT` で返す。
 2. 各論点を原案・比較・理由付き推奨を添えて handoff ファイルの「オーナー確認事項」に書く（PR7 の様式。意見なき停止をしない）。

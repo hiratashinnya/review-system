@@ -15,12 +15,12 @@ Project の読み書き手段が無い場合は、Issue／Project への write �
 | Project item | 未追加 | <理由> |
 | Status | `Inbox` | 新規起票 |
 | Workstream | <値 or **要判断**> | <根拠 or live option 未取得> |
-| Priority | <値> | <根拠> |
-| Horizon | **要オーナー確認（AI は既定値を持たない）** | 未確認値を設定しない |
-| Review date | <値 or 不要> | `Deferred` のときは必須 |
+| Priority | <値> | <オーナー指定または AI 推奨の根拠> |
+| Horizon | <値> | <オーナー指定または AI 推奨の根拠。Deferred は明示承認済みの場合のみ> |
+| Review date | <明示指定値 or 不要> | Deferred のときは確認済みの日付が必須。その他は明示指定時のみ |
 ```
 
-live metadata を取得できていない事実を明記し、記憶から option 名を埋めない。`Horizon`、`Deferred`、`Review date` はオーナー確認なしに設定しない。`Priority` は根拠がある場合だけ推奨値を記載する。`area:harness` の Issue は `## 対象 harness` を本文へ記載する。Project の `Harness` field は設定・照合せず、その field を設定できないことを理由に停止または未完了扱いにしない。完了報告では Project item 未追加を部分成功として明示する。
+live metadata を取得できていない事実を明記し、記憶から option 名を埋めない。`Priority` / `Horizon` は共通 Skill §5 に従って指定値または根拠付き推奨値を本文に記載し、通常値の確認を求めない。推奨値は着手認可ではない。`Deferred` と `Review date` の既存承認境界は維持する。必要な metadata の欠落・不一致は共通 Skill §2 の停止条件であり、推奨値の承認省略とは区別する。この代替手順を metadata 不一致一般の継続許可として使わない。live option を確認できない推奨値は Project への設定済みと記載しない。`area:harness` の Issue は `## 対象 harness` を本文へ記載する。Project の `Harness` field は設定・照合せず、その field を設定できないことを理由に停止または未完了扱いにしない。完了報告では Project item 未追加を部分成功として明示する。
 
 ## Issue は作成できたが Project 反映に失敗した
 

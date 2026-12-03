@@ -215,7 +215,7 @@ fine-grained PAT（`Actions: Read and write`）は **「同期を始めさせる
 |---|---|
 | ワークフローを何度も起動する | 同期が余計に走るだけ。遷移表は変わらず、差分が無ければ書き込み API も呼ばれない |
 | ワークフローを無効化する／実行をキャンセルする | ボードが古くなる（gate の判定には影響しない） |
-| `inputs.apply=true` を付けて起動する | 確認済みの遷移表どおりの書き込みが走るだけ。`Done` への書き込み・オーナー専権フィールド（`Horizon`/`Priority`/`Review date`/`Workstream`/`Harness`）・closed Issue はツール側で機械的に拒否される（`project_status_sync/README.md`「禁止事項（機械的に守る）」） |
+| `inputs.apply=true` を付けて起動する | 確認済みの遷移表どおりの書き込みが走るだけ。`Done` への書き込み・本同期ツールの更新禁止フィールド（`Horizon`/`Priority`/`Review date`/`Workstream`/`Harness`）・closed Issue はツール側で機械的に拒否される（`project_status_sync/README.md`「禁止事項（機械的に守る）」） |
 | **書き込む内容そのものを指定する** | **できない**。書き込む内容は `snapshot.json` と遷移表から機械的に決まり、外部からの入力は `apply` の真偽だけ |
 
 ## 6. 課金（無課金で完結）
