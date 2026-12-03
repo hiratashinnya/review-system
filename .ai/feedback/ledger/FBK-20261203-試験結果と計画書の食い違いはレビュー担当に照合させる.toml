@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261203-試験結果と計画書の食い違いはレビュー担当に照合させる"
+topic = "試験結果と計画書の食い違いはレビュー担当に照合させる"
+theme = "AI判定"
+occurred_at = 2026-12-03
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "approval"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/skills/issue-pipeline/SKILL.md", "change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 10
+finding_ids = ["F-607-62"]
+
+[narrative]
+background = '''
+#607 の 1b の試験手順で、試験の結果と計画書の説明が合わない点（11-3 の照合）を台帳へどう入れるかが一意に読めないと指摘された。主文脈は、主文脈自身が入れる例外を作るか、レビュー担当に照合させるかを選択肢で尋ねた。
+'''
+recommendation = '''
+レビュー担当（pr-reviewer）に照合させ、既存の取り込み経路（issue-pipeline の手順2）で台帳に入れる。主文脈に新しい例外を与えない。
+'''
+recommendation_reason = '''
+既存の手順に合わせ、主文脈に新しい取り込み権限を与えないため。
+'''
+uncertainty = '''
+照合の結果、食い違いの処置は主文脈が決定を記録する。
+'''
+owner_verbatim = '''
+レビュー担当（pr-reviewer）に照合させる（推奨）
+'''
+inferred_reason = '''
+推測：オーナーは、新しい例外を作らずに既存の手順で扱うことを選んだ。
+'''

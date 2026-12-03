@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261202-試験の一度の失敗は設計書どおり再実行後の結果で判定する"
+topic = "試験の一度の失敗は設計書どおり再実行後の結果で判定する"
+theme = "AI判定"
+occurred_at = 2026-12-02
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "approval"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 9
+finding_ids = ["F-607-49"]
+
+[narrative]
+background = '''
+#607 の 1b の試験手順の審査（r9）で、一度の失敗を永久に不合格とする計画書の規則が、設計書（ST-TD-607・ST-TC-607）と食い違うと指摘された。主文脈は、一度の失敗の合否をどう扱うかをオーナーに選択肢で尋ねた。
+'''
+recommendation = '''
+設計書どおり、原因を取り除いて再実行し、設計書の定める再実行後の結果で判定する。失敗は TR に消さず残す。
+'''
+recommendation_reason = '''
+計画書が設計書より厳しい独自の判定規則を作らないため。
+'''
+uncertainty = '''
+後日、設計書には一般の失敗の再実行規定が無いと判明した。この判定は、その前提を置いたまま出されている。FBK-20261203（設計書が定めない一般の失敗は再実行しない）が置き換える。
+'''
+owner_verbatim = '''
+設計書どおり、再実行後の結果で判定する（推奨）
+'''
+inferred_reason = '''
+推測：オーナーは、設計書が一般の失敗の再実行を定めていると理解していた。
+'''

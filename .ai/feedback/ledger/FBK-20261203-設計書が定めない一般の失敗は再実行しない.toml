@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261203-設計書が定めない一般の失敗は再実行しない"
+topic = "設計書が定めない一般の失敗は再実行しない"
+theme = "AI判定"
+occurred_at = 2026-12-03
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "approval"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/verify/designs/ST-TD-607.md", "change_plan/CP-607.toml"]
+supersedes = "FBK-20261202-試験の一度の失敗は設計書どおり再実行後の結果で判定する"
+
+[[source]]
+issue = 607
+pr = 0
+round = 10
+finding_ids = ["F-607-57"]
+
+[narrative]
+background = '''
+FBK-20261202 の判定は、設計書が一般の失敗の再実行を定めている前提で出された。審査（r10）で、設計書は再実行を特定の場合（古い結果、24 時間の期限、G の変化、台帳以外の理由による拒否）にだけ定めていると分かった。設計書に無い「一般の失敗」を、原因の特定と再実行の上限無しに合格へ進める規則になっていた。主文脈は、再実行を許すか否かを選択肢で尋ねた。
+'''
+recommendation = '''
+設計書が定めていない原因の失敗は再実行しない。その失敗は不合格として TR に残し、そのテストは不合格とする。再実行を許すかどうかは、設計書を改訂するときにオーナーが判断する。
+'''
+recommendation_reason = '''
+設計書に無い権限を計画書で与えないため。一般の失敗かどうかの識別は、機械的に行えず、主文脈の判断に依るため。
+'''
+uncertainty = '''
+一時的な失敗の合格が遅れる。再実行を許す場合は、原因の一覧を設計書に作る改訂が要る。
+'''
+owner_verbatim = '''
+再実行しない（推奨）
+'''
+inferred_reason = '''
+推測：オーナーは、設計書に無い再実行の権限を計画書で与えないことを選んだ。
+'''

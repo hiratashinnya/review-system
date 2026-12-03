@@ -77,7 +77,7 @@ publish:
 - 引数・申告記録・S・X の検査に失敗したら、何も起動せず、固定の理由と終了コード 1 で終わる。
 - 既存の pending marker があり --clear-pending が無ければ、発行せず固定の理由（pending marker の存在）と終了コード 1 で終わる。
 - 観測が1つでも偽か取れない、generator source が途中で変わった（cohort_generator_mismatch）、binding・files が baseline と変わった、G が受理条件を満たさない、のどれでも proof と index を作らず、固定の理由と終了コード 1 で終わる。
-- publication の結果が not_started なら marker は無く、原因を除いて再実行できる。pending なら marker が残り、通常 run は agy を起動しない（IT-TC-607-AD-02-2）。再校正は --clear-pending を明示して行う。
+- publication の結果が not_started なら marker は無い。再実行の可否は親 CP（CP-607）の operational_verification の規則に従い、設計書が定めない一般の失敗は再実行しない（FBK-20261203-設計書が定めない一般の失敗は再実行しない）。pending なら marker が残り、通常 run は agy を起動しない（IT-TC-607-AD-02-2）。再校正は --clear-pending を明示して行う（ST-TC-607-07-2 (d)）。
 - committed で durability_confirmed が false なら、警告を stdout の JSON と stderr の固定文で示し、終了コードは 0 とする（DD-AGY-628 の commit 後の durability 警告）。
 write-template: S が既にある、または W が不正なら、書かずに固定の理由と終了コード 1 で終わる。
 expected-global・check-global・source-fingerprint: 読取りや strict JSON の解釈に失敗したら、部分的な結果を出さず、固定の理由と終了コード 1 で終わる。
