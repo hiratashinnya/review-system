@@ -11,7 +11,7 @@ input_refs = ["VD-607"]
 input_digest = "8ddeea798870ed755fd18264354cc05b71e29690dc1ef19cd33ec668bd1f0d48"
 snapshot_oid = "2731c0dd3c3db1eec977ac96d5d19e6aa7ccbd22"
 status = "ready"
-verification = ["IT の対応の正本は VD-607-agy-delegate と agy_delegate/verify/designs/IT-TD-607.md・IT-TC-607.md で、本 CP は写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "r12（オーナー判断 FBK-20261204。gate 迂回・r2〜r11 と同じ方法）: failure_behavior の not_started と pending の文を親 CP の operational_verification 8a に合わせ、pending の明示再校正を試験の再実行から外した。owner_decisions に FBK-20261203 と FBK-20261204 を加えた。WU-1 の範囲と interfaces は変えていない。", "実行順と他の work unit の正本は CP-607 の work_units で、本 node の WU-1 は CP-607 の WU-1 と同じ unit（id・depends_on・scope・ac_refs が同じ）。"]
+verification = ["IT の対応の正本は VD-607-agy-delegate と agy_delegate/verify/designs/IT-TD-607.md・IT-TC-607.md で、本 CP は写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "実行順と他の work unit の正本は CP-607 の work_units で、本 node の WU-1 は CP-607 の WU-1 と同じ unit（id・depends_on・scope・ac_refs が同じ）。", "最小化改訂（オーナー承認 2026-12-04）: 経緯は .ai/rationale/issue-607-1b-history.md の §4。改訂前の本文は commit 083d0a7d。"]
 unresolved_findings = []
 owner_decisions = ["FBK-20261130-agyの実機設定は復元せず恒久変更する", "FBK-20261203-設計書が定めない一般の失敗は再実行しない", "FBK-20261204-設計書に無い規則は計画書に書かない"]
 unresolved_owner_decisions = []
@@ -75,13 +75,11 @@ invariants = '''
 failure_behavior = '''
 publish:
 - 引数・申告記録・S・X の検査に失敗したら、何も起動せず、固定の理由と終了コード 1 で終わる。
-- 既存の pending marker があり --clear-pending が無ければ、発行せず固定の理由（pending marker の存在）と終了コード 1 で終わる。
-- 観測が1つでも偽か取れない、generator source が途中で変わった（cohort_generator_mismatch）、binding・files が baseline と変わった、G が受理条件を満たさない、のどれでも proof と index を作らず、固定の理由と終了コード 1 で終わる。
-- publication の結果が not_started なら marker は無い。E の前提の崩れによるものは未判定とし、それ以外は不合格とする（判別は親 CP（CP-607）の operational_verification 8a の定めに従う。FBK-20261203-設計書が定めない一般の失敗は再実行しない）。pending なら marker が残り、通常 run は agy を起動しない（IT-TC-607-AD-02-2）。pending は不合格として止める（FBK-20261204-設計書に無い規則は計画書に書かない）。--clear-pending は、手順文書が定める明示再校正の操作（ST-TC-607-07-2 (d)）として残すが、試験の再実行には使わない。
-- committed で durability_confirmed が false なら、警告を stdout の JSON と stderr の固定文で示し、終了コードは 0 とする（DD-AGY-628 の commit 後の durability 警告）。
-write-template: S が既にある、または W が不正なら、書かずに固定の理由と終了コード 1 で終わる。
-expected-global・check-global・source-fingerprint: 読取りや strict JSON の解釈に失敗したら、部分的な結果を出さず、固定の理由と終了コード 1 で終わる。
-例外は入口で固定の理由に写し、Traceback を出さない。想定外の例外も固定の理由にして終了コード 1 とする。理由の一覧は agy_delegate/README.md の校正手順の節（WU-2）に書く。
+- pending marker があり --clear-pending が無い、観測が1つでも偽か取れない、generator source が途中で変わった、binding・files が baseline と変わった、G が受理条件を満たさない、のいずれでも、proof と index を作らず、固定の理由と終了コード 1 で終わる（IT-TC-607-AD-02-1・02-2）。
+- publication が not_started・pending で止まったときの扱いは、親 CP（CP-607）の operational_verification 8a と ST-TD-607 §1.4 に従う。pending は不合格として止め、--clear-pending は試験の再実行に使わない（FBK-20261203・FBK-20261204）。
+- committed で durability_confirmed が false なら、警告を出し、終了コードは 0（DD-AGY-628）。
+write-template・expected-global・check-global・source-fingerprint: 失敗時は部分的な結果を出さず、固定の理由と終了コード 1。
+例外は入口で固定の理由に写し、Traceback を出さない。理由の一覧は agy_delegate/README.md の校正手順の節（WU-2）に書く。
 '''
 oos = '''
 G を書き換える verb と G の復元。#628 の一時保全 session（P5）。

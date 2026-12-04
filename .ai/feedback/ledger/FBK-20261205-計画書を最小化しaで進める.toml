@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261205-計画書を最小化しaで進める"
+topic = "計画書を最小化しaで進める"
+theme = "AI判定"
+occurred_at = 2026-12-05
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "approval"
+confidence_of_inference = "low"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/change_plan/CP-607.toml", "change_plan/CP-607.toml", "verification_design/VD-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 13
+finding_ids = []
+
+[narrative]
+background = '''
+#607 の 1b の計画書は r13 まで改訂を重ねたが、審査のたびに新しい矛盾が見つかり収束しなかった。主文脈は、計画書を完璧にする方針を続けるか、計画書を最小化して実機を試すかを、選択肢で尋ねた。あわせて、最小化の方針では 1b の審査ゲートを通さずに実機へ進むことになる点も示した。
+'''
+recommendation = '''
+計画書を最小化して実機を試す。経緯は .ai/rationale へ移す。1b の審査ゲートを通さずに実機へ進む。
+'''
+recommendation_reason = '''
+計画書の正しさは文書の審査では保証できず、審査の往復が収束しないため。
+'''
+uncertainty = '''
+計画書の正しさは保証されない。1b の審査ゲートを外すため、手戻りは実機の結果から直す。
+'''
+owner_verbatim = '''
+A で進める（推奨）
+'''
+inferred_reason = '''
+推測：オーナーの回答「A で進める（推奨）」は、質問の選択肢 A を選んだものと読んだ。
+'''

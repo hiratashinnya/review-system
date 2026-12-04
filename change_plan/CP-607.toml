@@ -11,13 +11,13 @@ input_refs = ["VD-607"]
 input_digest = "8ddeea798870ed755fd18264354cc05b71e29690dc1ef19cd33ec668bd1f0d48"
 snapshot_oid = "2731c0dd3c3db1eec977ac96d5d19e6aa7ccbd22"
 status = "stop"
-verification = ["AC と検証の対応の正本は VD-607・VD-607-agy-delegate と agy_delegate/verify/designs/*-607.md で、本 CP は work_units の ac_refs で ST-TD を参照するだけで対応表を写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "r10（オーナー判断 2026-12-02。gate 迂回。r2〜r9 と同じ方法）: 前回審査の (a)〜(g) を一度の書き直しで解消するため、試験手順（operational_verification）を全面的に書き直した。(a) 古い H_10 の結果は、判定規則を一つに統一し、§1.3 の 3 (b) を理由に判定から外して TR には残す（古い結果を合格に数えない規則と、残す規則の食い違いを解消）。(b) 一度の失敗で TC を永久に不合格にする規則を外し、設計書（§1.3・§1.4）どおり、原因を取り除いて再実行し、設計書の定める最新の有効な試行で判定する。設計書が「やり直しで合格に置き換えない」と定める不合格（§1.3 の 3 (c-2)、10-1 の台帳以外の理由による deny）だけは置き換えない。(c) 作業場所の照合の基準を worktrees.tsv から外し、PR の commit 列（gh pr view --json commits）に依る。W は照合から明示的に除く。(d) (b) の柱書に、(b) の中のどの停止点でも TR の I の path を commit・push し、(c) の detach と (d) の確認を済ませてから報告すると一度に書いた。(e) W を除く理由は、journal を持たず、checkout は運用上 H_10 の OID と一致しうるため、とした（ADR のとおり H_10 に合わせるとは書かない）。(f) 停止後のやり直しの起点として、07-3 からやり直す条件（07-3 から24時間を過ぎた、generator source の変化、G の意図的な変更 (c-1)）を 8a に明記した。(g) 11-3 の C の是正で issue-fixer を使う前に、食い違いを karte の finding として台帳に入れ、処置方針 fix-here を主文脈が決定として記録する手順を、(b-3) の停止経路に明記した。検証設計（VD・ST-TD・ST-TC）・AC・work unit・invariants・ADR 参照・子 CP は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "r11（オーナー判断 FBK-20261202・FBK-20261203・FBK-20261203（食い違い）。gate 迂回・r2〜r10 と同じ方法。主文脈が迂回の事実を handoff と #607 に記録する）: r10 の指摘 F-607-55〜62 を解消した。(55) 手順7・8 で止まったときの記録経路を、手順8 の H_10 のセッション内の書込み禁止として限定し、手順8 は (a)・(b-2)・(b-4)・(c)・(d) を、手順7 は (b-1)・(b-3) を省いて行うと書いた。(56) (ii) の柱書に (iii) の不合格は (イ)・(b-3)(5) で外さないと明記した。(57) 設計書が定めない一般の失敗は再実行せず不合格とし、(ウ) と (iv) の再実行の規則を削った（FBK-20261203）。(58) owner_decisions と判定原則に FBK-20261202（経緯）と FBK-20261203（現行）の ID を書いた。(59) (c-2) を ST-TD-607 §1.3 の 3 (c-2) の定義どおりに戻した。(60) 8a(ii) を、08-1 で G を変え終えた後に止まった場合だけ 08-1 を省き、G を変える前は 08-1 から再開して既存の B を確かめて使うと改めた。(61) 8a(i)(α) を、09-2 か 10-1 を行う時点で24時間を過ぎている場合に限り、pending の明示再校正（ST-TC-607-07-2 (d)）を列挙に加えた。(62) 11-3 の食い違いは pr-reviewer に照合させ、issue-pipeline SKILL.md ②-c の手順1〜4（activate・ingest-reviewer・decide）で台帳に入れると書き、「G と C の是正」を「試験の食い違いの是正」に直した。子 CP の failure_behavior の not_started の再実行の文言を (A) に合わせた。検証設計（VD・ST-TD・ST-TC）・AC・work unit・invariants・ADR 参照は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "r12（オーナー判断 FBK-20261204・FBK-20261203・FBK-20261202。gate 迂回・r2〜r11 と同じ方法。主文脈が迂回の事実を handoff と #607 に記録する）: r11 の指摘 F-607-63〜68 と後始末の通読に基づき、計画書を設計書（ST-TD-607・ST-TC-607・docs/methods/agy-runtime-cohort-628.md）の範囲に収めた。(1) pending の明示再校正による 07-3 の再実行を削り、pending は不合格として止めると改めた（手順 7・8a(i)・9(b-2)(ii)・子 CP の failure_behavior）。(2) not_started のうち §1.4 の E の前提の崩れによるものだけ未判定とし 8a(ii) で再開する。判別の reason 値は既存の文書に定めが無いので新しい値を作らず、判別できない not_started は不合格とした（8a の冒頭）。(3) 8a(ii) の既存 B の再利用の記述を削った。G を変える前に止まった場合は §1.3 の 3 (c-1) の範囲外なので書かず、止めて報告する。(4) 申告記録は §1.6 P7 のとおり、08-1 の再確認と同じ機会に得た現在の申告を 07-3 が束縛すると書き、前の記録の保全や時刻付きの名前の規則は書かなかった。(5) 手順 8 の停止経路を (a)・(b-1)・(b-2)・(b-4)・(c)・(d) とし、手順 7 の (b-1) を省く記述と矛盾しないようにした。(6) owner_decisions から置き換え済みの FBK-20261202 を外し、FBK-20261204 を加えた（子は FBK-20261203 と FBK-20261204）。(7) 11-3 の前回の不合格を C の変更後に判定から外すかは設計書に定めが無いので規則を作らず、unresolved_owner_decisions に1件の未決として記録し、status を stop にした。あわせて、9(b-2)(iv) に 11-3 の扱いが未決である旨を注記し、設計書に無い「2b を2回以上重ねない」の文を手順 5 から削った。検証設計（VD・ST-TD・ST-TC）・AC・work unit・invariants・ADR 参照は変えていない。", "r13（オーナー判断 FBK-20261204「設計書に無い規則は計画書に書かない」。gate 迂回・r2〜r12 と同じ方法。主文脈が迂回の事実を handoff と #607 に記録する）: 設計書（ST-TD-607・ST-TC-607）に定めの無い計画上の仕組みを削った。(a) tmp/_journal/issue-607-10/ の回の番号と回ごとの置き場、worktrees.tsv と、その追記・照合を削り、10-* の記録は設計書の語で tmp/ の記録（ST-TD-607-10 の前提 1）とし、O_a の後に TR へ写すと書いた。(b) 9(b-1) の PR commit 列との照合を削った。判定に使う H_10 が PR の head であることは §1.3.1 と §1.1 の H' のとおり、9(b-2) の判定規則で残した。(c) 9(b-2)(v) の試行識別（時刻による識別）を削った。(d) 1b-records の細則（追記のみ・固定の置き場）を削り、WU-4・WU-5 の記録は tmp/ の記録から TR へ写すとだけ書いた。(e) 上の削除に伴い、手順 6〜9、8a、interfaces の参照と停止経路を揃えた。残した規則（§1.3 の 2・3・3 (b)、§1.4、10-* の除外、11-3・08-7 の順序）は変えていない。not_started の判別に使う reason の値は未決（f）として記録し、値を作らなかった。11-3 の前回の不合格は未決のまま残した。検証設計（VD・ST-TD・ST-TC）・AC・work unit・invariants・ADR 参照・子 CP は変えていない。status は stop のまま。", "r3（F-607-29・30・31）: 手順9の経路 A の verb を gitgate のソースで確認した。adopt-branch は cli.py の分岐・adopt.py・adopt_parse.py・adopt_checkout.py（git switch --create）、add・commit・push・fetch は cli_argv_basic.py（push は引数を取らず git push -u origin HEAD）。detach の verb は gitgate に無いため、手順9(c) は既存の生 git 手順（SKILL.md:94）を主文脈が行う形として残し、verb としては未確認と明記した。unresolved_owner_decisions は空のまま、status は ready。", "r4（F-607-33）: 手順8と手順9で TR を書く作業ツリーと adopt する作業面が一意になるよう文言を直した。手順8の H_10 の作業ツリーは途中記録を `tmp/_journal/issue-607-10/`（Git 管理外）にだけ置き、TR・ログは書かない。TR とログを書いて commit するのは手順9の主文脈の linked 作業面（adopt-branch 後）だけで、手順9(b) が唯一の TR の Git 管理下への書込みである。AC・WU・invariants・ADR 参照は変えていない。", "r5（F-607-34・35）: 10-* の途中記録を回ごとに分けた。置き場は作業ツリーごとの tmp/_journal/issue-607-10/<回の番号>/ で、回は 1 から連番に振り、やり直しでも前の回を上書き・削除しない。手順 9(b) は全作業ツリーの全回（未判定を含む）を、どの作業ツリーの何回目かを明記して回の順に TR へ写す。作業ツリーを作り直して旧い方を捨てるときは、9(b) の転記が終わるまで旧い journal を消さない。F-607-35 は手順 8 の文を言い換え、手順 8 では TR・ログを Git 管理下に書かず、書くのは手順 9(b) の主文脈の linked 作業面だけと明記した。VD の文言・AC・WU・invariants・ADR 参照は変えていない。", "r6（F-607-34 の残差・F-607-36）: F-607-34 の残差として、H_10 の作業ツリーの一覧と作成順の記録元を定めた。手順 8 で作業ツリーを作るたびに、path・作成時の UTC 時刻・H_10 の OID を主文脈の linked 作業面の tmp/_journal/issue-607-10/worktrees.tsv に追記する（追記のみ）。手順 9(b) はこの一覧から作業ツリーを作成順に列挙し、各作業ツリーの journal を全て TR に写し、TR に一覧（path は <user> に置換）と各作業ツリーの回数を載せる。F-607-36 として、WU-4・WU-5 の実機記録の保持先を主文脈の linked 作業面の tmp/_journal/issue-607-1b-records/（追記のみ）と定めた。手順 6・7 と K・R の「TR に記録する」はこの置き場への記録と、手順 9(b) での TR への転記を意味する。9(b) の転記元に、この置き場と 10-* の journal の両方を挙げた。AC・work unit の ac_refs・invariants・VD の文言・ADR 参照・F-607-22〜35 の是正箇所は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "r7（F-607-37〜40）: F-607-37 は、10-1 の直前の K と R の記録先を H_10 の作業ツリーの途中記録だけに定め、WU-4・WU-5 の 1b-records の対象から外した（手順 8 の K と R の段落、WU-4・WU-5 の実機記録の項、interfaces の記録の項）。F-607-38 は、08-7 と 11-3 の記録を H_10 の途中記録に、H_10 直前の参照確認の結果を 1b-records に置くと定め、9(b) の転記元（1）（2）に両方を明記した。F-607-39 は、9(b) で判定に使う回と H_10 の OID を指定し、ほかの回は判定に使わない理由付きで TR に記すと定めた。F-607-40 は、worktrees.tsv の作業面か journal が無い・読めないときの欠落記録と、10-* を合格にせずオーナーへ報告して止める扱いを 9(b) に加えた。gate 迂回（オーナー判断 2026-12-02、r2〜r6 と同じ方法）で改訂した。AC・work unit・invariants・VD・ST・ADR・台帳・子 CP は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "r8（F-607-40〜42。gate 迂回・オーナー判断 2026-12-02、r2〜r7 と同じ方法）: F-607-41 は、9(b) の判定の規則を ST-TD-607 §1.4 と §1.3 の 3 の定めに合わせた。不合格と判定した回は後の回があっても判定から外さず、TR に不合格のまま残す。判定から外してよいのは未判定の回（理由：未判定）と、§1.3 の 3 (a)(b)(e) が古い結果を合格に数えないと定める合格の回だけ（理由：その定め）で、外した回も TR に理由とともに残す。F-607-42 は、11-3 を H_10 のセッションから外し、9(b) で TR に 09-*・10-* の結果を書いた後、commit の前に、同じ linked 作業面で行う順に直した。11-3 の比較結果と 08-7 の結果は TR に書き、TR の commit と同じ1回の commit に入れる（別 commit を作らない）。順序は ST-TD-607 §1.3 の 2 の 8・9 のまま変えず、場所と時点だけを変えた。11-3・08-7 の記録先から H_10 の途中記録を外した（F-607-38 の r7 の記述を改めた）。F-607-40 の残差として、9(b) の前に worktrees.tsv と git worktree list（H_10 の OID で detached のもの）を双方向に照合し、欠落は TR に記録して 10-* を合格とせず止める。AC・work unit の ac_refs・invariants・VD（ST-TD・ST-TC・ST-TR を含む）・ADR 参照・子 CP は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "r9（F-607-43〜47。gate 迂回・オーナー判断 2026-12-02、r2〜r8 と同じ方法）: F-607-43 は、9(b) の照合の対象を、worktrees.tsv の OID 列に現れるいずれかの OID で detached になっている作業場所（W・主文脈の linked 作業面・primary checkout を除く）に改め、古い H_10 の作業場所も対象に入るようにした。W を除く理由は (b-1) に書いた。F-607-44 は、11-3 で C の変更が要ると分かったときの停止経路を、TR の書込みを I の path だけで commit・push し、detach し、C を是正し、新しい H_10 からやり直す順に書き換えた（未 commit のまま残す案は、adopt-branch が fail-close するため採らない）。F-607-45 は、照合を (b-1) として転記の前（(b) の冒頭）へ移し、11-3・08-7 と commit・push の段落を (b-3)・(b-4) として (b) の下に番号を付けて並べた。F-607-46 は、WU-5 の試行（07-3・08-3・08-4・09-1・09-2 のやり直しを含む）にも (b-2) の (i)〜(iv) と同じ規則を、記録時刻を試行の識別として適用する (v) を加えた。F-607-47 は、H' の定義を ST-TD-607 §1.1 に合わせ、commit は H' の候補で、merge 判定の時点の head を H' とすると書いた。検証設計（VD・ST-TD・ST-TC）・AC・work unit・invariants・ADR 参照は変えていない。unresolved_owner_decisions は空のまま、status は ready のまま。", "入力の束縛: input_refs は VD-607、input_digest は主文脈の binding が VD-607.toml の commit 済み bytes の digest として渡した artifact_digest。run_id・target_key・snapshot_oid は 1b の approval と VD-607 の値と同じにした（後段の phase_review_receipts が、レビュー済みの VD と CP の3値を同じ approval と照合するため）。", "審査指摘の吸収: F-607-22 は P2 と operational_verification の O_s・O_b・O_a の規則、F-607-23 は P3（C 側）と参照の確認、F-607-24 は .claude/rules・.ai/guidance/common.md を変えないこと（VD の scope と一致）、F-607-25 は generator source を 07-3 の前に確定する順序、F-607-26 は 10-* を PR の後段に置き H_10 の後の C の変更の扱いを決めたこと、で扱う。", "観察: ADR の置き場。ST-TD-607 §1.7 の 1 と ST-TC-607-08-6 は ADR を agy_delegate/adr/607-<slug>.toml に置くと書くが、adr/store.py の load は file 名と id（ADR-<YYYYMMDD>-<slug>）の一致を要し、issue_envelope の索引は adr という名の全 directory を読むので、その名では置けない。本 CP の ADR は agy_delegate/adr/ に id の名で置いた（[[source]] の issue は 607）。VD の記述を改めるかは主文脈が判断する。", "観察: DD-AGY-628（docs/methods/agy-runtime-cohort-628.md:20）は明示再校正だけが pending marker を処置すると書くが、cohort_publication.publish_calibrated_cohort は marker を O_EXCL で作るので、marker が残ると以後の発行は marker_create で not_started になり、処置の経路が現行コードに無い。WU-1 の publish --clear-pending で扱う。", "観察: 主文脈は .claude/settings.json の permissions.deny で python3 -c を使えないので、07-3・08-3・08-4・08-7 の比較と、TR に記録する generator source の hash には repo の CLI が要る。WU-1 の expected-global・check-global・source-fingerprint で扱う。"]
+verification = ["AC と検証の対応の正本は VD-607・VD-607-agy-delegate と agy_delegate/verify/designs/*-607.md で、本 CP は work_units の ac_refs で ST-TD を参照するだけで対応表を写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "入力の束縛: input_refs は VD-607、input_digest は主文脈の binding が VD-607.toml の commit 済み bytes の digest として渡した artifact_digest。VD-607 は 2026-12-04 の括弧書き除去で変わったため、この digest は改訂前の VD を指す（更新は主文脈の binding が行う）。run_id・target_key・snapshot_oid は 1b の approval と VD-607 の値と同じにした（後段の phase_review_receipts が、レビュー済みの VD と CP の3値を同じ approval と照合するため）。", "最小化改訂（オーナー承認 2026-12-04）: 計画書を設計書の範囲に縮めた。改訂前の経緯（r2〜r13 の改訂記録、審査指摘の対応、観察事項、stop_reason の旧文）は .ai/rationale/issue-607-1b-history.md に逐語で移した。改訂前の本文は commit 083d0a7d に残る。VD-607 は経緯の括弧書き2件だけを除いた。"]
 unresolved_findings = []
 owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261130-agyの実機設定は復元せず恒久変更する", "FBK-20261130-審査指摘の処置はトリアージ定義に沿う", "FBK-20261130-提示した食い違いは全て当該prで直す", "FBK-20261130-過去の確認をオーナー記憶で判定するacを作らない", "FBK-20261203-設計書が定めない一般の失敗は再実行しない", "FBK-20261203-試験結果と計画書の食い違いはレビュー担当に照合させる", "FBK-20261204-設計書に無い規則は計画書に書かない"]
 unresolved_owner_decisions = ["11-3 の前回の不合格を、C の変更後の比べ直しで判定から外すかどうか（論点）。選択肢は、(A) 前回の 11-3 の不合格を、C を変えた後の比べ直しの結果で置き換えたものとして判定から外す（設計書に定めが無いので、ST-TD-607 の改訂が要る）、または (B) 外さず、不合格を残す（(iv) のとおり、C を変えても AC11 は合格にならない）。影響は、AC11 の判定（ST-TC-607-11-3 と 9(b-2)(iv)）と、11-3 の食い違いを是正して比べ直す手順の全体である。", "（f）not_started の判別に使う reason の値（E の前提の崩れを表す値）の扱いが未決である。既存の文書（ST-TD-607・docs/methods/agy-runtime-cohort-628.md・子 CP）に、その値が定められていない。計画書には値を作らない。選択肢は、ST-TD-607 を改訂して値を定める、または判別せず、not_started は全て不合格とする（現行）。影響は、07-3 が not_started で止まったときに未判定として 8a(ii) で再開するか、不合格として止めるかである。"]
 next_expected_artifact = "TestDesign"
 stop_reason = '''
-未決の unresolved_owner_decisions が2件あるため、status を stop とし、ready にしない（11-3 の前回の不合格の扱いと、not_started の判別に使う reason の値。r13）。
+未決の unresolved_owner_decisions が2件あるため、status を stop とし、ready にしない（11-3 の前回の不合格の扱いと、not_started の判別に使う reason の値）。
 '''
 scope = [".ai/agents", ".ai/rationale", ".ai/troubleshooting", "agy_delegate", "docs/methods", "tests"]
 parent = ""
@@ -25,28 +25,8 @@ children = ["CP-607-agy-delegate"]
 depends_on = []
 selected_solution = '''
 Issue #607 の AC1・AC3〜AC11 を、branch issue-607-agy-calibration-entry の1つの PR で満たす。AC2 はオーナー決定 FBK-20261130-過去の確認をオーナー記憶で判定するacを作らない により据え置き、どの work unit にも割り当てない。AC と検証（ST-TD・ST-TC・IT-TD・IT-TC）の対応は VD-607 が正本で、本 CP は work_units の ac_refs で ST-TD を参照するだけとする。
-1b の決定（理由と代替案は ADR-20261201-agy校正入口と実機確認の解決設計 と ADR-20261201-agy実機設定を恒久file-onlyにする）:
-- P1 校正入口: agy_delegate 直下の新しい module（python3 -m agy_delegate.calibrate）。verb は publish・write-template・expected-global・check-global・source-fingerprint。generator source に入れる。CLI の正本は CP-607-agy-delegate の interfaces。
-- P2 W: primary checkout の外の専用 directory に作る、本 repo の detached な linked worktree 1つ。AC7〜AC10 と以後の運用で同じ W を使う。
-- P3 校正手順の文書: agy_delegate/README.md の新しい「校正手順」節（C 側）。
-- P4 G（オーナー決定。固定）: 主文脈が B を作り、変更の直前にオーナーへ再確認して file-only 条件へ恒久に変える。試験の後も B へ戻さない。
-- P5: #628 の一時保全 session を新しい入口に入れない。入口は G・project・shared を書き換えない。
-- P6 B: <WSL home>/.local/share/agy-delegate-operator/（directory 0700）に排他作成の file 0600 で置き、上書き・削除しない。S と account 申告記録も同じ directory に置く。G の生 bytes の写しは B 以外に作らない。
-- P7: publish は --owner-record で受けた既存の申告記録の bytes の sha256 を束縛するだけで、記録を作らない。記録は 08-1 の再確認と同じ機会にオーナーから得た現在の申告を主文脈が逐語で書く。
-- P8: ADR-20261201-agy実機設定を恒久file-onlyにする（agy_delegate/adr/）。置き換えた段落は .ai/rationale/agy-delegate.md へ移す。
-work unit と担当（依存の正本は work_units、実行の順序と規則は operational_verification）:
-- WU-1 校正入口のコード（agy_delegate 直下の .py/.ps1 と tests/agy_delegate）。2a（test-writer）→2b（issue-implementer）。この実装で draft PR を作る。詳細は CP-607-agy-delegate。
-- WU-2 C 側の文書と、その文書の適合テスト。agy_delegate/README.md（校正手順の節の新設と、:16・:36・:64 の是正）、.ai/agents/agy-delegate.md（:11・:41・:62 の是正と、校正手順の節への参照）、.ai/troubleshooting/agy-delegate.md（:5・:11 の是正）。2a→2b。
-- WU-3 I 側の文書と、その文書の適合テスト。docs/methods/agy-runtime-cohort-628.md の既定運用の段落（:59）、原4fileの保全の段落（:14）、校正proofの申告記録の段落（:57）の書換えと ADR の参照（F-607-28。:14 と :57 は P5〜P7 と食い違う現行手順の記述）、置き換えた段落の原文と理由の .ai/rationale/agy-delegate.md への移設（区分1）。WU-3 の 2a の適合テストは :14・:57 も確認対象に含める。2a→2b。
-- WU-4 実機の事前確認（ST-TC-607-03-1・03-2・05-1・05-2・06-2・01-2）。主文脈。
-- WU-5 G の変更・校正・通常 run（ST-TC-607-08-1・08-2・07-3・08-3・08-4、K、09-1・09-2）。主文脈とオーナー。
-- WU-6 Claude 経由の通常 run と後確認（H_10、ST-TC-607-10-1〜10-3、11-3、08-7）と ST-TR-607 の確定。主文脈（10-* は H_10 の作業ツリーで始める新しいセッション）。
-- WU-4〜WU-6 は、ST-TD-607 §1.2 が実機操作を主文脈に限り test-writer・issue-implementer の実機操作を禁じるので、test_design と implementation の dispatch の対象にしない。成果は ST-TR-607 とログで、2b のレビューが判定する。
-WU-2 の文書の要件（AC11 の確認対象は VD の ST-TD-607-11 のとおり）:
-- 校正手順の節は ST-TC-607-07-2 の (a)〜(f) を持つ。コマンドは CP-607-agy-delegate の interfaces の verb と引数に一致させ、publish の固定の理由の一覧を載せる。W の選び方（P2）と、W の checkout を対象の commit へ合わせる運用、operator directory（P6）、申告記録の取り方（P7）、G の点検（expected-global・check-global）を書く。
-- .ai/agents/agy-delegate.md の「現在の利用制約」は、agy を起動する条件（校正 proof・G の受理条件・版 CONTRACT_VERSION）と、満たさないとき未起動で停止することを書き、校正手順の節を参照する。agy-delegate 担当は校正を行わず、proof が無い・失効しているときは停止して再校正が要ると返すことを書く。
-- G の適用主体の記述は P4（主文脈が B を作り、変更の直前にオーナーへ再確認して変える）に合わせ、担当が許可を広げない旨と、設定の欠落・競合では担当が停止して報告する旨は残す。
-- 撤去前の引渡し義務（:62、troubleshooting :11）は現在の義務から外し、経緯として残すなら .ai/rationale/agy-delegate.md へ移す。5UC の実機記録は TR-agy-runtime-628-live-five-uc.md と ST-TR-607 を参照し、未観測として残すのは実際に観測していない事項（例 engine の書込拒否の直接観測）に限る。
+1b の決定（P1 校正入口・P2 W・P3 校正手順の文書・P4 G・P5 #628 一時保全 session を入口に入れない・P6 B・P7 申告記録・P8 ADR の置き場）の理由・代替案・本文は、adr_refs の2件と ST-TD-607 §1.6 が正本で、本 CP には写さない。
+
 AC と PR の割り当て表（PR はすべて上記の1本。Yes/No は担当範囲の予定であり、合格の判定や AC のチェックの更新ではない）:
 | AC 番号 | 文言 | 割り当て先 work unit（PR） | 今回の PR で満たすか | No の場合の分割案 |
 |---|---|---|---|---|
@@ -61,62 +41,58 @@ AC と PR の割り当て表（PR はすべて上記の1本。Yes/No は担当�
 | 9 | `agy_delegate` の inspect が合格し、通常 run が実機で1回成功する（出力が依頼対象を正しく反映していることを確認）。 | WU-5 | Yes | — |
 | 10 | Claude の `agy-delegate` 経由でも通常 run が成功する（Claude 実機で確認）。 | WU-6 | Yes | — |
 | 11 | 文書と実装の食い違い（`.ai/agents/agy-delegate.md:41`「通常 run は常に停止」、`agy_delegate/README.md:64`「5UC は別途実機検証」）が解消されている。 | WU-2、WU-3、WU-6（11-3）、CI（11-4） | Yes | — |
+
 closure 宣言の案（PR 作成担当が PR 本文に置く。書式は Issue #874 の「closure 宣言の書式（初期案）」）:
 Refs #607
 <!-- closure-declaration -->
 - #607: covers=1,3,4,5,6,7,8,9,10,11
 <!-- /closure-declaration -->
 AC2 は未チェックのまま covers に入らず、分割先も無い。PR 本文には「AC2 はオーナー決定で据え置き。#607 の close はオーナーの承認待ち」と書く。AC2 を未チェックのまま #607 を閉じることへのオーナーの承認を主文脈が得て記録したら、Closes #607 に改め、宣言の行に approval=<その記録の URL> を加える。承認の記録が無い間は approval の項を書かない（架空の URL を書かない）。#874 の判定器が導入済みなら、approval の無い Refs と漏れた AC2 の組は失敗と判定されるので、その時点で主文脈がオーナーへ扱いを諮る。
+
+凍結セットの確認: module（agy_delegate.calibrate と補助 module の新設。既存 cohort 系は呼ぶだけ）、interface（校正入口は子 CP の interfaces。通常 run は変えない）、protocol（変えない）、persistence（既存の private state と operator directory）、orchestration（work_units の DAG と operational_verification の順序）、prompt（校正の witness の固定 prompt は #628 の文面を移植。09-2・10-1 の prompt は VD の文面）、log と版（CONTRACT_VERSION 1.4.8 を変えない。TR とログの形は VD）、test strategy（VD-607 の ST・IT と 2a の UT。新しい方法は定義しない）。
+
+Git 管理外の置き場: W（P2 の専用 linked worktree。F9・F10 は tmp/ 配下で tmp/agy を除く）。operator directory（<WSL home>/.local/share/agy-delegate-operator/、0700。B・S・申告記録・check-global の報告は 0600）。10-* の記録（H_10 の作業ツリーの tmp/。Git 管理外）。WU-4・WU-5 の実機記録と H_10 直前の参照確認（主文脈の作業面の tmp/）。
+
+work unit（依存と担当の正本は work_units。詳細は子 CP と ST-TD-607 §1.2・§1.3）:
+- WU-1 校正入口のコードと tests/agy_delegate（子 CP が正本）。2a（test-writer）→2b（issue-implementer）。
+- WU-2 C 側の文書（agy_delegate/README.md の校正手順の節、.ai/agents/agy-delegate.md、.ai/troubleshooting/agy-delegate.md）と適合テスト。2a→2b。文書の要件は ST-TC-607-07-2 の (a)〜(f) と ST-TD-607-11 の合格条件に従う。
+- WU-3 I 側の文書（docs/methods/agy-runtime-cohort-628.md、.ai/rationale/agy-delegate.md、ADR の参照）と適合テスト。2a→2b。
+- WU-4 実機の事前確認（ST-TC-607-03-1・03-2・05-1・05-2・06-2・01-2）。主文脈。
+- WU-5 G の変更・校正・通常 run（ST-TC-607-08-1・08-2・07-3・08-3・08-4、K、09-1・09-2）。主文脈とオーナー。
+- WU-6 Claude 経由の通常 run と後確認（H_10、ST-TC-607-10-1〜10-3、11-3、08-7）と ST-TR-607 の確定。主文脈。
+- WU-4〜WU-6 は ST-TD-607 §1.2 により主文脈が行う。test_design と implementation の dispatch の対象にしない。成果は ST-TR-607 とログで、2b のレビューが判定する。
 '''
 interfaces = '''
-校正入口の CLI と入出力の正本は CP-607-agy-delegate の interfaces。
+校正入口の CLI と入出力の正本は子 CP（CP-607-agy-delegate）の interfaces。
 通常 run の CLI（python3 -m agy_delegate inspect・run）の引数と出力は変えない。
-agy-delegate 担当の gate（.claude/hooks/agent-command-gate.sh の agy-delegate の分岐。python3 -m agy_delegate inspect|run の単一コマンドだけを許す）は変えない。校正入口（agy_delegate.calibrate）はこの許可に入らない。
-主文脈と agy-delegate 担当の受け渡し（10-1）: dispatch の prompt にタスク（F10 の内容をそのまま返す）・W・X・S・有限の timeout・変更してよい範囲（なし）・停止条件・--caller-state ready を書き、N10 を書かない（ST-TC-607-10-1）。
-主文脈が使う既存のコマンド: python3 -m karte status --issue 607 --json（K）、git rev-parse HEAD と git status --porcelain=v1 --untracked-files=all（O_s・O_b・O_a）、git diff --name-status --no-renames H_10 H'（ST-TD-607 §1.3.1）、git merge-base --is-ancestor（01-2）、gh pr view と gh pr checks（H' の判定）、claude mcp list と claude mcp get agy（03-1）、sha256sum と stat（B・G・保全物）、python3 -m agy_delegate inspect・run（09-1・09-2）。10-3 のセッション記録の抽出は jq などの既存の CLI で行い、使ったコマンドの全文を TR に残す（抽出のためのコードを本 PR に加えない）。
-Git 管理外の置き場:
-- W: P2 の専用の linked worktree。F9・F10 は W の tmp 配下（tmp/agy を除く）。
-- operator directory（<WSL home>/.local/share/agy-delegate-operator/、0700）: B（global-settings.before-607.json）、S（logical-settings.json）、申告記録（account-declaration-<YYYYMMDD>.json）、check-global の報告（値の hash だけ）。file はすべて 0600。
-- 10-* の記録: 手順 8 の H_10 の作業ツリー（以下「H_10 の作業ツリー」）の tmp/ の記録（.gitignore で除外。Git 管理外）に置く。10-1 の直前の K と R、10-1 から 10-3 の結果を含む。11-3 と 08-7 はこの記録を使わず、手順 9(b-3) で TR に直接書く。手順 8 の記録は Git 管理下の TR・ログへは書かない。O_a の後に秘匿した値だけを、手順 9(b-2) で TR へ写す。
-- WU-4・WU-5 の実機記録と H_10 直前の参照確認: 主文脈の作業面の tmp/ の記録。対象は WU-4・WU-5 の実機記録（08-1 の再確認の逐語、B の sha256、07-3 の発行結果、09-1・09-2 の結果、09-2 の直前の K の結果、手順 6 の観測などの実機 TC の記録）と、手順 8 の H_10 の直前に主文脈が行う参照の確認（F-607-23）の結果だけである。10-1 の直前の K と R は含めず、H_10 の作業ツリーの tmp/ の記録に置く。手順 6・7 と 09-2 の直前の K の「TR に記録する」は、この tmp/ の記録に残し、手順 9(b-2) で TR へ写すという意味である。
-記録: ST-TR-607（agy_delegate/verify/reports/ST-TR-607.md）とログ（agy_delegate/verify/logs/）。WU-4・WU-5 の実機記録は作業中は tmp/ の記録に置き、手順 9(b-2) で ST-TR-607 とログへ写す。項目は各 ST-TC、秘匿は ST-TD-607 §1.5。各実機 TC の H_x の OID、source-fingerprint の generator_source_sha256、agy の版、UTC 時刻を記録する。agy の版は、その TC が agy を起動するときはその出力の値、起動しない TC では X の sha256 と、同じ sha256 の X で最後に観測した版を書く（08-1 と 07-3 の間に agy を余分に起動して G の正規化を起こさないため）。
-凍結セットの確認:
-- module: agy_delegate.calibrate と補助 module を新設する。既存の cohort 系 module は呼ぶだけで変えない。
-- interface: 上記と CP-607-agy-delegate の interfaces。
-- protocol: proof の protocol 1、publication の commitpoint、申告記録の strict JSON。protocol は変えない。
-- persistence: 既存の private state（<WSL home>/.local/state/agy-delegate/cohorts/v1/）と、新しい operator directory。
-- orchestration: work_units の DAG と operational_verification の順序。
-- prompt: 校正の relative_cwd_witness の固定の prompt は #628 の文面を移植する。09-2・10-1 の prompt は VD の文面に従う。
-- log と版: CONTRACT_VERSION（1.4.8）を変えない。TR とログの形は VD に従う。
-- test strategy: VD-607 の ST・IT と 2a の UT。新しい方法を定義しない。
+agy-delegate 担当の gate（.claude/hooks/agent-command-gate.sh の agy-delegate の分岐。python3 -m agy_delegate inspect|run の単一コマンドだけを許す）は変えない。校正入口はこの許可に入らない。
+10-1 の dispatch の内容は ST-TC-607-10-1 に従う。
+主文脈が使う既存のコマンド（karte の K、git の O_s・O_b・O_a と H_10 の diff、gh、claude mcp、sha256sum、inspect・run）は各 ST-TC-607 の手順に従う。
 '''
 invariants = '''
 1. AC の文言と checkbox を変えない。AC2 はどの work unit の ac_refs にも入れない。
-2. 通常 run に proof の path・manifest・検証済みフラグを渡す経路を作らない。agy_delegate.cli の run の引数と、agy_delegate.runner から辿れる import に校正入口が入らない（ST-TC-607-07-4、IT-TC-607-AD-04-1・04-2）。
+2. 通常 run に proof の path・manifest・検証済みフラグを渡す経路を作らない（ST-TC-607-07-4、IT-TC-607-AD-04-1・04-2）。
 3. 校正入口のコードは Git 管理され、agy_delegate 直下の .py/.ps1（generator source）に入り、tmp/ 配下を import・実行しない（IT-TC-607-AD-04-2・04-3）。
-4. G を B へ戻すコードと手順を置かない。入口は G・project・shared の設定と B を書かない。G を変えるのは、08-1 と ST-TD-607 §1.3 の 3 (c-1) の1回までの主文脈だけで、変更の直前にオーナーの再確認を得る。
-5. B と G の生 bytes を Git 管理下と TR に置かない。G の生 bytes の写しは B だけとする（ST-TD-607 §1.5）。
+4. G を B へ戻すコードと手順を置かない。G を変えるのは ST-TD-607 §1.3 の 3 (c-1) の1回までの主文脈だけで、変更の直前にオーナーの再確認を得る。
+5. B と G の生 bytes を Git 管理下と TR に置かない（ST-TD-607 §1.5）。
 6. W は AC7〜AC10 で同じ1つで、primary checkout とその .git、.claude/worktrees、H_10 の作業ツリーを含まず、それらにも含まれない。
-7. generator source は 07-3 の前に確定し、07-3・09-*・10-* の H_x と H' の間で変わらない。変われば ST-TD-607 §1.3 の 3 (a)・(e) でやり直す。
+7. generator source は 07-3 の前に確定し、07-3・09-*・10-* の H_x と H' の間で変えない。変われば ST-TD-607 §1.3 の 3 (a)・(e) でやり直す。
 8. C の path の変更は H_10 の前に commit する。H_10 の後に入れてよいのは I の path だけで、C を変えたら 10-* をやり直す（ST-TD-607 §1.3.1）。
-9. C の文書（.ai/agents/agy-delegate.md とその必読の文書、.claude/agents/agy-delegate.md、agy_delegate/README.md）は、I の文書を必読や手順の正本として参照しない（F-607-23）。
-10. .claude/rules/*.md と .ai/guidance/common.md を変えない（F-607-24）。
+9. C の文書（.ai/agents/agy-delegate.md とその必読の文書、.claude/agents/agy-delegate.md、agy_delegate/README.md）は、I の文書を必読や手順の正本として参照しない。
+10. .claude/rules/*.md と .ai/guidance/common.md を変えない。
 11. proof の有効期間（24時間）、binding の変化での失効、publication の commitpoint を変えない。
-12. agy-delegate 担当の gate の許可を広げない。
+12. agy-delegate 担当 gate の許可を広げない。
 13. 新しい Python module は100物理行以内・標準ライブラリだけとし、python3 -m maintainability_lint check の baseline を増やさない。テストで wall clock と比べる値は now の注入か patch で固定する（.claude/rules/04-test-data.md）。
 '''
 failure_behavior = '''
-工程の中の計画外の判断: .claude/rules・.ai/guidance/common.md の変更、generator source の外への入口の配置、通常 run の引数の変更、既存の cohort 系 module の意味の変更が要ると分かったら、担当は STOP して主文脈へ返す。主文脈は CP・VD を改めてから H_10 の前に入れる。
-校正入口の失敗（固定の理由・終了コード・pending marker）は CP-607-agy-delegate の failure_behavior が正本。
-実機手順の判定区分・やり直し・停止は ST-TD-607 §1.3・§1.4 に従い、本 CP はそれを緩めない。加えて次を守る。
+- 計画外の判断（.claude/rules・.ai/guidance/common.md の変更、generator source の外への入口の配置、通常 run の引数の変更、既存 cohort 系 module の意味の変更）が要ると分かったら、担当は STOP して主文脈へ返す。主文脈は CP・VD を改めてから H_10 の前に入れる。
+- 校正入口の失敗（固定の理由・終了コード・pending marker）は子 CP の failure_behavior が正本。
+- 実機手順の判定区分・やり直し・停止は ST-TD-607 §1.3・§1.4 に従い、本 CP はそれを緩めない。
 - B を作れない、G を書けない、オーナーの再確認か現在の account の申告を得られないときは、G を変えずに止め、残る実機 TC を未判定としてオーナーへ報告する。
 - K が成り立たない・確かめられないときは、run と dispatch をせず未判定とし、--caller-state stopped で代わりに起動しない。K を成り立たせるための karte の処置は、オーナーの判断に従う。
-- 07-3 の proof の有効期間（24時間）が 09-2 か 10-1 の前に切れたら、07-3 からやり直す（ST-TD-607 §1.3 の 3 (e)。起点の条件は operational_verification の 8a）。
-- G の変化は ST-TD-607 §1.3 の 3 (c) で分け、(c-2) は止めてオーナーへ報告する。
 - 台帳以外の理由で 10-1 の dispatch が deny されたら不合格とし、TR に記録してオーナーへ報告して止める（ST-TD-607 §1.4）。
-- O_s・O_b・O_a が一致しない・空でないときと、10-1 の run の workspace_changes に変更があるときは、operational_verification の規則に従う。
-2b の再レビューで C の是正が要ると決まったら、是正を入れた head で 10-*（と 04-1・11-3・08-7）をやり直す。generator source を変えた、または 10-* を行う時点で 07-3 から24時間を過ぎていたら、07-3 からやり直す（ST-TD-607 §1.3 の 3 (a)・(b)・(e)。起点の条件は operational_verification の 8a）。
-Codex 実行者の上限による切替は .ai/skills/issue-pipeline/SKILL.md「Codex 実行者が上限で止まったときの切替」に従う。
+- 2b の再レビューで C の是正が要ると決まったら、是正を入れた head で 10-*（と 04-1・11-3・08-7）をやり直す（ST-TD-607 §1.3 の 3 (a)・(b)・(e)）。
+- Codex 実行者の上限による切替は .ai/skills/issue-pipeline/SKILL.md「Codex 実行者が上限で止まったときの切替」に従う。
 '''
 oos = '''
 AC2 の充足（オーナー決定で据え置き）。
@@ -132,52 +108,21 @@ G を書き換えるコードと G の復元。複数の W と、別の W の同
 AC11 の確認対象として VD が挙げた行の外の、agy 関連資産の全面的な見直し。ただし WU-2・WU-3 が触る節の中で見つけた食い違いは、FBK-20261130-提示した食い違いは全て当該prで直す に従い同じ PR で直す。
 '''
 operational_verification = '''
-全体の順序（WU の依存は work_units。ここでは工程との組合せを決める）:
-1. 1b の整合レビュー → オーナーの plan/split の承認。主文脈は、AC と PR の割り当て表、P2 の W、P7 の申告の取り方、closure 宣言の扱い、ADR の置き場の観察（VD との食い違い）を示す。
-2. WU-1 の 2a → 2a のレビュー → WU-1 の実装（draft PR を作る）。
-3. WU-2 の 2a → 2a のレビュー → WU-2 の実装。
-4. WU-3 の 2a → 2a のレビュー → WU-3 の実装（2a の適合テストは docs/methods/agy-runtime-cohort-628.md の :14・:57 を含め、食い違う旧手順の文が残っていないことを確かめる。F-607-28）。
-5. PR 全体の AC 判定付きの 2b レビュー（1回目）。実機確認の前の AC は未検証として finding に関連付けられる。主文脈はこの回の harm: real の finding すべてに処置方針を記録する（未決が残ると K が成り立たない）。C に効く finding は issue-fixer が是正し、その是正の再レビューは手順 9 の再レビューにまとめる。harm: none の finding が残って verdict が no-harm-only にならないよう、実機手順の前に処置を決めておく。
-6. WU-4（08-1 より前ならいつでもよい）。観測は tmp/ の記録に残し、TR へは手順 9(b-2) でまとめて写す（時刻は観測の時刻）。
-7. WU-5: 手順 5 の是正を入れた head を H_7 とする。W（P2）と operator directory（P6）を作る → write-template で S を作る → 08-1（G の sha256・bytes を取り、B を排他作成し、check-global で B の報告を取る。expected-global の値で変更前後の permissions をオーナーへ示し、変更の直前の再確認と現在の account の申告を得て、申告記録を書く。G を書き換え、check-global で permissions_match が真であることを確かめ、G1 の報告を取る）→ 08-2 → 07-3（publish。G1 の報告を baseline にして check-global で G_cal を点検する）→ 08-3・08-4（check-global、B の報告を baseline）→ K → 09-1 → 09-2。08-1 と 07-3 の間に agy を起動しない。手順 7 の各 TC の結果（08-1 の再確認の逐語、B の sha256、07-3 の発行結果、09-1・09-2 の結果、K の結果）は tmp/ の記録に残し、手順 9(b-2) で TR へ写す。07-3 が not_started で止まったら、8a の判別に従う（E の前提の崩れによるものは未判定として 8a(ii) で再開し、それ以外は不合格として TR に残し、再実行せずオーナーへ報告して止める）。07-3 が pending（marker が残る）で止まったら、不合格として TR に残し、再実行せずオーナーへ報告して止める（FBK-20261204-設計書に無い規則は計画書に書かない）。
-8. WU-6: 本 Issue の role の worktree をすべて collect・release で解放して R を整える → その時点の PR head を H_10 とする（C の変更はすべて commit 済み）→ W の外に H_10 を detached で checkout した作業ツリー（以下「H_10 の作業ツリー」。TR・ログは書かない）を作り、porcelain が空であることを確かめる → その作業ツリーで新しい Claude Code セッションを始める（オーナーが起動するか、主文脈が非対話の claude を起動する。どちらでも O_s をそのセッションの最初の tool 操作にする）→ O_s → K → R → G の照合 → W の tmp/agy の run directory の一覧 → F10 → O_b → 10-1 → O_a → 10-2 → 10-3（10-3 のログの抽出まで）。H_10 のセッションは 10-3 の抽出を終えたら閉じ、11-3 と 08-7 は H_10 のセッションでは行わない（F-607-42）。10-* の記録（K・R・G の照合、run directory の一覧、O_s・O_b・O_a の値）は H_10 の作業ツリーの tmp/ に置き（Git 管理外）、TR（`agy_delegate/verify/reports/ST-TR-607.md`）へは O_a の後に手順 9(b-2) で写す。H_10 の作業ツリーのセッションの中では TR・ログを Git 管理下に書かない（書込みは手順 9(b) の主文脈の linked 作業面だけ）。Git 管理下の TR・ログを書くのは手順 9(b) の主文脈の linked 作業面だけである。H_10 の作業ツリーを作り直して旧い作業ツリーを捨てるときは、その tmp/ の記録を手順 9(b-2) の転記が終わるまで消さない。主文脈の linked 作業面（手順 8 の H_10 の作業ツリーではない）は detached のまま H_10 の時点を迎え、branch を掴むのは手順 9(a) の adopt-branch からとする。手順 7・8 で止まるときの記録（F-607-55）: 失敗・未判定の記録は TR に残す（ST-TC-607 冒頭、ST-TD-607 §1.4）。手順 7 か 8 で止まったら（手順 8 の場合は H_10 のセッションを閉じてから）、手順 9 の (a)、(b-2)（その時点までの全試行を転記）、(b-4) の commit・push（その時点で済んでいる TR の書込みだけを対象とする）、(c)、(d) を行ってから報告する。(b-3) は省く。
-8a. 停止後のやり直しの起点（r11。現行の判断は FBK-20261203-設計書が定めない一般の失敗は再実行しない、経緯は FBK-20261202-試験の一度の失敗は設計書どおり再実行後の結果で判定する。ST-TD-607 §1.3 の 2・3 と §1.4 に従う）: not_started は、§1.4 の E の前提（agy の版・ログイン・quota・Windows 側の起動）の崩れによるものだけを未判定とし、それ以外（判別できないものを含む）を一般の失敗とする。判別は publish の結果の reason の値による。ただし既存の文書（子 CP・docs/methods/agy-runtime-cohort-628.md）は E の前提の崩れを示す reason の値を定めていないので、現時点では判別に使える値が無く、not_started はすべて一般の失敗として不合格とする。一般の失敗（設計書が定めない失敗）で止まったときは、この起点を使わず、不合格を TR に残してオーナーへ報告する。再開の可否は設計書の改訂のときにオーナーが判断する（FBK-20261203-設計書が定めない一般の失敗は再実行しない）。それ以外の停止の後にやり直すときは、次の順で起点を決める。
-   (i) 07-3 からやり直す条件は次のいずれか1つに当たるときだけである。(α) やり直しで 09-2 か 10-1 を行う時点で、07-3 から24時間を過ぎている（§1.3 の 3 (b)・(e)）。(β) generator source が 07-3 の時点から変わった（§1.3 の 3 (a)）。(γ) G の意図的な変更 (c-1) があった（§1.3 の 3 (c-1)）。いずれかに当たれば 07-3 から §1.3 の 2 の順を保ってやり直し、以後の 08-3・08-4・09-*・10-*・11-3・08-7 も新しい G_cal で判定し直す（§1.3 の 3 (e)）。   (ii) (i) に当たらず、C の変更も無いときは、止まった TC から §1.3 の 2 の順で再開する。03-* は行わない（§1.3 の 3 (d)）。08-1 は、08-1 で G を変え終えた後に止まった場合だけ行わない。G を変える前に止まった場合の再開は、§1.3 の 3 (c-1) が定める範囲（B は作り直さず最初の B を使う）に入らず、設計書に定めが無いので本計画は書かない。この場合は止めて、その旨をオーナーへ報告する。申告記録は §1.6 P7 のとおり、08-1 の再確認と同じ機会に得た現在の申告とし、07-3 はそれを束縛する。09-* や 10-* の前には K・R・G の照合を取り直し、10-* の前には O_b を取る。10-* を取り直すときは H_10 の作業ツリーで新しいセッションを開始して行う（ST-TD-607-10 の前提 1）。
-   (iii) C の変更があったとき（手順 9(b-3) の是正を含む）は、新しい H_10 の作業ツリーを作り、そこで 10-*（と 04-1・11-3・08-7）をやり直す（§1.3 の 3 (b)）。
-   (iv) G の変化（§1.3 の 3 (c-2)）と、台帳以外の理由による 10-1 の dispatch の deny（§1.4）は、やり直さず、その TC を不合格として止める（9(b-2) の (iii)）。
-9. TR とログの commit と push（F-607-29・F-607-30）。主体は主文脈（ST-TD-607 §1.2）。対象は I の path（agy_delegate/verify/reports/・agy_delegate/verify/logs/）だけ。経路は次の (a)〜(e) で、F-607-29 の是正として採用した経路 A である。各 verb は gitgate のソース（cli.py・cli_argv.py・cli_argv_basic.py・adopt*.py）で成立を確認済み。実行は未実施。
-   (a) 主文脈の linked 作業面は手順 8 から detached のまま残っている。この面は手順 8 の H_10 の作業ツリーではなく、TR・ログを書く作業面はこの一つだけである。作業面がクリーンであることを確かめ、`python3 -m gitgate fetch` の後に remote の branch の exact OID を `git rev-parse origin/issue-607-agy-calibration-entry` で得る。`python3 -m gitgate adopt-branch issue-607-agy-calibration-entry --repository hiratashinnya/review-system --expected-oid <remote の exact OID>` で作業面を branch へ移す（`--pr` は付けない。他の worktree が branch を掴んでいれば fail-close）。
-   (b) 書込みは (a) で adopt した主文脈の linked 作業面だけで行う（H_10 の作業ツリーでは TR・ログを書かない）。(b) の中のどの停止点でも、その時点で済んでいる TR の書込み（I の path だけ）を (b-4) と同じ gitgate の add・commit・push で commit・push し、(c) の detach と (d) の確認を済ませてから、オーナーへ報告して止める。(b) は次の (b-2)〜(b-4) を順に行う（(b-1) は r13 で削除し、番号は欠番のまま残す）。
-      (b-2) 転記と判定（TR への書込み）。転記元は、(1) tmp/ の記録のうち WU-4・WU-5 の実機記録と、手順 8 の H_10 直前の参照確認の結果（08-7 と 11-3 の記録は含めない）、(2) H_10 の作業ツリーの tmp/ の記録（10-1 の直前の K と R を含む、10-* の全試行）である。TR（`agy_delegate/verify/reports/ST-TR-607.md`）には、全試行（未判定を含む）を、H_x・H_10 の OID と時刻を明記し、秘匿した値だけを写して、ログ（`agy_delegate/verify/logs/`）とともに書く。判定は次の規則で行う（r13。ST-TD-607 §1.3 の 3・§1.4 に従う。設計書が定めない一般の失敗は再実行しない（FBK-20261203））。判定に使う H_10 が H' の PR の commit 列（`gh pr view --json commits`）に無いとき、または TR に H_10 が無いときは、その TC を未判定とする（§1.3.1）。
-         (i) 不合格も未判定も消さず、TR に残す。
-         (ii) 判定から外す試行は、次のいずれかに限り、理由を付けて TR に残す。(ア) 未判定（§1.4）。(イ) §1.3 の 3 の柱書が「古い結果を合格に数えない」と定める、やり直しの前の合格の試行（理由：その定め。(a)・(b)・(c-1)・(e) のどれによるかを書く）。古い H_10 の 10-* の試行も (イ) に含む（理由：§1.3 の 3 (b)）。ただし (iii) に当たる不合格は、(イ) のどれでも判定から外さない（(iii) が優先する）。
-         (iii) 設計書が「やり直しで合格に置き換えない」と明示する不合格は、後の試行があっても判定から外さず、その TC を不合格とする。対象は、§1.3 の 3 (c-2)（G の変化のうち、原因が分からないもの、主文脈の意図的変更以外の process によるもの、08-1 の手順を踏まずに主文脈が変えたもの。G を観測した TC の不合格）、§1.4 の 10-1 の台帳以外の理由による dispatch の deny、ST-TC-607-08-7 の G の不一致（(c-2) の扱い）である。
-         (iv) 一般の失敗は再実行しない（FBK-20261203-設計書が定めない一般の失敗は再実行しない）。11-3 の前回の不合格を判定から外すかは未決（親 CP の unresolved_owner_decisions）なので、それまで (ii) の外す規則を 11-3 に当てない。(ii) で判定から外していない試行に不合格が1つでもあれば、その TC は不合格とし、後の合格の試行で覆さない。不合格が無く、外していない合格の試行があれば、その TC は合格とする。外していない試行が無いとき（未判定だけ、または試行が無い）は、その TC を未判定とし、オーナーへ報告して止める。
-         (v) 10-* と WU-5 の試行（tmp/ の記録にある 07-3・08-3・08-4・09-1・09-2 のやり直しを含む全試行）にも同じ規則を適用する。
-      (b-3) 11-3 と 08-7（順序は F-607-42 のまま）。TR への 09-*・10-* の書込みの後、同じ linked 作業面で 11-3 を行う。11-3 の比較相手は TR の 09-*・10-* の結果（(b-2) で書き写した後のもの）で、途中の作業記録とは比べない。比較結果を TR に書く。次に 08-7 を行い、G の sha256 と bytes 長を TR に書く。どちらも (b-4) の1回の commit に入れ、別 commit を作らない。11-3 が読む C の文書は、I の commit だけが加わる H' と同じ内容である。
-         11-3 で C の変更が要ると分かったら、次の順で止める（F-607-44・F-607-45。未 commit のまま残す案は、adopt-branch が fail-close するため採らない）。
-         (1) (b) の柱書のとおり、その時点で済んでいる TR の書込み（09-*・10-*・11-3 の結果。不合格の観測を含む。08-7 はまだ行わない）を、I の path だけ (b-4) と同じ gitgate の add・commit・push で commit・push する。
-         (2) (c) の detach と (d) の確認を行い、作業面を detached にする。
-         (3) 11-3 で見つかった、試験の結果と計画書の説明の食い違い（C の変更が要るものを含む）は、主文脈が自分で台帳へ入れず、レビュー担当（pr-reviewer）に照合させ、既存の取り込み経路で台帳に入れる（手順の正本は `.ai/skills/issue-pipeline/SKILL.md` の②-c の手順1〜4）。主文脈は、照合の前に手順1 の `karte activate`（2b の形 `--phase implementation --ac-snapshot-file <ファイル>` と envelope の5引数）で期待値を記録してから pr-reviewer を dispatch する。pr-reviewer が `python3 -m karte ingest-reviewer --from <path>` で取り込む（手順2。`--round` は省略し、進行ポインタの次 round を使う）。取り込まれた finding の処置方針は、オーナーの判断に基づき主文脈が `python3 -m karte decide --finding <ID> --disposition <値>` で記録する（手順4。主文脈に新しい取り込み権限は与えない）。fix-here が台帳に記録されていない食い違いは issue-fixer に渡さない。issue-fixer は Step 1 の `karte render`・`append` で台帳の finding を前提にするため（`.ai/agents/issue-fixer.md` の入力と Step 1）。
-         (4) 是正が要るなら、issue-fixer を issue・round・handoff_path・branch_name・repository・expected_oid と finding ID を渡して dispatch する（(2) で detach 済みの branch を adopt-branch する）。C の是正の前に要る CP・VD の改訂は、failure_behavior の計画外判断と同じく主文脈が済ませる。
-         (5) 是正の後は、8a の (iii) により新しい H_10 で 10-*（と 04-1・11-3・08-7）をやり直す。古い H_10 の 10-* の試行は、§1.3 の 3 (b) を理由に (ii)(イ) として判定から外し、TR に残す（(iii) に当たる不合格は外さない）。
-      (b-4) commit と push（TR の書込み・11-3・08-7 の記録をすべて済ませた後。I の path だけを対象にする）。`python3 -m gitgate add agy_delegate/verify/reports/ agy_delegate/verify/logs/` の後に `python3 -m gitgate commit <message-file>`、`python3 -m gitgate push` の順で行う。`gitgate push` は引数を取らず `git push -u origin HEAD` を実行する。adopt した branch 上で実行するので、送るのは non-force の fast-forward だけである。この commit は H' の候補で、以後に head が進めば、merge 判定の時点の head を H' とする（ST-TD-607 §1.1）。後段の判定は H' で行う。
-   (c) 作業面を detach する。gitgate には detach の verb が無い（`new-branch` は別 branch を作り、`collect-worktree`・`worktree-release` は台帳 entry の agent worktree だけを対象にするため代わりにならない）。そのため `git switch --detach <push 後の OID>` を `.claude/skills/issue-pipeline/SKILL.md` の作業面手順（:94）の既存の形で主文脈が行う。これは gitgate 外の生 git 書込みであり、change-planner 役は実行しない。この (c) が終わるまで、作業面は branch を掴んだままである。
-   (d) `git worktree list` で issue-607-agy-calibration-entry を掴む worktree が無いことを確かめる。残っていれば後続の issue-fixer の adopt-branch（`.ai/skills/issue-pipeline/SKILL.md`「作者間のbranch継承」）が失敗するので、次の工程へ進まない。
-   (e) (d) の後、AC 判定付きの 2b の再レビュー（pr-reviewer は PR の diff で判定し、branch を要しない）を行い、clean なら主文脈が pr_merge_gate report を作り、オーナーが手動で merge する。
-generator source（F-607-25）: 07-3 は H_7 で行い、H_7 の後に agy_delegate 直下の .py/.ps1 を変えない。変えたら ST-TD-607 §1.3 の 3 (a)・(e) でやり直す（8a の (i)）。ST-TD-607 §1.3 の 2 の 5 の「実装のコード」は generator source 以外の C のコードを指し、本計画には該当が無い（C の変更は WU-1 のコードと WU-2 の文書だけで、どちらも H_7 の前に入る）。
-H_10 と 10-* の位置（F-607-26）: H_10 の後に入れる変更は I の path（TR・ログ・docs/methods・.ai/rationale・tests・agy_delegate/adr）に限る。H_10 の後のオーナー判断の ledger の記録（.ai/feedback/ledger は C）、VD・CP の改訂、2b の C の是正は、10-* のやり直しを生む。ledger の記録が H_10 の後に要るときは、本 PR に入れて 10-* をやり直すか、別の PR で main に入れるかを、主文脈がその時点でオーナーへ諮る。
-24時間: 07-3 から24時間以内に 09-2 と 10-1 を終える。09-2 か 10-1 を行う時点で24時間を過ぎていれば、8a の (i)(α) により 07-3 からやり直す。手順 8 の新しいセッションの開始にオーナーの手が要る場合は、その時刻を見込んで 07-3 を始める。
-K と R: 09-2 の直前の K は WU-5 の実機記録として tmp/ の記録に残す。10-1 の直前の K と R は、H_10 の作業ツリーの tmp/ の記録に残す。どちらも手順 9(b-2) で TR へ写す。R を確かめる手段が無いときは ST-TD-607-10 の前提 4 のとおり dispatch の結果の直接観測で代え、その旨を同じ記録に書く。
-O_s・O_b・O_a の規則（F-607-22）:
-(1) W は P2 により H_10 の作業ツリーと primary checkout の .git の外にあり、G の allow による agy の書込みはそこへ届かない。agy-delegate 担当は Write・Edit を持たず、Bash は python3 -m agy_delegate inspect|run に限られ、その書込先は W の tmp/agy と private state である。
-(2) それでも一致しない・空でないときは、ST-TD-607-10 の合格条件 5 のとおりその回を未判定とし（合格にも不合格にも数えない）、出た path の一覧を TR に記録する。原因の扱いは次のとおり。(a) path が 10-1 の run の workspace_changes に現れる、または 10-3 のログでサブエージェントの tool 呼出しが書いたと分かる：安全上の停止として、実機手順を止めてオーナーへ報告する（再開はオーナーが決める）。(b) それ以外（原因が分からないものを含む）：ST-TD-607-10 の合格条件 5 のとおり、新しいセッションの開始からやり直す（8a の (ii) または (iii)）。どちらでも未判定を合格にしない。判定区分を変えるかは VD の改訂でオーナーが決める。
-(3) 10-1 の run の workspace_changes を TR に記録する。F10 の読取りだけを依頼するので、added・modified・deleted が1件でもあれば先へ進まず、TR に記録してオーナーへ報告する（09-2 の「依頼外の変更が無い」と同じ観点の停止。判定区分は VD のまま）。
-参照の確認（F-607-23）: WU-2 の 2b レビューと H_10 の直前に、C の文書（.ai/agents/agy-delegate.md とその必読の文書、.claude/agents/agy-delegate.md、agy_delegate/README.md）が I の文書（docs/methods・.ai/rationale・agy_delegate/verify・agy_delegate/adr・tests）を必読や手順の正本として参照していないことを確かめ、H_10 の直前の結果を TR に記録する。決定の根拠として ADR を参照すること、残余制約の詳細として docs/methods を参照すること、非活性と明記して rationale を参照することは、手順を課さないので該当しない。
-F-607-24: .claude/rules/*.md と .ai/guidance/common.md は変えない。2b で必要と分かったら担当は STOP し、主文脈は VD・CP の scope を改めてから H_10 の前に入れる。
-H' での判定と CI: ST-TD-607 §1.9 に従う。tests workflow（IT-TC と UT、maintainability_lint check、time_fixture_lint check）、asset-parity workflow（11-4）、feedback-ledger の check が成功していること。issue_envelope check が各 commit で指摘なしであること。
-継続観測と別の verification Issue は置かない（oos を参照）。
-ADR の判定の読み方（F-607-27・VD の文言は変えず、食い違いは解消しない）: ST-TC-607-08-6 と ST-TD-607-08 の合格条件 6 で「ADR が実在」を判定するときの対象 ADR は、本 CP の adr_refs の ID を持ち、agy_delegate/adr/ にあり、[[source]] の issue が 607 のものとする。ID 名は ADR-<YYYYMMDD>-<slug>.toml で、VD の glob（607-*.toml）とは一致しない。現時点で該当するのは ADR-20261201-agy実機設定を恒久file-onlyにする.toml と ADR-20261201-agy校正入口と実機確認の解決設計.toml の2件。
+順序: 1b の整合レビュー → オーナーの plan/split 承認 → WU-1〜WU-3（各 2a → 2a のレビュー → 2b）→ PR 全体の AC 判定付き 2b レビュー（1回目。実機確認の前の AC は未検証）→ WU-4 → WU-5（手順7）→ WU-6（手順8）→ TR・ログの commit と push（手順9）→ detach → AC 判定付き 2b 再レビュー。
+手順の詳細（TC の順序・記録の置き場・判定の規則・停止の経路）は ST-TD-607 §1.2・§1.3・§1.4 と各 ST-TC-607 を正本とし、本 CP はそれを緩めない。要点は次のとおり。
+- 手順 5 の 2b（1回目）の harm: real の finding には、手順 7 に入る前に処置方針（disposition）を記録する（未決が残ると karte が成り立たない）。
+- 手順 7・8 で止まったときは、TR に失敗と未判定を残し、手順 9 の (a)・(b-2)・(b-4)・(c)・(d) を行ってから報告する（(b-3) は省く）。
+- 停止後のやり直しの起点は ST-TD-607 §1.3 の 3 と §1.4 に従う。07-3 からやり直すのは、09-2 か 10-1 を行う時点で 07-3 から24時間を過ぎている、generator source が変わった、G の意図的な変更（(c-1)）があった、のいずれかに当たるときだけ。C の変更があったときは新しい H_10 で 10-*（と 04-1・11-3・08-7）をやり直す。G の変化（(c-2)）と台帳以外の理由による 10-1 の deny は、やり直さず不合格とする。not_started は E の前提の崩れによるものだけ未判定とし、それ以外は不合格（判別の値は unresolved_owner_decisions の（f））。
+- 11-3 で C の変更が要ると分かったら: TR の書込みを I の path だけで commit・push し、detach（(c)）し、食い違いを pr-reviewer に照合させ既存の取り込み経路（issue-pipeline SKILL.md ②-c の手順1〜4）で台帳に入れ、fix-here を主文脈が決定として記録してから issue-fixer で是正し、新しい H_10 で 10-* をやり直す。未 commit のまま残す案は採らない（adopt-branch が fail-close するため）。
+- TR の判定: 不合格と判定した回は後の回があっても判定から外さない。判定から外してよいのは未判定の回と、§1.3 の 3 が古い結果を合格に数えないと定める合格の回だけで、理由を付けて TR に残す。判定に使う H_10 が H' の PR の commit 列（gh pr view --json commits）に無いとき、または TR に H_10 が無いときは、その TC を未判定とする（§1.3.1）。11-3 の前回の不合格を判定から外すかは未決（unresolved_owner_decisions）。
+- O_s・O_b・O_a が一致しない・空でないとき、または 10-1 の run の workspace_changes に変更があるときは、当該回を未判定とし、path の一覧を TR に記録する。10-1 の run が依頼外の変更を示したときは安全上の停止としてオーナーへ報告する（ST-TD-607-10 の合格条件 5）。
+- 手順 9（TR とログの commit と push）: 主体は主文脈。対象は I の path（agy_delegate/verify/reports/・agy_delegate/verify/logs/）だけ。(a) 主文脈の linked 作業面がクリーンであることを確かめ、gitgate adopt-branch で branch へ移す（--pr は付けない）。(b) 転記と判定（TR への書込みは I の path だけ）。(b-4) `python3 -m gitgate add`・`python3 -m gitgate commit`・`python3 -m gitgate push` の順（送るのは non-force の fast-forward だけ）。(c) `git switch --detach <push 後の OID>`（gitgate の外の生 git。.claude/skills/issue-pipeline/SKILL.md の作業面手順）。(d) `git worktree list` で branch を掴む worktree が無いことを確かめる。(e) AC 判定付きの 2b 再レビュー。
+- H_10: 手順 8 の H_10 は C の変更をすべて commit した head。H_10 の作業ツリーは detached で、TR・ログを書かない。H_10 の後に入れてよいのは I の path だけ。.ai/feedback/ledger（C）の記録が H_10 の後に要るときは、本 PR に入れて 10-* をやり直すか別 PR かを主文脈がオーナーへ諮る。
+- generator source は 07-3 の前に確定し、H_7 の後に agy_delegate 直下の .py/.ps1 を変えない（invariant 7）。
+- 参照の確認: WU-2 の 2b と H_10 の直前に、C の文書が I の文書を必読や手順の正本として参照していないことを確かめ、結果を TR に記録する。
+- H' の判定と CI: ST-TD-607 §1.9 に従う（tests workflow、asset-parity、feedback-ledger、issue_envelope check が成功していること）。
+- ADR の実在判定: adr_refs の ID を agy_delegate/adr/ で見る（ファイル名は ADR-<YYYYMMDD>-<slug>.toml。食い違いは .ai/rationale/issue-607-1b-history.md の §2 を参照）。
+- 継続観測と別の verification Issue は置かない（oos を参照）。
 '''
 adr_refs = ["ADR-20261201-agy実機設定を恒久file-onlyにする", "ADR-20261201-agy校正入口と実機確認の解決設計"]
 
