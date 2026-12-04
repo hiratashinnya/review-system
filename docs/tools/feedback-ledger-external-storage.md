@@ -18,8 +18,9 @@ python3 -m feedback_ledger --ledger-root /absolute/private-checkout new-entry --
 render 設定・原史料は台帳 checkout を基準とする。L2 の資産存在検証のみ
 コード checkout を基準とする。検証例外は台帳 checkout の
 `.ai/feedback/migration_allowlist.json` から読み、コード側の実データへ
-fallback しない。ファイル不在は例外なし、存在時は各 CLI 操作の開始時に JSON 配列と
-全登録（理由必須、文字列型、値全文一致の登録）を検証し、不正なら終了コード4で拒否する。
+fallback しない。ファイル不在は例外なし、存在時は各 CLI・直接 API 操作の開始時に JSON 配列と
+全登録（理由必須、文字列型、値全文一致の登録）を検証する。同じ root の入れ子では検証済み設定を
+共有し、不正なら CLI は終了コード4、直接 API は例外で拒否する。
 従来モードの登録先は `feedback_ledger/migration_allowlist.json`。外部モードではそこに
 実データを追加しない。外部モードの出力を公開ログへ書かない。
 
