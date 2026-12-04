@@ -81,8 +81,10 @@ python3 -m feedback_ledger render
 誤検出（L4/L5）は **理由必須**・値全文一致で、選択中のモードの JSON に登録する。
 外部モードは台帳 checkout の `.ai/feedback/migration_allowlist.json`、従来モードは
 コード checkout の `feedback_ledger/migration_allowlist.json`（実データを公開しないこと）。
-CLI は各操作の開始時に選択した JSON を一度読み、配列形式・文字列型・必須キー・全登録を
-検証する。破損や理由空欄は語彙出現の有無にかかわらず終了コード4で拒否する。
+CLI と直接 Python API（台帳読込み・文書正規化・draft 読込み・保存）は、各操作の開始時に
+選択した JSON を一度読み、配列形式・文字列型・必須キー・全登録を検証する。同一モード・root の
+入れ子の呼出しは検証済み設定を共有する。破損や理由空欄は語彙出現の有無にかかわらず拒否し、
+CLI は終了コード4、直接 API は例外を返す。Karte は前提違反、ADR はエラー、週次レポートは取得不能となる。
 ファイル不在は例外なしとして扱い、外部モードでは従来側へ fallback しない。
 
 ## 台帳と ADR（#540）の境界
