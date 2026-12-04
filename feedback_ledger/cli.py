@@ -8,6 +8,7 @@ from pathlib import Path
 from . import paths as paths_module
 from . import schema as schema_module
 from . import status as status_module
+from .allowlist import validated_allowlist
 from .check import (
     check_canonical, check_id_references, check_paths_exist, check_proposals,
     check_triage, run_checks,
@@ -40,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with use_external_storage(args.root, args.ledger_root) as root:
             args.root = root
-            return args.func(args)
+            with validated_allowlist():
+                return args.func(args)
     except FeedbackMissing as exc:
         print(f"NOT_FOUND: {exc}", file=sys.stderr)
         return EXIT_NOT_FOUND
