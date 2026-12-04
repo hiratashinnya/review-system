@@ -1,4 +1,4 @@
-"""reviewer の handoff を共通 envelope（#371）の期待値へ束縛する。
+"""reviewer の handoff を共通 envelope の期待値へ束縛する。
 
 束縛キーは :data:`issue_envelope.handoff.BINDINGS`（工程 artifact の語彙）から ``input_refs`` を除いたもの。
 ``karte`` は単独で配置されても動く（標準ライブラリだけ）設計なので語彙はここへ写し、一致は

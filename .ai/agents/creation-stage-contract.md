@@ -81,6 +81,6 @@ STOPでも理由、事実、選択肢、利害、理由付き推奨をartifact�
 切替へ進めるときはさらに `stop_kind: codex-limit` とする（様式は[test-writer 共通契約](test-writer.md)「出力とハンドオフ」）。
 チャットにはそのreceiptの絶対パスを返す。
 レビューの構造化findingは既存pr-reviewer書式を使い、1a/1b は plan-reviewer が専用 handoff を保存し、主文脈が Issue 単位1本の karte に取り込む。2a/2b は pr-reviewer の既存経路を使う。
-1a/1b/2a/2bを通じてroundはレビューを挟むごとに進め、前の値より小さくしない。期待値束縛と申告原本は #375 の capture を使い、plan-reviewer への接続は #887 による。
+1a/1b/2a/2bを通じてroundはレビューを挟むごとに進め、前の値より小さくしない。期待値束縛と申告原本は共通 capture を使う。
 Codex実行者の上限による同じroleの再dispatchはレビューを挟まないので、止まったdispatchと同じroundを使う。
 将来 #409 へ渡すrun/phase/dependency/expected outputを保持するが、AgentRunや別台帳は作らない。

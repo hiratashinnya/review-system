@@ -52,7 +52,7 @@ ACの4観点とevidence→design→AC→verificationは、1aで確認した基�
 
 設計の自己修正、編集、commit/push、実装、merge、owner判断は行わない。
 既存pr-reviewerと同じfinding schemaを、主文脈から渡された review handoff ヘッダを先頭に置いた `tmp/_handoff/plan-reviewer--<key>.md` へ保存する。Write はこの固定形式の新規ファイルだけに限り、既存ファイルの上書きや他の書込みは行わない。主文脈がkarteへ取り込む際は `karte ingest-reviewer` で検証する。
-1a は `verification_design`、1b は `solution_planning`、いずれも producer は `plan-reviewer`、artifact_type は `PlanReview`。PlanReviewをcommitted envelopeとして書かず、#375 の期待値束縛と申告原本を使う。
+1a は `verification_design`、1b は `solution_planning`、いずれも producer は `plan-reviewer`、artifact_type は `PlanReview`。PlanReviewをcommitted envelopeとして書かず、共通の期待値束縛と申告原本を使う。
 finding が 0 件なら handoff の最終行に `<!-- plan-review-complete: no-findings -->` を置く。この形式は finding や Review Summary と併用しない。未解消の是正対象 finding が前 round に残る場合は省略せず、既存 ID で再掲する。
 1aの合格だけで1bやowner承認を代替しない。
 

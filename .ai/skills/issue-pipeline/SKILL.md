@@ -72,8 +72,8 @@ commit/pushし、CP/VDをtmp handoffへ転載しない。作業完了receiptはa
 主文脈は「AC の PR 割り当てと closure 宣言」の全 AC 対応表・必要な分割案を owner plan/split承認に含め、未割り当てや未確定の分割がある間は実装 dispatch しない。既存の工程順と承認境界は維持する。
 
 1a/1b/2a/2bのreviewは同一Issueのkarteへ連番roundで取り込む。reviewerは対象成果物の編集・pushをせず、
-PlanReviewをcommitted envelopeにしない。#375 の期待値束縛・申告原本を plan-reviewer に接続するのは #887、
-karte status の機械配線は #310、将来run ledgerは #409 に委ねる。run/phase/dependency/expected outputの接続契約だけ保持し、
+PlanReviewをcommitted envelopeにしない。共通の期待値束縛・申告原本を plan-reviewer に適用する。
+karte status の自動配線と将来の run ledger は別途扱う。run/phase/dependency/expected outputの接続契約だけ保持し、
 別ledgerを作らない。レビュー後の是正は既存②-c、ownerによるmergeは②-dを適用する。
 
 1a/1b の各レビュー前に主文脈が `python3 -m karte activate --issue <N> --run-id <run> --target-key <target> --snapshot-oid <40桁OID> --input-digest <64桁sha256> --phase <verification_design|solution_planning>` を実行し、出力ヘッダを plan-reviewer に渡す。producer は `plan-reviewer`、artifact_type は `PlanReview` と phase に束縛される。plan-reviewer は `tmp/_handoff/plan-reviewer--<key>.md` の新規ファイルへヘッダと finding を保存し、パスと1行要約を返す。STOP の返却は取り込まず、主文脈が必要な判断または回復へ進む。完成した review は主文脈が `python3 -m karte ingest-reviewer --from <path>` を実行して取り込み、`karte status --issue <N>` と `karte render --issue <N>` で結果を確認する。finding 0 件の場合は最終行 `<!-- plan-review-complete: no-findings -->` を置き、finding や Review Summary を併記しない。前 round の未解消の是正対象 finding の再掲漏れは取り込み済みのまま終了コード 5（未完了）となる。期待値なし、別 Issue・phase・producer・digest・OID は拒否される。取り込みと失敗時の回復は `karte/README.md` を参照する。

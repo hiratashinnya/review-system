@@ -79,7 +79,7 @@ class TestPlanReview(ReviewerIngestCase):
         header = self.plan_header()
         for old, new in (("phase=verification_design", "phase=solution_planning"),
                          ("producer=plan-reviewer", "producer=pr-reviewer"),
-                         ("issue=375", "issue=376"),
+                         (f"issue={self.issue}", f"issue={self.issue + 1}"),
                          ("input_digest=" + "b" * 64, "input_digest=" + "c" * 64),
                          ("snapshot_oid=" + "a" * 40, "snapshot_oid=" + "c" * 40)):
             with self.subTest(field=old):
@@ -102,7 +102,7 @@ class TestPlanReview(ReviewerIngestCase):
             self.assertIsNone(check("plan-reviewer", path))
             self.assertIsNotNone(check("pr-reviewer", path))
             self.assertIsNotNone(check("plan-reviewer", "tmp/_handoff/pr-reviewer--x.md"))
-            self.assertIsNotNone(check("plan-reviewer", "tmp/_karte/issue-375.md"))
+            self.assertIsNotNone(check("plan-reviewer", f"tmp/_karte/issue-{self.issue}.md"))
             self.assertIsNotNone(check("plan-reviewer", path, "Edit"))
             (self.root / path).write_text("original", encoding="utf-8")
             self.assertIsNotNone(check("plan-reviewer", path))
