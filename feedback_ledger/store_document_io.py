@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import paths as paths_module
+from .allowlist import validated_allowlist
 from .model import (
     DocumentError,
     Finding,
@@ -21,6 +22,7 @@ def canonical_text(spec: DocSpec, data: dict) -> str:
     return dumps(spec, data)
 
 
+@validated_allowlist()
 def load_draft(root, spec: DocSpec, draft) -> tuple[dict | None, list[Finding]]:
     """draft を読み、正規化データと検証 findings を返す。"""
     path = paths_module.draft_path(root, draft)
@@ -33,6 +35,7 @@ def load_draft(root, spec: DocSpec, draft) -> tuple[dict | None, list[Finding]]:
     return data, findings
 
 
+@validated_allowlist()
 def write_document(root, spec: DocSpec, data: dict) -> Path:
     """canonical 形式で保存し、読み戻しで元データと一致するか検証する。"""
     text = canonical_text(spec, data)
