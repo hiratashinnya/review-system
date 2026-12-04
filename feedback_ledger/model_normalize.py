@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .allowlist import validated_allowlist
 from .model_constants import ERROR
 from .model_field import _normalize_field
 from .model_subtable import _normalize_subtable
@@ -9,6 +10,7 @@ from .model_types import Finding
 from .schema_types import DocSpec
 from .schema_version import is_legacy_ledger_without_theme
 
+@validated_allowlist()
 def normalize_document(spec: DocSpec, raw: dict, locus: str) -> tuple[dict | None, list[Finding]]:
     """L1／L4／L5 を検査しつつ canonical な内部表現へ正規化する。
 
