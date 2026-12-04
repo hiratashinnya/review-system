@@ -1,6 +1,6 @@
 # karte のレビュー取込 DFD
 
-- 基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`。静的調査、テスト実行なし。範囲・比較状態・未確認は [PFD](pfd.md) を参照。
+- 着手基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`、#889 吸収後：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。静的調査のみ。変更対象の根拠は [概要](README.md#根拠台帳)、旧行範囲は着手基準。
 - [上位 D0](../level-0.md) の S3（原本・カルテ・scope・pointer）と S7 の通知既読の詳細。表示自体を台帳の原本としない。
 
 ## L0 — 取込境界
@@ -8,7 +8,9 @@
 ```mermaid
 flowchart LR
   M["主文脈"] -->|期待値・AC snapshot・取込要求| D0_D1("D0-D1 レビュー取込")
-  R["レビュー担当"] -->|自己申告原本・取込要求| D0_D1
+  R["レビュー担当"] -->|自己申告原本・2a/2b取込要求| D0_D1
+  R -->|1a/1b 原本パス| M
+  M -->|render 照会| D0_D1
   S[("S3 原本・カルテ・進行状態")] -->|既存状態| D0_D1
   D0_D1 -->|保存状態| S
   D0_D1 -->|診断・結果| M
@@ -50,8 +52,10 @@ flowchart LR
   C -->|最新 round| P1
   P1 -->|期待値・round| A
   P1 -->|凍結 AC| AC
-  R -->|原本| X
-  R -->|取込要求・パス| P2
+  R -->|phase 別の専用原本| X
+  R -->|2a/2b 取込要求・パス| P2
+  R -->|1a/1b 原本パス| M
+  M -->|1a/1b 取込要求・パス| P2
   M -->|従来 report・取込要求| P2
   X -->|自己申告原本| P2
   A -->|期待値・round| P2
@@ -67,26 +71,34 @@ flowchart LR
   PO -->|owner 判断・scope| C
   PO -->|結果・診断| M
   P3 -->|pending・committed| H
-  P3 -->|Summary 付き原本| RR
+  P3 -->|Summary または PlanReview 原本| RR
   P3 -->|findings・receipt| C
   P3 -->|最後の round| A
   P2 -->|拒否診断| M
   P2 -->|拒否診断| R
   P3 -->|結果・警告・終了コード| M
   P3 -->|結果・警告・終了コード| R
+  M -->|render 照会| P4("D1-D1-04 履歴表示の導出")
+  R -->|render 照会| P4
+  C -->|finding・receipt| P4
+  RR -->|原文| P4
+  P4 -->|履歴・evidence・診断| M
+  P4 -->|履歴・evidence・診断| R
 ```
 
 矢印は論理的な読み書きを表し、物理的な保存順は [PFD L2](pfd.md#l2--p1-d1-0304-の分岐と保存到達点) のとおり。`decide --scope` は主文脈による owner 判断を受けて `G` の owner 印を先に保存し、その後 `C` を保存する。印の保存失敗なら `C` を書かず、`C` の保存失敗なら印が残る。`P3` は reviewer 申告を書き、既存 owner 印を読み scope を保持するが owner 印を作らない。保護経路では reviewer の disposition 等の owner 専権欄を無視する（`karte/owner_cli.py:65-89`、`karte/reviewer_policy.py:12-28,38-67`、`tests/unit/test_karte_owner_failure_order.py:16-35`、`tests/unit/test_karte_reviewer_ingest.py:1644-1653`）。原本の内容は信頼済みとせず、ヘッダ、snapshot と finding の機械的整合だけを検証する。
 
 | データ ID | 実体・保存／更新主体・信頼 | PFD／証拠 |
 | --- | --- | --- |
-| X | `tmp/_handoff/pr-reviewer--<key>.md`。レビュー担当が作成する自己申告。パスの親・名前・symlink を検査し、読み取ったヘッダを独立の期待値と比較。 | P1-D1-02：`karte/handoff_path.py:10-29`、`karte/handoff_header.py:75-98`。`tests/unit/test_karte_reviewer_ingest.py:1290-1318` は stale／欠落／余分／重複を拒否。 |
+| X | `tmp/_handoff/<producer>--<key>.md`。1a/1b plan-reviewer が自身の原本を新規作成、主文脈が取込。2a/2b pr-reviewer は本人が取込（既存 wrapper 経路も残存）。パスと header は期待 producer に束縛。 | P1-D1-02、E18/E19、T14/T15。 |
 | A | `tmp/_karte/active.json`。activate が Issue、直近 round と単回期待値、該当時 snapshot 情報を設定。成功後に取込が pointer を更新し期待値を消費。 | P1-D1-01/02/04：`karte/owner_cli.py:17-60`、`karte/pointer_completion.py:67-80`、`karte/review_expectation.py:57-96`。 |
-| AC | 凍結 AC の本文・digest／件数・対象の束縛。activate が stage、reviewer 取込が検証し、Summary receipt が再照合する。 | P1-D1-01/02/04：`karte/ac_snapshot_binding.py`、`karte/ingest_ac_receipt.py:5-11`、`karte/ingest_receipt.py:25-45`。対象詳細は別テスト群との網羅照合が未完了。 |
-| C | `tmp/_karte/issue-<N>.md`。findings、status、scope、disposition、round／Summary receipt。取込／owner 操作が更新し status を導出。 | P1-D1-03/04：`karte/ingest_apply.py:10-50`、`karte/status_verdict.py:6-19`。`tests/unit/test_karte_review_round_receipts.py:12-21,80-98` は空 findings の receipt 往復、round 順と重複拒否を確認。 |
+| AC | 凍結 AC の本文・digest／件数・対象の束縛。2b 通常経路で activate が stage、取込が検証し、Summary receipt が再照合する。1a/1b/2a は AC snapshot を拒否（E18）。 | P1-D1-01/02/04：`karte/ac_snapshot_binding.py`、`karte/ingest_ac_receipt.py:5-11`、`karte/ingest_receipt.py:25-45`。対象詳細は別テスト群との網羅照合が未完了。 |
+| C | `tmp/_karte/issue-<N>.md`。findings、status、scope、disposition、round／Summary または PlanReview receipt。取込／owner 操作が更新し status を導出。 | P1-D1-03/04：`karte/ingest_apply.py:10-50`、`karte/status_verdict.py:6-19`。`tests/unit/test_karte_review_round_receipts.py:12-21,80-98` は空 findings の receipt 往復、round 順と重複拒否を確認。 |
 | G | `tmp/_karte/issue-<N>.declared-scope.jsonl` の reviewer 申告および `by: owner` 印。scope 原本の存在が保護モードの条件。直近 owner 印を保持し、reviewer の異なる申告は原本に残す。 | P1-D1-03/04：`karte/scope_ledger.py:14-63`、`karte/reviewer_policy.py:12-73`。`tests/unit/test_karte_reviewer_ingest.py:172-186,1438-1458` は owner 保持と空本文の拒否を検査。 |
 | H | `scope_origin_store.origin_path` の JSONL。取込が pending と committed を対に追記。未完了・旧履歴は出所 unknown、未確定 reviewer 宣言を証拠にしない。 | P1-D1-04：`karte/scope_origin.py:10-53`、`karte/scope_origin_store.py:13-64`。`tests/unit/test_karte_scope_origin.py:42-84` は失敗時 unknown と未証明を assertion。 |
-| RR | `tmp/_karte/issue-<N>-review-round-<R>.md`。Summary 付き report の**原文のみ**を先に保存・照合。SHA-256 と参照を含む receipt はメモリで作成され、後の `C` 書込で永続化。既存 round の異なる原本・receipt は拒否。tmp 削除や別環境への転送後までの永続性は保証しない。 | P1-D1-04：`karte/ingest_receipt.py:23-59`、`karte/ingest_review.py:84-90`、`tests/unit/test_karte_review_summary.py:63-77`。 |
+| RR | `tmp/_karte/issue-<N>-review-round-<R>.md`。Summary 付き report または PlanReview の**原文のみ**を先に保存・照合（E20）。SHA-256 と参照を含む receipt はメモリで作成され、後の `C` 書込で永続化。既存 round の異なる原本・receipt は拒否。tmp 削除や別環境への転送後までの永続性は保証しない。 | P1-D1-04：`karte/ingest_receipt.py:23-59`、`karte/ingest_review.py:84-90`、`tests/unit/test_karte_review_summary.py:63-77`。 |
+
+`D1-D1-04` は receipt の source と digest で原本を照合し、plan-reviewer の header を確認して round 別 evidence を導出する（E21、T09/T13）。AC source 付きは対象外。new の対応が候補数不一致なら ID未確定、原本読取・digest 不一致なら診断。出力は表示のみで S3 を更新せず、PlanReview receipt は AC 充足の証明ではない。
 
 ## L2 — D1-D1-03 の保存・出所
 
@@ -104,7 +116,7 @@ flowchart LR
   I -->|受理候補・原文・既存状態| P
   G -->|owner 印・reviewer 申告履歴| P
   P -->|受理候補・原文・反映済み状態| T
-  T -->|Summary 原本| RR
+  T -->|Summary または PlanReview 原本| RR
   T -->|pending・committed| H
   T -->|reviewer 申告| G
   T -->|findings・receipt と digest| C
@@ -116,7 +128,7 @@ flowchart LR
 
 | 上位／下位 | 入力と出力の対応 | 状態・異常時の差 |
 | --- | --- | --- |
-| D0-D1 → D1-D1-01〜03 | 期待値・原本・既存 S3 → 検証結果・更新 S3・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
+| D0-D1 → D1-D1-01〜04 | 期待値・原本・既存 S3・照会要求 → 検証結果・更新 S3・表示・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
 | D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴 → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
 | D1-D1-02 → L2 | 未分解 | 検証の条件は PFD 表と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
 
@@ -165,4 +177,4 @@ flowchart LR
 - **一次資料に基づく判断**：`distinct_from` の実在検査、未解消の不在を解消扱いしない K-05/K-06、保護モードの scope と disposition の扱いは `.ai/rationale/karte-module-split.md`「karte/ingest_review.py」を参照。原典にない判断日・代替案は推定しない。
 - **実装事実**：reviewer の明示 `--round` は台帳最新と同値に限り、通常省略時は pointer + 1。非保護の従来経路は同 round を拒否、保護された従来経路は同 round を許すが既存 finding 更新を拒否する。`karte/ingest_review.py:24-69`、`karte/pointer_completion.py:67-80`。期待値・原本の一致検証は上記の例外に優先する。
 - **実装事実**：`flock` は協調 CLI の writer を直列化するが、reader は無ロック。`karte/verb_boundary.py:24-68`、`karte/path_storage.py:20-34`、`tests/unit/test_karte_cli_lock_scope.py:35-63,85-116`。
-- **未確認**：#838 受入キュー・関連 merge の差分、是正後の独立再レビュー、通知・申し送りの全異常分岐と他 verb 全域、AC 境界の全テスト assertion。既読書込失敗・申し送り保存失敗・review round 原本保存後失敗の該当 assertion は未確認。静的照合のみで、テストは実行していない。
+- **未確認**：#838 全体の完了直前受入キュー・関連 merge の再照合（#889 は吸収済み）、是正後の独立再レビュー、通知・申し送りの全異常分岐と他 verb 全域、AC 境界の全テスト assertion。既読書込失敗・申し送り保存失敗・review round 原本保存後失敗の該当 assertion は未確認。静的照合のみで、テストは実行していない。

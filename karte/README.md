@@ -172,22 +172,24 @@ verdict は動かず、未解消が実害なしだけなら `no-harm-only` と�
 - `scope_origin.first_writers` と `scope_origin.reviewer_declarations` を使い、主文脈の legacy `ingest-review` 由来と検証済み reviewer 申告を区別する。オーナー確定 scope があるのに reviewer 原本が必要で未検証なら `clean` を止める。正常な implementer/fixer の `out_of_scope_findings` は原本が無いだけでは止めない。
 - **制限：人間が本当に承認したかは証明しない。** 認証済み FBK の存在と scope 原本との差分だけを機械で保証する。処置順・STOP 応答・merge の覆しは共有 SKILL の主文脈による捕捉契約（fail-open）に留める。
 
-`ingest-reviewer` が検証済み申告原本を記録し、`scope_origin` が最初の書き手を保持する（#800 / #797）。レビューア本人の取り込みの前に待機を取り消した後の旧 `ingest-review` は main 由来と記録される。その値を検証済み reviewer 申告と同一視しない。`pr-reviewer` は Claude 固定で、工程の 2a/2b レビューに Codex 実行者を使わない（`.ai/skills/issue-pipeline/SKILL.md`「既定実行者」）。機構として残る Codex 経路（現行手順ではない）では、Codex の reviewer は読み取り専用のままで、信頼済み wrapper が代わって `ingest-reviewer` を呼ぶ。
+`ingest-reviewer` が検証済み申告原本を記録し、`scope_origin` が最初の書き手を保持する。レビューア原本の取り込みの前に待機を取り消した後の旧 `ingest-review` は main 由来と記録される。その値を検証済み reviewer 申告と同一視しない。`pr-reviewer` は Claude 固定で、工程の 2a/2b レビューに Codex 実行者を使わない（`.ai/skills/issue-pipeline/SKILL.md`「既定実行者」）。機構として残る Codex 経路（現行手順ではない）では、Codex の reviewer は読み取り専用のままで、信頼済み wrapper が代わって `ingest-reviewer` を呼ぶ。
 
-### `ingest-reviewer` / `decide` / `activate`（Issue #375）
+### `ingest-reviewer` / `decide` / `activate`
 
-- **`ingest-reviewer --from tmp/_handoff/pr-reviewer--<key>.md [--round <R>]`**：`pr-reviewer` の
-  finding を取り込む専用 verb。Claude Code は本人が実行し、Codex 実行時は外側ラッパーが Codex の
-  出力ファイルを変更せず handoff へ保存して実行する。ID 重複・未知 ID・harm/scope 必須・distinct_from を検証し、
+- **`ingest-reviewer --from <path> [--round <R>]`**：reviewer の finding を取り込む専用 verb。
+  1a/1b は `plan-reviewer` が `tmp/_handoff/plan-reviewer--<key>.md` を新規作成し、主文脈が取り込む。
+  1a/1b の finding が 0 件なら handoff の最終行に `<!-- plan-review-complete: no-findings -->` を置く。これは plan-reviewer の期待値に限り受理され、finding または Review Summary との併用は拒否される。前 round の未解消の是正対象 finding が再掲されない場合、引き継いで取り込み済みとし、終了コード 5（未完了）を返す。
+  各 PlanReview の原本と digest を round ごとに記録し、`karte render` は digest を検証した上で原本パスと round 別 evidence を表示する。AC snapshot の検証を意味しない。
+  2a/2b の Claude Code `pr-reviewer` は `tmp/_handoff/pr-reviewer--<key>.md` を作成し本人が取り込む。
+  Codex 実行時は外側ラッパーが Codex の出力ファイルを変更せず handoff へ保存して実行する。ID 重複・未知 ID・harm/scope 必須・distinct_from を検証し、
   保護モードの共通規則と次の制約を適用する。
   - `--issue` は受けない。Issue は進行ポインタで決まる。round は省略時に「ポインタの round ＋ 1」だが、
     通常は `--round` を省略し、ポインタの次 round を使う。明示値は台帳の最新 round と同じ場合に限り
     受け付ける。後退・飛び越しは拒否し、別 Issue の台帳へ書く経路は作らない。台帳に当該 round が既に
     入った後の再実行の可否は `--round` の指定と handoff の内容による（条件と回復は下記
     「進行ポインタの書込みが台帳より後に失敗した窓」）。
-  - `--from` は `<repo-root>/tmp/_handoff/pr-reviewer--<英数._->.md` の通常ファイルだけ
-    （`..`・symlink 構成要素・別ディレクトリ・別名を拒否。規則は `karte/handoff_path.py` に 1 箇所で、
-    Write フックと共有）。
+  - `--from` は `<repo-root>/tmp/_handoff/<producer>--<英数._->.md` の通常ファイルだけ。producer は `plan-reviewer` または `pr-reviewer` で、期待値の producer とファイル名を照合する。
+    `..`・symlink 構成要素・別ディレクトリ・別名を拒否する。Write フックはロール自身の producer に対応する新規パスだけを許す。
   - 処置方針はオーナー専権であり、レポート中の `disposition` / `deferred_to` / `waived_by` /
     `waived_reason` / `override_ref` は finding ブロック内なら空値も含め無視して警告する。前書きの専権キー行は無視せず拒否する。
     台帳の値は保持する。
@@ -215,16 +217,16 @@ verdict は動かず、未解消が実害なしだけなら `no-harm-only` と�
     - **回復はいずれの場合も再実行を使わない。** 主文脈が `python3 -m karte render --issue <N>` で
       当該 round が台帳に入っていることを確かめ、`activate --issue <N>`（次のレビューなら下記のフェーズ別引数。2bでは凍結AC原本も指定）で
       ポインタを台帳の最新 round へ向け直す。この回復はポインタと期待値だけを直し、台帳の finding は変えない。
-- **`activate --issue <N> [--run-id R --target-key K --snapshot-oid OID --input-digest D --phase test_design]`**
+- **`activate --issue <N> [--run-id R --target-key K --snapshot-oid OID --input-digest D --phase <phase>]`**
   （主文脈専用）：進行ポインタを対象 Issue へ向ける（round は取り込み済みの最新、台帳が無ければ 0）。
   初回の `ingest-reviewer` の前に実行する。5 つの envelope 引数は**全部同時に**与え、review handoff の期待値として
-  ポインタへ記録する（下記「review handoff の共通 envelope」）。2bの末尾は `--phase implementation --ac-snapshot-file <保存したUTF-8本文>` とする。
+  ポインタへ記録する（下記「review handoff の共通 envelope」）。1a は `verification_design`、1b は `solution_planning`、2a は `test_design` を指定し、2bの末尾は `--phase implementation --ac-snapshot-file <保存したUTF-8本文>` とする。
   envelope 引数を省略するとレビューア待ちを解除する。
   `--repair-declared-scope` は envelope 引数のいずれとも同時指定できず、一部だけの指定も拒否する。
-  **`activate` はどちらの形でも申告 scope の原本を作らない**。原本を作るのは検証を通ったレビューア本人の
-  取り込み（`ingest-reviewer`）だけ。trusted AC snapshot と完了マーカー付きの **Review Summary は finding 0 件でも受理**し、
+  **`activate` はどちらの形でも申告 scope の原本を作らない**。原本を作るのは検証を通ったレビューア原本の
+  取り込み（`ingest-reviewer`）だけ。plan-reviewer の原本は主文脈が取り込む。trusted AC snapshot と完了マーカー付きの **Review Summary は finding 0 件でも受理**し、
   Review Round と SHA-256 原本レシートを保存する。申告 finding が 0 件でも空行のみの scope 原本を作成して、
-  以降その Issue を保護モードとする。一方、Summary がない旧形式の finding 0 件レポートは
+  以降その Issue を保護モードとする。一方、Summary のない finding 0 件レポートは、plan-reviewer の期待値と上記の完了マーカーが揃う場合を除き
   `model.parse_review` が拒否し、原本は新規作成されない。
   ただし上記の台帳書込み失敗の窓（F-375-22）では、取り込みが成功していなくても原本が残りうる。
   待ちの間は、進行ポインタに残る期待値を守るため、主文脈の旧 `ingest-review` はどの Issue 宛でも拒否する
@@ -241,7 +243,7 @@ verdict は動かず、未解消が実害なしだけなら `no-harm-only` と�
   `<!-- handoff issue=N round=R schema=review-handoff/v1 schema_version=1 producer=pr-reviewer phase=P
   artifact_type=ReviewReport run_id=X target_key=Y input_digest=<sha256> snapshot_oid=<40hex> status=ready -->`
   が #371 の共通項目（schema version・producer・phase・issue・run_id・target_key・input digest・snapshot OID・
-  artifact type・status・next expected artifact＝review では常に空）を持つ。review 固有の 9 項目 finding は
+  artifact type・status・next expected artifact＝review では常に空）を持つ。1a/1b の `phase=verification_design|solution_planning` では `producer=plan-reviewer artifact_type=PlanReview`、2a/2b の `phase=test_design|implementation` では上記の `pr-reviewer` / `ReviewReport` を使う。異なる組合せは拒否する。review 固有の 9 項目 finding は
   本文（payload）のまま。`ingest-reviewer` は申告を、**主文脈が `activate` でポインタへ記録した期待値**
   （Codex 経路では承認済み binding の `expected` と検証済み `artifact_digest` から作ったヘッダ）へ完全に束縛し、
   別 run・別 target・古い snapshot・別 digest・別 phase・未知／重複／欠落キー・`status` が `ready` 以外は
@@ -266,14 +268,14 @@ verdict は動かず、未解消が実害なしだけなら `no-harm-only` と�
   Codex wrapper の終了コード一覧（5 は `pr-reviewer` 専用の予約値）は `codex_worktree_exec/README.md`「終了コード」。
 - **`decide --finding <ID> [--disposition … --deferred-to … --waived-by … --waived-reason …] [--scope in|out]`**
   （主文脈専用）：オーナー決定を台帳へ直接記録する。`disposition` の付随キー規則は `ingest-review` と同じ。
-- **保護モード**：`ingest-reviewer` は常に、申告原本がある Issue（レビューア本人の最初の取り込みが作る）の
+- **保護モード**：`ingest-reviewer` は常に、申告原本がある Issue（最初のレビューア原本の取り込みが作る）の
   主文脈専用 `ingest-review` も保護モードで動く。両経路で台帳の `disposition` 系とオーナー確定済み `scope` を保持し、専権キーを
   無視して警告する。前ラウンドの未解消 finding の再掲が漏れた場合は変更せず未解消のまま引き継ぎ、
   ID を警告する。解消は `status: resolved` の明示宣言だけである。警告は標準エラーに `警告: …`、
   取り込み結果の標準出力にも対象キー・行と引き継いだ ID を出す。
   保護モードの主文脈 `ingest-review` は新規 finding の追記専用である。既存 ID を再掲すると全件拒否し、
   台帳・原本・進行ポインタを書かない。既存の未解消 finding を省略した場合は引き継いで警告する。
-  レビューア本人の `ingest-reviewer` は既存 ID を再掲できる。
+  レビューア原本の `ingest-reviewer` は既存 ID を再掲できる。
   主文脈の `ingest-review` は従来どおり `--issue` / `--round` / `--from` を受け、handoff パス・
   ヘッダ・進行ポインタによる入力制約を課さない。新規 finding はレポートの scope で追加し、
   disposition は未決とする。主文脈による追加はレビューアの申告ではないので申告原本に記録しない。

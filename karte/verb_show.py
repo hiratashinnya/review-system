@@ -1,6 +1,6 @@
 """verb_show の責務。詳細は .ai/rationale/karte-module-split.md。"""
 import json
-from . import active_pointer, karte_loader, pointer_completion
+from . import active_pointer, karte_loader, pointer_completion, render_plan_history
 from .exit_codes import EXIT_OK
 from .render_text import render_lines
 from .status_payload import status_payload as _status_payload
@@ -14,7 +14,7 @@ def cmd_render(args, repo_root) -> int:
     path, karte = karte_loader.load_karte(repo_root, issue)
     active = active_pointer.read_active(repo_root)
     round_no = pointer_completion.recorded_round(active, issue)
-    print("\n".join(render_lines(issue, path, round_no, karte)))
+    print("\n".join(render_lines(issue, path, round_no, karte) + render_plan_history.lines(karte, repo_root)))
     return EXIT_OK
 
 

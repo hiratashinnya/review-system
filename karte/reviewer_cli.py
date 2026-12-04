@@ -4,7 +4,7 @@
 通常は ``--round`` を省略してポインタの次 round を使う。ポインタ書込み失敗時は再取り込みせず主文脈へ報告し、
 主文脈が ``karte render --issue <N>`` で当該 round の記録を確認してから ``activate`` で向け直す。
 詳細は ``karte/README.md``「進行ポインタの書込みが台帳より後に失敗した窓」。``--from`` は
-``tmp/_handoff/pr-reviewer--*.md`` に限る（Issue #375）。主文脈専用の ``activate`` / ``decide`` は
+期待する producer 専用の handoff に限る。主文脈専用の ``activate`` / ``decide`` は
 :mod:`karte.owner_cli`。
 """
 
@@ -17,7 +17,7 @@ from .verb_boundary import fail_close
 def cmd_ingest_reviewer(args, repo_root) -> int:
     issue, round_no = pointer_completion.ingest_target(args, repo_root)
     expected = review_expectation.require(repo_root, issue)  # 主文脈が記録した期待値（handoff の自己申告ではない）
-    report = paths.read_text(handoff_path.resolve_reviewer_handoff(args.source, repo_root))
+    report = paths.read_text(handoff_path.resolve_reviewer_handoff(args.source, repo_root, expected["producer"]))
     handoff_header.check_header(report, issue, round_no, expected)
     from .active_pointer import read_active
     active = read_active(repo_root, required=True)
@@ -39,7 +39,7 @@ def register(subparsers, add_issue) -> None:
         "ingest-reviewer", help="レビューアの handoff を取り込む（--issue 不可）"
     )
     ingest.add_argument("--from", dest="source", required=True,
-                        help="tmp/_handoff/pr-reviewer--<key>.md")
+                        help="tmp/_handoff/{pr-reviewer|plan-reviewer}--<key>.md（期待 phase の producer と一致）")
     ingest.add_argument(
         "--round",
         help="通常は省略（ポインタの次 round を使う）、明示は台帳最新 round と同じ値に限る。"

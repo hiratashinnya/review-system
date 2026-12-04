@@ -10,7 +10,7 @@ from .review_summary import parse_summary
 from .vocabulary import SECTION_FINDINGS
 
 
-def parse_review(text: str, issue: int) -> list:
+def parse_review(text: str, issue: int, *, allow_empty=False) -> list:
     """レビューレポートをパースする（``### F-<issue>-<seq>`` か ``### new`` のブロック列）。
 
     欠落・不正な ID 形式・要約欠落などはすべて集めて 1 度に報告する。1 件でもあれば
@@ -30,7 +30,7 @@ def parse_review(text: str, issue: int) -> list:
     """
     blocks = parse_blocks(text, allow_preamble=True)
     summary = parse_summary(text, issue)
-    if not blocks and summary is None:
+    if not blocks and summary is None and not allow_empty:
         raise KarteFormatError(
             "レビューレポートに finding ブロック（`### F-<issue>-<seq>` か `### new`）が無い"
         )

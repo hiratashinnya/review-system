@@ -5,8 +5,8 @@
 
 import sys
 from . import (
-    ingest_accept, ingest_apply, ingest_checks, ingest_notes, ingest_receipt, ingest_report, ingest_ac_receipt, karte_rounds, model, paths,
-    review_expectation, review_summary, scope_ledger, scope_origin, override_gate,
+    ingest_accept, ingest_apply, ingest_checks, ingest_notes, ingest_receipt, ingest_report, ingest_ac_receipt, ingest_plan_review, karte_rounds, model, paths,
+    review_expectation, scope_ledger, scope_origin, override_gate,
 )
 from .active_pointer import write_active
 from .errors import KarteUsageError
@@ -45,8 +45,7 @@ def ingest_locked(repo_root, issue, round_no, report_text, policy=None, *, allow
     warnings = []
     if policy:
         report_text, warnings = ignore_owner_keys(report_text)
-    review = model.parse_review(report_text, issue)
-    summary = review_summary.parse_summary(report_text, issue)
+    review, summary, plan_review = ingest_plan_review.parse(report_text, issue, repo_root, policy)
     previously_open = karte.open_ids()
     collected = ingest_accept.collect_accepted(karte, review, issue)
     errors = list(collected.errors) + override_gate.invalid_refs(repo_root, collected.accepted)
@@ -84,6 +83,8 @@ def ingest_locked(repo_root, issue, round_no, report_text, policy=None, *, allow
     if summary is not None:
         trusted_ac = ingest_ac_receipt.accepted(repo_root, issue, round_no, original_report_text, policy)
         ingest_receipt.record(karte, round_no, original_report_text, repo_root, issue, ac_snapshot=trusted_ac)
+    elif plan_review:
+        ingest_receipt.record(karte, round_no, original_report_text, repo_root, issue)
     origin = scope_origin.begin(issue, repo_root, collected.accepted, "reviewer" if policy and policy.record_declarations else "main", round_no)
     if policy:
         policy.persist(round_no)  # 台帳より先に原本を残す

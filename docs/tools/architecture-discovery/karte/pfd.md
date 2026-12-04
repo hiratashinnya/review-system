@@ -1,9 +1,9 @@
 # karte のレビュー取込 PFD
 
 - 対象：#838 のうちレビュー取込・activate・decide・保存・復旧、通知 hook、申し送り再照合。他 verb の詳細は範囲外。
-- 基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`。静的調査のみ、テストは実行していない。編集前 HEAD `f400025ee039f3e851236265d24223aac2fdfe8a` のツリーは基準と一致。
-- 上位は [Level 0](../level-0.md) の P0-06・P0-07・P0-10 と S3・S7（通知側）。既存の [取込契約](../../../../karte/README.md)、[分割・判断の経緯](../../../../.ai/rationale/karte-module-split.md) を再定義せず参照する。データは [DFD](dfd.md)。以下の相対パスはすべて基準 SHA のファイル。
-- 最終照合は `git ls-remote origin refs/heads/main` により基準と同じ `92a0f50d82bc8e6a3920a2af2b1c752605549902`。受入キュー再照合と独立レビューは**未実施**。この図の作成は #838 全体の完了を意味しない。
+- 着手基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`。#889 吸収後の実装基準：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。変更対象の証拠は [概要 E18〜E22/T09〜T15](README.md#根拠台帳)、変更されていない旧行範囲は着手基準。静的調査のみ、テストは実行していない。
+- 上位は [Level 0](../level-0.md) の P0-06・P0-07・P0-10 と S3・S7（通知側）。既存の [取込契約](../../../../karte/README.md)、[分割・判断の経緯](../../../../.ai/rationale/karte-module-split.md) を再定義せず参照する。データは [DFD](dfd.md)。変更箇所は統合後 SHA、その他の旧根拠は着手基準 SHA を参照。
+- #889 差分吸収照合：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。全体の完了直前再照合・独立レビューは未完了。
 
 ## L0 — 上位境界の切出し
 
@@ -13,9 +13,12 @@ flowchart TD
     A["期待値・必要な AC snapshot を設定する"]
     R["取込・再照合結果を受領する"]
     HC["申し送り再照合を要求する"]
+    PI["1a/1b の原本を取り込む"]
+    RH["render で履歴を照会する"]
   end
   subgraph Reviewer["独立レビュー担当"]
-    B["レビュー原本を保存し取込を要求する"]
+    B["phase 別の専用原本を新規保存する"]
+    PR["2a/2b: pr-reviewer が取り込む"]
   end
   subgraph Karte["karte：P0-06"]
     P0["P0-06 期待値と原本を照合し取込・保存する"]
@@ -24,7 +27,11 @@ flowchart TD
   end
   GH["GitHub"]
   Owner["オーナー"]
-  A --> B --> P0 --> R
+  A --> B
+  B -->|1a/1b| PI --> P0
+  B -->|2a/2b| PR --> P0
+  P0 --> R
+  RH --> H0["P0-06: render で履歴を導出する"] --> R
   A --> P0
   P0 -.->|対象 tool 実行後の一例| NH
   NH -->|systemMessage がある場合に直送| Owner
@@ -43,10 +50,13 @@ flowchart TD
     P1_D1_01["P1-D1-01 期待値と最新 round を設定する"]
     ML["従来経路の入力を指定する"]
     MC["結果を確認し再依頼・回復する"]
+    MP["1a/1b: 原本パスを受領し ingest-reviewer を実行する"]
   end
   subgraph U["レビュー担当"]
-    U1["指定された原本を保存する"]
-    U2["ingest-reviewer を要求する"]
+    U1["自身の専用 handoff を新規保存する"]
+    U2["2a/2b: pr-reviewer が ingest-reviewer を実行する"]
+    GATE{"Write がロール固有の新規パスか"}
+    DENY(["Write 拒否"])
   end
   subgraph K["karte CLI・共通取込"]
     P1_D1_02["P1-D1-02 入力と束縛を照合する"]
@@ -57,7 +67,11 @@ flowchart TD
     O5(["5 取込済み・未完了"])
     O4(["4 拒否または保存失敗"])
   end
-  P1_D1_01 --> U1 --> U2 --> P1_D1_02
+  P1_D1_01 --> GATE
+  GATE -->|許可| U1
+  GATE -->|拒否| DENY --> MC
+  U1 -->|1a/1b| MP --> P1_D1_02
+  U1 -->|2a/2b| U2 --> P1_D1_02
   ML --> P1_D1_02
   P1_D1_02 -->|受理| P1_D1_03
   P1_D1_02 -->|不一致・読取失敗| O4
@@ -74,11 +88,11 @@ flowchart TD
 
 | ID・経路 | 実装事実・入力／出力 | 根拠（静的に確認したコード／テスト assertion） |
 | --- | --- | --- |
-| P1-D1-01 | `activate` はカルテ最新 round（なければ 0）を取り、期待値は全項目を束縛。implementation の通常経路は AC snapshot を要し、test_design・明示 legacy は別条件。期待値なし activate は待機解除／回復にも使う。 | `karte/owner_cli.py:17-60`、`karte/review_expectation.py:22-54`。`tests/unit/test_karte_reviewer_ingest.py:1320-1360` は期待値欠落・単回使用・不足拒否を assertion。 |
-| P1-D1-02 | reviewer は共有ロック内で pointer の Issue と次 round、主文脈の期待値、専用 handoff パス・ヘッダ、必要な AC snapshot を照合。従来経路の report 読取はロック前、pointer はロック後も解決。待機中は別 Issue を含め主文脈経路を拒否。 | `karte/reviewer_cli.py:16-34`、`karte/verb_ingest_review.py:5-16`、`karte/review_expectation.py:57-96`、`karte/handoff_header.py:75-98`、`karte/handoff_path.py:15-29`。テスト `test_stale_or_foreign_envelope_is_rejected_without_writing` は不一致ごとに 4 と台帳不存在、`test_ingest_prepares_outside_lock_and_writes_inside` は読取時非保持・書込時保持を確認。 |
+| P1-D1-01 | `activate` はカルテ最新 round（なければ 0）を取り、期待値は全項目を束縛。implementation の通常経路は AC snapshot を要し、1a/1b/2a は finding-only（AC snapshot を拒否）、明示 legacy は別条件（E18）。期待値なし activate は待機解除／回復にも使う。 | `karte/owner_cli.py:17-60`、`karte/review_expectation.py:22-54`。`tests/unit/test_karte_reviewer_ingest.py:1320-1360` は期待値欠落・単回使用・不足拒否を assertion。 |
+| P1-D1-02 | 取込 CLI は共有ロック内で pointer の Issue と次 round、主文脈の期待値、期待 producer 専用 handoff パス・ヘッダ、必要な AC snapshot を照合（E18/E19）。従来経路の report 読取はロック前、pointer はロック後も解決。待機中は別 Issue を含め主文脈経路を拒否。 | `karte/reviewer_cli.py:16-34`、`karte/verb_ingest_review.py:5-16`、`karte/review_expectation.py:57-96`、`karte/handoff_header.py:75-98`、`karte/handoff_path.py:15-29`。テスト `test_stale_or_foreign_envelope_is_rejected_without_writing` は不一致ごとに 4 と台帳不存在、`test_ingest_prepares_outside_lock_and_writes_inside` は読取時非保持・書込時保持を確認。 |
 | P1-D1-03 | 構文・Summary・ID・再発番・`distinct_from`・既存未解消の再掲を検査。保護経路は owner 専権欄を除外し未再掲を引き継ぐ。非保護の従来経路は再掲漏れを拒否。 | `karte/ingest_review.py:24-77`、`karte/ingest_accept.py:10-64`、`karte/ingest_checks.py:9-54`、`karte/review_report.py:15-56`。判断の根拠は `.ai/rationale/karte-module-split.md` の K-05/K-06。 |
-| 0 件レビュー | 空本文や Summary なしの 0 件は拒否。正しい Summary と最終完了マーカーのある 0 件は受理対象だが、経路ごとの AC 束縛や既存未解消の検査も通る必要がある。 | `karte/review_report.py:15-37`、`karte/review_summary.py:44-78`。`tests/unit/test_karte_review_summary.py:33-37,63-89` は 0 件の受理・原本と digest・非保護経路での未解消既存指摘の保持を assertion。 |
-| P1-D1-04 | Summary があれば digest を計算し review 原文を保存・照合、receipt をメモリ上のカルテに設定。来歴 pending → reviewer scope 申告 → カルテ（receipt 含む） → 来歴 committed → pointer の順に保存。完了後 pointer の期待値は消費。全体トランザクションではない。 | `karte/ingest_review.py:81-92`、`karte/ingest_receipt.py:23-60`、`karte/scope_origin.py:10-24`。`tests/unit/test_karte_review_summary.py:63-77` は保存後の原文と receipt digest を照合する。 |
+| 0 件レビュー | 1a/1b は期待 phase と reviewer 保護経路のもと、最終行の `<!-- plan-review-complete: no-findings -->` で0件を受理。finding・Review Summary との併用は拒否。2a は従来空本文拒否、2b 通常経路は凍結AC・Summary・完了マーカーを要求。要再掲 finding の欠落は引継ぎ5。 | E18/E20、T11/T12。旧 Summary 経路は `tests/unit/test_karte_review_summary.py` 参照。 |
+| P1-D1-04 | Summary があるか PlanReview なら digest を計算し review 原文を保存・照合（E20）、receipt をメモリ上のカルテに設定。来歴 pending → reviewer scope 申告 → カルテ（receipt 含む） → 来歴 committed → pointer の順に保存。完了後 pointer の期待値は消費。全体トランザクションではない。 | `karte/ingest_review.py:81-92`、`karte/ingest_receipt.py:23-60`、`karte/scope_origin.py:10-24`。`tests/unit/test_karte_review_summary.py:63-77` は保存後の原文と receipt digest を照合する。 |
 | 0 / 5 / 4 | 5 は保存成功後、過去に reviewer が申告し現在も是正対象の未解消 finding のみが欠落した場合。owner の deferred 等や主文脈追加の欠落は警告のみ。4 は例外・検証拒否で、保存到達点を区別する。 | `karte/ingest_notes.py:18-38`。`tests/unit/test_karte_reviewer_ingest.py:1543-1568` は 5・open 継続・round 2 保存・次回再掲で 0、deferred 欠落では 0 を assertion。 |
 
 ## L2 — P1-D1-03／04 の分岐と保存到達点
@@ -90,11 +104,11 @@ flowchart TD
     V["P2-D1-01 report・ID・再掲を検証する"]
     C{"検証に通るか"}
     T["P2-D1-02 finding と owner 決定を反映する"]
-    S{"Summary があるか"}
+    S{"Summary あり または PlanReview か"}
     W0["digest を計算し review 原本を保存・照合<br/>receipt をメモリに設定"]
     W1["来歴 pending を記録する"]
     W2["reviewer scope 原本を保存する"]
-    W3["カルテを置換する<br/>Summary の receipt・digest を永続化"]
+    W3["カルテを置換する<br/>該当する receipt・digest を永続化"]
     W4["来歴 committed を記録する"]
     W5["pointer を更新する"]
     E(["4 拒否・保存失敗"])
@@ -115,15 +129,51 @@ flowchart TD
   W5 -->|失敗| E
 ```
 
-`W2` は policy に依存し、主文脈の非保護・追記専用では reviewer 宣言は書かない。保存前検証拒否でもロック用ディレクトリ／lock file は残り得る。Summary 原本保存後の後続失敗では原本も残り得る。
+`W2` は policy に依存し、主文脈の非保護・追記専用では reviewer 宣言は書かない。保存前検証拒否でもロック用ディレクトリ／lock file は残り得る。Summary または PlanReview 原本保存後の後続失敗では原本も残り得る。
 
 | 到達点・失敗 | 残る状態と回復 | 根拠・テスト |
 | --- | --- | --- |
 | `W0` より前 | カルテ、scope、pointer は未更新。入力を訂正し再要求。AC snapshot は activate 時に既に stage され得る。 | `karte/owner_cli.py:35-50`、`karte/ingest_review.py:51-79`。 |
-| `W0` の原本保存後〜`W3` 失敗 | Summary 付き原本は残り得るが digest・receipt はメモリ上のみでカルテに永続化されない。保存後照合自体の失敗でも原本は残り得る。同一 round の異なる原本は拒否される。`W2` 後なら scope 申告と pending も残り得て、カルテと pointer は未更新。 | `karte/ingest_receipt.py:45-59`、`karte/ingest_review.py:84-90`。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` は scope 原本の残存・同入力の再試行を検証し、review round 原本の失敗窓そのものは検証していない。 |
+| `W0` の原本保存後〜`W3` 失敗 | Summary 付きまたは PlanReview 原本は残り得るが digest・receipt はメモリ上のみでカルテに永続化されない。保存後照合自体の失敗でも原本は残り得る。同一 round の異なる原本は拒否される。`W2` 後なら scope 申告と pending も残り得て、カルテと pointer は未更新。 | `karte/ingest_receipt.py:45-59`、`karte/ingest_review.py:84-90`。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` は scope 原本の残存・同入力の再試行を検証し、review round 原本の失敗窓そのものは検証していない。 |
 | `W3` 後 `W4` 失敗 | カルテ保存済みだが来歴は未確定で出所 unknown。再取込ではなく `render` で確認し `activate` で pointer 回復。 | `karte/scope_origin.py:17-36`、`tests/unit/test_karte_scope_origin.py:70-84` は保存済み・unknown・同 round 再取込拒否・activate 成功を検証。 |
 | `W4` 後 `W5` 失敗 | カルテと来歴は確定、pointer は未更新。保存済み round を確認して activate。 | `karte/ingest_review.py:88-93`、`karte/README.md`「進行ポインタの書込みが台帳より後に失敗した窓」。実測は未実施。 |
 | `decide --scope` | owner 印を先に保存、カルテ書込が失敗すると印は残る。再 decide または後続 ingest で再反映。印自体の失敗ならカルテを書かない。 | `karte/owner_cli.py:66-91`、`tests/unit/test_karte_owner_failure_order.py:16-35` は印失敗時に `write_karte` 未呼出を assertion。 |
+
+## L1 — P0-06 履歴表示（P1-D1-05）
+
+```mermaid
+flowchart TD
+  subgraph M["主文脈・照会者"]
+    R["render を要求する"]
+    O["通常表示・履歴・診断を受け取る"]
+  end
+  subgraph K["karte（読取）"]
+    C["カルテと round receipt を読む"]
+    F{"source あり・AC source なし"}
+    H["原本を読み digest を照合する"]
+    D{"読取・digest は正常か"}
+    P{"header が plan-reviewer か"}
+    E["owner 専権欄を除外し evidence を導出する"]
+    N{"new と初出 ID 候補数が一致するか"}
+    Y["seq 順の ID で表示する"]
+    X["ID 未確定として表示する"]
+    S["次の receipt へ進む"]
+    W["読取・digest 診断を追加する"]
+  end
+  R --> C --> F
+  F -->|いいえ| S
+  F -->|はい| H --> D
+  D -->|いいえ| W --> S
+  D -->|はい| P
+  P -->|いいえ・header 拒否| S
+  P -->|はい| E --> N
+  N -->|はい| Y --> S
+  N -->|いいえ| X --> S
+  S -->|次あり| F
+  S -->|終了| O
+```
+
+E21・T09/T13。表示は read-only の導出であり、receipt や finding を更新せず AC の充足を証明しない。ID候補数の不一致は誤対応を避けるが候補数一致時の全条件まで証明するものではない。読取・digest の異常表示と ID未確定の専用 assertion は未確認。#310 の工程完了 hook は #889 で未変更。
 
 ## L1 — P0-07 通知 hook
 
@@ -174,6 +224,7 @@ origin・宛先の一致、open Issue、記録 URL、現在のログイン、コ
 | --- | --- | --- |
 | P0-06 | P1-D1-01〜04 | 主文脈の期待値、reviewer 原本／従来 report、既存状態 → 更新状態・終了コード。取込実行は `karte`、原本作成と回復判断は各呼出元。 |
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
+| P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
 | P0-10 | L1 申し送り再照合 | 主文脈の要求・S3・GitHub 観測 → S3 の verified／invalid または保存拒否・診断。 |
 

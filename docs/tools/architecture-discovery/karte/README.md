@@ -1,9 +1,9 @@
 # karte・karte_notify の設計概要（作業中）
 
 - 担当: [#838](https://github.com/hiratashinnya/review-system/issues/838)。対象は `karte/` と `karte_notify/`、外部は接点のみ。`review_system/` と doc-system 製品・ノードは対象外。
-- 基準 main: [`92a0f50d82bc8e6a3920a2af2b1c752605549902`](https://github.com/hiratashinnya/review-system/commit/92a0f50d82bc8e6a3920a2af2b1c752605549902)。着手時の `git ls-remote origin refs/heads/main` が同 SHA、作業 HEAD は子孫 `f400025ee039f3e851236265d24223aac2fdfe8a`。以下の実装・テスト対象には基準から HEAD まで差分がない。記述は静的読取であり、CLI・hook・テストは実行していない。
-- 最終照合: **未完了**。この概要の作成後に `git ls-remote origin refs/heads/main` は基準と同じ SHA、#838 本文の受入キューは「初期状態：なし」と再取得した。並行 PR は下表の調査申し送りを受領したが、基準に含まれる変更の吸収・詳細は未確認。発掘全体の完了直前にも再照合が必要。
-- 上位境界: [Level 0](../level-0.md) の P0-06、P0-07、P0-10 と S3、S7。詳細図の予定先は `pfd.md`・`dfd.md`（作成・整合は別途確認）。本概要の表は図の完成を意味しない。
+- 着手基準 main: `92a0f50d82bc8e6a3920a2af2b1c752605549902`（初稿の証拠・F1 試行の snapshot）。2026-12-04 の #889 吸収後の実装基準 main: [`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`](https://github.com/hiratashinnya/review-system/commit/1ea7758bd84851c380b750d08fe42d56ec6f8eb1)。GitHub compare で着手基準からの変更19ファイルが #889 の差分と一致することを確認。変更対象の根拠は E18〜E22 / T09〜T15、変更されていない箇所の旧根拠は着手基準で再取得可能。静的照合であり今回 CLI・hook・テストは実行していない。
+- 差分吸収照合: `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。#838 受入キューは「初期状態：なし」を取得。#889 は #745 のリファクタリングではないが D1 の契約・処理・データ・テストに影響するため下記に吸収。発掘全体の最終照合・独立レビューは未完了。
+- 上位境界: [Level 0](../level-0.md) の P0-06、P0-07、P0-10 と S3、S7。詳細は [PFD](pfd.md)・[DFD](dfd.md)。図全体の整合検査は未完了。
 - 詳細な利用契約は [karte README](../../../../karte/README.md)、変更の移設先は [C06 申し送り](../refactor-handoff.md)。リンク先の相対パスは作業ツリーを指す。固定版の根拠は上記 SHA と下表の repository 相対パス・シンボルで再取得できる。
 
 ## 責務・公開 IF
@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | `python3 -m karte` | `__main__` が標準 verb に owner / reviewer / handoff の registrar を追加。`cli.main` 単独への追加登録とは区別する。 | E01 |
 | `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは scope 原本の修復。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
-| `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、所定 `pr-reviewer--*.md`、ヘッダ、必要な AC snapshot を照合して取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
+| `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、phase に対応する producer の専用 handoff、ヘッダ、必要な AC snapshot を照合して取込。1a/1b は plan-reviewer が原本作成、主文脈が取込。2a/2b の Claude pr-reviewer は本人が取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
 | `ingest-review` | 主文脈の入力ファイルまたは stdin から取込。期待値待ちの迂回を拒否。scope 原本が存在する保護モードでは既存 ID の変更を拒否し、新規追加に限る。 | E03、E06 |
-| `render` / `status [--json]` / `check` | 読取・導出。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は該当 round の Attempt、要診断 finding の網羅と全 Attempt のクローズを検査する。`check` は verdict そのものではない。 | E07、E08 |
+| `render` / `status [--json]` / `check` | 読取・導出。`render` は PlanReview の round 別原本・evidence も導出する（E21）。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は該当 round の Attempt、要診断 finding の網羅と全 Attempt のクローズを検査する。`check` は verdict そのものではない。 | E07、E08 |
 | `append` / `close-attempt` | Attempt に診断を記録し、結果と touched 情報を追加。類似が飽和した `append` は新しい Attempt を書かず 3。 | E09 |
 | `decide` | 主文脈が scope や disposition 等を決める。scope 印を先に原本へ追記し、台帳を更新する。印の保存成功後に台帳書込が失敗する窓がある。 | E02、E10、T04 |
 | `handoff-preview` / `handoff-post` / `handoff-recheck` | preview は確認用トークンを表示。post は一致する confirm を要求し GitHub Issue・コメントを照会、既存ブロックがあれば採用、なければ投稿、読み戻し検証後に記録。recheck は現時点の宛先と投稿を再観測し `verified` または `invalid` を保存する。外部操作中は writer lock を保持せず、書戻し時に観測後の変更を再検査する。 | E11、E12 |
@@ -26,14 +26,14 @@
 
 | データ | 原本・信頼状態 / 保存と更新主体 |
 | --- | --- |
-| レビュー handoff | レビューアの自己申告原本。専用パスの本文と envelope を主文脈が先に設定した期待値へ束縛する。`ready` 以外、異なる run / phase / Issue / digest / OID を拒否する（E04、E05）。 |
+| レビュー handoff | レビューアの自己申告原本。phase と producer に対応する専用パスの本文と envelope を主文脈が先に設定した期待値へ束縛する（E18、E19）。`ready` 以外、異なる run / phase / Issue / digest / OID を拒否する（E04、E05）。 |
 | `tmp/_karte/active.json` | 主 checkout の進行ポインタ、Issue・最新 round と未消費の期待値等。`activate` と取込が更新。壊れたポインタを不在と同一視しない。 |
 | `tmp/_karte/issue-<N>.md` | finding、round、Attempt、結果等のカルテ。`karte` が更新し、`status` 等は導出物。 |
 | scope 申告原本と来歴 | レビューアの申告と `decide` による owner 印を別々に記録。owner 印のある scope は後のレビューア申告で上書きしない。来歴は開始・確定を分け、書込中断等を `unknown` と扱う（E06、E10、T05）。 |
 | `.writer.lock` | `tmp/_karte/` の安定 inode に `flock(LOCK_EX)`。symlink、複数 hard link、通常ファイル以外を拒否。共有ロックは `locked=True` の verb と handoff 書戻し区間に適用し、外部通信全体をロックするわけではない（E12、E16、T06）。 |
 | 通知既読 `tmp/_karte/notified/issue-<N>.json` | `karte_notify` の導出スナップショット。カルテの判定正本ではない。欠損・不正な JSON は初回扱い、原子的書込失敗でも通知本文があれば返す（E13、E14、T07）。 |
 
-取込は単一の全体トランザクションではない。`ingest_locked` は検証後、来歴 begin → scope 申告原本 → カルテ原子的保存 → 来歴 commit → active pointer の順に進む（E03）。拒否前にもロック・ディレクトリが作られ得る。
+取込は単一の全体トランザクションではない。`ingest_locked` は検証後、Summary 付き report または PlanReview なら round 原本を先に保存・照合し receipt をメモリに設定 → 来歴 begin → scope 申告原本 → カルテ原子的保存（receipt を含む）→ 来歴 commit → active pointer の順に進む（E03、E20）。拒否前にもロック・ディレクトリが作られ得る。
 
 | 到達点 | 残る状態・回復 |
 | --- | --- |
@@ -70,6 +70,10 @@ flowchart LR
   Caller["主文脈・レビューア"] -->|CLI 引数と report| CLI["karte.__main__ / cli"]
   CLI -->|登録・呼出| Ingest["reviewer_cli / ingest_review"]
   Ingest -->|期待値照合| Envelope["review_envelope / review_expectation"]
+  Ingest -->|PlanReview 解析| Plan["ingest_plan_review"]
+  Ingest -->|round 原本と receipt| Receipt["ingest_receipt"]
+  CLI -->|render| History["verb_show / render_plan_history"]
+  History -->|読取・digest 照合| ReceiptData["review round 原本・カルテ"]
   Ingest -->|保存| Store["scope / karte / active pointer"]
   Hook["Claude PostToolUse"] -->|payload| Notify["karte_notify.hook"]
   Notify -->|subprocess: status --json| CLI
@@ -91,16 +95,30 @@ flowchart LR
 | 通知のオーナー直送と補助機構 | [issue-pipeline rationale「karte 判定通知の配送と表示の実装」](../../../../.ai/rationale/issue-pipeline.md) と E13–E15。 |
 | 新 ADR 候補 | 網羅的な ADR/FBK 重複調査、判断日・代替案・却下理由の一次資料照合は未完。正式 ADR を新規登録しない。確認先は #838 担当と既存 `adr/`・`.ai/feedback/ledger/`。 |
 
-## 契約と現行実装の差：Issue #887
+## PlanReview の取込境界（#887 / PR #889）
 
-[#887](https://github.com/hiratashinnya/review-system/issues/887) は **Issue** であり、未実装の 1a/1b 対応を提案する。基準コードについて以下を静的確認した。再現 CLI・実 dispatch は未実測。
+[PR #889](https://github.com/hiratashinnya/review-system/pull/889) は merge SHA `1ea7758bd84851c380b750d08fe42d56ec6f8eb1` で main に統合済み。着手基準では 1a/1b が未対応だったが、以下は統合後の実装事実。根拠は当該 SHA の E18〜E22 と T09〜T15。オーナー承認済み案 A の選定・却下理由は [既存 rationale](../../../../.ai/rationale/karte-review-history.md#1a1b-の-planreview-captureissue-887) に委ね、逐語や新 ADR を重複登録しない。
 
-| 契約 | 基準実装 | 差分・影響 |
-| --- | --- | --- |
-| `.ai/skills/issue-pipeline/SKILL.md` の作成工程は 1a/1b/2a/2b の review を同一 Issue の karte に連番取込すると記述。`.ai/agents/creation-stage-contract.md` も同じ範囲で round を進め、capture を #375 に委ねる。 | `karte/review_envelope.py` の `PHASES` は `test_design`・`implementation` のみ、`PRODUCER` は `pr-reviewer`、`ARTIFACT_TYPE` は `ReviewReport`。`expected_of` は `normalize` を通る。 | `verification_design` / `solution_planning` は期待値として拒否されるコード経路。1a/1b の専用取込が実装済みとは扱えない。 |
-| `.ai/agents/plan-reviewer.md` は PlanReview の返却を規定。 | `karte/handoff_path.py` は `pr-reviewer--<key>.md` のみ受理。`.claude/agents/plan-reviewer.md` は Write を持たず、`issue_start/phase_tool_gate.py` の handoff Write 例外も `pr-reviewer` のみ。 | plan-reviewer の専用保存・取込主体は上記実装から確認できない。実 dispatch での保存挙動、#887 の提案の採否は未確認。 |
+| phase | producer / artifact_type | 原本作成／取込 | AC・0件の境界 |
+| --- | --- | --- | --- |
+| 1a verification_design / 1b solution_planning | plan-reviewer / PlanReview | plan-reviewer が主 checkout の `tmp/_handoff/plan-reviewer--<key>.md` を新規作成、主文脈が `ingest-reviewer` を実行 | 凍結 AC を指定しない。Review Summary は拒否。0件は最終行の `<!-- plan-review-complete: no-findings -->` を要求し、finding との併用を拒否。 |
+| 2a test_design | pr-reviewer / ReviewReport | Claude pr-reviewer が自身の handoff を作成して取り込む。既存 Codex wrapper 経路は機構として残存。 | finding-only。AC snapshot/Review Summary は不可、従来の空本文は拒否。 |
+| 2b implementation | pr-reviewer / ReviewReport | 2a と同じ | 通常は凍結 AC snapshot と Review Summary・完了マーカーが必要。明示 legacy は別条件。 |
 
-この差は計画を現行実装として図示しないために記録した。規範やコードの修正・Issue の処置は本調査の対象外。
+- E18/E19: `activate` が phase→producer/artifact_type の組を導出し、単回期待値を pointer に記録。取込側は期待 producer のパスと envelope の Issue、round、run、target、digest、OID、phase 等を照合する。1a/1b の新規 Write 例外はロール固有パスに限定され、他ロール・既存ファイル・Edit・カルテ直接書込を拒否する。hook 依存であり sandbox 保証ではない（#803）。主文脈の CLI 実行は原本の producer 本人性を追加証明するものではない。
+- E20: PlanReview も既存保護 policy・連番 round・scope 原本・owner 判断保護・未再掲引継ぎを再利用。0件でも round 原本と SHA-256 receipt を保存するが AC 充足を意味しない。要再掲の未解消 finding が欠落すれば round を保存して 5、消去しない。既存の verdict を使う。
+- E21: `render` は receipt の source を安全な repo 内パスとして解決し、原本を読んで digest を照合。AC source 付き receipt を除き、producer=plan-reviewer の header を持つ原本だけ history として表示する。読取失敗・digest 不一致は診断、header 読取拒否は skip。owner 専権欄を ingest と同様に除外して evidence を導出。new ブロック数と当該 round 初出の未指名 finding 候補数が一致すれば seq 順で対応付け、不一致なら `new (ID未確定)`。これは表示であり新しい台帳・AC 証明ではない。候補数一致以外の一意性保証や全異常時の挙動は未検証。
+- E22: #310 の自動 hook 結線は #889 の対象外。既存 PostToolUse の明示的な `ingest-reviewer` 検出と、工程完了イベントからの自動起動を区別する。実 Claude dispatch、#784/#857/#785 の結線・自動確定、#803 の権限強制は完了扱いしない。
+
+### #889 差分受入・レビュー証拠（2026-12-04）
+
+| 項目 | 確認結果 |
+| --- | --- |
+| 変更責務・IF | envelope/expectation/CLI/parser、handoff パス・phase tool gate、PlanReview 解析/原本 receipt、render history。共有規範・Claude wrapper・rationale・golden と unit test を合わせて19ファイル変更。通知実装自体に差分なし。 |
+| 変更・証拠 | [PR #889 files](https://github.com/hiratashinnya/review-system/pull/889/files)、[merge SHA](https://github.com/hiratashinnya/review-system/commit/1ea7758bd84851c380b750d08fe42d56ec6f8eb1)、E18〜E22/T09〜T15。PFD の actor/0件/保存/表示、DFD の主体/原本/receipt/導出、上位境界注記に反映。 |
+| レビュー | #889 PR 本文は独立レビュー・再レビューの未解決 finding なしと報告。PR conversation、review submission、inline thread は取得結果0件で、レビュー原文・各 finding の処置履歴は確認できない。複数 new の対応が確定しない場合の表示は最終コードとテストで確認したが、レビュー指摘由来と断定しない。 |
+| 検証 | PR本文申告: karte 関連891件、追加・関連148件、lint/asset_parity/guidance_sync 成功。PR HEAD `5c40f27e0757e70233a1139a9de946c2d35db1e2` の GitHub Actions [tests](https://github.com/hiratashinnya/review-system/actions/runs/47304427271)、[asset-parity](https://github.com/hiratashinnya/review-system/actions/runs/47304427247)、[pages](https://github.com/hiratashinnya/review-system/actions/runs/47304427364) は success。今回の静的確認はこれらの実行を代替しない。 |
+| 残件・責任 | #838 側が今回の実装差分を取り込む。#745 C06 の全体照合、#838 の既存 finding 10件、REC 隔離再試行、独立レビュー、完了直前 main 再照合は別途必要。#889 のレビュー報告を #888 の clean とみなさない。 |
 
 ## F1 試行記録
 
@@ -127,11 +145,11 @@ REC の原出力と旧レビュー原文は当セッションの agent ID でし
 
 | 軸 | 事実と未確認 |
 | --- | --- |
-| 根拠追跡 | E01–E17・T01–T08 を記録。重要主張の総数と根拠付き数の計量、出典の再取得漏れは未確認。 |
+| 根拠追跡 | E01–E22・T01–T15 を記録（出典 SHA は根拠台帳参照）。重要主張の総数と根拠付き数の計量、出典の再取得漏れは未確認。 |
 | 実装カバレッジ | 主要 CLI・通知・部分保存を静的確認。全入口・分岐・異常・副作用とテストの網羅は未確認。 |
 | 図整合 | 補助依存図を記載。P0/D0→L1→L2 の対応、図と実装・テストのレベリングは未確認。 |
 | 判断の正当性 | 既存判断を索引化し、新 ADR は登録していない。候補・既存参照の計量と ADR/FBK の重複・一次資料調査、REC-02〜04 の確定判定は未完。 |
-| ドリフト | 基準 SHA と途中の main 再取得を記録。関連変更・受入キューの吸収と完了直前の最終照合は未完。 |
+| ドリフト | 基準 SHA、#889 の merge SHA と差分吸収を記録。関連変更・受入キューの吸収と完了直前の最終照合は未完。 |
 | 安全・責務 | 元調査は静的読取で CLI・hook・テスト未実行。対象外変更・外部副作用の全体確認、REC-06/08 の隔離再検証は未完。 |
 | 独立レビュー | 旧レビュー・再レビューの申し送りを下表に記録。原文の取得先が不明で第三者による再現性は未確認。01〜07 の当該経路は静的照合したが、全テスト assertion と今回の是正後再レビュー・カルテ verdict は未確認。clean としない。 |
 
@@ -158,7 +176,7 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 
 ## 根拠台帳
 
-全 E/T は基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` の静的確認。一次資料は上記の各 rationale と #838/#887、推測・不明は各所に明示する。
+E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` の静的確認（変更箇所は下記の統合後根拠で更新）。E18〜E22/T09〜T15 は統合後 `1ea7758bd84851c380b750d08fe42d56ec6f8eb1` の静的確認。一次資料は上記の各 rationale と #838/#887、推測・不明は各所に明示する。
 
 | ID | 相対パス・シンボル |
 | --- | --- |
@@ -188,11 +206,24 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 | T07 | `tests/unit/test_karte_notify.py::DecideTests`、`NotificationContentTests` |
 | T08 | `tests/unit/test_karte_notify_fail_open.py::TestStatusOutputFailsOpen` |
 
+| E18 | `karte/review_envelope.py::PHASE_CONTRACTS,expected_of,normalize`、`karte/review_expectation.py::allows_finding_only,require_snapshot_phase`、`karte/reviewer_cli.py::cmd_ingest_reviewer`、`karte/owner_cli_parser.py::register` |
+| E19 | `karte/handoff_path.py::resolve_reviewer_handoff`、`issue_start/phase_tool_gate.py::decision,_handoff_write_denial`、`.claude/agents/plan-reviewer.md` |
+| E20 | `karte/ingest_plan_review.py::parse`、`karte/ingest_review.py::ingest_locked`、`karte/review_report.py::parse_review`、`karte/ingest_receipt.py::record` |
+| E21 | `karte/render_plan_history.py::lines,_new_ids`、`karte/verb_show.py::cmd_render` |
+| E22 | `.ai/agents/plan-reviewer.md`、`.ai/agents/creation-stage-contract.md`、`.ai/skills/issue-pipeline/SKILL.md`、`.ai/rationale/karte-review-history.md`（#887 節） |
+| T09 | `tests/unit/test_karte_plan_review.py::test_two_rounds_and_real_finding_verdict`：round 1/2、同一ID、render の両 evidence、receipt 2件、status 非clean。 |
+| T10 | 同 `test_solution_planning`：1b activate と取込 0。 |
+| T11 | 同 `test_empty_plan_review_has_explicit_completion_and_round_receipt`：明示0件取込 0、round 1・receipt 1件。 |
+| T12 | 同 `test_empty_plan_review_cannot_erase_open_finding`：2回目0件報告は5、既存 finding の harm real 保持。 |
+| T13 | 同 `test_render_ignores_repeated_owner_only_fields_like_ingest`、`test_history_identifies_multiple_new_findings`：render 0/history 表示、2件の evidence と ID の対応。ID未確定分岐・digest 異常の専用 assertion はこの新規テストにはない。 |
+| T14 | 同 `test_invalid_binding_and_path_fail_closed`：phase/producer/Issue/digest/OID 不一致、他 producer パス、期待値なしは非0（このテストは非書込までは assert しない）。 |
+| T15 | 同 `test_write_is_role_and_path_bound`：自身の新規 Write のみ許可、他ロール/他 producer/カルテ/Edit/上書きを拒否。 |
+
 ## 対応状況・残件
 
 | 対象 | 状態・確認先 |
 | --- | --- |
-| 主要 CLI、通知、状態、部分保存、#887 | 上記の範囲は静的調査済み。個々の全分岐、AC snapshot・0 件 review・override、handoff 全失敗窓、全関連テストの対応は未網羅。D1 担当が残りを点検する。 |
+| 主要 CLI、通知、状態、部分保存、#887 | #889 統合後の差分を E18〜E22/T09〜T15 で静的に吸収。個々の全分岐、AC snapshot・0 件 review・override、handoff 全失敗窓、全関連テストの対応は未網羅。D1 担当が残りを点検する。 |
 | P0/D0 → L1/L2 の境界と図 | PFD/DFD の成果物、ID 対応と上位からのレベリングは未確認。図担当・独立レビューで照合する。 |
 | #745 C06 | #746〜749 の既存申し送りは [refactor-handoff](../refactor-handoff.md) を参照。追加調査の申し送りでは #750/#751 は open。発掘未完の現時点は変更側が #838 の受入キューへ申し送り、#838 側が取り込む。発掘完了後は変更側が発掘文書を更新する。双方が相手の完了を待つ運用にしない。基準に含まれる変更の詳細・受入判断は未照合で、D1 完了直前に最新 main と受入キューを再照合する。 |
 | 並行 PR | 追加調査の申し送りによると、[#881](https://github.com/hiratashinnya/review-system/pull/881) HEAD `dfeb9f951e7164342595cadb82b694281a0ff465` の変更14ファイル、[#886](https://github.com/hiratashinnya/review-system/pull/886) HEAD `4a7020873771165c36dd39e7896d7af3b257755b` の変更18ファイルは D1 指定文書・`karte/`・`karte_notify/` とファイル重複なし。#886 は baseline を変更。いずれも本担当では独立再取得しておらず、内容上の影響なし・将来の merge を保証しない。 |
