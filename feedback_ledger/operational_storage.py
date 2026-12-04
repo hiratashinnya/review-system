@@ -1,6 +1,6 @@
 """Operational ledger selection shared by CLI and existing readers."""
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import os
 from pathlib import Path
 import subprocess
@@ -64,12 +64,13 @@ def operational_storage(code_root, explicit=None):
         return
     if selected is None and required:
         raise StorageConfigurationError(f"configure {ROOT_ENV} before accessing the ledger")
-    try:
-        with use_external_storage(code, selected) as root:
+    with ExitStack() as stack:
+        try:
+            root = stack.enter_context(use_external_storage(code, selected))
             if required or configured is not None:
                 _require_private_origin(root)
-            yield root
-    except FeedbackPathError as exc:
-        if isinstance(exc, StorageConfigurationError):
-            raise
-        raise StorageConfigurationError(str(exc)) from exc
+        except FeedbackPathError as exc:
+            if isinstance(exc, StorageConfigurationError):
+                raise
+            raise StorageConfigurationError(str(exc)) from exc
+        yield root
