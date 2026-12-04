@@ -55,6 +55,8 @@ flowchart TD
   subgraph U["レビュー担当"]
     U1["自身の専用 handoff を新規保存する"]
     U2["2a/2b: pr-reviewer が ingest-reviewer を実行する"]
+  end
+  subgraph Gate["Claude PreToolUse / phase_tool_gate"]
     GATE{"Write がロール固有の新規パスか"}
     DENY(["Write 拒否"])
   end
@@ -149,6 +151,7 @@ flowchart TD
   end
   subgraph K["karte（読取）"]
     C["カルテと round receipt を読む"]
+    Has{"未処理 receipt あり"}
     F{"source あり・AC source なし"}
     H["原本を読み digest を照合する"]
     D{"読取・digest は正常か"}
@@ -160,7 +163,9 @@ flowchart TD
     S["次の receipt へ進む"]
     W["読取・digest 診断を追加する"]
   end
-  R --> C --> F
+  R --> C --> Has
+  Has -->|あり| F
+  Has -->|なし| O
   F -->|いいえ| S
   F -->|はい| H --> D
   D -->|いいえ| W --> S
@@ -169,8 +174,7 @@ flowchart TD
   P -->|はい| E --> N
   N -->|はい| Y --> S
   N -->|いいえ| X --> S
-  S -->|次あり| F
-  S -->|終了| O
+  S --> Has
 ```
 
 E21・T09/T13。表示は read-only の導出であり、receipt や finding を更新せず AC の充足を証明しない。ID候補数の不一致は誤対応を避けるが候補数一致時の全条件まで証明するものではない。読取・digest の異常表示と ID未確定の専用 assertion は未確認。#310 の工程完了 hook は #889 で未変更。
