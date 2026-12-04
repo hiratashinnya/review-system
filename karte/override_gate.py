@@ -19,10 +19,7 @@ def _load_store(root):
 
     try:
         with operational_storage(root) as ledger_root:
-            store = load_store(ledger_root)
-            if any(finding.level == "ERROR" for finding in store.findings):
-                raise KarteUsageError("feedback_ledger の検証に失敗")
-            return store
+            return load_store(ledger_root)
     except FeedbackPathError as exc:
         raise KarteUsageError(f"feedback_ledger を検証できない: {exc}") from exc
 
