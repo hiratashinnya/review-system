@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .allowlist import is_allowlisted
+from .allowlist import is_allowlisted, registration_location
 from .model_constants import ASSERTION_TERMS, ERROR, INFERRED_MARKER, SPECULATION_TERMS
 from .model_types import Finding
 from .schema_types import Field
@@ -20,7 +20,7 @@ def _lint_narrative(document_id, field: Field, value: str, locus, findings):
                     "L4", ERROR, locus,
                     f"逐語引用の欄に推測語彙 {term!r} が混ざっている"
                     "（解釈は inferred_reason へ分ける。不可避なら"
-                    " feedback_ledger/allowlist.py へ理由付きで登録する）",
+                    f" {registration_location()} へ理由付きで登録する）",
                 ))
     elif field.lint == "inferred":
         if not value.startswith(INFERRED_MARKER):
@@ -36,5 +36,6 @@ def _lint_narrative(document_id, field: Field, value: str, locus, findings):
                 findings.append(Finding(
                     "L5", ERROR, locus,
                     f"推論の欄に断定語彙 {term!r} が使われている"
-                    "（発言として記録できるのは owner_verbatim だけ）",
+                    "（発言として記録できるのは owner_verbatim だけ。不可避なら"
+                    f" {registration_location()} へ理由付きで登録する）",
                 ))
