@@ -58,3 +58,31 @@ class ExternalStorageTests(unittest.TestCase):
             self.assertIsNotNone(is_allowlisted(entry.document_id, "L4", "example", "example"))
             with use_external_storage(self.code, self.ledger):
                 self.assertIsNone(is_allowlisted(entry.document_id, "L4", "example", "example"))
+
+    def test_nested_operations_reuse_snapshot_and_revalidate_after_exit(self):
+        from unittest.mock import patch
+        from feedback_ledger import allowlist
+        from feedback_ledger.store import load_store
+
+        with use_external_storage(self.code, self.ledger):
+            with patch.object(allowlist, "_read_selected_allowlist", wraps=allowlist._read_selected_allowlist) as reader:
+                with allowlist.validated_allowlist():
+                    load_store(self.ledger)
+                    load_store(self.ledger)
+                    self.assertEqual(reader.call_count, 1)
+                load_store(self.ledger)
+                self.assertEqual(reader.call_count, 2)
+
+    def test_nested_external_root_does_not_reuse_legacy_snapshot(self):
+        from unittest.mock import patch
+        from feedback_ledger import allowlist
+        from feedback_ledger.store import load_store
+
+        config = self.ledger / ".ai/feedback/migration_allowlist.json"
+        config.write_text("{}", encoding="utf-8")
+        with patch.object(allowlist, "ALLOWLIST", ()):
+            with allowlist.validated_allowlist():
+                with use_external_storage(self.code, self.ledger):
+                    with self.assertRaises(FeedbackPathError):
+                        load_store(self.ledger)
+                self.assertFalse(load_store(self.code).findings)
