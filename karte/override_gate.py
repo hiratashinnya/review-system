@@ -15,9 +15,14 @@ def _valid(store, reference):
 def _load_store(root):
     from feedback_ledger.paths_guard import FeedbackPathError
     from feedback_ledger.store import load_store
+    from feedback_ledger.operational_storage import operational_storage
 
     try:
-        return load_store(root)
+        with operational_storage(root) as ledger_root:
+            store = load_store(ledger_root)
+            if any(finding.level == "ERROR" for finding in store.findings):
+                raise KarteUsageError("feedback_ledger の検証に失敗")
+            return store
     except FeedbackPathError as exc:
         raise KarteUsageError(f"feedback_ledger を検証できない: {exc}") from exc
 
