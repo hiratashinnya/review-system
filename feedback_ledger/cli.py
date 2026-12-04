@@ -30,7 +30,7 @@ from .model import ERROR, WARN, DocumentError, Finding
 from .paths import FeedbackMissing, FeedbackPathError
 from .render import RenderError, render_ledger
 from .schema import PROPOSAL_SPEC, SPECS, TRIAGE_SPEC
-from .storage_context import use_external_storage
+from .operational_storage import operational_storage
 from .store import Document, canonical_text, load_draft, load_store, write_document
 
 
@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     args.root = Path(args.root).resolve() if args.root else paths_module.repo_root()
     try:
-        with use_external_storage(args.root, args.ledger_root) as root:
+        with operational_storage(args.root, args.ledger_root) as root:
             args.root = root
             with validated_allowlist():
                 return args.func(args)
