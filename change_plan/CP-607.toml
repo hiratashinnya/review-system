@@ -10,15 +10,13 @@ target_key = "issue-607-ac-designer-1a"
 input_refs = ["VD-607"]
 input_digest = "8ddeea798870ed755fd18264354cc05b71e29690dc1ef19cd33ec668bd1f0d48"
 snapshot_oid = "2731c0dd3c3db1eec977ac96d5d19e6aa7ccbd22"
-status = "stop"
+status = "ready"
 verification = ["AC と検証の対応の正本は VD-607・VD-607-agy-delegate と agy_delegate/verify/designs/*-607.md で、本 CP は work_units の ac_refs で ST-TD を参照するだけで対応表を写さない。", "issue_envelope check --repo <author worktree>: 指摘なし（初版）。", "入力の束縛: input_refs は VD-607、input_digest は主文脈の binding が VD-607.toml の commit 済み bytes の digest として渡した artifact_digest。VD-607 は 2026-12-04 の括弧書き除去で変わったため、この digest は改訂前の VD を指す（更新は主文脈の binding が行う）。run_id・target_key・snapshot_oid は 1b の approval と VD-607 の値と同じにした（後段の phase_review_receipts が、レビュー済みの VD と CP の3値を同じ approval と照合するため）。", "最小化改訂（オーナー承認 2026-12-04）: 計画書を設計書の範囲に縮めた。改訂前の経緯（r2〜r13 の改訂記録、審査指摘の対応、観察事項、stop_reason の旧文）は .ai/rationale/issue-607-1b-history.md に逐語で移した。改訂前の本文は commit 083d0a7d に残る。VD-607 は経緯の括弧書き2件だけを除いた。"]
 unresolved_findings = []
 owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261130-agyの実機設定は復元せず恒久変更する", "FBK-20261130-審査指摘の処置はトリアージ定義に沿う", "FBK-20261130-提示した食い違いは全て当該prで直す", "FBK-20261130-過去の確認をオーナー記憶で判定するacを作らない", "FBK-20261203-設計書が定めない一般の失敗は再実行しない", "FBK-20261203-試験結果と計画書の食い違いはレビュー担当に照合させる", "FBK-20261204-設計書に無い規則は計画書に書かない"]
-unresolved_owner_decisions = ["11-3 の前回の不合格を、C の変更後の比べ直しで判定から外すかどうか（論点）。選択肢は、(A) 前回の 11-3 の不合格を、C を変えた後の比べ直しの結果で置き換えたものとして判定から外す（設計書に定めが無いので、ST-TD-607 の改訂が要る）、または (B) 外さず、不合格を残す（(iv) のとおり、C を変えても AC11 は合格にならない）。影響は、AC11 の判定（ST-TC-607-11-3 と 9(b-2)(iv)）と、11-3 の食い違いを是正して比べ直す手順の全体である。", "（f）not_started の判別に使う reason の値（E の前提の崩れを表す値）の扱いが未決である。既存の文書（ST-TD-607・docs/methods/agy-runtime-cohort-628.md・子 CP）に、その値が定められていない。計画書には値を作らない。選択肢は、ST-TD-607 を改訂して値を定める、または判別せず、not_started は全て不合格とする（現行）。影響は、07-3 が not_started で止まったときに未判定として 8a(ii) で再開するか、不合格として止めるかである。"]
+unresolved_owner_decisions = []
 next_expected_artifact = "TestDesign"
-stop_reason = '''
-未決の unresolved_owner_decisions が2件あるため、status を stop とし、ready にしない（11-3 の前回の不合格の扱いと、not_started の判別に使う reason の値）。
-'''
+stop_reason = ''
 scope = [".ai/agents", ".ai/rationale", ".ai/troubleshooting", "agy_delegate", "docs/methods", "tests"]
 parent = ""
 children = ["CP-607-agy-delegate"]
@@ -88,7 +86,6 @@ failure_behavior = '''
 - 計画外の判断（.claude/rules・.ai/guidance/common.md の変更、generator source の外への入口の配置、通常 run の引数の変更、既存 cohort 系 module の意味の変更）が要ると分かったら、担当は STOP して主文脈へ返す。主文脈は CP・VD を改めてから H_10 の前に入れる。
 - 校正入口の失敗（固定の理由・終了コード・pending marker）は子 CP の failure_behavior が正本。
 - 実機手順の判定区分・やり直し・停止は ST-TD-607 §1.3・§1.4 に従い、本 CP はそれを緩めない。
-- B を作れない、G を書けない、オーナーの再確認か現在の account の申告を得られないときは、G を変えずに止め、残る実機 TC を未判定としてオーナーへ報告する。
 - K が成り立たない・確かめられないときは、run と dispatch をせず未判定とし、--caller-state stopped で代わりに起動しない。K を成り立たせるための karte の処置は、オーナーの判断に従う。
 - 台帳以外の理由で 10-1 の dispatch が deny されたら不合格とし、TR に記録してオーナーへ報告して止める（ST-TD-607 §1.4）。
 - 2b の再レビューで C の是正が要ると決まったら、是正を入れた head で 10-*（と 04-1・11-3・08-7）をやり直す（ST-TD-607 §1.3 の 3 (a)・(b)・(e)）。
@@ -112,9 +109,9 @@ operational_verification = '''
 手順の詳細（TC の順序・記録の置き場・判定の規則・停止の経路）は ST-TD-607 §1.2・§1.3・§1.4 と各 ST-TC-607 を正本とし、本 CP はそれを緩めない。要点は次のとおり。
 - 手順 5 の 2b（1回目）の harm: real の finding には、手順 7 に入る前に処置方針（disposition）を記録する（未決が残ると karte が成り立たない）。
 - 手順 7・8 で止まったときは、TR に失敗と未判定を残し、手順 9 の (a)・(b-2)・(b-4)・(c)・(d) を行ってから報告する（(b-3) は省く）。
-- 停止後のやり直しの起点は ST-TD-607 §1.3 の 3 と §1.4 に従う。07-3 からやり直すのは、09-2 か 10-1 を行う時点で 07-3 から24時間を過ぎている、generator source が変わった、G の意図的な変更（(c-1)）があった、のいずれかに当たるときだけ。C の変更があったときは新しい H_10 で 10-*（と 04-1・11-3・08-7）をやり直す。G の変化（(c-2)）と台帳以外の理由による 10-1 の deny は、やり直さず不合格とする。not_started は E の前提の崩れによるものだけ未判定とし、それ以外は不合格（判別の値は unresolved_owner_decisions の（f））。
+- 停止後のやり直しの起点は ST-TD-607 §1.3 の 3 と §1.4 に従う。07-3 からやり直すのは、09-2 か 10-1 を行う時点で 07-3 から24時間を過ぎている、generator source が変わった、G の意図的な変更（(c-1)）があった、のいずれかに当たるときだけ。C の変更があったときは新しい H_10 で 10-*（と 04-1・11-3・08-7）をやり直す。G の変化（(c-2)）と台帳以外の理由による 10-1 の deny は、やり直さず不合格とする。not_started は、E の前提の崩れによるものを含めて不合格とし、TR に記録してオーナーへ報告して止める（ST-TD-607 §1.4。reason の値では判別しない）。
 - 11-3 で C の変更が要ると分かったら: TR の書込みを I の path だけで commit・push し、detach（(c)）し、食い違いを pr-reviewer に照合させ既存の取り込み経路（issue-pipeline SKILL.md ②-c の手順1〜4）で台帳に入れ、fix-here を主文脈が決定として記録してから issue-fixer で是正し、新しい H_10 で 10-* をやり直す。未 commit のまま残す案は採らない（adopt-branch が fail-close するため）。
-- TR の判定: 不合格と判定した回は後の回があっても判定から外さない。判定から外してよいのは未判定の回と、§1.3 の 3 が古い結果を合格に数えないと定める合格の回だけで、理由を付けて TR に残す。判定に使う H_10 が H' の PR の commit 列（gh pr view --json commits）に無いとき、または TR に H_10 が無いときは、その TC を未判定とする（§1.3.1）。11-3 の前回の不合格を判定から外すかは未決（unresolved_owner_decisions）。
+- TR の判定: 不合格と判定した回は後の回があっても判定から外さない。例外は ST-TD-607 §1.3 の 3 (f) だけで、C を変えた後に 11-3 の比べ直しを行うとき、それより前の 11-3 の不合格の観測は判定から外す（TR には残す）。判定から外してよいのは未判定の回と、§1.3 の 3 が古い結果を合格に数えないと定める合格の回と、(f) の 11-3 の不合格で、理由を付けて TR に残す。判定に使う H_10 が H' の PR の commit 列（gh pr view --json commits）に無いとき、または TR に H_10 が無いときは、その TC を未判定とする（§1.3.1）。
 - O_s・O_b・O_a が一致しない・空でないとき、または 10-1 の run の workspace_changes に変更があるときは、当該回を未判定とし、path の一覧を TR に記録する。10-1 の run が依頼外の変更を示したときは安全上の停止としてオーナーへ報告する（ST-TD-607-10 の合格条件 5）。
 - 手順 9（TR とログの commit と push）: 主体は主文脈。対象は I の path（agy_delegate/verify/reports/・agy_delegate/verify/logs/）だけ。(a) 主文脈の linked 作業面がクリーンであることを確かめ、gitgate adopt-branch で branch へ移す（--pr は付けない）。(b) 転記と判定（TR への書込みは I の path だけ）。(b-4) `python3 -m gitgate add`・`python3 -m gitgate commit`・`python3 -m gitgate push` の順（送るのは non-force の fast-forward だけ）。(c) `git switch --detach <push 後の OID>`（gitgate の外の生 git。.claude/skills/issue-pipeline/SKILL.md の作業面手順）。(d) `git worktree list` で branch を掴む worktree が無いことを確かめる。(e) AC 判定付きの 2b 再レビュー。
 - H_10: 手順 8 の H_10 は C の変更をすべて commit した head。H_10 の作業ツリーは detached で、TR・ログを書かない。H_10 の後に入れてよいのは I の path だけ。.ai/feedback/ledger（C）の記録が H_10 の後に要るときは、本 PR に入れて 10-* をやり直すか別 PR かを主文脈がオーナーへ諮る。

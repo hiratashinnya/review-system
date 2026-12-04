@@ -76,7 +76,7 @@ failure_behavior = '''
 publish:
 - 引数・申告記録・S・X の検査に失敗したら、何も起動せず、固定の理由と終了コード 1 で終わる。
 - pending marker があり --clear-pending が無い、観測が1つでも偽か取れない、generator source が途中で変わった、binding・files が baseline と変わった、G が受理条件を満たさない、のいずれでも、proof と index を作らず、固定の理由と終了コード 1 で終わる（IT-TC-607-AD-02-1・02-2）。
-- publication が not_started・pending で止まったときの扱いは、親 CP（CP-607）の operational_verification 8a と ST-TD-607 §1.4 に従う。pending は不合格として止め、--clear-pending は試験の再実行に使わない（FBK-20261203・FBK-20261204）。
+- publication が not_started・pending で止まったときは、不合格として止め、TR に記録してオーナーへ報告する（ST-TD-607 §1.4。E の前提の崩れも不合格で、reason の値では判別しない）。--clear-pending は試験の再実行に使わない（FBK-20261203・FBK-20261204）。
 - committed で durability_confirmed が false なら、警告を出し、終了コードは 0（DD-AGY-628）。
 write-template・expected-global・check-global・source-fingerprint: 失敗時は部分的な結果を出さず、固定の理由と終了コード 1。
 例外は入口で固定の理由に写し、Traceback を出さない。理由の一覧は agy_delegate/README.md の校正手順の節（WU-2）に書く。
