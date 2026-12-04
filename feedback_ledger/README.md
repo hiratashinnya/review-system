@@ -78,8 +78,12 @@ python3 -m feedback_ledger render
 **L3 は Issue #522 の規則一覧が空けていた番号**（L1・L2・L4〜L7 で L3 が欠番）に、L2 と対になる
 「参照 id の実在」を割り当てたもの。
 
-誤検出（L4/L5）は `feedback_ledger/allowlist.py` に **理由必須**で登録する（理由が空なら
-import 時 `ValueError`。`time_fixture_lint/allowlist.py`・`asset_parity/exceptions.py` と同じ運用）。
+誤検出（L4/L5）は **理由必須**・値全文一致で、選択中のモードの JSON に登録する。
+外部モードは台帳 checkout の `.ai/feedback/migration_allowlist.json`、従来モードは
+コード checkout の `feedback_ledger/migration_allowlist.json`（実データを公開しないこと）。
+CLI は各操作の開始時に選択した JSON を一度読み、配列形式・文字列型・必須キー・全登録を
+検証する。破損や理由空欄は語彙出現の有無にかかわらず終了コード4で拒否する。
+ファイル不在は例外なしとして扱い、外部モードでは従来側へ fallback しない。
 
 ## 台帳と ADR（#540）の境界
 
@@ -189,7 +193,7 @@ Issue #522 の verb 一覧は `approve --triage <TRG-id> --by <who>` だが、�
   `issue_ref` も形式検査だけで Issue の実在は見ない。
 * **語彙一致 lint（L4/L5）は取りこぼす。** 決定論的な部分文字列一致なので、列挙していない言い回しの
   推測（「〜と受け取れる」等）や、断定を避けた体裁の断定は通る。逆に正当な用法を誤検出することもある
-  （その場合は `allowlist.py` へ理由付きで登録する）。網羅ではなく**明白な混同を止める**ための網。
+  （その場合は上記の選択中のモードの JSON へ理由付きで登録する）。網羅ではなく**明白な混同を止める**ための網。
 * **L6 / P1 は git が使えない環境・merge base を解決できない環境では skip する（WARN）。**
   shallow clone でビルドが必ず落ちる事態を避けるための意図的な非対称で、skip したことは WARN として
   必ず出力される（黙って通ることはない）。**CI では `fetch-depth: 0` に加えて
