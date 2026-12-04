@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from . import paths as paths_module
+from .allowlist import validated_allowlist
 from .model import (
     DocumentError,
     Finding,
@@ -14,6 +15,7 @@ from .schema import SPECS, filename_for
 from .store import Document, Store, _duplicate_ids, _relpath
 
 
+@validated_allowlist()
 def load_store(root) -> Store:
     """3種の文書を読み込む。不在のディレクトリだけ空として扱う。"""
     root = Path(root)
