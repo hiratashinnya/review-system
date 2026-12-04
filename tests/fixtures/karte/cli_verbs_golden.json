@@ -1510,7 +1510,7 @@
         ]
       },
       "ingest-reviewer": {
-        "help_compact_sha256": "9aebb0ecfa29a07f3a7e6d74f3325b0c9667edca0f4195a99da65c8df7f69d0a",
+        "help_compact_sha256": "9f47f6ba07d1583874b62d58f14d0ffb257883cdd110aae0fe485113e1348641",
         "actions": [
           {
             "dest": "help",
@@ -1546,7 +1546,7 @@
         ]
       },
       "activate": {
-        "help_compact_sha256": "b613e67e9965fc1b1a85be700262be15fcc0dd5432734b9fd5b3216a032fac1e",
+        "help_compact_sha256": "409462542aa5ec8fc51474cd7cefe21a1572c5ca41e3fdf40e56170e52c351a1",
         "actions": [
           {
             "dest": "help",

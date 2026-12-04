@@ -1,4 +1,4 @@
-"""pr-reviewer の handoff を共通 envelope（#371）の期待値へ束縛する（Issue #375）。
+"""reviewer の handoff を共通 envelope の期待値へ束縛する。
 
 束縛キーは :data:`issue_envelope.handoff.BINDINGS`（工程 artifact の語彙）から ``input_refs`` を除いたもの。
 ``karte`` は単独で配置されても動く（標準ライブラリだけ）設計なので語彙はここへ写し、一致は
@@ -13,6 +13,9 @@ SCHEMA_VERSION = 1
 PRODUCER = "pr-reviewer"
 ARTIFACT_TYPE = "ReviewReport"
 PHASES = ("test_design", "implementation")
+PLAN_PHASES = ("verification_design", "solution_planning")
+PHASE_CONTRACTS = {**{phase: (PRODUCER, ARTIFACT_TYPE) for phase in PHASES},
+                   **{phase: ("plan-reviewer", "PlanReview") for phase in PLAN_PHASES}}
 BOUND = ("producer", "phase", "issue", "run_id", "target_key", "input_digest", "snapshot_oid", "artifact_type")
 DECLARED = ("schema", "schema_version", "status", "next_expected_artifact") + BOUND
 _TEXT = ("run_id", "target_key")
@@ -21,12 +24,14 @@ _HEADER_SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@+#-]{0,127}")
 
 
 def _fixed(data, errors):
-    for key, want in (("schema", SCHEMA), ("schema_version", SCHEMA_VERSION),
-                      ("producer", PRODUCER), ("artifact_type", ARTIFACT_TYPE)):
+    for key, want in (("schema", SCHEMA), ("schema_version", SCHEMA_VERSION)):
         if data[key] != want:
             errors.append(f"{key} が契約と不一致")
-    if data["phase"] not in PHASES:
-        errors.append(f"phase は {list(PHASES)} のいずれか")
+    contract = PHASE_CONTRACTS.get(data["phase"])
+    if contract is None:
+        errors.append(f"phase は {list(PHASE_CONTRACTS)} のいずれか")
+    elif (data["producer"], data["artifact_type"]) != contract:
+        errors.append("producer・artifact_type が phase と不一致")
     if data["status"] != "ready" or data["next_expected_artifact"]:
         errors.append("status は ready のみ・next_expected_artifact は空のみ（STOP/未完の review は取り込まない）")
 
@@ -63,9 +68,10 @@ def normalize(raw: dict) -> dict:
 
 def expected_of(*, issue, phase, run_id, target_key, input_digest, snapshot_oid) -> dict:
     """呼出側が持つ値から期待値を作る。書式は handoff と同じ規則で検査する。"""
+    producer, artifact_type = PHASE_CONTRACTS.get(phase, (PRODUCER, ARTIFACT_TYPE))
     return {key: value for key, value in normalize({
         "schema": SCHEMA, "schema_version": SCHEMA_VERSION, "status": "ready",
-        "producer": PRODUCER, "artifact_type": ARTIFACT_TYPE, "phase": phase, "issue": issue,
+        "producer": producer, "artifact_type": artifact_type, "phase": phase, "issue": issue,
         "run_id": run_id, "target_key": target_key, "input_digest": input_digest,
         "snapshot_oid": snapshot_oid,
     }).items() if key in BOUND}

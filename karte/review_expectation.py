@@ -16,15 +16,15 @@ ENVELOPE_ARGS = ("run_id", "target_key", "snapshot_oid", "input_digest", "phase"
 
 
 def allows_finding_only(expected, legacy=False):
-    """2aの従来形式と明示された移行用形式はAC snapshotを必要としない。"""
-    return isinstance(expected, dict) and (expected.get("phase") == "test_design" or legacy is True)
+    """1a/1b、2aおよび明示された移行用形式はAC snapshotを必要としない。"""
+    return isinstance(expected, dict) and (expected.get("phase") in ("test_design", *review_envelope.PLAN_PHASES) or legacy is True)
 
 
 def require_snapshot_phase(expected):
-    """AC snapshot付きの2aは起動・取り込みの両方で停止する。"""
+    """AC snapshot付きの1a/1b/2aは起動・取り込みの両方で停止する。"""
     if allows_finding_only(expected):
         raise KarteUsageError(
-            "2a（test_design）ではAC snapshotを指定できない。AC snapshot付きで待機中なら"
+            "1a/1b/2a（verification_design / solution_planning / test_design）ではAC snapshotを指定できない。AC snapshot付きで待機中なら"
             "karte activate --issue <N> で待機を解除し、新しい--run-idで再dispatchする"
         )
 
