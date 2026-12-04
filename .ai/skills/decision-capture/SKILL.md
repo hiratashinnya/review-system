@@ -21,7 +21,7 @@
 
 1. 判断の対象・範囲、実判断日時、出典Issueと逐語を確認する。未確定値を推定で埋めず、
    未確認点と選択肢をオーナーへ返す。元案の記録日時は却下日時の代用にならない。
-2. `tmp/_feedback/<id>.toml` に下書きを作る。必須キーとテーブルは
+2. 非公開台帳 checkout の `$REVIEW_SYSTEM_FEEDBACK_ROOT/tmp/_feedback/<id>.toml` に下書きを作る。必須キーとテーブルは
    [`LEDGER_SPEC`](../../../feedback_ledger/schema_ledger.py) を正本とする。
    `schema` は `feedback_ledger.schema_version.LEDGER_CURRENT_SCHEMA` の現行版を明示する。
 3. topicは30字以内で判断内容を表す。IDは `FBK-<YYYYMMDD>-<slugify(topic)>`。
@@ -40,19 +40,23 @@
 
 ## 3. CLIで確定し導出ビューを更新する
 
+コード checkout から実行する。`REVIEW_SYSTEM_FEEDBACK_ROOT` は承認済み非公開台帳 checkout の絶対パス。
+未設定・接続先不一致なら記録を止める。逐語、下書き、出力、ログを公開 checkout や PR に置かない。
+
 ```bash
+: "${REVIEW_SYSTEM_FEEDBACK_ROOT:?private ledger checkout required}"
 python3 -m feedback_ledger new-entry --from tmp/_feedback/<id>.toml
 python3 -m feedback_ledger check --canonical
 python3 -m feedback_ledger status
 python3 -m feedback_ledger render
 ```
 
-確定先 `.ai/feedback/ledger/` を直接編集しない。終了コード0を確認してからrender出力で
+非公開 checkout 内の確定先 `.ai/feedback/ledger/` を直接編集しない。終了コード0を確認してからrender出力で
 導出ビューを更新し、出力一致を確認する。L4/L5を避けるため逐語を書き換えてはならない。
 真正な逐語の誤検出は出典・理由と値全文一致の限定allowlistで処置する。
 CLI失敗は成功として記録せず原因を直す。引用の訂正も新entryと `supersedes` で行う。
 
 ## 4. 引き渡す
 
-新ID、出典、導出ビュー、検証結果、残る不確実性を報告する。
+新ID、出典、導出ビュー、検証結果、残る不確実性は非公開の引き渡し先に報告する。公開先には機密のない検証結果のみを報告する。
 commit・push・PR投稿はセッションの認可とリポジトリ規約に従う。
