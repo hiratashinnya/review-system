@@ -37,3 +37,14 @@ fallback しない。ファイル不在は例外なし、存在時は各 CLI・�
 
 外部パスの検査は GitHub の公開設定や remote のアクセス権を認証するものではない。
 実データの移行・削除・公開設定変更はこの準備変更に含まない。
+
+## 運用接続（切替準備）
+
+コード checkout の外に承認済み `review-system-feedback` の checkout を用意し、
+`REVIEW_SYSTEM_FEEDBACK_ROOT` にその絶対パスを設定する。CLI・Karte・ADR・週次計測は
+同じ設定を使用する。設定された値が空・不正、または origin の fetch/push URL が承認済み
+リポジトリと一致しない場合は拒否する。URL 一致は GitHub の可視性の認証ではない。
+`--ledger-root` と環境変数の異なる指定も拒否する。
+`.ai/feedback-external-required` を置く切替段階では、未設定の従来経路も拒否する。
+合成テスト用の独立 checkout はマーカーも環境変数もない状態で明示指定できる。
+公開側の実データ除去およびマーカー有効化は、非公開環境の実測と公開 CI の合成化後に行う。
