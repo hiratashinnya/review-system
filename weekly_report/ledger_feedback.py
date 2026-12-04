@@ -5,6 +5,7 @@ from statistics import median
 
 from feedback_ledger.schema import PROPOSAL
 from feedback_ledger.store import load_store
+from feedback_ledger.operational_storage import operational_storage
 
 from .period import JST, parse_jst
 from .quantities import measured
@@ -18,9 +19,10 @@ DECIDED = {"approved", "rejected", "applied"}
 
 def capture(root):
     try:
-        if not (root / SOURCE).is_dir():
-            return {"source": SOURCE, "rows": None, "reason": "台帳ディレクトリがありません"}
-        store = load_store(root)
+        with operational_storage(root) as ledger_root:
+            if not (ledger_root / SOURCE).is_dir():
+                return {"source": SOURCE, "rows": None, "reason": "台帳ディレクトリがありません"}
+            store = load_store(ledger_root)
         if any(finding.level == "ERROR" for finding in store.findings):
             return {"source": SOURCE, "rows": None, "reason": "台帳の検証に失敗しました"}
         rows = [{"id": doc.document_id, "path": doc.relpath, "status": doc.data["status"],
