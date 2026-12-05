@@ -13,7 +13,7 @@ snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
 unresolved_findings = []
-owner_decisions = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す"]
+owner_decisions = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ"]
 unresolved_owner_decisions = []
 next_expected_artifact = "TestDesign"
 stop_reason = ''
@@ -74,6 +74,10 @@ Python API:
 - karte・feedback_ledger: 是正ループの台帳とオーナー判断の台帳へ書く CLI。主文脈が W から起動する。
 - .github（CI の定義）は GitHub 上でだけ動き、push と PR の差分に現れるため E に入れない。
 
+E で閉じない残り経路（標準ライブラリと同名の file。#893 で塞ぐ。オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ）:
+- 事実: 管理形は W 全体への write_file を許すので、agy は W の直下（E の外）に標準ライブラリと同名の file（json.py 等）を作れる。ラッパー（呼出しの cwd W で python3 -m agy_delegate として起動され、cwd が sys.path の先頭に入る）、W から起動される gitgate、PYTHONPATH の先頭に W を置いて起動される hook の gate（.claude/hooks/issue-start-gate.sh:5-7、.claude/hooks/karte-stop-once.sh:3-5。python3 -P で cwd は外すが PYTHONPATH の W は残る）は、その file を標準ライブラリより先に import する。E の列挙はこの経路を閉じない。
+- 扱い: この穴は agy に固有ではなく、W に file を書ける全エージェントに共通する。そのため汎用ハーネスの対策として Issue #893 で塞ぐ。#607 は #893 を待たずに進め、E の列挙はそのまま維持する。agy の書込の allow を専用ディレクトリに狭める案と、run の後に同名 file を検出する案は採らない（却下理由は ADR の alternatives）。#893 の解消までこの経路は残る（ADR の consequences の negative）。
+
 読み取り専用コマンドの許可（実装の1定数を正本とし、文書はそれと一致させる）:
 - 字種 S は既存の SAFE_PATH（agy_delegate/permission_rules.py）と同じ集合とする: 英数字・半角空白・/・_・.・:・-・ひらがな・カタカナ・CJK 統合漢字（拡張 A を含む）。単一引用符・二重引用符・#・$・`・;・|・&・<・>・括弧・波括弧・角括弧・,・改行・tab は S に無い。
 - 値（パスと検索語）は必ず単一引用符で囲む。単一引用符の中の PowerShell は空白・#・: を文字として扱い、注釈や引数の区切りにしない。値は単一引用符を含まないので、引用の外へ出られない。
@@ -133,6 +137,7 @@ failure_behavior = '''
 oos = '''
 - 本体の作業ツリーを依頼元にすること（workspace_is_main_worktree で止める）。
 - agy に実行面 E（ラッパー自身・.git・.claude 配下など）を書かせる依頼（管理形の deny で拒否される）。
+- W の直下などに置かれた標準ライブラリと同名の file を、ラッパー・gitgate・hook の gate が import する経路の遮断（全エージェント共通の汎用対策として #893 で扱う。interfaces の「E で閉じない残り経路」）。
 - 別々の worktree からの agy の同時実行（#891）。本 CP は待たせるだけ。
 - agy 内部の既定の書込先（brain・scratch 等）と、許可外の操作を headless で拒否する agy の既定の挙動そのもの。
 - 依頼元の中の symlink や junction を経由した範囲外のアクセスの検出。

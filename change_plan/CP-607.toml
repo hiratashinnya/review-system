@@ -13,7 +13,7 @@ snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
 unresolved_findings = []
-owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261124-実機検証は母数を増やさず1回の観測で足りる", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す"]
+owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261124-実機検証は母数を増やさず1回の観測で足りる", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ"]
 unresolved_owner_decisions = []
 next_expected_artifact = "TestDesign"
 stop_reason = ''
@@ -101,6 +101,7 @@ failure_behavior = '''
 oos = '''
 - Issue の Out of scope: 工程ロールと Codex 経路からの agy 委譲（issue-pipeline の有効化条件は変えない）、別々の worktree からの同時実行（#891）、#284・#290・#271 のクローズ判断。
 - .ai/guidance/common.md・.claude/rules・.claude/hooks・asset_parity の変更。
+- 実行面 E の列挙で閉じない残り経路（依頼元の直下などに置かれた標準ライブラリと同名の file（json.py 等）を、ラッパー・gitgate・hook の gate が標準ライブラリより先に import する経路）の遮断。agy に固有ではなく全エージェント共通の穴なので、汎用ハーネスの対策として #893 で塞ぐ。#607 は #893 を待たずに進め、E の列挙はそのまま維持する（オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ。事実と根拠は葉 CP-607-agy-delegate の interfaces の「E で閉じない残り経路」、採らない案は ADR の alternatives）。
 - 継続観測の仕組みと、別の verification Issue。実機の確認は本 Issue の AC の ST そのものとして本 PR の期間に行う。
 - 既存の成績書（tests/reports・tests/logs の #606・#628 の記録）の改訂。
 - tests/unit の既存 agy テストを tests/agy_delegate へ移すこと（#578）。
