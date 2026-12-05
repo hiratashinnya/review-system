@@ -25,48 +25,69 @@ selected_solution = '''
 agy_delegate の変更（WU-607-managed・WU-607-lock・WU-607-flow・WU-607-setup）。全体の方針・AC の割り当て・承認を求める削除はルート CP-607 にある。
 
 - 依頼元: 呼出元が --workspace で渡す directory W は、linked worktree の root（W/.git が「gitdir: 」で始まる通常 file）でなければならない。本体の作業ツリー（W/.git が directory）、worktree の root でない directory、他の登録済み worktree を内側に含む directory は依頼元にしない。登録済み worktree は本体の .git/worktrees/*/gitdir から、git を起動せずに読む。
-- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。
+- 本体の作業ツリーからの起動の防止（オーナーの要望 2026-12-05）: W が本体の作業ツリーなら、run は子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・run lock・実行記録に触れずに、理由 workspace_is_main_worktree と、worktree を作ってからその root を --workspace に渡して依頼し直す案内を返して止まる。うっかり本体の作業ツリーで作業中のまま依頼しても、agy は動かない。
+- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file と、W の中の実行面（下の interfaces の一覧 E）への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。実行面を deny にするのは、agy が W の中のラッパー本体・hook・git の設定を書き換えると、次の run や主文脈の git・hook の操作で書き換えたコードが動き、毎 run の検査そのものを無効にできるため（オーナー判断 2026-12-05 の案1）。そのため、ラッパー自身や .claude 配下などの実行面を agy に書かせる依頼はできない。
 - run ごとの切替: run lock の保持中に、現在の global の permissions が、ある依頼元 P の管理形と一致することを確かめる（P は存在しないか、依頼元の条件を満たす directory）。次に W の管理形を書き、読み直して一致を確かめてから agy を起動する。既に W の管理形なら書かない。permissions 以外のメンバは値を変えない。run の後も W の管理形のまま残す。
 - baseline: setup apply が、global の permissions 以外のメンバの fingerprint と、project/shared 層の fingerprint（有無と SHA-256）を記録する。run は毎回これと照合し、違えば起動しない。#628 と同じく、project/shared の一般 schema を推測しない。
 - 直列化: machine-wide の run lock で、設定の切替から agy の終了後の観測までを1件ずつにする。後の依頼は待ち、保持者の期限を超えたときだけ失敗する。
 - 校正 proof の廃止: proof の読取・発行・期限・generator hash・workspace と permission_root の束縛・アカウント申告を run の経路から外し、ルート CP の削除一覧のとおり削除する。Request.settings（論理 template）と Request.permission_root も廃止する。
-- 毎 run 残す照合: 実行ファイルの配置と同一性（settings_sources・launch_identity）、Windows 読取専用 helper による実行ファイル同一性・admin 候補 file の不存在・gateway 環境変数の不存在・子の自動更新無効、受理版 1.4.8 の完全一致、出力契約。
+- 毎 run 残す照合: 実行ファイルの配置（settings_sources・launch_identity）、Windows 読取専用 helper による admin 候補 file の不存在・gateway 環境変数の不存在・子の自動更新無効、受理版 1.4.8 の完全一致、出力契約。
+- 実行ファイルの同一性の比較相手（proof の binding の廃止に伴い置き換える）: 同じ run の中で、(a) WSL 側で canonical な実行ファイルの bytes から計算した SHA-256（既存の cohort_executable.executable_sha256。削除せず残す）と、(b) Windows helper が返す executable_sha256 が一致することを、版照会の前に確かめる。版照会の後、agy の起動の直前に (a) を計算し直し、版照会の前の値と一致することを確かめる。どちらかが違えば起動しない。過去の run の値とは比較しない（自動更新で正当に変わった実行ファイルは受理版 1.4.8 の照合が判定する）。
+- agy の残存の確認: Windows helper は、run が起動する実行ファイルと同じ path の agy のプロセスが Windows 上に残っていないことも読取専用で確かめる。helper の照合は設定を書く前に行い、残っていれば設定を書かず agy を起動せずに止まる。時間切れで外側から打ち切った前の run の agy が Windows 上で動き続けている間に、次の run が設定を別の依頼元へ切り替えることを防ぐため。
 - 拒否時の扱い: denied_actions が空でなければ失敗として返す既存の扱い（results.normalize の d0_denied_actions）を変えない（U2 の失敗判定はこれで満たす。VD U2 の 1b 確認事項）。
 
 work unit の範囲:
-- WU-607-managed: 依頼元の検証、管理形と許可コマンドの生成、現在の設定の分類と理由、baseline の読み書きと照合、設定の書込と読み直し。新しい module に置く。
+- WU-607-managed: 依頼元の検証（本体の作業ツリーの拒否と案内を含む）、管理形と許可コマンドの生成（実行面の deny を含む）、現在の設定の分類と理由、baseline の読み書きと照合、設定の書込と読み直し。新しい module に置く。
 - WU-607-lock: run lock の取得・期限の記録・有限の待機。
-- WU-607-flow: runner・runtime・verified_process・cli・types・records の変更、校正 proof 経路の削除、実行記録の観測欄、inspect の再定義。既存テストの改訂と削除を含む。
+- WU-607-flow: runner・runtime・verified_process・cli・types・records の変更、校正 proof 経路の削除、実行記録の観測欄、inspect の再定義、実行ファイルの同一性の比較の付け替え、Windows helper（windows_binding.ps1・windows_binding_values）への agy の残存の確認の追加。既存テストの改訂と削除を含む。
 - WU-607-setup: setup backup と setup apply の CLI。
 '''
 interfaces = '''
 CLI（python3 -m agy_delegate）:
 - run --workspace W --executable PATH --prompt TEXT [--prompt TEXT ...] --print-timeout SECONDS --caller-state ready|stopped [--max-concurrency N] [--conversation ID] [--images --brain PATH]。--settings は廃止する（指定すると引数の誤り）。終了コードと stdout の JSON 行は既存どおり（成功候補だけ 0）。
-- inspect --workspace W --executable PATH: 書込も子プロセスの起動もせず、W の依頼元の検証、現在の global の分類、baseline との照合を行い、JSON（classification は managed か invalid、reasons、settings_sha256、write_root_sha256）を返す。invalid は終了コード 1。
+- inspect --workspace W --executable PATH: 書込も子プロセスの起動もせず、W の依頼元の検証、現在の global の分類、baseline との照合を行い、JSON（classification は managed か invalid、reasons、guidance、settings_sha256、write_root_sha256）を返す。invalid は終了コード 1。
 - setup backup --executable PATH: global の settings.json の bytes を ~/.local/share/agy-delegate/backup/settings-<UTC の日時>.json（directory 0700、file 0600、新規作成だけ）へ写し、JSON（backup_path、sha256、created_utc）を返す。保存先の祖先に .git があれば何もせず失敗する。設定は変えない。
 - setup apply --executable PATH --workspace W --backup PATH --backup-sha256 HEX: run lock を取り、保全物の SHA-256 が引数と一致し、かつ現在の settings.json の SHA-256 とも一致するときだけ、baseline を記録し、W の管理形を書いて読み直す。JSON（applied_utc、settings_sha256_before、settings_sha256_after、baseline の内容）を返す。
 - agy-delegate 担当の command gate（inspect と run だけ）は変えない。setup は主文脈だけが使う。
 
 Python API:
 - Request から settings と permission_root を除く。
+- Result に guidance（固定文の list。path を含めない）を足し、CLI stdout にも出す。workspace_is_main_worktree と workspace_not_linked_worktree のときは「依頼元は linked worktree の root に限る。git worktree add で worktree を作り、その root を --workspace に渡して依頼し直す」の趣旨の固定文を入れる。
 - Result に次を足し、CLI stdout にも出す（path そのものは出さない）: accepted_utc・lock_acquired_utc・agy_started_utc・agy_finished_utc（UTC の ISO8601 か null）、agy_prompt_launches（0 か 1）、settings_sha256_at_accept・settings_sha256_at_launch・settings_sha256_at_exit（global の settings.json の bytes の SHA-256 か null）、write_root_sha256_at_accept・write_root_sha256_at_launch・write_root_sha256_at_exit（その時点の管理形の依頼元の WSL canonical path の UTF-8 SHA-256、管理形でなければ null）、wrapper_root_sha256（起動した agy_delegate package directory の canonical path の UTF-8 SHA-256）。accept は run の開始直後（lock の前）、launch は agy の起動直前、exit は agy の終了直後で lock の解放前。
 - 実行記録（W/tmp/agy/<run_id>/result.json）と会話記録から permission_root を除き、会話の継続は workspace だけで束縛する。
 
 管理形（N は W の native 表記 //wsl.localhost/<distro>/<W の path>。既存 native_workspace_path と同じ）:
 - allow: read_file(N)、write_file(N)、command(regex:<一覧の規則>)、command(regex:<検索の規則>)
 - ask: なし
-- deny: write_file(N/doc-system-v2/nodes)
+- deny: write_file(N/doc-system-v2/nodes) と、実行面 E の各要素 e について write_file(N/e)
 - 比較は群ごとの規則の集合で行い、省略された群は空として扱う（agy の正規化で空配列が省かれ得るため）。
 
+実行面 E（W の root からの相対。実装の1定数を正本とし、文書はそれと一致させる。根拠は snapshot の hook 定義と起動の形）:
+- agy_delegate: ラッパー本体。次の run は呼出しの cwd（W）から python3 -m agy_delegate で import し、Windows helper の windows_binding.ps1・windows_snapshot.ps1 もここから実行する。
+- .git: linked worktree の gitdir を指す file。書き換えると W での git 操作（gitgate・hook の git）が別の gitdir とその設定（core.fsmonitor 等）を使う。agy_delegate/workspace_changes は .git を差分から除くので、書換えは実行記録にも出ない。
+- .claude: Claude Code が W で読む settings.json の hook と許可、.claude/hooks の hook script、agents・skills・rules。
+- .codex: Codex の config・hooks・rules・agents。
+- agent_command_gate: .claude/hooks/agent-command-gate.sh と .codex/hooks/agent-command-gate.sh が project root（W）から import する command gate の本体。
+- issue_start: issue-start-gate.sh・phase-tool-gate.sh・subagent-karte-inject.sh・subagent-stop-gate.sh・subagent-worktree-bind.sh・session-start-worktree-release.sh が PYTHONPATH を W にして起動する。
+- karte_stop_once・karte_notify・adr・draft_display・codex_hook_trust: それぞれ karte-stop-once.sh・karte-notify.sh・adr-notify.sh（両 PF）・subagent-draft-display.sh と gh-create-issue-receipt-gate.sh・codex-hook-trust-check.sh が W から起動する。
+- gitgate: W での commit・push・branch 取得の書込経路。主文脈と工程ロールが W から起動する。
+- karte・feedback_ledger: 是正ループの台帳とオーナー判断の台帳へ書く CLI。主文脈が W から起動する。
+- .github（CI の定義）は GitHub 上でだけ動き、push と PR の差分に現れるため E に入れない。
+
 読み取り専用コマンドの許可（実装の1定数を正本とし、文書はそれと一致させる）:
-- 一覧: Get-ChildItem。switch は -Name・-Recurse・-File・-Directory・-Force の任意の組合せ。対象は -LiteralPath に、W 自身かその配下の絶対パスを1つ。
-- 文字列検索: Select-String。switch は -SimpleMatch（任意）。-Pattern に検索語を1つ、-Path に W 配下の絶対パスを1つ（最後の要素に * と ? を使える）。
-- 絶対パスは N の表記（区切りは / か \ のどちらか一方）で始まり、続く要素は既存 SAFE_PATH の字種（英数字・_.-・ひらがな・カタカナ・漢字）に限り、.. を要素に持たない。パスと検索語は引用符で囲めるが、検索語は ; | & $ ` < > ( ) { } 引用符・改行・tab を含まない。switch の順序は問わない。
+- 字種 S は既存の SAFE_PATH（agy_delegate/permission_rules.py）と同じ集合とする: 英数字・半角空白・/・_・.・:・-・ひらがな・カタカナ・CJK 統合漢字（拡張 A を含む）。単一引用符・二重引用符・#・$・`・;・|・&・<・>・括弧・波括弧・角括弧・,・改行・tab は S に無い。
+- 値（パスと検索語）は必ず単一引用符で囲む。単一引用符の中の PowerShell は空白・#・: を文字として扱い、注釈や引数の区切りにしない。値は単一引用符を含まないので、引用の外へ出られない。
+- 一覧: Get-ChildItem に続けて、switch -Name・-Recurse・-File・-Directory・-Force をこの順でそれぞれ0回か1回（-File と -Directory は同時に使わない）、最後に -LiteralPath '<P>' を1つ。
+- 文字列検索: Select-String -Pattern '<T>' -Path '<P>' の順で、最後に -SimpleMatch を0回か1回。
+- <P> は N で始まる W 自身かその配下の絶対パス。区切りは / だけで、N に続く各要素は S の文字からなり、. と .. を要素に持たない。Select-String の -Path だけは最後の要素に * と ? も使える。<T> は S の文字1文字以上。
+- 要素の区切りは半角空白1つ。パラメータ名は上の表記どおり。位置引数、未知のパラメータ、引用符の無い値、2つ目の -Path や -LiteralPath は規則に一致しない。
 - 正規表現は RE2 互換（lookaround を使わない）で、全体一致とする。
+- 2a の UT は、少なくとも次が規則に一致しないことを確かめる: Select-String -Pattern a C:/Users/x/secret.txt # -Path '<W の中の絶対パス>'（指摘 F-607-33 の形）、空白や # を含み引用符の無い検索語、引用符の無い空白入りのパス、位置引数の追加、.. の要素、N 以外で始まるパス、\ の区切り。
 
 run lock:
 - 置き場は ~/.local/state/agy-delegate/managed/v1/run.lock。fcntl.flock の排他で、保持者は取得時に期限（取得時刻＋print_timeout＋60秒。setup apply は取得時刻＋60秒）を同じ file へ記録する。
 - 待機側は保持者の期限＋30秒を過ぎても取れなければ agy_run_lock_overdue で失敗する。期限を読めないときは、待機の開始から3720秒（print_timeout の上限3600秒＋120秒）まで待つ。lock を強制解除しない（保持プロセスが終われば OS が解放する）。
+- 時間切れで外側から agy を打ち切った run も、lock は通常どおり解放する。Windows 上に agy が残っていれば、次の run が lock の取得後、設定を書く前の Windows helper の照合で agy_process_still_running として止まる（selected_solution の agy の残存の確認）。
 - 取得の順は、既存の workspace lock の後に run lock とする。run lock の保持中に workspace lock を待たない。
 
 baseline:
@@ -75,10 +96,10 @@ baseline:
 - private state の安全な読み書きは、既存 cohort_paths と cohort_private_io の検査（祖先 symlink の拒否・0700 と 0600・同 UID）を流用し、directory を cohorts/v1 から managed/v1 へ変える。
 '''
 invariants = '''
-- I1 依頼（prompt）を渡す agy の起動は、1 run に最大1回で、run lock の保持中に限り、次をすべて満たした後に行う: caller_state が ready。W が依頼元の条件を満たす。現在の global の permissions がいずれかの依頼元の管理形。global の permissions 以外と project/shared が baseline と一致。W の管理形の書込（または既に一致）と読み直しの一致。Windows helper の照合の合格。受理版 1.4.8 の一致。版照会の後の再照合（global の SHA-256 と管理形、baseline）の一致。
-- I2 caller_state が ready 以外なら、子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・lock・記録に触れない。
+- I1 依頼（prompt）を渡す agy の起動は、1 run に最大1回で、run lock の保持中に限り、次をすべて満たした後に行う: caller_state が ready。W が依頼元の条件を満たす。現在の global の permissions がいずれかの依頼元の管理形。global の permissions 以外と project/shared が baseline と一致。設定を書く前の Windows helper の照合の合格（同じ path の agy のプロセスが残っていないことを含む）。WSL 側で計算した実行ファイルの SHA-256 と helper の executable_sha256 の一致。W の管理形の書込（または既に一致）と読み直しの一致。受理版 1.4.8 の一致。版照会の後の再照合（global の SHA-256 と管理形、baseline、WSL 側で計算し直した実行ファイルの SHA-256）の一致。
+- I2 caller_state が ready 以外なら、子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・lock・記録に触れない。W が本体の作業ツリーのときも同じく、子プロセスを1つも起動せず、設定・lock・記録に触れず、理由と案内を返す。
 - I3 マシン全体の settings.json を書くのは run lock の保持者（run と setup apply）だけで、書き換えるのは permissions だけ。書込は同じ directory の一時 file からの置換で行い、書いた後は読み直して照合する。
-- I4 管理形の書込範囲は1つの linked worktree の root だけで、その doc-system-v2/nodes は deny。読み取り専用コマンドの対象は W の中の絶対パスだけ。
+- I4 管理形の書込範囲は1つの linked worktree の root だけで、その doc-system-v2/nodes と実行面 E の各要素は deny。読み取り専用コマンドの対象は W の中の絶対パスだけで、値は単一引用符で囲んだ字種 S の文字列だけ。
 - I5 run lock は有限の待機の上限を持ち、強制解除も自動削除もしない。待機中の依頼は設定を読むだけで書かない。
 - I6 agy の拒否（denied_actions）と異常は失敗として返し、自動で再試行しない（既存）。
 - I7 期限付きの証拠、コードの hash、workspace の束縛、アカウント申告、permission_root を持たない。時刻の経過、agy_delegate のコード変更、worktree の追加は、それだけでは run を止めない。
@@ -88,13 +109,17 @@ invariants = '''
 failure_behavior = '''
 理由（reasons）と挙動。下の理由で止まるときは、いずれも依頼を渡す agy を起動せず、終了コード 1 を返す。複数に当たれば全部を返す。設定の事前の分類で止まったときは設定を書かない。
 - caller_stopped・caller_state_unverified: 事前検査（I2）。子プロセスは0。
-- workspace_not_linked_worktree: W が linked worktree の root でない（本体の作業ツリー、root でない directory を含む）。
+- workspace_is_main_worktree: W が本体の作業ツリー（W/.git が directory）。事前検査（I2）と同じく子プロセスは0で、設定・lock・実行記録に触れない。guidance に worktree を作ってから依頼し直す案内を入れる。2a の UT は、W/.git が directory の W で run と inspect を呼び、終了コード 1、この理由と案内、子プロセスの起動0、設定と baseline の bytes の不変、実行記録の不在を確かめる。
+- workspace_not_linked_worktree: W が linked worktree の root でない（本体の作業ツリーの中の directory など、root でない directory を含む）。guidance は workspace_is_main_worktree と同じ。
 - workspace_contains_other_worktree: W の内側に他の登録済み worktree がある。
 - settings_global_unreadable_or_invalid: global を読めない、JSON でない、permissions が object でない。
 - settings_global_ask_present: ask が空でない（U3 の「ask を加える」）。
 - settings_global_allow_too_broad: read と write の対象が複数ある、または依頼元の条件を満たさない既存の directory（本体の作業ツリー・親の directory 等）を指す（U3 の「allow を依頼元 worktree より広げる」）。
 - settings_global_command_not_read_only: command の規則が管理形の2規則と一致しない（U3 の「コマンドの許可を読み取り専用より広げる」）。
 - settings_global_corpus_deny_missing: 対象の doc-system-v2/nodes の deny が無い（U3 の「corpus の deny を外す」）。
+- settings_global_execution_deny_missing: 対象の実行面 E のいずれかの deny が無い。
+- agy_process_still_running: 設定を書く前の Windows helper の照合で、同じ path の agy のプロセスが Windows 上に残っている。設定を書かない。回復は、残った agy の終了を待つか止めてから依頼し直すことで、文書の troubleshooting に置く。
+- 実行ファイルの同一性の不一致: WSL 側の SHA-256 と helper の executable_sha256 が違う、または版照会の前後で WSL 側の SHA-256 が違う。理由名は実装で決め、文書と一致させる。
 - settings_global_unrecognized: 上の分類に当たらない差（未知の群・規則）。
 - settings_global_other_members_changed: global の permissions 以外が baseline と違う。
 - settings_project_layer_changed・settings_shared_layer_changed: 有無か SHA-256 が baseline と違う（U3 の「project・shared 層に設定を置く」）。
@@ -106,7 +131,8 @@ failure_behavior = '''
 - agy の版が 1.4.8 と違えば agy_version_unverified_or_mismatch で止まる。再確認の手順はルート CP の WU-607-docs が文書に置く。
 '''
 oos = '''
-- 本体の作業ツリーを依頼元にすること（workspace_not_linked_worktree で止める）。
+- 本体の作業ツリーを依頼元にすること（workspace_is_main_worktree で止める）。
+- agy に実行面 E（ラッパー自身・.git・.claude 配下など）を書かせる依頼（管理形の deny で拒否される）。
 - 別々の worktree からの agy の同時実行（#891）。本 CP は待たせるだけ。
 - agy 内部の既定の書込先（brain・scratch 等）と、許可外の操作を headless で拒否する agy の既定の挙動そのもの。
 - 依頼元の中の symlink や junction を経由した範囲外のアクセスの検出。
@@ -115,6 +141,7 @@ oos = '''
 '''
 operational_verification = '''
 実機の確認はルート CP-607 の WU-607-st で行う。本 CP の各 WU は、2a の UT（既存テストの期待値の改訂を含む）と 2b の独立レビューで確かめる。IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で tests/agy_delegate/ に実コード化する。
+2a の UT で確かめる分岐には、上に挙げたもの（許可コマンドの規則が一致しない形、本体の作業ツリーの拒否）に加え、管理形に実行面 E の deny が欠けたときの settings_global_execution_deny_missing、helper の応答が agy の残存を示すときに設定を書かず起動もしない agy_process_still_running、WSL 側と helper の実行ファイルの SHA-256 の不一致と版照会の前後の不一致を含める。
 '''
 adr_refs = ["ADR-20261205-agy常用化のため安全設計を7点見直す"]
 
@@ -134,7 +161,7 @@ ac_refs = ["U3"]
 id = "WU-607-managed"
 depends_on = []
 scope = ["agy_delegate", "tests/agy_delegate"]
-ac_refs = ["U2", "U3"]
+ac_refs = ["U1", "U2", "U3"]
 
 [[work_units]]
 id = "WU-607-setup"
