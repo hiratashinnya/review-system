@@ -8,6 +8,7 @@ from .base_cli import refuse_pending_commit, run_cli
 from .base_error import BaseIntegrationError
 from .base_request import VERBS
 from pathlib import Path
+from feedback_ledger.public_boundary import PublicBoundaryError, guard_managed_push
 
 
 def main(argv=None):
@@ -18,6 +19,12 @@ def main(argv=None):
         try:
             refuse_pending_commit(Path.cwd())
         except BaseIntegrationError as exc:
+            sys.stderr.write(f"gitgate: {exc}\n")
+            return 2
+    if args == ["push"]:
+        try:
+            guard_managed_push(Path.cwd())
+        except (PublicBoundaryError, UnicodeError) as exc:
             sys.stderr.write(f"gitgate: {exc}\n")
             return 2
     if not args or args[0] != "show-pr-diff":
