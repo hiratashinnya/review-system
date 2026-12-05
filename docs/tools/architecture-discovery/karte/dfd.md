@@ -17,6 +17,7 @@ flowchart LR
   D0_D1 -->|診断・結果| M
   D0_D1 -->|診断・結果| R
   M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
+  S -->|対象 finding| D0_O
   D0_O -->|owner 印・判断| S
   D0_O -->|結果・診断| M
   PF["PF PostToolUse"] -->|対象 tool 呼出| D0_N("D0-N 通知")
@@ -26,6 +27,10 @@ flowchart LR
   D0_N -->|通知がある場合 systemMessage を直送| Owner["オーナー"]
   M -->|preview / confirm 付き post / recheck 要求| D0_H("D0-H 申し送り")
   F["是正担当"] -->|診断・diff 指定・結果| D0_F("D0-F 是正記録・検査")
+  Git["呼出元 worktree Git"] -->|diff または失敗| D0_F
+  D0_F -->|diff 取得要求| Git
+  Diff["repo 内 diff-file"] -->|明示差分本文| D0_F
+  FB0["override 参照証拠"] -->|確認根拠| D0_F
   ST["Stop hook"] -->|Issue・round・check 要求| D0_F
   D0_F -->|check 結果| ST
   D0_F -->|Attempt / Result| S
@@ -34,6 +39,7 @@ flowchart LR
   M -->|status 要求| D0_F
   D0_F -->|verdict・escalate 等| M
   S -->|申し送り・finding| D0_H
+  Origin["呼出元 repository origin"] -->|repository| D0_H
   GH["GitHub"] -->|Issue・コメント・認証情報| D0_H
   D0_H -->|観測要求・条件付き投稿本文| GH
   D0_H -->|検証状態| S
@@ -245,6 +251,7 @@ flowchart LR
   A -->|Issue 補完| Q
   S3 -->|Attempt・既存 Result・finding| Q
   Q -->|base・diff 取得要求| G
+  Q -->|diff 取得要求| G
   G -->|diff 又は失敗| Q
   DF -->|明示差分本文| Q
   Q -->|Result・touched| S3
@@ -273,7 +280,7 @@ flowchart LR
 | 上位／下位 | 対応 |
 | --- | --- |
 | D0-H → D1-H-03〜05（および既存01/02） | 要求・S3・GitHub・origin → token・外部投稿・検証状態・結果/診断。preview は非書込、post/recheck の保存責務は karte。 |
-| D0-F → D1-F-01〜04 | 診断・差分・S3・pointer・override 根拠・検査要求 → Attempt/Result・表示/検査結果。D2 の Stop 後段は境界外。 |
+| D0-F → D1-F-01〜04 | 診断・差分・S3・pointer・override 根拠・検査要求 → diff 取得要求・Attempt/Result・表示/検査結果。D2 の Stop 後段は境界外。 |
 
 根拠 E26〜E30・T21〜T26。各条件・例外は [PFD 是正記録](pfd.md) を参照。#750/#751 は将来の分割であり、この図の現行フローへ未合流コードを混ぜない。
 
