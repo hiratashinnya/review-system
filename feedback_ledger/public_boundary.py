@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-from .operational_storage import external_required
+from .paths_guard import REQUIRED_MARKER, external_required
 
 _PUBLIC_ORIGIN = {
     "https://github.com/hiratashinnya/review-system",
@@ -42,8 +42,16 @@ def _git(root, *args):
     return result.stdout
 
 
+def check_public_tree(root):
+    paths = _git(root, "ls-tree", "-r", "--name-only", "-z", "HEAD")
+    names = [item.decode("utf-8") for item in paths.split(b"\0") if item]
+    if REQUIRED_MARKER in names and any(protected_path(name) for name in names):
+        raise PublicBoundaryError("cutover tree still contains feedback data")
+
+
 def check_outgoing(root, base):
-    oid = _git(root, "rev-parse", "--verify", f"{base}^{{commit}}").decode().strip()
+    check_public_tree(root)
+    oid = _git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").decode().strip()
     paths = _git(root, "log", "--format=", "--name-only", "-z",
                  "--diff-merges=first-parent", "--no-renames",
                  "--diff-filter=ACMRTUXB", f"{oid}..HEAD", "--")
