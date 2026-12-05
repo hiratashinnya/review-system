@@ -8,12 +8,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from feedback_ledger.schema import LEDGER_SPEC, PROPOSAL_SPEC
+from tests.feedback_environment import isolate_feedback_environment
 from feedback_ledger.tomlwrite import dumps
 from tests.unit.test_feedback_ledger import ENTRY_ID, ISSUE_ASSET, NODE_ASSET, ledger_data
 
 
 class ExternalCliFixture(unittest.TestCase):
     def setUp(self):
+        isolate_feedback_environment(self.addCleanup)
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name).resolve()

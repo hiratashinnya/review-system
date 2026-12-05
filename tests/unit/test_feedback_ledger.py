@@ -25,6 +25,7 @@ from feedback_ledger import routing as routing_module
 from feedback_ledger import slugify_ref as slugify_ref_module
 from feedback_ledger import status as status_module
 from feedback_ledger.cli import EXIT_ERROR, EXIT_NOT_FOUND, EXIT_OK, main
+from tests.feedback_environment import isolate_feedback_environment
 from feedback_ledger.model import ERROR, WARN, check_document_identity, normalize_document
 from feedback_ledger.schema import LEDGER_ID_RE, LEDGER_SPEC, PROPOSAL_SPEC, TRIAGE_SPEC
 from feedback_ledger.slugify_ref import SlugifyReferenceError
@@ -132,6 +133,7 @@ class FeedbackLedgerTestCase(unittest.TestCase):
     """各テストが独立した一時 repo-root で動く共通の足場。"""
 
     def setUp(self):
+        isolate_feedback_environment(self.addCleanup)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
