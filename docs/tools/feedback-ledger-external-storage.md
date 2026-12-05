@@ -48,4 +48,15 @@ fallback しない。ファイル不在は例外なし、存在時は各 CLI・�
 合成テスト用の独立 checkout はマーカーも環境変数もない状態で明示指定できる。
 公開 CI は合成テストと公開データ混入検査を行う。`gitgate push` は送信対象の Git 履歴にある保護パスの新規・変更を拒否する。任意の生の git push や、別名ファイルへの転載をすべて防ぐ機構ではない。非公開 CI の検証コードはレビュー済み SHA に固定し、コード更新後はレビュー・検証済みの SHA に切り替える。
 
-Claude Code のファイル直接編集禁止は公開・非公開 checkout の台帳と原史料にも適用する。設定は OS レベルのアクセス制御を代替しない。
+Claude Code のファイル直接編集禁止は公開・非公開 checkout の台帳・原史料・移行対応表にも適用する。導出ビューは生成物なので、正常終了した render の出力でのみ更新する。設定は OS レベルのアクセス制御を代替しない。
+
+### 初回ローカル設定
+
+コード checkout と並列に非公開リポジトリを clone し、コード checkout を作業ディレクトリとして次を設定する（例）。
+
+```sh
+export REVIEW_SYSTEM_FEEDBACK_ROOT="$(realpath ../review-system-feedback)"
+python3 -m feedback_ledger check --canonical --require-base
+```
+
+非公開台帳の下書き・変更・生成ビューの commit/push は非公開 checkout の Git 履歴にだけ行う。公開コード checkout に copy しない。非公開側の GitHub Actions で実データを検証する。

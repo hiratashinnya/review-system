@@ -261,7 +261,8 @@
       "Edit(/tmp/_karte/**)",
       "Edit(/.ai/feedback/**)",
       "Edit(//**/.ai/feedback/**)",
-      "Edit(//**/audit/2026-09-21-pipeline-redesign/**)",
+      "Edit(//**/audit/2026-09-21-pipeline-redesign/history.md)",
+      "Edit(//**/audit/2026-09-21-pipeline-redesign/migration.json)",
       "Write(/.ai/advisory/ledger/**)",
       "Edit(/.ai/advisory/ledger/**)"
     ]
