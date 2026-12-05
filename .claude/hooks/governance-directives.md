@@ -1,6 +1,6 @@
 # 現在有効な恒常規範（毎ターン注入・正本＝`CLAUDE.md` ＋ `.claude/rules/*.md` ＋ `.ai/guidance/common.md` ＋ `.claude/main-context/*.md` の抜粋）
 
-<!-- synced-from: CLAUDE.md@bf25d1b0728c -->
+<!-- synced-from: CLAUDE.md@feea45b2fc38 -->
 <!-- 変更・同期判断の履歴は .ai/rationale/governance-directives.md に保管。 -->
 
 
@@ -137,4 +137,4 @@ additionalContext として注入する本文。正本は `CLAUDE.md`、`.claude
     全Issue工程roleは非対話であり、曖昧さはSTOPで主文脈へ返す。正本＝`.claude/rules/05-skills-agents.md`。
 14. **ドキュメントと既存コードの食い違い** — コードの書き方に従い、見つけた食い違いを最後の返答ですべて挙げる。
 
-15. **AC と PR の対応を着手前に確定する** — 主文脈は全 AC の割り当て表をチャットに提示し、1 PR で満たせない場合は分割案とオーナー判断を得るまで実装に着手しない。PR 作成担当は本文に closing／非 closing と closure 宣言、非 closing の理由・必要な子 Issue を記録する。詳細・記法の参照先は `.ai/skills/issue-pipeline/SKILL.md`「AC の PR 割り当てと closure 宣言」。close・AC 更新の承認境界は項12に従う。
+15. **AC を点検し、PR との対応を着手前に確定する** — `.ai/guidance/issue-ac-review.md` に従い、新規 Issue の起票・既存 Issue の AC 文言改訂は書込前に独立点検と処置を行う。1a 着手前に有効な点検記録を照合する。主文脈は全 AC の割り当て表をチャットに提示し、1 PR で満たせない場合は分割案とオーナー判断を得るまで実装に着手しない。PR 作成担当は本文に closing／非 closing と closure 宣言、非 closing の理由・必要な子 Issue を記録する。詳細・記法の参照先は `.ai/skills/issue-pipeline/SKILL.md`「AC の PR 割り当てと closure 宣言」。close・AC 更新の承認境界は項12に従う。
