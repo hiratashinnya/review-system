@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from feedback_ledger.public_boundary import (
-    PublicBoundaryError, check_outgoing, guard_managed_push, protected_path,
+    PublicBoundaryError, check_outgoing, check_public_tree, guard_managed_push, protected_path,
 )
 
 
@@ -59,6 +59,15 @@ class PublicBoundaryTests(unittest.TestCase):
         self.git("rm", "--", path)
         self.git("commit", "-qm", "remove")
         check_outgoing(self.root, base)
+
+    def test_cutover_rejects_protected_files_even_in_base(self):
+        self.commit_file('.ai/feedback/ledger/FBK-example.toml')
+        self.commit_file('.ai/feedback-external-required')
+        with self.assertRaises(PublicBoundaryError):
+            check_public_tree(self.root)
+        self.git('rm', '--', '.ai/feedback/ledger/FBK-example.toml')
+        self.git('commit', '-qm', 'remove private data')
+        check_public_tree(self.root)
 
     def test_managed_public_push_rejects_new_ledger_data(self):
         self.git("remote", "add", "origin", "https://github.com/hiratashinnya/review-system.git")
