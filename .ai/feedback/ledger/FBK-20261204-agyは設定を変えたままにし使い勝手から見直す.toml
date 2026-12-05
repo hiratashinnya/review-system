@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す"
+topic = "agyは設定を変えたままにし使い勝手から見直す"
+theme = "目的・評価"
+occurred_at = 2026-12-04
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+#628 の設計は、校正と実行を一時的な作業の間だけ安全な設定で行い、終わったら元の設定に戻すもので、マシン全体の agy 設定を恒久には変えない。#607 に追加された AC は設定を恒久に書き換える前提で、この設計と矛盾していた。主文脈は、agy-delegate がどういう形で使えれば目的を果たすかを、(イ) 使うたびに一時的に校正して元に戻す、(ロ) 設定を変えたままにして毎日校正する、(ハ) ラッパーの設計から見直す、の選択肢で尋ねた。
+'''
+recommendation = '''
+(イ) #628 の設計どおり、使うたびに一時的に校正し、終わったら設定を元に戻す。
+'''
+recommendation_reason = '''
+意図して決めた設計を覆す根拠が無く、マシン全体の設定を恒久に変えると手で agy を使うときにもコマンド全拒否などの副作用が及ぶため。
+'''
+uncertainty = '''
+「ロよりのハ」が、ラッパー設計のどの部分（24時間で切れる証明、毎回の校正、作業ディレクトリが1つに限られること等）の見直しを指すかは逐語から確定できない。
+'''
+owner_verbatim = '''
+ロよりのハかな。agyはデフォルトだとコマンド全部手動確認させられるからクソウザくて滅多に使わんのよね
+'''
+inferred_reason = '''
+推測：オーナーは手で agy を使うことが少ないので、マシン全体の設定を変えたままにする副作用は小さいとみている可能性がある。その上で、今のラッパーの安全設計は普段使いに重いので見直しが要るとみている可能性がある。
+'''

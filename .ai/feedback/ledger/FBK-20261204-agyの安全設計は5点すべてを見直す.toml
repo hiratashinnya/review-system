@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261204-agyの安全設計は5点すべてを見直す"
+topic = "agyの安全設計は5点すべてを見直す"
+theme = "目的・評価"
+occurred_at = 2026-12-04
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "widening"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cohort_calibration.py", "agy_delegate/native_policy.py"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+オーナーが「ロよりのハ」（設定は変えたままにし、ラッパーの設計を見直す）を選んだ後、主文脈は今の安全設計で普段使いを重くしている点を5つ挙げた。1 証明が24時間で切れ使う日ごとに主文脈が校正する、2 agy_delegate のコードが変わると証明が無効になる、3 作業ディレクトリが1つに固定される、4 コマンドが一切使えない、5 校正にオーナーの個人/組織アカウントの申告が要る。#607 でどれを見直すかを尋ねた。
+'''
+recommendation = '''
+1 と 3 を見直し、2・4・5 は今のまま残す。
+'''
+recommendation_reason = '''
+普段使いを最も重くするのは毎日の校正（1）と作業ディレクトリの固定（3）。2 の負担は 1 に含まれる程度、4 は安全の水準を下げる変更で目的に必須でない、5 は1回だけの負担と見た。
+'''
+uncertainty = '''
+5 は選択肢に入れず説明だけで挙げていた。
+'''
+owner_verbatim = '''
+1: 証明が24時間で切れる（推奨）,3: 作業ディレクトリが1つに固定（推奨）,2: コードが変わると証明が無効,4: コマンドが一切使えない,5そんなん個人開発やねんから自明やろ
+'''
+inferred_reason = '''
+推測：5 について、個人開発なのでアカウントが個人か組織かを毎回申告で確かめる意味は無い、という趣旨と読める。2・4 についての理由の逐語は無い。
+'''

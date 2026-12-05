@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261204-agyの1件ずつしか動けない制約は是正する"
+topic = "agyの1件ずつしか動けない制約は是正する"
+theme = "目的・評価"
+occurred_at = 2026-12-04
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "widening"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/README.md", "agy_delegate/native_policy.py"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+#607 の AC 書き直し案の独立レビューで、worktree が本体の作業ツリーの中にあり、agy の設定はワイルドカードを持たずディレクトリ指定が再帰で効くため、設定を固定したまま後から作る worktree に書けるようにすると、本体の作業ツリーごと書き込みを許すことになり、台帳と正本ノードの保護が崩れると指摘された。主文脈は書き込み範囲を尋ねた。
+'''
+recommendation = '''
+依頼元の worktree の中だけに書けることを守る。設定の切り替えはラッパーが依頼ごとに自動で行う。その代わり、別々の worktree から同時に依頼することはできない（1件ずつ）。
+'''
+recommendation_reason = '''
+固定設定で全 worktree を許すと、台帳（tmp/_karte 等）と後から作る worktree の正本ノードを守れないため。同時実行の制約は、ラッパーがマシン全体の設定を書き換える方式から来る代償と見た。
+'''
+uncertainty = '''
+同時実行を是正する方法（agy の project 単位の設定が使えるか等）は未検証で、改修の規模は分からない。
+'''
+owner_verbatim = '''
+依頼元ワークツリーだけでよいが1件だけしかできないのは是正が必要。大規模改修がいるなら別Issueでもよい
+'''
+inferred_reason = '''
+推測：書き込み範囲の制限は受け入れるが、1件ずつしか依頼できない状態は普段使いとして許容できない、という趣旨と読める。
+'''
