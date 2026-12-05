@@ -1,0 +1,105 @@
+{
+  "file_types": {
+    "rationale": [
+      ".ai/rationale/**",
+      "adr/rationale.md"
+    ],
+    "adr": [
+      "[!.]*/adr/ADR-*.toml"
+    ],
+    "troubleshooting": [
+      ".ai/troubleshooting/**"
+    ],
+    "records": [
+      "CHANGELOG.md",
+      "audit/**",
+      ".ai/feedback/ledger/**",
+      ".ai/feedback/queue/**",
+      ".ai/feedback/triage/**"
+    ]
+  },
+  "rules": {
+    "issue_reference": {
+      "regex": "#[0-9]+",
+      "remediation": "relocate_history"
+    },
+    "finding_reference": {
+      "regex": "F-[0-9]+-[0-9]+",
+      "remediation": "relocate_history"
+    },
+    "issue_url": {
+      "regex": "/issues/[0-9]+",
+      "remediation": "relocate_history"
+    },
+    "pr_url": {
+      "regex": "/pull/[0-9]+",
+      "remediation": "relocate_history"
+    },
+    "history": {
+      "regex": "(?:以前|従来)は|旧実装(?:では)",
+      "remediation": "relocate_history"
+    },
+    "incident": {
+      "regex": "再発防止(?:のため)",
+      "remediation": "relocate_history"
+    },
+    "decision": {
+      "regex": "採用しなかった(?:理由)|修正(?:経緯)",
+      "remediation": "relocate_history"
+    }
+  },
+  "remediations": {
+    "relocate_history": "検出箇所の情報の性質を確認する。部品固有の設計判断・理由・代替案・帰結は道具別 ADR（<tool>/adr/ADR-*.toml）へ、規範・Skill・エージェント等の設計背景は .ai/rationale/ へ、障害・復旧記録は .ai/troubleshooting/ へ、オーナー判断の逐語は feedback_ledger の正本へ、作業履歴は適切な記録先へ移す。ADR は既存の記録契約に従い、未整備でもコードコメントに経緯を残さない。テストデータ等の誤検出は意味・動作を保持した等価な記述へ変更する。現行契約を維持し、情報の喪失・重複記載・禁止文字列だけの削除・検査ルールの無断緩和をしない。"
+  },
+  "matrix": {
+    "issue_reference": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "finding_reference": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "issue_url": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "pr_url": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "history": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "incident": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    },
+    "decision": {
+      "rationale": false,
+      "adr": false,
+      "troubleshooting": false,
+      "records": false,
+      "default": true
+    }
+  }
+}
