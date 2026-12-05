@@ -10,6 +10,7 @@ LEDGER_SUBDIR = "ledger"
 QUEUE_SUBDIR = "queue"
 TRIAGE_SUBDIR = "triage"
 DRAFT_DIRNAME = "tmp/_feedback"
+REQUIRED_MARKER = ".ai/feedback-external-required"
 
 
 class FeedbackPathError(Exception):
@@ -18,6 +19,16 @@ class FeedbackPathError(Exception):
 
 class FeedbackMissing(FeedbackPathError):
     """必須の台帳パスが存在しないときに送出する。"""
+
+
+def external_required(root) -> bool:
+    marker = Path(root) / REQUIRED_MARKER
+    return marker.exists() or marker.is_symlink()
+
+
+def reject_public_write(root) -> None:
+    if external_required(root):
+        raise FeedbackPathError("public code checkout is not a writable feedback ledger")
 
 
 def repo_root() -> Path:
