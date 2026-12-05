@@ -14,10 +14,10 @@
 | `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは scope 原本の修復。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
 | `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、phase に対応する producer の専用 handoff、ヘッダ、必要な AC snapshot を照合して取込。1a/1b は plan-reviewer が原本作成、主文脈が取込。2a/2b の Claude pr-reviewer は本人が取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
 | `ingest-review` | 主文脈の入力ファイルまたは stdin から取込。期待値待ちの迂回を拒否。scope 原本が存在する保護モードでは既存 ID の変更を拒否し、新規追加に限る。 | E03、E06 |
-| `render` / `status [--json]` / `check` | 読取・導出。`render` は PlanReview の round 別原本・evidence も導出する（E21）。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は該当 round の Attempt、要診断 finding の網羅と全 Attempt のクローズを検査する。`check` は verdict そのものではない。 | E07、E08 |
-| `append` / `close-attempt` | Attempt に診断を記録し、結果と touched 情報を追加。類似が飽和した `append` は新しい Attempt を書かず 3。 | E09 |
+| `render` / `status [--json]` / `check` | 読取・導出。`render` は PlanReview の round 別原本・evidence も導出する（E21）。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は当該 round の Attempt が0なら要診断 finding が0でも4、診断免除後の対象網羅と全 round の Attempt のクローズを検査する（E28〜E30）。`check` は verdict そのものではない。 | E07、E08 |
+| `append` / `close-attempt` | Attempt に診断を追記、close-attempt は未クローズを特定し呼出元 worktree の git diff 又は repo 内 diff-file の touched と outcome を Result に追記。空 touched は no-change のみ可。類似が飽和した `append` は Attempt 非追記で3。結果は finding の解消宣言ではない（E26/E27）。 | E09 |
 | `decide` | 主文脈が scope や disposition 等を決める。scope 印を先に原本へ追記し、台帳を更新する。印の保存成功後に台帳書込が失敗する窓がある。 | E02、E10、T04 |
-| `handoff-preview` / `handoff-post` / `handoff-recheck` | preview は確認用トークンを表示。post は一致する confirm を要求し GitHub Issue・コメントを照会、既存ブロックがあれば採用、なければ投稿、読み戻し検証後に記録。recheck は現時点の宛先と投稿を再観測し `verified` または `invalid` を保存する。外部操作中は writer lock を保持せず、書戻し時に観測後の変更を再検査する。 | E11、E12 |
+| `handoff-preview` / `handoff-post` / `handoff-recheck` | preview は open/harm:none/deferred・宛先・本文を検証し Issue 状態、token、警告を表示する。post は confirm 照合後、既存候補採用または unlocked 時のみ新規投稿、読み戻し検証後に記録。投稿応答不明又は URL 取得後の失敗では外部コメントが残り得るため既存検索から再実行し、URL 取得済みの FindingHandoffError は URL を報告（E23〜E25）。recheck は現時点の宛先と投稿を再観測し `verified` または `invalid` を保存する。外部操作中は writer lock を保持せず、書戻し時に観測後の変更を再検査する。 | E11、E12 |
 | Claude PostToolUse → `karte_notify.hook` | Bash / 指定された `ctx_execute`・`ctx_batch_execute` の対象コマンドを検出し `karte status --json` を別プロセスで取得。通知対象なら stdout に `systemMessage` JSON、診断は stderr。deny ではなく補助的通知。 | E13、E14、E15 |
 
 `karte` の共通終了コードは 0 成功、2 未検出、3 飽和、4 拒否・処理失敗、5 取込済み未完了（E01）。argparse 自身の引数エラーも 2 を返し得るので、数値だけで原因を断定しない。`fail_close` が捕捉する既知例外と未検出をそれぞれ 4 と 2 に変換し、全例外を捕捉する保証ではない（E16）。hook は対象外、status 取得不能などを原則無出力・0 とするが、Python のすべての例外を捕捉する設計とは読めない（E13）。shell wrapper は Python 終了後に 0 を返す（E15）。
@@ -145,7 +145,7 @@ REC の原出力と旧レビュー原文は当セッションの agent ID でし
 
 | 軸 | 事実と未確認 |
 | --- | --- |
-| 根拠追跡 | E01–E22・T01–T15 を記録（出典 SHA は根拠台帳参照）。重要主張の総数と根拠付き数の計量、出典の再取得漏れは未確認。 |
+| 根拠追跡 | E01–E30・T01–T26 を記録（出典 SHA は根拠台帳参照）。重要主張の総数と根拠付き数の計量、出典の再取得漏れは未確認。 |
 | 実装カバレッジ | 主要 CLI・通知・部分保存を静的確認。全入口・分岐・異常・副作用とテストの網羅は未確認。 |
 | 図整合 | 補助依存図を記載。P0/D0→L1→L2 の対応、図と実装・テストのレベリングは未確認。 |
 | 判断の正当性 | 既存判断を索引化し、新 ADR は登録していない。候補・既存参照の計量と ADR/FBK の重複・一次資料調査、REC-02〜04 の確定判定は未完。 |
@@ -174,9 +174,36 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 
 今回の修正後の別文脈レビューは主文脈が行う。未確認の assertion や再レビューの完了を推定せず、上記 finding の処置完了や clean を宣言しない。
 
+## 2026-12-05 再レビューの是正記録
+
+対象レビュー: [コメント 7415165471](https://github.com/hiratashinnya/review-system/pull/888#issuecomment-7415165471)、対象 HEAD `a4f993f286237ef4f25fb92d1c3339906e430220`。以下の new@番号は同コメント内の順序で、正式カルテ ID を新設しない。4件の内容を妥当と判断し、資料内の修正を行った。既存 finding の status と正式処置は変更しない。
+
+| 指摘 | 実施した処置・確認範囲 | 残り |
+| --- | --- | --- |
+| new@1 | PFD P1-D1-06、DFD D1-H-03〜05、IF と E23〜E25/T16〜T20 を追加。対象前提、confirm、既存検索・locked、外部投稿後失敗、URL、再実行、lock/競合を固定 SHA の実装・テスト assertion と照合。 | 是正後の独立レビュー。 |
+| new@2 | PFD P1-D1-07〜10、DFD D1-F-01〜04、IF と E26〜E30/T21〜T26 を追加。診断・飽和・diff source・空差分・全 Attempt・verdict と check の区別、Stop 接点と再入を照合。 | 是正後の独立レビュー、全入口・分岐の網羅確認。 |
+| new@3 | REC 旧結果は不合格/未検証として維持。期待結果を知らない隔離実行者・原証拠の取得、7軸評価を必要作業として明示。 | 本文で期待結果を読んだ作成担当自身の再演は検証にならない。この環境では隔離実行者・旧原記録を確保できず実測未実施。AC5未達、Skill 改善要否未確定。 |
+| new@4 | 下記の main、関連 Issue/PR、受入キューの中間再照合を実施。 | 他の残件があるため完了直前ではない。完了候補に対する再照合を実施するまでAC8未達。 |
+
+### 中間ドリフト照合（2026-12-05）
+
+main は `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`（#889 吸収基準と同一）。#838 本文の受入キューは「初期状態：なし」。#745 の Karte 系の取得結果:
+
+| Issue | PR / merge SHA | 状態 |
+| --- | --- | --- |
+| #746 K-01 | [#796](https://github.com/hiratashinnya/review-system/pull/796) `222f472f7b2d93b4fe727c8debfa6c14d8f85ad6` | closed / merged |
+| #747 K-02 | [#799](https://github.com/hiratashinnya/review-system/pull/799) `b33061fab62f6feb170ca1e25ba36e0de6fb40ca` | closed / merged |
+| #748 K-03 | [#806](https://github.com/hiratashinnya/review-system/pull/806) `eac7ddddd7701c6f18e0da862d73ff9772e1acc2` | closed / merged |
+| #749 K-04 | [#807](https://github.com/hiratashinnya/review-system/pull/807) `a7a5742dcf26e1c75bb2fbce80728b73950be887` | closed / merged |
+| #750 K-05 / #751 K-06 | open PR 一覧に該当作業なし | open / 未統合 |
+
+#746〜749 は F0 の [対応表](../refactor-handoff.md) に基準以前の統合として記載されている。今回の基準以後に main へ入った関連差分は既に吸収した #889 のみ。現在 open PR は #888/#886/#881。#838 が未完の間に対象変更が入れば変更側が受入キューへ申し送り、#838 側が最新の確定差分を取り込む。完了後は変更側が C06 に従って資料を更新する。完了候補が定まった段階で main/受入キュー/関連 PR を再取得し、基準差分・反映先・追従主体を確定する。今回の中間照合を AC8 の完了証拠に代用しない。
+
+
+
 ## 根拠台帳
 
-E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` の静的確認（変更箇所は下記の統合後根拠で更新）。E18〜E22/T09〜T15 は統合後 `1ea7758bd84851c380b750d08fe42d56ec6f8eb1` の静的確認。一次資料は上記の各 rationale と #838/#887、推測・不明は各所に明示する。
+E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` の静的確認（変更箇所は下記の統合後根拠で更新）。E18〜E30/T09〜T26 は統合後 `1ea7758bd84851c380b750d08fe42d56ec6f8eb1` の静的確認。一次資料は上記の各 rationale と #838/#887、推測・不明は各所に明示する。
 
 | ID | 相対パス・シンボル |
 | --- | --- |
@@ -218,6 +245,26 @@ E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` �
 | T13 | 同 `test_render_ignores_repeated_owner_only_fields_like_ingest`、`test_history_identifies_multiple_new_findings`：render 0/history 表示、2件の evidence と ID の対応。ID未確定分岐・digest 異常の専用 assertion はこの新規テストにはない。 |
 | T14 | 同 `test_invalid_binding_and_path_fail_closed`：phase/producer/Issue/digest/OID 不一致、他 producer パス、期待値なしは非0（このテストは非書込までは assert しない）。 |
 | T15 | 同 `test_write_is_role_and_path_bound`：自身の新規 Write のみ許可、他ロール/他 producer/カルテ/Edit/上書きを拒否。 |
+
+| E23 | `karte/verb_handoff_preview.py::cmd_handoff_preview`、`finding_handoff_context.py::target_for,issue_status`、`finding_handoff_preview.py::preview` |
+| E24 | `karte/verb_handoff_post.py::cmd_handoff_post`、`finding_handoff_scan.py::scan_comments`、`finding_handoff_observe.py::verify,comment_id` |
+| E25 | `karte/finding_handoff_store.py::snapshot,store`、`verb_handoff_recheck.py` |
+| E26 | `karte/verb_append.py::cmd_append`、`similarity.py::compare,find_hits,is_saturated`、`saturation_groups.py::priors_for,saturated_groups` |
+| E27 | `karte/verb_close_attempt.py::cmd_close_attempt`、`close_attempt_target.py::resolve_close_attempt_number,validate_outcome`、`touched.py::git_diff,parse_diff,validate_ref`、`close_attempt_report.py` |
+| E28 | `karte/verb_check.py::cmd_check`、`check_diagnosis.py::exemption_reason`、`finding_record.py::cleared_by_disposition,needs_remediation` |
+| E29 | `issue_start/subagent_hooks.py::_karte_stop_gate,run_stop,karte_check_argv`、`karte/verb_boundary.py::fail_close` |
+| E30 | `karte/status_payload.py::status_payload`、`status_verdict.py::status_verdict`、`stall_detection.py::stalled_ids`、`finding_handoff_exemption.py::is_stall_exempt` |
+| T16 | `tests/unit/test_karte_finding_handoff_verbs.py::test_preview_confirm_post_and_count,test_prerequisites,test_warning_limit_and_locked`：preview 台帳不変、confirm 不正4・投稿0、成功0・再実行投稿1、前提不正4、locked 新規拒否。 |
+| T17 | 同 `test_failure_after_post_reuses_comment,test_observation_change_stops_write`：読み戻し失敗4・URL・record なし・再実行投稿1、観測後の変更で4/recordなし。 |
+| T18 | `tests/unit/test_karte_finding_handoff_verbs_failures.py::test_store_failure_then_adopt,test_readback_failure_and_no_delete`：書込失敗4/URL/再実行投稿1、読み戻し不正4/URL/コメント残存/recordなし。 `test_karte_finding_handoff_verbs_recovery.py::test_server_created_then_timeout`：timeoutでも投稿1、再実行後も1。 |
+| T19 | `tests/unit/test_karte_finding_handoff_verbs_extra.py::test_timestamp_and_lock,test_other_author_and_duplicate`：store 時 lock 保持・record 一致、別投稿者・重複の扱い・投稿数。 |
+| T20 | `tests/unit/test_karte_finding_handoff_verbs_recovery.py::test_second_page_existing_block,test_recheck_wrong_repository_and_hash`：ページ2既存採用で投稿1、異 repo/hash で4・invalid。 |
+| T21 | `tests/unit/test_karte_cli.py::test_same_approach_append_is_actually_rejected,test_different_approach_append_is_allowed_and_not_displayed_as_saturated,test_status_groups_use_the_same_judgment`：3/Attempt数不変、別アプローチ0/追加、saturated_groups [[1,2]]/escalate。 |
+| T22 | 同 `test_records_measured_touched_set_as_result_block,test_double_close_is_rejected,test_empty_diff_is_rejected_for_fixed_outcome,test_empty_diff_is_rejected_for_partial_and_regressed_outcomes,test_empty_diff_is_allowed_for_no_change_outcome`：実測・outcome・元 Attempt、重複4、空差分4/Resultなし、no-change 0/touched空。 |
+| T23 | 同 `test_close_attempt_measures_the_invoking_worktrees_own_change`：呼出元の変更ファイル・シンボルを main 側カルテの Result に記録。 |
+| T24 | 同 `test_missing_attempt_for_round,test_partial_coverage_is_flagged,test_full_coverage_passes,test_unclosed_attempts_block_check,test_check_passes_once_every_attempt_is_closed,test_unclosed_attempt_from_an_earlier_round_also_blocks`：Attemptなし4、未網羅4/ID、網羅・close済0、全 round の未クローズ診断4。 |
+| T25 | 同 `test_check_passes_when_the_only_undiagnosed_finding_is_deferred,test_check_and_status_account_for_owner_override_pending`：deferred の診断免除、override 状態に応じた status blocking と check 終了の別条件。 |
+| T26 | `tests/unit/test_subagent_hooks.py::test_karte_check_success_lets_the_subagent_stop,test_karte_check_failure_blocks_with_exit_code_zero,test_fixer_blocked_by_the_karte_gate_never_reaches_the_release_stage,test_unrunnable_karte_check_blocks_fail_close`：明示 Issue/round、check非0→block/exit0、回収未到達/running保持、起動失敗block。 |
 
 ## 対応状況・残件
 

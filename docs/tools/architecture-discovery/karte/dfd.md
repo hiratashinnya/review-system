@@ -24,10 +24,18 @@ flowchart LR
   N[("S7 通知既読")] -->|既読| D0_N
   D0_N -->|次の既読| N
   D0_N -->|通知がある場合 systemMessage を直送| Owner["オーナー"]
-  M -->|handoff-recheck 要求| D0_H("D0-H 申し送り再照合")
+  M -->|preview / confirm 付き post / recheck 要求| D0_H("D0-H 申し送り")
+  F["是正担当"] -->|診断・diff 指定・結果| D0_F("D0-F 是正記録・検査")
+  ST["Stop hook"] -->|Issue・round・check 要求| D0_F
+  D0_F -->|check 結果| ST
+  D0_F -->|Attempt / Result| S
+  S -->|finding・pointer・Attempt / Result| D0_F
+  D0_F -->|結果・診断| F
+  M -->|status 要求| D0_F
+  D0_F -->|verdict・escalate 等| M
   S -->|申し送り・finding| D0_H
   GH["GitHub"] -->|Issue・コメント・認証情報| D0_H
-  D0_H -->|観測要求| GH
+  D0_H -->|観測要求・条件付き投稿本文| GH
   D0_H -->|検証状態| S
   D0_H -->|結果・診断| M
 ```
@@ -170,8 +178,104 @@ flowchart LR
 | 上位／下位 | 対応 |
 | --- | --- |
 | D0-N → D1-N-01／02 | tool 呼出・S3・S7 → S7 更新とオーナーへの通知または無出力・診断。 |
-| D0-H → D1-H-01／02 | 要求・S3・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
+| D0-H（recheck）→ D1-H-01／02 | 要求・S3・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
 | D0-O → D1-O-01 | owner 判断・S3 → owner 印とカルテまたは保存段階に応じた診断。 |
+
+## L1 — D0-H 申し送り preview/post（D1-H-03〜05）
+
+```mermaid
+flowchart LR
+  M["主文脈・呼出者"]
+  S3[("S3 カルテ・finding")]
+  O["呼出元 repository origin"]
+  GH["GitHub"]
+  P("D1-H-03 preview 生成")
+  Q("D1-H-04 confirm・観測・投稿")
+  W("D1-H-05 snapshot 再照合と保存")
+  M -->|finding・宛先・agent| P
+  S3 -->|finding・disposition・宛先| P
+  O -->|repository| P
+  P -->|Issue 状態照会| GH
+  GH -->|open・locked| P
+  P -->|本文・token・警告・診断| M
+  M -->|finding・宛先・agent・confirm| Q
+  O -->|repository| Q
+  S3 -->|finding・snapshot| Q
+  Q -->|Issue・認証・一覧・読み戻し要求| GH
+  Q -->|既存なし / unlocked 時の投稿本文| GH
+  GH -->|Issue・login・コメント・URL / エラー| Q
+  Q -->|照合済み record・観測時 snapshot| W
+  S3 -->|最新 snapshot| W
+  W -->|verified record| S3
+  Q -->|拒否・部分成功診断・既知 URL| M
+  W -->|結果・既知 URL・競合 / 保存失敗| M
+```
+
+| データ | 原本・責務・信頼 |
+| --- | --- |
+| 投稿予定本文・token | finding の ID/harm/summary/locus/expected に基づく hash と body/target/agent に束縛された導出値。preview は保存しない。post が再計算し照合。 |
+| 外部コメント | GitHub に保存される外部データ。post が条件付き作成する。既存候補は login・ID/hash で検索後、URL/内容/投稿者を再検証する。 |
+| 観測時 snapshot | メモリ上の digest/deferred_to/status/disposition/handoff。store が lock 内で現在値と比較。 |
+| HandoffRecord | カルテ finding 内に宛先・URL・content hash・検証日時・verified/invalid を保存。post 成功又は recheck により更新。コメントが存在しても record が保存済みとは限らない。 |
+
+投稿応答不明・読み戻し失敗・保存失敗で外部コメントが残ることがあり、再実行は既存検索から行う。URL取得済みの場合の診断と無条件再投稿しない境界は [PFD P1-D1-06](pfd.md#l1--p0-10-申し送りの作成p1-d1-06) を参照（E23〜E25、T16〜T20）。外部観測は lock 外、S3 の書戻しのみ lock 内。
+
+## L1 — D0-F 是正記録・診断・status
+
+```mermaid
+flowchart LR
+  F["是正担当"]
+  ST["Stop hook"]
+  M["主文脈・照会者"]
+  S3[("S3 カルテ")]
+  A[("active pointer")]
+  G["呼出元 worktree Git"]
+  DF["repo 内 diff-file"]
+  FB["override 参照証拠"]
+  P("D1-F-01 診断・類似検証")
+  Q("D1-F-02 実測・Result 記録")
+  C("D1-F-03 診断網羅・クローズ検査")
+  V("D1-F-04 verdict・無進捗・飽和導出")
+  F -->|ID・root cause・kind・targets・diagnosis| P
+  A -->|Issue / round 補完| P
+  S3 -->|finding・過去 Attempt / Result| P
+  P -->|非飽和時 Attempt| S3
+  P -->|結果・転換指令・診断| F
+  F -->|Attempt・outcome・base 又は diff-file・note| Q
+  A -->|Issue 補完| Q
+  S3 -->|Attempt・既存 Result・finding| Q
+  Q -->|base・diff 取得要求| G
+  G -->|diff 又は失敗| Q
+  DF -->|明示差分本文| Q
+  Q -->|Result・touched| S3
+  Q -->|結果・警告・診断| F
+  ST -->|Issue / round| C
+  F -->|check 要求| C
+  A -->|指定省略時の補完| C
+  S3 -->|finding・Attempt・Result・handoff| C
+  FB -->|override 確認根拠| C
+  C -->|網羅・未クローズ診断・終了コード| ST
+  C -->|検査結果| F
+  M -->|status 要求| V
+  A -->|Issue 補完| V
+  S3 -->|finding・Attempt・Result・handoff| V
+  FB -->|override 確認根拠| V
+  V -->|verdict・blocking 集合・stalled・saturated・escalate| M
+```
+
+| データ | 実体・更新主体 |
+| --- | --- |
+| Attempt | S3 の連番・round・finding_ids・root_cause・change_kind・targets・diagnosis。append のみが診断ブロックを追記。飽和拒否では非追記。 |
+| Result | S3 の Attempt 参照・finding_ids・touched・outcome・note。close-attempt が既存 Result のない Attempt に追記、元 Attempt は変更しない。outcome はレビューの解消宣言とは別。 |
+| diff/touched | repo 内 diff-file の入力又は呼出元 worktree の git diff。touched はファイル＋抽出したシンボルの導出集合で、Result へ保存され次回類似判定で使われる。台帳 root と diff 測定 root を混同しない。 |
+| check / status | reader の導出結果のみ。check は当該 round 網羅と全 round クローズ、status は blocking/verdict と無進捗・飽和。override pending と handoff の参照条件を区別し、診断免除を clean と同一視しない。 |
+
+| 上位／下位 | 対応 |
+| --- | --- |
+| D0-H → D1-H-03〜05（および既存01/02） | 要求・S3・GitHub・origin → token・外部投稿・検証状態・結果/診断。preview は非書込、post/recheck の保存責務は karte。 |
+| D0-F → D1-F-01〜04 | 診断・差分・S3・pointer・override 根拠・検査要求 → Attempt/Result・表示/検査結果。D2 の Stop 後段は境界外。 |
+
+根拠 E26〜E30・T21〜T26。各条件・例外は [PFD 是正記録](pfd.md#l1--p0-06-是正記録p0-05-stop-との接点p1-d1-0710) を参照。#750/#751 は将来の分割であり、この図の現行フローへ未合流コードを混ぜない。
 
 ## 判断・根拠・未確認
 

@@ -1,8 +1,8 @@
 # karte のレビュー取込 PFD
 
-- 対象：#838 のうちレビュー取込・activate・decide・保存・復旧、通知 hook、申し送り再照合。他 verb の詳細は範囲外。
+- 対象：#838 のうちレビュー取込・activate・decide・保存・復旧、通知 hook、申し送り preview/post/recheck、status/check/append/close-attempt。外部工程は接点のみ。
 - 着手基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`。#889 吸収後の実装基準：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。変更対象の証拠は [概要 E18〜E22/T09〜T15](README.md#根拠台帳)、変更されていない旧行範囲は着手基準。静的調査のみ、テストは実行していない。
-- 上位は [Level 0](../level-0.md) の P0-06・P0-07・P0-10 と S3・S7（通知側）。既存の [取込契約](../../../../karte/README.md)、[分割・判断の経緯](../../../../.ai/rationale/karte-module-split.md) を再定義せず参照する。データは [DFD](dfd.md)。変更箇所は統合後 SHA、その他の旧根拠は着手基準 SHA を参照。
+- 上位は [Level 0](../level-0.md) の P0-05・P0-06・P0-07・P0-10 と S3・S7（通知側）。既存の [取込契約](../../../../karte/README.md)、[分割・判断の経緯](../../../../.ai/rationale/karte-module-split.md) を再定義せず参照する。データは [DFD](dfd.md)。変更箇所は統合後 SHA、その他の旧根拠は着手基準 SHA を参照。
 - #889 差分吸収照合：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。全体の完了直前再照合・独立レビューは未完了。
 
 ## L0 — 上位境界の切出し
@@ -13,6 +13,7 @@ flowchart TD
     A["期待値・必要な AC snapshot を設定する"]
     R["取込・再照合結果を受領する"]
     HC["申し送り再照合を要求する"]
+    HP["preview を確認し confirm 付き post を要求する"]
     PI["1a/1b の原本を取り込む"]
     RH["render で履歴を照会する"]
   end
@@ -35,6 +36,11 @@ flowchart TD
   A --> P0
   P0 -.->|対象 tool 実行後の一例| NH
   NH -->|systemMessage がある場合に直送| Owner
+  HP --> HPost["P0-10 境界: preview/post"] --> R
+  HPost <--> GH
+  Fxr["issue-fixer: append / close-attempt"] --> Fix["P0-06 是正記録"]
+  Stop["P0-05 fixer Stop"] --> Check["karte check"] --> Stop
+  Fix --> R
   HC --> HR
   HR <--> GH
   HR --> R
@@ -203,6 +209,70 @@ flowchart TD
 
 既読の欠落・破損は初回扱い。初回、open、初めての resolved、verdict／escalate 変化、継続する escalate は通知し、既読 resolved のみで変化がなければ無出力。通知の有無にかかわらず既読を**出力前に**保存する。保存失敗は stderr に記録し通知判定は継続するため、通知ありなら出力し次回重複し得る。保存成功後に出力が失敗する窓は原子的な配信保証ではない。根拠：`karte_notify/hook.py:63-166`、`karte_notify/trigger.py:14-67`、`karte_notify/notify.py:102-117,138-196`。`tests/unit/test_karte_notify.py:450-504,575-606,621-661`、`tests/unit/test_karte_notify_fail_open.py:150-212` の assertion を静的照合。既読書込失敗時の通知はコードで確認、該当 assertion は未確認。
 
+## L1 — P0-10 申し送りの作成（P1-D1-06）
+
+```mermaid
+flowchart TD
+  subgraph M["主文脈・呼出者"]
+    A["finding・宛先・agent を指定し preview"]
+    B["本文・警告・token を確認する"]
+    C["confirm を指定して post"]
+    X["診断・URL を確認して再実行可否を判断する"]
+  end
+  subgraph K["karte（外部観測中は lock 外）"]
+    P["台帳・origin・対象条件・本文往復を検証"]
+    I["宛先 Issue の open を確認"]
+    T["本文・確認 token・locked/mention 警告を返す"]
+    J["対象・本文を再計算し confirm を比較"]
+    S["finding snapshot を保持し Issue・認証・既存コメントを検索"]
+    F{"同じ認証者・ID・hash の既存候補あり"}
+    L{"Issue locked"}
+    V["URL・投稿者・内容を読み戻し照合"]
+    ER["4 と診断、URL 取得済みなら URL"]
+  end
+  subgraph G["GitHub"]
+    G1["Issue / user / コメント一覧を返す"]
+    G2["コメントを新規投稿する"]
+    G3["コメントを読み戻す"]
+  end
+  subgraph W["karte（writer lock 内）"]
+    W1["台帳再読込・snapshot 一致を確認"]
+    W2["verified と時刻を保存"]
+  end
+  A --> P --> I --> T --> B --> C --> J
+  P -->|拒否| ER
+  I -->|closed / 取得失敗| ER
+  J -->|不一致| ER
+  J -->|一致| S
+  S <--> G1
+  S --> F
+  F -->|あり: 最古を採用・重複報告| V
+  F -->|なし| L
+  L -->|locked| ER
+  L -->|open かつ unlocked| G2 --> V
+  V <--> G3
+  V -->|一致| W1 -->|一致| W2 --> O["0 / 検証済み URL"]
+  S -->|取得失敗| ER
+  G2 -->|投稿応答不明等| ER
+  V -->|不一致・取得失敗| ER
+  W1 -->|競合| ER
+  W2 -->|保存失敗| ER
+  ER --> X
+```
+
+**前提・失敗窓（固定 SHA は統合後 main、E23〜E25/T16〜T20）**
+
+| 到達点 | 状態・処置 |
+| --- | --- |
+| 対象検証 | open / harm:none / deferred、同じ repository の Issue で deferred_to と一致。本文は往復可能・65536文字以内。PR 宛・closed は拒否。preview は Issue を読むだけで投稿・台帳変更なし。locked は既存採用のみ可能との警告、mention は通知可能性の警告。 |
+| confirm | body・target・agent・finding digest に基づく token を post で再生成し比較。一致しなければ投稿前に拒否。token は人間の承認の本人性を証明しない。 |
+| 既存候補 | 認証中の login と ID/hash が一致する転記ブロックを全取得コメントから検索し最古を採用、残りを重複報告。候補も読み戻しで検証し、失敗しても代替の新規投稿や削除をしない。locked は新規投稿の場合のみ拒否。 |
+| 投稿応答失敗 | server 側で作成済みの可能性がある。URL 不明もあり、未投稿と断定しない。再実行時に既存検索から始める（T18）。 |
+| URL 取得後の verify/store 失敗 | 4 と診断、FindingHandoffError なら取得済み URL を表示。外部コメントは残り得る。store 前は新しい検証記録がない。保存失敗も成功を保証しない。最新 finding/宛先を再確認して preview→confirm→post を再実行し、同条件の既存コメントを採用する。無条件の再投稿はしない（T17/T18）。 |
+| lock 境界 | preview/post/recheck は verb 全体で lock しない。store で writer lock を取り、digest・宛先・status・disposition・handoff の snapshot を再比較して保存。観測・検索・投稿が単一トランザクションではなく並行投稿の絶対防止は保証しない。 |
+
+
+
 ## L1 — P0-10 申し送り再照合
 
 ```mermaid
@@ -222,6 +292,101 @@ flowchart TD
 
 origin・宛先の一致、open Issue、記録 URL、現在のログイン、コメントの投稿者・ブロック・hash を確認。観測中は lock を保持せず、書戻し前に finding の digest・宛先・status・disposition・handoff の snapshot を再照合する。競合や保存失敗なら新結果は保存されず、旧状態が残り得る。観測失敗後も `invalid` 保存を試みるが、保存失敗なら invalid は保証されない。複数件は各件処理を継続し、1件でも失敗なら 4、全件成功なら 0。読込等の事前失敗は verb 境界で診断する。`karte/verb_handoff_recheck.py:13-50`、`karte/finding_handoff_store.py:9-27`、`tests/unit/test_karte_finding_handoff_verbs_recheck.py:8-55`、`tests/unit/test_karte_finding_handoff_safety_contract.py:31-35` を静的照合。保存失敗の assertion は未確認。
 
+## L1 — P0-06 是正記録・P0-05 Stop との接点（P1-D1-07〜10）
+
+```mermaid
+flowchart TD
+  subgraph F["是正担当"]
+    A["append で診断を申告"]
+    B["修正・確認を実施"]
+    C["close-attempt で実測結果を記録"]
+    D["Stop を要求"]
+  end
+  subgraph K["karte writer lock 内"]
+    AV["P1-D1-07 Issue/round・ID・診断・targets を検証"]
+    SAT{"未解消を共有する類似過去 Attempt が2件以上"}
+    AW["Attempt を追記"]
+    CV["P1-D1-08 未クローズ Attempt・outcome を検証"]
+    DIFF["diff-file 又は呼出元 worktree の git diff"]
+    ME{"touched 空かつ outcome が no-change 以外"}
+    RW["Result を追記"]
+    OUT["実測・targets 差異・飽和を表示"]
+    E3["3: 非追記・転換指令"]
+    E4["4: 拒否・診断"]
+  end
+  subgraph H["issue_start Stop（境界参照）"]
+    RE{"再入か"}
+    AP["main root と pointer を解決"]
+    CALL["Issue・round を明示して check"]
+    BLOCK["block / exit 0、後段へ進まない"]
+    PASS["カルテ検査を通過し後段へ"]
+  end
+  subgraph R["karte reader（無 lock）"]
+    CH["P1-D1-09 当該 round の Attempt と診断対象を導出"]
+    N{"Attempt あり"}
+    CO{"必要 ID を全て網羅"}
+    CL{"全 round の Attempt に Result あり"}
+    OK["0"]
+    NG["4"]
+  end
+  A --> AV --> SAT
+  AV -->|不正| E4
+  SAT -->|はい| E3
+  SAT -->|いいえ| AW --> B --> C --> CV --> DIFF --> ME
+  CV -->|不正| E4
+  DIFF -->|取得/検証失敗| E4
+  ME -->|はい| E4
+  ME -->|いいえ| RW --> OUT --> D
+  D --> RE
+  RE -->|はい| PASS
+  RE -->|いいえ| AP --> CALL --> CH --> N
+  AP -->|失敗| BLOCK
+  CALL -->|起動失敗| BLOCK
+  N -->|いいえ| NG
+  N -->|はい| CO
+  CO -->|いいえ| NG
+  CO -->|はい| CL
+  CL -->|いいえ| NG
+  CL -->|はい| OK
+  NG --> BLOCK
+  OK --> PASS
+```
+
+この図は fixer の通常是正経路を示す。append/close/check は独立 CLI であり、必ずこの順にしか呼べないという機械強制ではない。未検出は verb 境界で 2、既知の拒否例外・IO等は 4。CLI の引数エラーも 2 を取り得る。append/close の出力失敗等で追記済みの場合を非書込と同一視しない。
+
+| ID | 処理・不変条件・異常 | 根拠 |
+| --- | --- | --- |
+| P1-D1-07 append | Issue 解決、明示 round または pointer の記録 round / finding 最大 round（既定1）。既存 finding ID と root_cause・change_kind・targets・diagnosis を検証。新規 Attempt は touched 空。未解消 ID を共有する過去試行と類似比較し2件以上なら3で Attempt 非追記。未飽和は追記0、類似ありなら警告。 | E26、T21 |
+| P1-D1-08 close-attempt | 明示 Attempt または未クローズが1件のみなら選択。存在なし・複数/ゼロの暗黙解決・既存 Result・不正 outcome/ID を拒否。diff-file は repo 内パス、通常は呼出元 worktree で base（既定HEAD）を検証し git diff（固定 argv、shell=False）。ファイル＋シンボルを抽出。空 touched は no-change のみ可。Result を追記して対象差異・飽和を表示（targets と touched 非交差は警告であり拒否ではない）。Result の outcome は finding の resolved 宣言ではない。 | E27、T22〜T23 |
+| P1-D1-09 check | 当該 round の Attempt が0なら診断対象0でも4。remediation_findings の当該 round 分から免除を引き、Attempt の finding_ids 和集合で網羅を確認。不足4。全 round の Result 未記録も4。通過0は診断と記録の完了で、verdict clean を意味しない。 | E28、T24/T25 |
+| P0-05 Stop 接点 | issue-fixer の初回は main root / active pointer を解決し明示 Issue/round で check、非0・起動不能・pointer 不読なら block（hook exit0）で回収へ進まない。stop_hook_active 等の再入は本検査を素通りする。check 0 は本検査を通過するだけで後段成功は別。 | E29、T26 |
+
+診断免除は `check_diagnosis.exemption_reason` に従う。open の clearing disposition、fix-here かつ diagnosis_owner=main、harm:none の検証済み deferred handoff 又は pending override のない waived が対象。これらは診断用分類で verdict の blocking 集合を変更しない。cleared_by_disposition と is_stall_exempt の正確な条件は E28/E30 を参照。
+
+## L1 — P0-06 status（P1-D1-10）
+
+```mermaid
+flowchart TD
+  A["status 要求: Issue 指定又は pointer"] --> B["カルテを読む"]
+  B --> C["open / harm / remediation / disposition 集合を導出"]
+  C --> O["owner override pending を blocking に追加"]
+  O --> D{"blocking が空"}
+  D -->|はい| E["clean"]
+  D -->|いいえ| H{"blocking 中に harm real あり"}
+  H -->|はい| J["harmful-open"]
+  H -->|いいえ| K["no-harm-only"]
+  B --> S["連続未解消3 round・handoff 免除を評価"]
+  B --> P["append と同じ pairwise 類似判定を仮想再試行へ適用"]
+  S --> V["stalled / saturated から escalate を導出"]
+  P --> V
+  E --> R["status text / JSON"]
+  J --> R
+  K --> R
+  V --> R
+```
+
+E30・T21/T25。状態書換なし。類似は宣言（同 root_cause かつ同 change_kind 又は targets と過去実効 targets が交差）OR 実測（少なくとも片側に実測があり scope 署名が一致）。過去実効 targets は宣言と touched の和。新規 append の実測は空なので過去実測と新規宣言で比較する。status は同一候補と priors 条件の仮想再試行を評価する。無進捗は remediation finding の最大連続 round が3以上かつ handoff 免除なし。escalate は clean 判定とは別の材料。
+
 ## レベル対応・境界
 
 | 上位 | 下位 | 入出力・失敗時の責任 |
@@ -230,6 +395,8 @@ origin・宛先の一致、open Issue、記録 URL、現在のログイン、コ
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
 | P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
+| P0-10（申し送り生成接点） | P1-D1-06 | 対象 finding・宛先・確認 token → GitHub コメント（条件付き）・検証記録または部分失敗。 |
+| P0-06（是正）／P0-05（Stop 接点） | P1-D1-07〜10 | 診断・diff・既存 S3 → Attempt/Result、check 結果・status。Stop 側の後段は D2。 |
 | P0-10 | L1 申し送り再照合 | 主文脈の要求・S3・GitHub 観測 → S3 の verified／invalid または保存拒否・診断。 |
 
 排他は `karte/path_storage.py:20-34` の単一 `.writer.lock` への `flock(LOCK_EX)`。全 verb は `karte/verb_boundary.py:24-68` で locked を明示、reader は無ロック。これは協調する CLI writer の直列化であり、非協調書込への排他や複数ファイルの atomicity は保証しない。`tests/unit/test_karte_cli_lock_scope.py:35-63,85-116` は writer 内書込、reader 無ロック、二番目の writer が解放まで待つことを assertion。実測は未実施。
