@@ -251,7 +251,6 @@ flowchart LR
   A -->|Issue 補完| Q
   S3 -->|Attempt・既存 Result・finding| Q
   Q -->|base・diff 取得要求| G
-  Q -->|diff 取得要求| G
   G -->|diff 又は失敗| Q
   DF -->|明示差分本文| Q
   Q -->|Result・touched| S3
