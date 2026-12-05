@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from adr.hook import notification
 from adr.notice_roots import PREFIX

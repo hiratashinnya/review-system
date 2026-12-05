@@ -9,7 +9,6 @@
     "blocker_gate/model.py|6db9191650656b20": 1,
     "blocker_gate/model.py|7fb2050a6ba22e05": 1,
     "blocker_gate/model.py|ed84d2c92f3ea960": 1,
-    "feedback_ledger/check.py|201f4f7131d063b3": 1,
     "issue_start/subagent_hooks.py|04ba118aabcea77e": 1,
     "issue_start/subagent_hooks.py|32c7b913336adb61": 1,
     "issue_start/subagent_hooks.py|538e8580a6345563": 1,
@@ -59,10 +58,6 @@
     "blocker_gate/waiver.py": {
       "line_count": 313,
       "sha256": "7bf8b9bd7e45e28ad0ccc4493b7b67b357cc7e7129b89dd7d484c32754adae43"
-    },
-    "feedback_ledger/check.py": {
-      "line_count": 454,
-      "sha256": "714bc4a2e38fea2cab0c738bf41be7286e1197d77f6db259c9baa040473ece34"
     },
     "feedback_ledger/status.py": {
       "line_count": 168,

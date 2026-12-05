@@ -1,5 +1,6 @@
 """UT-TC: envelope境界の型・producer・鮮度・AC拒否。"""
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from issue_envelope.handoff import BINDINGS, validate_handoff
 from issue_envelope.model import normalize
 from .fixtures import artifact

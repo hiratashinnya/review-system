@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from unittest.mock import patch
 
 from feedback_ledger.schema import PROPOSAL

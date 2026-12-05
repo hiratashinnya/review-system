@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from unittest.mock import Mock, patch
 from datetime import datetime, timezone
 from issue_start.gate_dispatch import parse_dispatch_payload

@@ -12,6 +12,7 @@ import json
 import sys
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 
 from karte import cli, model, similarity

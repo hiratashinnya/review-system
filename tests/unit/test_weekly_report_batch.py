@@ -3,6 +3,7 @@
 import io
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from unittest.mock import patch
 

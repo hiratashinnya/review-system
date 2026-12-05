@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from feedback_ledger.schema import SPECS
 from feedback_ledger.store import load_store
+from feedback_ledger.operational_storage import operational_storage
 from harness_trace import build_index
 from .schema import ADR_SPEC
 from .store import load
@@ -10,7 +11,8 @@ from .store import load
 
 def index(root, repo, envelope_files=()):
     documents = [(ADR_SPEC, data, path) for data, path in load(root)]
-    store = load_store(repo)
+    with operational_storage(repo) as ledger_root:
+        store = load_store(ledger_root)
     errors = [finding.render() for finding in store.findings if finding.level == "ERROR"]
     if errors:
         raise ValueError("; ".join(errors))

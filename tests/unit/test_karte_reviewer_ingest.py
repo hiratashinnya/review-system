@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 from karte import cli, exit_codes, handoff_header, handoff_path, karte_rounds, owner_cli, owner_decision, paths, pointer_completion, review_envelope, review_expectation, reviewer_cli, reviewer_policy, scope_directory, scope_ledger, scope_ledger_io, scope_records, verb_boundary
+from tests.feedback_environment import isolate_feedback_environment
 from karte.errors import KarteUsageError
 from karte.int_args import parse_int
 from karte.model import KarteFormatError
@@ -47,6 +48,7 @@ class ReviewerIngestCase(unittest.TestCase):
     issue = 375
 
     def setUp(self):
+        isolate_feedback_environment(self.addCleanup)
         self.root = Path(tempfile.mkdtemp(prefix="karte-rv-")).resolve()
         self.addCleanup(lambda: shutil.rmtree(self.root, ignore_errors=True))
         (self.root / "tmp" / "_handoff").mkdir(parents=True)

@@ -3,6 +3,7 @@ import hashlib
 import subprocess
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from issue_envelope.check import check
 from issue_envelope.store import write

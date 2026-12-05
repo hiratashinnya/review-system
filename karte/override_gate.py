@@ -13,9 +13,15 @@ def _valid(store, reference):
 
 
 def _load_store(root):
+    from feedback_ledger.paths_guard import FeedbackPathError
     from feedback_ledger.store import load_store
+    from feedback_ledger.operational_storage import operational_storage
 
-    return load_store(root)
+    try:
+        with operational_storage(root) as ledger_root:
+            return load_store(ledger_root)
+    except FeedbackPathError as exc:
+        raise KarteUsageError(f"feedback_ledger を検証できない: {exc}") from exc
 
 
 def require_ref(root, reference):

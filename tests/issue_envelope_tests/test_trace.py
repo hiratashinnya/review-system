@@ -4,6 +4,7 @@ import io
 import re
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from feedback_ledger.schema_types import DocSpec, Field, TableSpec
 from feedback_ledger.tomlwrite import LINE, STRLIST
