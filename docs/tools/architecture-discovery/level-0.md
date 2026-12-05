@@ -16,10 +16,10 @@ flowchart TD
         ReviewResult{カルテの是正対象を確認}
         Recheck[P0-10 申し送りを再照合しカルテに保存]
         MergeReport[最新 PR blocker report を取得]
-        Notice([通知結果を受領])
         Finish([検査結果・残課題を受領])
     end
     subgraph LOwner[オーナー]
+        Notice([systemMessage を受領])
         MergeDecision{レビュー結果と report から合流を判断}
         ManualMerge([GitHub で手動マージ])
     end
@@ -43,6 +43,8 @@ flowchart TD
     end
     subgraph L4[CLI・hook・CI の独立した経路]
         Notify[P0-07 状態から通知を判断]
+        NotifyNone([通知なし・標準出力なし])
+        NotifyLog([診断 stderr])
         CheckTrigger([検査・同期要求])
         Check{P0-08 品質検査・Project 同期}
         CheckOutput([診断・結果・無変更])
@@ -91,7 +93,9 @@ flowchart TD
     Ingest -->|取込済み・未完了| Expect
     Ingest -->|取込完了| ReviewResult
     Ingest -.->|対象 verb の実行後| Notify
-    Notify -->|通知・スキップ・診断| Notice
+    Notify -->|通知あり: systemMessage| Notice
+    Notify -->|通知なし・スキップ| NotifyNone
+    Notify -->|診断がある場合| NotifyLog
     ReviewResult -->|要是正| Fix
     ReviewResult -->|実装レビューが clean| Recheck
     ReviewResult -->|その他のレビュー完了| Finish
@@ -123,11 +127,15 @@ flowchart TD
 | `P0-04` D2、Git 操作 D3 | 工程担当が IR/VD/CP/TestDesign 等の成果物と handoff を作成。branch を継承する作者は commit・push し、後続作者は回収・解放済み receipt とリモート branch の exact OID を照合する。実装担当は検証・commit・push の後に draft PR を開き、その head が実装レビューの照合対象になる。 | push や draft PR の作成に失敗した場合は、存在を確認できた ref・PR と停止理由を主文脈へ渡す。後続の採用は承認された OID と所有状態が前提。[工程契約](../../../.ai/skills/issue-pipeline/SKILL.md) · [実装担当](../../../.ai/agents/issue-implementer.md) · [push テスト](../../../tests/unit/test_gitgate.py) · [後続の adopt テスト](../../../tests/unit/test_gitgate_worktree.py) |
 | `P0-05` D2、回収・解放 D3 | Stop フックが担当本人の handoff を検出すると台帳を `stopped` に進め、回収・解放を試みる。STOP の報告も回収対象になる。後続工程は束縛に合う `ready` かつ未解消の指摘・未決の判断がない入力を受理し、後続作者の起動は前担当の `released` と回収済み receipt を検証する。 | 手掛かりとなる handoff がない場合は `running` のまま保留する。担当が続行できる一時停止なら後の Stop で回収できるが、実行が終了したままなら回収・後続 dispatch が拒否される。回収失敗は `stale`、回収後の物理削除待ち `release_pending` は次の gate が再試行。fixer の Stop がカルテ検査でブロックされた場合は回収・解放段に進まない。同じ role の再投入は検証済みの実行上限 STOP receipt を扱う別の継続経路。[Stop](../../../issue_start/subagent_hooks.py) · [工程入力](../../../issue_envelope/handoff.py) · [作者の継続](../../../issue_start/author_continuation.py) · [解放待ち](../../../issue_start/gate_residue.py) · [停止・回収テスト](../../../tests/unit/test_subagent_hooks.py) · [running 残留テスト](../../../tests/unit/test_claude_limit_running_stall.py) |
 | `P0-06` D1、レビュー依頼は主文脈 | 主文脈は `karte activate` で取込期待値を記録してから独立レビューを依頼。現行の Claude Code の `pr-reviewer` は、主 checkout にある `tmp/_handoff/pr-reviewer--<key>.md` の絶対パスへ原本を新規保存し、本人が `ingest-reviewer` で取り込む。CLI が専用パス・ヘッダ・round を検証し、scope 申告原本、カルテ、来歴の確定、進行ポインタの順に保存する。 | 期待値不一致・空レポート（[#801](https://github.com/hiratashinnya/review-system/issues/801)）はカルテ等の書込前に拒否。保存途中のエラーと、要再掲の指摘を引き継いだ「取込済み・未完了」は下表の回復へ。取込完了後の是正・完了は主文脈がカルテから判断する。[レビュー担当](../../../.ai/agents/pr-reviewer.md) · [受入 CLI](../../../karte/reviewer_cli.py) · [保存処理](../../../karte/ingest_review.py) · [受入・回復テスト](../../../tests/unit/test_karte_reviewer_ingest.py) |
-| `P0-07` D1 | 通知フックは対象 verb の後に `status` を読み、既読記録に応じて `systemMessage` を返す。GitHub への指摘の発行は専用 verb。 | 通知用 status を取得できない場合はスキップ。既読記録の保存に失敗しても通知は返し得る。[通知](../../../karte_notify/hook.py) · [通知テスト](../../../tests/unit/test_karte_notify_fail_open.py) |
+| `P0-07` D1 | 通知フックは対象 verb の後に `status` を読み、既読記録に応じてオーナーのチャットへ `systemMessage` を直送する。GitHub への指摘の発行は専用 verb。 | 通知用 status を取得できない場合はスキップ。既読記録の保存に失敗しても通知は返し得る。[通知](../../../karte_notify/hook.py) · [通知テスト](../../../tests/unit/test_karte_notify_fail_open.py) |
 | `P0-08` D5 | 検査は単独実行できる。Actions が blocker snapshot を発行。Project 同期 CLI は有効な snapshot と Project の状態から計画を作り、apply で設定する値は `Ready` / `Blocked` に限る。`In progress` / `In review` は維持する。workflow は CLI がローカルに保存した `report.json` を、終了コード 0 または 20 のとき `project-status-sync-report` ブランチへ発行する。 | dry-run は Status を更新せず、不正・不完全・期限切れ snapshot は Project API の前で中断する。いずれもレポートの発行対象になり得る。発行成功後に CLI 20 を報告して job を失敗させる。push 拒否などで発行 step が失敗すると job はその場で失敗する。その回のレポートの発行は確認できず、CLI 20 の報告 step も実行されない。発行 step のログと CLI の Step Summary で診断する。保存不能など CLI のその他の非 0 は発行前に job が失敗する。blocker の部分 snapshot は発行後に異常を報告でき、parity の `STALE` は診断。[snapshot workflow](../../../.github/workflows/blocker-snapshot.yml) · [Project workflow](../../../.github/workflows/project-status-sync.yml) · [同期テスト](../../../tests/unit/test_project_status_sync.py) · [parity 仕様](../../../asset_parity/README.md) |
 | `P0-09` D4 | 判断を既存 CLI で記録し、索引を導出する。ADR の明示的な `file-issue --create` では外部 Issue 作成を伴う。 | 検査が schema 不正や既存原本の不適切な変更を報告する。Issue 作成後に追跡番号の書戻しが失敗した場合は番号から復旧。[ADR の使い方](../../../adr/README.md) · [ADR テスト](../../../tests/unit/test_adr.py) · [台帳の検査](../../../feedback_ledger/check.py) · [台帳テスト](../../../tests/unit/test_feedback_ledger.py) |
 | `P0-10` 申し送り再照合 D1、実行・提示 D2 | 合流前に主文脈が `karte handoff-recheck` を呼ぶ。カルテの既存申し送りと現在の宛先・内容を照合し、GitHub の宛先 Issue が open であること、コメントの URL が記録と一致し投稿者が認証中のユーザーであること、区切りマーカーで囲まれた転記ブロックの形式と項目ハッシュを検証する。ブロックを同じ形式・内容で抽出できる限り、その外側の補足の編集は照合に影響しない。整合すれば `karte` がカルテの申し送りに `verified` と検証日時を保存する。 | 宛先のクローズ、コメントの削除等による取得失敗、転記ブロックの欠落・破損・ハッシュ不一致、URL や投稿者の不一致では、対象の記録に `invalid` を保存して理由を返す（終了コード 4）。観測後に finding が変わった場合は書込を拒否する。保存エラーでも 4 を返し、古い検証状態が残り得る。主文脈は無効・不一致・保存失敗を合流前の診断に添える。[再照合](../../../karte/verb_handoff_recheck.py) · [読み戻し](../../../karte/finding_handoff_observe.py) · [転記ブロックの抽出](../../../karte/finding_handoff_block.py) · [投稿者とハッシュの検証](../../../karte/finding_handoff_verify.py) · [書戻し](../../../karte/finding_handoff_store.py) · [再照合テスト](../../../tests/unit/test_karte_finding_handoff_verbs_recheck.py) |
 | `P0-10` PR blocker report D5、実行・提示 D2 | 実装レビューが clean になったら、主文脈は `pr_merge_gate report` で PR・合流方式に対する最新の依存証拠を取る。`ALLOW` 候補は GitHub の証拠を再取得して安定性を照合する。主文脈はレビュー判定、申し送りの診断、report をオーナーへ提示して停止し、オーナーが GitHub で手動の合流を判断する。 | ブロッカーは `BLOCK`、再評価で証拠が安定しない場合や取得不能などは `ERROR` として報告する。`ALLOW` は取得時点の判断材料で、report の `automatic_merge_authorized` と `merge_api_called` は常に `false`。手動操作との間に証拠が変わり得る。[工程契約](https://github.com/hiratashinnya/review-system/blob/4866a525c5ce923992a62cab3b6458d31bbda9dc/.ai/skills/issue-pipeline/SKILL.md#L280-L285) · [report の契約](../../tools/pr-merge-gate.md) · [再評価](../../../pr_merge_gate/gate.py) · [判定テスト](../../../tests/unit/test_pr_merge_gate.py) |
+
+**D1 差分注記（#889、main `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）**：当初の F0 基準から P0-06/S3 の取込境界が拡張された。1a/1b は plan-reviewer の専用 handoff 新規作成後、主文脈が既存の `ingest-reviewer` で取り込む。2a/2b の pr-reviewer 経路は維持。PlanReview の0件は専用完了マーカーで受理し、round 原本・receipt を保存して render の履歴を導出する。AC の充足証明とは別。#310 の自動 hook 結線は変更されていない。現行の詳細は [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md)・[根拠と差分](karte/README.md) を参照。上表の F0 基準の記録は履歴として保持する。
+
+**D1 追加境界（main `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）**：P0-06 の是正ループは append/close-attempt による Attempt/Result と status 導出、P0-05 の issue-fixer Stop は check の診断網羅・全 Attempt クローズに接続する。P0-10 の再照合の前段として preview/post の確認・外部投稿・検証記録、部分成功と再実行を [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md) に詳細化した。外部投稿は自動合流を意味せず、Stop の後段は D2 が担当する。
 
 `P0-06` の保存到達点と回復は [カルテの取込契約](../../../karte/README.md) に従う。
 
@@ -159,7 +167,8 @@ flowchart LR
     S6[(S6 スナップショット・診断レポート・生成 guidance)]
     S7[(S7 通知既読・MCP cooldown)]
     Main -->|Issue 識別・対象・承認・判断・取込期待値| H
-    H -->|判定・診断・通知・索引| Main
+    H -->|判定・診断・索引| Main
+    H -->|通知がある場合 systemMessage| MergeOwner
     Main -->|申し送り再照合要求・対象 PR・合流方式| H
     H -->|申し送り再照合の診断・最新 PR blocker report| Main
     Main -.->|レビュー判定・申し送りの診断・最新 PR blocker report| MergeOwner

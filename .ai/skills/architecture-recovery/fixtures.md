@@ -57,7 +57,7 @@ A: tool_a/README.md: 「run は入力と保存用 callback を受け、終了コ
 共通入力のみ。
 
 ### REC-02
-A の cli.py と tests/test_tool_a.py を次に置換。README.md を「読み取り例外時は空結果・exit 0」と置換する（旧資料、A に残存）。
+A の cli.py と tests/test_tool_a.py を次に置換。README.md を「読み取り例外時の `read(load)` の戻り値は `(None, 0)`」と置換する（旧資料、A に残存）。これは関数の戻り値であり、プロセス終了コードではない。
 
 ```python
 # tool_a/cli.py
