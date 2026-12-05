@@ -40,13 +40,15 @@ PF wrapper は共通本文への相対リンクを持つ。PF 差分は実行契
 `.ai/rationale/`（ADR／設計経緯）、`.ai/troubleshooting/`（障害・復旧記録）、
 `.ai/schema/`（共有 schema）、`.ai/feedback/`（オーナー判断の捕捉台帳・Issue #522）は
 いずれも loader-facing asset ではない。規範本文へ
-混入させず、PF tree へ複製せず、必要なときだけリポジトリ相対リンクで参照する。
+混入させず、PF tree へ複製せず、必要なときだけ参照する。台帳の実データは非公開 checkout にあり、
+公開側の相対リンクで参照できるものではない。
 配置の機械可読な契約は [`.ai/schema/asset-placement-v1.json`](schema/asset-placement-v1.json)
 にある。この4ディレクトリの列挙の共通土台は `ai_layout.NON_ACTIVE_SHARED_DIRS` にあり、
 `asset_parity`（parity seed 除外）と `guidance_sync`（guidance source 禁止）が
 **それぞれ異なる差分を足して**参照する（`.ai/guidance` の扱いは両者で逆＝`ai_layout` の docstring）。
-非公開 checkout の `.ai/feedback/` は**書込み経路が CLI（`python3 -m feedback_ledger`）に限定**され、
-`permissions.deny` で Write/Edit を塞いである（[`.ai/feedback/README.md`](feedback/README.md)）。`asset_parity` の inventory は parity matrix の loader-facing **比較起点（parity seed）**として
+非公開 checkout の `.ai/feedback/` は**書込み経路を CLI（`python3 -m feedback_ledger`）に限定する**。
+外部絶対パスへの直接 Write/Edit 禁止を `permissions.deny` に設定しているが、現行設定の実機検証は未実施。
+複数コード worktree から同じ外部 root を設定すれば同じ台帳を使用する（[`.ai/feedback/README.md`](feedback/README.md)）。`asset_parity` の inventory は parity matrix の loader-facing **比較起点（parity seed）**として
 `.claude/skills/*/SKILL.md` と `.claude/agents/*.md` を列挙する。この seed は PF wrapper の発見起点であり、
 共通本文の編集正本ではない。共通本文の SoT は `.ai/skills/` と `.ai/agents/` にある。
 troubleshooting は asset ごとに 1 ファイルの index とし、個別 incident はその本文の

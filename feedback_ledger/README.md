@@ -171,27 +171,24 @@ Issue #522 の verb 一覧は `approve --triage <TRG-id> --by <who>` だが、�
 
 ## 既知の限界（多層防御の一枚であって sandbox ではない）
 
-* **`permissions.deny` の実効性は決定的観測で決着済み（F-522-04・2026-09-20 主文脈が実施）。**
-  非隔離の主文脈がメインチェックアウトの `tmp/_karte/probe-pattern-522.md` へ `Write` を試みたところ
-  "File is in a directory that is denied by your permission settings." で拒否された
-  （当時の `permissions.deny` は `Edit(/tmp/_karte/**)` の1エントリのみで `settings.local.json` は
-  存在しなかった）。先頭 `/` は設定ファイルのあるディレクトリ（メインチェックアウト）相対として
-  解決され、意図どおり発火する。
-* **隔離ロールに対する保護は別機構＝worktree isolation が担う。** 隔離 worktree の probe エージェントが
-  メインチェックアウトの同パスへ `Write` を試みたところ "This agent is isolated in the worktree
-  <path>. Edit the worktree copy of this file instead of the shared-checkout path." で拒否された。
-  同じ probe が自分の worktree 内へ `Write`/`Edit` するのは成功し、メインチェックアウトからの `Read`
-  も成功した。すなわち台帳の保護は**二層**——非隔離の書き手には `permissions.deny`、隔離ロールには
-  worktree isolation——で成立しており、片方だけでは完結しない。
-* **worktree 内の `tmp/_karte/` や `.ai/feedback/` は CLI が読まない場所であり本物の台帳ではない。**
-  `karte/paths.py::main_worktree_root`（K-01）は linked worktree から必ずメインチェックアウトへ収束
-  するため、本物の台帳は常にメイン側にある。隔離ロールが自分の worktree 内へ書き込めても、それは
-  CLI が参照しない場所への書込みであって台帳の改ざんにはならない。
+* **旧メイン checkout 内の相対パスに対する実測（F-522-04・2026-09-20）。**
+  非隔離の主文脈がメイン checkout の `tmp/_karte/probe-pattern-522.md` に Write を試み、
+  当時の `Edit(/tmp/_karte/**)` で拒否された。隔離 worktree の probe もメイン checkout の同パスへの
+  Write は拒否されたが、自分の worktree への Write/Edit とメイン checkout からの Read は成功した。
+  これは旧配置の相対パス設定と worktree isolation の観測結果であり、現在の外部絶対パスに対する
+  `Edit(//**/.ai/feedback/**)` 等の実効性は証明していない。外部 checkout での Claude Code 実機検証は未実施。
+* **コード worktree と非公開台帳 checkout は別の境界である。**
+  CLI・Karte の override 参照・ADR・週次計測は `REVIEW_SYSTEM_FEEDBACK_ROOT` で指定された
+  同一の独立台帳 checkout を使用する。複数のコード worktree から同じ値を指定すれば同じ台帳を参照する。
+  コード worktree 内の `.ai/feedback/` は実台帳ではなく、切替マーカーがある checkout では直接台帳読込み・書込みと
+  未設定時の従来経路を拒否する。L2 の通常資産検証はコード側、L6/P1 の Git 比較は台帳側で行う。
+  カルテ自身の保存先をメイン worktree へ収束させる仕組みとは区別する。
+  コード worktree isolation だけで共用する外部台帳が保護されるとはみなさない。
 * **`permissions.deny` は Claude Code の Write/Edit ツール経由の書込みしか塞がない。**
   Bash 経由の `sed -i`・`tee`・シェルリダイレクトによる直接改変には掛からない
   （`karte/model.py`「改ざん防止の機械的裏付けと既知の限界」・`.claude/hooks/agent-command-gate.sh`
   の静的検査と同じ制約＝Issue #129）。**ただしこちらは版管理下にあるため、迂回して書き換えても
-  L6（immutability）と L7（canonical）が PR 上で検出する**——`tmp/` に置かれるカルテには無い後段の網。
+  L6（immutability）と L7（canonical）が非公開側の検証で検出する**——`tmp/` に置かれるカルテには無い後段の網。
 * **`decided_by` がオーナー本人かは機械検証していない。** `approve --by <who>` の値は文字列として
   記録されるだけで、署名も認証もない。機械が強制するのは**記録があること**までで、記録者の同一性は
   運用規律（`.claude/rules/03-operational.md`「「対応不要」を AI が独断で書かない」）と PR レビューに依る。
@@ -201,10 +198,10 @@ Issue #522 の verb 一覧は `approve --triage <TRG-id> --by <who>` だが、�
   （その場合は上記の選択中のモードの JSON へ理由付きで登録する）。網羅ではなく**明白な混同を止める**ための網。
 * **L6 / P1 は git が使えない環境・merge base を解決できない環境では skip する（WARN）。**
   shallow clone でビルドが必ず落ちる事態を避けるための意図的な非対称で、skip したことは WARN として
-  必ず出力される（黙って通ることはない）。**CI では `fetch-depth: 0` に加えて
+  必ず出力される（黙って通ることはない）。**非公開側の実データ CI では `fetch-depth: 0` に加えて
   `check --canonical --require-base` を実行し、base 未解決そのものを ERROR に昇格させている**
   ——WARN のままだと ERROR 閾値でしか落ちない CI は緑を保つため、`fetch-depth: 0` が外れた
   瞬間に改ざん検知と状態遷移検査が無言で無効化される（F-522-02）。`--require-base` を
   付けない既定の挙動は WARN のままなので、ローカル実行や git の無い環境は影響を受けない。
-* **`.ai/feedback/` は worktree ごとに独立している。** `karte` と違い main worktree へ収束させない
-  （版管理下の内容なので、linked worktree ではそのブランチのチェックアウトを読み書きするのが正しい）。
+* **従来モードはマーカーのない合成 checkout 用である。** 環境変数を持ち込まない合成テストでは、
+  指定した一時 root 内の台帳を使う。実運用でコード worktree ごとに台帳を複製する契約ではない。
