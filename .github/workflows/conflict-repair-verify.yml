@@ -78,6 +78,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Run Python test suite without operational ledger setting
+        run: env -u REVIEW_SYSTEM_FEEDBACK_ROOT python3 -m unittest discover tests
+
       - name: Run Python test suite with isolated synthetic operational ledger
         run: python3 -m tests.feedback_isolation
 

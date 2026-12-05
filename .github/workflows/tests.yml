@@ -58,6 +58,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Run Python test suite without operational ledger setting
+        run: env -u REVIEW_SYSTEM_FEEDBACK_ROOT python3 -m unittest discover tests
+
       - name: Run Python test suite with isolated synthetic operational ledger
         run: python3 -m tests.feedback_isolation
 
@@ -147,7 +150,7 @@ jobs:
           tests.unit.test_feedback_external_git tests.unit.test_feedback_allowlist_cli
           tests.unit.test_feedback_operational_storage tests.unit.test_feedback_policy_migration
           tests.unit.test_feedback_public_boundary tests.unit.test_feedback_allowlist_direct_api
-          tests.unit.test_feedback_environment
+          tests.unit.test_feedback_environment tests.unit.test_external_ledger_dispatch
 
   advisory-ledger:
     if: github.event_name == 'pull_request'
