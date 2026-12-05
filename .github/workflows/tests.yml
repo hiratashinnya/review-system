@@ -155,6 +155,11 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Reject new public feedback data
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: python3 -m feedback_ledger.public_boundary "$BASE_SHA"
+
       - name: Feedback ledger lint (Issue #522, fail-close on ERROR only)
         run: python3 -m feedback_ledger check --canonical --require-base
 
