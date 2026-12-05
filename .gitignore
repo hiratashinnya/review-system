@@ -239,3 +239,12 @@ doc-system-v2/doc_view.html
 # Advisory writer lock is process-local, not a ledger entry.
 .ai/advisory/ledger/.writer.lock
 .ai/advisory/ledger/.advisory-*
+
+# Operational feedback data must only be committed in the private checkout.
+/.ai/feedback/ledger/
+/.ai/feedback/queue/
+/.ai/feedback/triage/
+/.ai/feedback/render.json
+/.ai/feedback/migration_allowlist.json
+/feedback_ledger/migration_allowlist.json
+/audit/2026-09-21-pipeline-redesign/

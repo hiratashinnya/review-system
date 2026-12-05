@@ -1,6 +1,5 @@
 """Ledger history boundary and actual runtime reintroduction probes (#537)."""
 
-import copy
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +8,8 @@ from unittest.mock import patch
 from feedback_ledger.model import normalize_document
 from feedback_ledger.schema import LEDGER_SPEC
 from feedback_ledger.slugify_ref import slugify_topic
-from feedback_ledger.store import canonical_text, load_store
+from feedback_ledger.store import canonical_text
+from tests.unit.test_feedback_ledger import ledger_data
 from tests.unit import test_retired_codex_launch_stack as scanner
 
 
@@ -31,8 +31,7 @@ class RetiredCodexHistoryBoundaryTests(unittest.TestCase):
             self.probe.test_retired_module_and_hook_names_do_not_reappear_in_active_tree()
 
     def test_new_canonical_ledger_record_preserves_retired_names_as_history(self):
-        original = load_store(scanner.ROOT).of("ledger")[0].data
-        data = copy.deepcopy(original)
+        data = ledger_data()
         data["schema"] = "feedback-ledger/v1.3"
         data["topic"] = "退役名の史料記録を保存する"
         data["id"] = f'FBK-{data["occurred_at"]:%Y%m%d}-{slugify_topic(data["topic"])}'

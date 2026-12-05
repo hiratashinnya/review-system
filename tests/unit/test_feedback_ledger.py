@@ -1029,21 +1029,16 @@ class CliWorkflowTests(FeedbackLedgerTestCase):
 
 
 class RepositorySmokeTests(unittest.TestCase):
-    """CI が実行するのと同じ形（リポジトリ実体に対する ``check --canonical``）を1本通す。"""
+    """公開 checkout には実データを置かない。実台帳の検証は非公開 CI が担う。"""
 
     REPO_ROOT = Path(__file__).resolve().parents[2]
 
-    def test_repository_feedback_tree_has_no_lint_errors(self):
-        findings = check_module.run_checks(self.REPO_ROOT, canonical=True)
-        errors = [finding.render() for finding in findings if finding.level == ERROR]
-        self.assertEqual(errors, [])
+    def test_public_repository_contains_no_feedback_data(self):
+        from feedback_ledger.public_boundary import check_public_tree
+        from feedback_ledger.paths_guard import REQUIRED_MARKER
 
-    def test_the_three_document_directories_are_version_controlled(self):
-        for relative in ("ledger", "queue", "triage"):
-            with self.subTest(relative=relative):
-                directory = self.REPO_ROOT / ".ai/feedback" / relative
-                self.assertTrue(directory.is_dir())
-                self.assertTrue((directory / ".gitkeep").is_file())
+        self.assertTrue((self.REPO_ROOT / REQUIRED_MARKER).is_file())
+        check_public_tree(self.REPO_ROOT)
 
     def test_write_paths_are_denied_for_the_edit_and_write_tools(self):
         """書込み経路が CLI だけであることの一方の担保（もう一方は agent-command-gate）。"""

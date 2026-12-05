@@ -260,6 +260,8 @@
       "Bash(node -e *)",
       "Edit(/tmp/_karte/**)",
       "Edit(/.ai/feedback/**)",
+      "Edit(//**/.ai/feedback/**)",
+      "Edit(//**/audit/2026-09-21-pipeline-redesign/**)",
       "Write(/.ai/advisory/ledger/**)",
       "Edit(/.ai/advisory/ledger/**)"
     ]

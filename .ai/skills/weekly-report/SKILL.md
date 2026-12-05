@@ -4,7 +4,7 @@
 
 ## 定量集計
 
-対象リポジトリのルートで実行する。Python 3.11 以降、git、GitHub への読み取り権限がある `gh` を使う。CLI はローカルの `origin` と `--repository` が指す GitHub リポジトリを照合する。
+対象リポジトリのルートで実行する。判断台帳の計測には `REVIEW_SYSTEM_FEEDBACK_ROOT` に非公開 checkout の絶対パスを設定する。未設定・取得異常は未計測とする。台帳参照・snapshot・出力には非公開データが含まれ得るので公開しない。Python 3.11 以降、git、GitHub への読み取り権限がある `gh` を使う。CLI はローカルの `origin` と `--repository` が指す GitHub リポジトリを照合する。
 
 ```sh
 python3 -B -m weekly_report collect --repository OWNER/REPO
@@ -74,4 +74,4 @@ python3 -B -m weekly_report replay --snapshot /path/to/snapshot.json
 
 `render` は保存値に分析を付ける。一括生成では索引で観測済みの期間を確認し、報告に使う各週の snapshot ごとに分析を作り、単票を新規出力先へ整形する。`replay` は保存された入力の観測範囲と基準時刻を使い、外部データを取得せずに定量値を再計算する。必要に応じて `--analysis` と比較入力を差し替える `--previous` を指定する。再計算用の証跡を持たない既存 snapshot は `render` で参照する。通常出力の機械集計値と `summary.txt` を照合し、HTML と snapshot のパスを示す。
 
-audit 保存を明示された場合は、[audit/README.md](../../../audit/README.md) に沿って点検日の `audit/<YYYY-MM-DD>-<slug>/README.md` に観測結果と根拠を、`data/` に使用した snapshot を新規保存する。衝突時は別の新規 slug を選ぶ。点検記録には観測事実と分析を置き、処置計画は対象 Issue で管理する。GitHub や対象 checkout への変更、ステージ、コミット、push、定期実行、公開はレポート生成の範囲外とする。
+非公開台帳を取得した snapshot や個別 ID を含む分析は公開側の audit に保存しない。非公開保存先を使用する。台帳の非公開情報を含まない点検で audit 保存を明示された場合は、[audit/README.md](../../../audit/README.md) に沿って点検日の `audit/<YYYY-MM-DD>-<slug>/README.md` に観測結果と根拠を、`data/` に使用した snapshot を新規保存する。衝突時は別の新規 slug を選ぶ。点検記録には観測事実と分析を置き、処置計画は対象 Issue で管理する。GitHub や対象 checkout への変更、ステージ、コミット、push、定期実行、公開はレポート生成の範囲外とする。

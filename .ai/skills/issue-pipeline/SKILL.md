@@ -25,7 +25,7 @@
 
 ### AC の PR 割り当てと closure 宣言
 
-根拠: `.ai/feedback/ledger/FBK-20261110-acは1prで満たし大きいissueは着手時に分割する.toml`。実装 Issue は全 AC を一つの PR で満たす。ベースラインリファクタリングに対する既存の例外は同 FBK の範囲に限り、新たな例外を作らない。tracking Issue は自身の実装 PR を持たず、子 Issue ごとに適用する。
+根拠: 非公開台帳の `.ai/feedback/ledger/FBK-20261110-acは1prで満たし大きいissueは着手時に分割する.toml`。実装 Issue は全 AC を一つの PR で満たす。ベースラインリファクタリングに対する既存の例外は同 FBK の範囲に限り、新たな例外を作らない。tracking Issue は自身の実装 PR を持たず、子 Issue ごとに適用する。
 
 主文脈は①-2で、Issue 本文の AC 節の全 checkbox（チェック済みも含む）を文書順に1から採番し、実装 dispatch 前に次の対応表をチャットへ提示する。1a/1bを経る場合は1b整合レビュー済みのCP案と照合し、owner plan/split承認時に提示する。どの work unit がどの PR に含まれるかを明記する。
 
@@ -300,7 +300,7 @@ AC判定付きの2b（`implementation`）では、初回・再レビューとも
         手順 2 のとおり `activate` で期待値を記録し直して再レビューし、次のレビューで未再掲 finding を再掲させる。
   2. Claude Code の `pr-reviewer` は `tmp/_handoff/pr-reviewer--<key>.md` の先頭へ渡されたヘッダ行を一字も変えずに置き、finding 本文を書いて、`python3 -m karte ingest-reviewer --from <path>` を実行する。別 run・古い snapshot・期待値なしの handoff は拒否される。レビューアが申告した是正対象の未解消 finding を再掲しない出力は、台帳へ引き継いだ上で終了コード 5（未完了）で返る。レビューは完了扱いにせず、取り込み済み round をやり直さず、レビューアの出力欠落として次のレビューで再掲させる（Codex wrapper は取り込み失敗（終了コード 2）と区別し、`CODEX_REVIEW_INGEST_INCOMPLETE`（終了コード 5）として「取り込み済み・未完了」を返す。同じ handoff は再取り込みせず、手順 1 の `activate` で期待値を記録し直して再レビューする）。`--issue` は指定せず、`--round` は通常省略する。明示値は台帳の最新 round と同じ場合に限り受け付けられるが、ポインタ書込み失敗時は手順 1 の回復を使う。
   3. `harm: real` の finding についてオーナーの処置方針（`fix-here` / `deferred` / `waived`）を仰ぐ。`deferred` なら行き先 Issue、`waived` なら許可者と理由もオーナーから得る。レビュー担当の `scope` 申告に疑義があるときも、覆すかどうかは同じ場でオーナーに仰ぐ。
-  3a. **Issue #523・オーナー判断の捕捉（主文脈のみ）**：AI の推奨と異なる処置順・STOP 応答・merge 判断・`waived`・reviewer 申告 `scope` の覆しが確定したその場で、主文脈が選択肢・AI 推奨・理由・逐語のオーナー判断を保存し、`tmp/_feedback/FBK-...toml` から `python3 -m feedback_ledger new-entry --from <draft>` を実行する。実装者・是正者・レビューアに台帳の著作を委譲しない。機械で検出不能な処置順・STOP・merge は契約で捕捉し、機械ゲートを増設しない。実際の発言が無い場合は逐語を創作せずオーナーへ確認する。
+  3a. **Issue #523・オーナー判断の捕捉（主文脈のみ）**：AI の推奨と異なる処置順・STOP 応答・merge 判断・`waived`・reviewer 申告 `scope` の覆しが確定したその場で、主文脈が選択肢・AI 推奨・理由・逐語のオーナー判断を保存し、非公開 checkout の `tmp/_feedback/FBK-...toml` から（`REVIEW_SYSTEM_FEEDBACK_ROOT` を設定し、未設定・接続異常なら記録を止める。逐語・出力を公開側へ転載しない） `python3 -m feedback_ledger new-entry --from <draft>` を実行する。実装者・是正者・レビューアに台帳の著作を委譲しない。機械で検出不能な処置順・STOP・merge は契約で捕捉し、機械ゲートを増設しない。実際の発言が無い場合は逐語を創作せずオーナーへ確認する。
   3b. `waived` または検証済み reviewer 申告 `scope` をオーナーが覆した finding は、実在する FBK ID を `override_ref` として `decide --override-ref <FBK-ID>` に渡す。`ingest-review` の同名欄も参照実在検査を通るまで保存されない。`karte status` は未記入・不正参照なら `clean` を返さない。#797 の主文脈由来・出所不明 scope は reviewer 申告とみなさず、reviewer 原本が必要な場合は検証完了まで `clean` にしない。実装者/fixer の正当な `out_of_scope_findings` は reviewer 原本の不足だけで止めない。
   4. 主文脈がその決定を `python3 -m karte decide --finding <ID> --disposition <値> [--deferred-to <Issue> | --waived-by <許可者> --waived-reason <理由>] [--scope in|out] [--override-ref <FBK-ID>]` で記録する。
   5. `harm: none` を `deferred` で申し送るときは、先に `decide` で `deferred_to` を記録し、`handoff-preview` を実行してプレビュー全文（本文・宛先・警告）をチャットでオーナーへ提示し、明示承認を得てから `handoff-post` を実行する。確認トークンは内容の同一性の担保であり、承認の担保ではない。

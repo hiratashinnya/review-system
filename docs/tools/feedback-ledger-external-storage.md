@@ -1,4 +1,4 @@
-# フィードバック台帳の外部 checkout（移行準備）
+# フィードバック台帳の外部 checkout（非公開運用）
 
 ## CLI 契約
 
@@ -6,7 +6,7 @@
 `.ai/feedback/{ledger,queue,triage}` 構造と ID・TOML バイト列を維持する。
 `--root` はコード資産の検査対象、`--ledger-root` は台帳の Git checkout の
 絶対パスであり、両者は重ならず同じ Git common directory を共有しない。
-未指定時は従来の挙動を維持する（移行完了までの互換性）。
+実運用では `REVIEW_SYSTEM_FEEDBACK_ROOT` を設定する。公開 checkout のマーカーがある場合、未設定・不正な接続先は拒否する。
 
 ```sh
 python3 -m feedback_ledger --ledger-root /absolute/private-checkout check --canonical --require-base
@@ -15,8 +15,7 @@ python3 -m feedback_ledger --ledger-root /absolute/private-checkout new-entry --
 ```
 
 外部モードでは draft、writer lock、保存・参照、L6/P1 の Git base、
-render 設定・原史料は台帳 checkout を基準とする。L2 の資産存在検証のみ
-コード checkout を基準とする。検証例外は台帳 checkout の
+render 設定・原史料は台帳 checkout を基準とする。L2 は通常の資産をコード checkout で検証し、移設した既存台帳・原史料・例外設定の参照は非公開 checkout の対応パスだけを検証する。検証例外は台帳 checkout の
 `.ai/feedback/migration_allowlist.json` から読み、コード側の実データへ
 fallback しない。ファイル不在は例外なし、存在時は各 CLI・直接 API 操作の開始時に JSON 配列と
 全登録（理由必須、文字列型、値全文一致の登録）を検証する。同じ root の入れ子では検証済み設定を
@@ -36,15 +35,17 @@ fallback しない。ファイル不在は例外なし、存在時は各 CLI・�
 - 公開済み履歴・派生ログ・コメントの処置は別途決定する。
 
 外部パスの検査は GitHub の公開設定や remote のアクセス権を認証するものではない。
-実データの移行・削除・公開設定変更はこの準備変更に含まない。
+公開設定の変更、Git 履歴の改変、過去のログ・コメントの削除はこの切替に含まない。
 
-## 運用接続（切替準備）
+## 運用接続
 
 コード checkout の外に承認済み `review-system-feedback` の checkout を用意し、
 `REVIEW_SYSTEM_FEEDBACK_ROOT` にその絶対パスを設定する。CLI・Karte・ADR・週次計測は
 同じ設定を使用する。設定された値が空・不正、または origin の fetch/push URL が承認済み
 リポジトリと一致しない場合は拒否する。URL 一致は GitHub の可視性の認証ではない。
 `--ledger-root` と環境変数の異なる指定も拒否する。
-`.ai/feedback-external-required` を置く切替段階では、未設定の従来経路も拒否する。
+公開 checkout の `.ai/feedback-external-required` により、未設定の従来経路と公開側への直接台帳書込みも拒否する。
 合成テスト用の独立 checkout はマーカーも環境変数もない状態で明示指定できる。
-公開側の実データ除去およびマーカー有効化は、非公開環境の実測と公開 CI の合成化後に行う。
+公開 CI は合成テストと公開データ混入検査を行う。`gitgate push` は送信対象の Git 履歴にある保護パスの新規・変更を拒否する。任意の生の git push や、別名ファイルへの転載をすべて防ぐ機構ではない。非公開 CI の検証コードはレビュー済み SHA に固定し、コード更新後はレビュー・検証済みの SHA に切り替える。
+
+Claude Code のファイル直接編集禁止は公開・非公開 checkout の台帳と原史料にも適用する。設定は OS レベルのアクセス制御を代替しない。

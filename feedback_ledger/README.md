@@ -17,6 +17,8 @@ v1.2 は #371 の新6ロール（`issue-investigator`、`ac-designer`、`change-
 
 ## 使い方
 
+実台帳は非公開 `review-system-feedback` checkout にのみ置く。コード checkout から `REVIEW_SYSTEM_FEEDBACK_ROOT` に絶対パスを設定して実行する。接続先が未設定・不正なら拒否する。下書き・実データ・導出ビュー・ログは非公開側に保持する。詳細は [外部 checkout 運用手順](../docs/tools/feedback-ledger-external-storage.md)。
+
 設計議論の捕捉は [`/decision-capture`](../.ai/skills/decision-capture/SKILL.md) に従う。
 v1.3 は方針決定の `decision_point = "policy"` と、AI案を曲げず承認した
 `divergence = "approval"` を追加する。旧版では新語彙を拒否し、既存版の読取とバイトを維持する。
@@ -24,7 +26,8 @@ v1.3 は方針決定の `decision_point = "policy"` と、AI案を曲げず承�
 オーナーが実際に却下した判断も台帳対象であり、未承認AI案を承認済み旧決定としては扱わない。
 
 ```
-# 下書きを tmp/_feedback/ に書いてから CLI に食わせる（直接 .ai/feedback/ へは書けない）
+# 下書きは非公開 checkout の tmp/_feedback/ に置く
+: "${REVIEW_SYSTEM_FEEDBACK_ROOT:?private ledger checkout required}"
 python3 -m feedback_ledger new-entry      --from tmp/_feedback/FBK-20260919-example.toml
 python3 -m feedback_ledger propose        --from tmp/_feedback/FBP-20260919-example.toml
 python3 -m feedback_ledger amend-proposal --from tmp/_feedback/FBP-20260919-example.toml
@@ -80,7 +83,7 @@ python3 -m feedback_ledger render
 
 誤検出（L4/L5）は **理由必須**・値全文一致で、選択中のモードの JSON に登録する。
 外部モードは台帳 checkout の `.ai/feedback/migration_allowlist.json`、従来モードは
-コード checkout の `feedback_ledger/migration_allowlist.json`（実データを公開しないこと）。
+合成テスト用 checkout でのみ `feedback_ledger/migration_allowlist.json` を使用する（実データを公開しないこと）。
 CLI と直接 Python API（台帳読込み・文書正規化・draft 読込み・保存）は、各操作の開始時に
 選択した JSON を一度読み、配列形式・文字列型・必須キー・全登録を検証する。同一モード・root の
 入れ子の呼出しは検証済み設定を共有する。破損や理由空欄は語彙出現の有無にかかわらず拒否し、
