@@ -218,7 +218,7 @@ flowchart LR
 | 観測時 snapshot | メモリ上の digest/deferred_to/status/disposition/handoff。store が lock 内で現在値と比較。 |
 | HandoffRecord | カルテ finding 内に宛先・URL・content hash・検証日時・verified/invalid を保存。post 成功又は recheck により更新。コメントが存在しても record が保存済みとは限らない。 |
 
-投稿応答不明・読み戻し失敗・保存失敗で外部コメントが残ることがあり、再実行は既存検索から行う。URL取得済みの場合の診断と無条件再投稿しない境界は [PFD P1-D1-06](pfd.md#l1--p0-10-申し送りの作成p1-d1-06) を参照（E23〜E25、T16〜T20）。外部観測は lock 外、S3 の書戻しのみ lock 内。
+投稿応答不明・読み戻し失敗・保存失敗で外部コメントが残ることがあり、再実行は既存検索から行う。URL取得済みの場合の診断と無条件再投稿しない境界は [PFD P1-D1-06](pfd.md) を参照（E23〜E25、T16〜T20）。外部観測は lock 外、S3 の書戻しのみ lock 内。
 
 ## L1 — D0-F 是正記録・診断・status
 
@@ -275,7 +275,7 @@ flowchart LR
 | D0-H → D1-H-03〜05（および既存01/02） | 要求・S3・GitHub・origin → token・外部投稿・検証状態・結果/診断。preview は非書込、post/recheck の保存責務は karte。 |
 | D0-F → D1-F-01〜04 | 診断・差分・S3・pointer・override 根拠・検査要求 → Attempt/Result・表示/検査結果。D2 の Stop 後段は境界外。 |
 
-根拠 E26〜E30・T21〜T26。各条件・例外は [PFD 是正記録](pfd.md#l1--p0-06-是正記録p0-05-stop-との接点p1-d1-0710) を参照。#750/#751 は将来の分割であり、この図の現行フローへ未合流コードを混ぜない。
+根拠 E26〜E30・T21〜T26。各条件・例外は [PFD 是正記録](pfd.md) を参照。#750/#751 は将来の分割であり、この図の現行フローへ未合流コードを混ぜない。
 
 ## 判断・根拠・未確認
 

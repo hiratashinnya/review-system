@@ -39,7 +39,7 @@ flowchart TD
   HP --> HPost["P0-10 境界: preview/post"] --> R
   HPost <--> GH
   Fxr["issue-fixer: append / close-attempt"] --> Fix["P0-06 是正記録"]
-  Stop["P0-05 fixer Stop"] --> Check["karte check"] --> Stop
+  Stop["P0-05 fixer Stop"] --> Check["karte check"] --> StopResult["Stop 判定へ検査結果を返す"]
   Fix --> R
   HC --> HR
   HR <--> GH
@@ -292,7 +292,7 @@ flowchart TD
 
 origin・宛先の一致、open Issue、記録 URL、現在のログイン、コメントの投稿者・ブロック・hash を確認。観測中は lock を保持せず、書戻し前に finding の digest・宛先・status・disposition・handoff の snapshot を再照合する。競合や保存失敗なら新結果は保存されず、旧状態が残り得る。観測失敗後も `invalid` 保存を試みるが、保存失敗なら invalid は保証されない。複数件は各件処理を継続し、1件でも失敗なら 4、全件成功なら 0。読込等の事前失敗は verb 境界で診断する。`karte/verb_handoff_recheck.py:13-50`、`karte/finding_handoff_store.py:9-27`、`tests/unit/test_karte_finding_handoff_verbs_recheck.py:8-55`、`tests/unit/test_karte_finding_handoff_safety_contract.py:31-35` を静的照合。保存失敗の assertion は未確認。
 
-## L1 — P0-06 是正記録・P0-05 Stop との接点（P1-D1-07〜10）
+## L1 — P0-06 是正記録・P0-05 Stop との接点（P1-D1-07〜09）
 
 ```mermaid
 flowchart TD
@@ -337,6 +337,8 @@ flowchart TD
   DIFF -->|取得/検証失敗| E4
   ME -->|はい| E4
   ME -->|いいえ| RW --> OUT --> D
+  AW -->|追記失敗| E4
+  RW -->|追記失敗| E4
   D --> RE
   RE -->|はい| PASS
   RE -->|いいえ| AP --> CALL --> CH --> N
@@ -349,6 +351,7 @@ flowchart TD
   CL -->|いいえ| NG
   CL -->|はい| OK
   NG --> BLOCK
+  CH -->|未検出・読取不能等の非0| BLOCK
   OK --> PASS
 ```
 

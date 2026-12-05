@@ -245,15 +245,14 @@ E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` �
 | T13 | 同 `test_render_ignores_repeated_owner_only_fields_like_ingest`、`test_history_identifies_multiple_new_findings`：render 0/history 表示、2件の evidence と ID の対応。ID未確定分岐・digest 異常の専用 assertion はこの新規テストにはない。 |
 | T14 | 同 `test_invalid_binding_and_path_fail_closed`：phase/producer/Issue/digest/OID 不一致、他 producer パス、期待値なしは非0（このテストは非書込までは assert しない）。 |
 | T15 | 同 `test_write_is_role_and_path_bound`：自身の新規 Write のみ許可、他ロール/他 producer/カルテ/Edit/上書きを拒否。 |
-
-| E23 | `karte/verb_handoff_preview.py::cmd_handoff_preview`、`finding_handoff_context.py::target_for,issue_status`、`finding_handoff_preview.py::preview` |
-| E24 | `karte/verb_handoff_post.py::cmd_handoff_post`、`finding_handoff_scan.py::scan_comments`、`finding_handoff_observe.py::verify,comment_id` |
-| E25 | `karte/finding_handoff_store.py::snapshot,store`、`verb_handoff_recheck.py` |
-| E26 | `karte/verb_append.py::cmd_append`、`similarity.py::compare,find_hits,is_saturated`、`saturation_groups.py::priors_for,saturated_groups` |
-| E27 | `karte/verb_close_attempt.py::cmd_close_attempt`、`close_attempt_target.py::resolve_close_attempt_number,validate_outcome`、`touched.py::git_diff,parse_diff,validate_ref`、`close_attempt_report.py` |
-| E28 | `karte/verb_check.py::cmd_check`、`check_diagnosis.py::exemption_reason`、`finding_record.py::cleared_by_disposition,needs_remediation` |
+| E23 | `karte/verb_handoff_preview.py::cmd_handoff_preview`、`karte/finding_handoff_context.py::target_for,issue_status`、`karte/finding_handoff_preview.py::preview` |
+| E24 | `karte/verb_handoff_post.py::cmd_handoff_post`、`karte/finding_handoff_scan.py::scan_comments`、`karte/finding_handoff_observe.py::verify,comment_id` |
+| E25 | `karte/finding_handoff_store.py::snapshot,store`、`karte/verb_handoff_recheck.py` |
+| E26 | `karte/verb_append.py::cmd_append`、`karte/similarity.py::compare,find_hits,is_saturated`、`karte/saturation_groups.py::priors_for,saturated_groups` |
+| E27 | `karte/verb_close_attempt.py::cmd_close_attempt`、`karte/close_attempt_target.py::resolve_close_attempt_number,validate_outcome`、`karte/touched.py::git_diff,parse_diff,validate_ref`、`karte/close_attempt_report.py` |
+| E28 | `karte/verb_check.py::cmd_check`、`karte/check_diagnosis.py::exemption_reason`、`karte/finding_record.py::cleared_by_disposition,needs_remediation` |
 | E29 | `issue_start/subagent_hooks.py::_karte_stop_gate,run_stop,karte_check_argv`、`karte/verb_boundary.py::fail_close` |
-| E30 | `karte/status_payload.py::status_payload`、`status_verdict.py::status_verdict`、`stall_detection.py::stalled_ids`、`finding_handoff_exemption.py::is_stall_exempt` |
+| E30 | `karte/status_payload.py::status_payload`、`karte/status_verdict.py::status_verdict`、`karte/stall_detection.py::stalled_ids`、`karte/finding_handoff_exemption.py::is_stall_exempt` |
 | T16 | `tests/unit/test_karte_finding_handoff_verbs.py::test_preview_confirm_post_and_count,test_prerequisites,test_warning_limit_and_locked`：preview 台帳不変、confirm 不正4・投稿0、成功0・再実行投稿1、前提不正4、locked 新規拒否。 |
 | T17 | 同 `test_failure_after_post_reuses_comment,test_observation_change_stops_write`：読み戻し失敗4・URL・record なし・再実行投稿1、観測後の変更で4/recordなし。 |
 | T18 | `tests/unit/test_karte_finding_handoff_verbs_failures.py::test_store_failure_then_adopt,test_readback_failure_and_no_delete`：書込失敗4/URL/再実行投稿1、読み戻し不正4/URL/コメント残存/recordなし。 `test_karte_finding_handoff_verbs_recovery.py::test_server_created_then_timeout`：timeoutでも投稿1、再実行後も1。 |
