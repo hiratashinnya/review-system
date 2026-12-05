@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from tempfile import TemporaryDirectory
 

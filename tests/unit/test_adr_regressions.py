@@ -3,6 +3,7 @@ import io
 import json
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
