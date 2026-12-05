@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from . import schema as schema_module
 from .model import ERROR, Finding
-from .paths import FeedbackPathError, resolve_within_repo
+from .paths import FeedbackPathError
+from .relocated_assets import resolve_asset
 from .schema import SPECS
 from .storage_context import asset_root
 from .store import Store, canonical_text
@@ -22,7 +23,7 @@ def check_paths_exist(store: Store) -> list[Finding]:
             for candidate in document.data.get(key, []):
                 where = f"{document.relpath}::{key}"
                 try:
-                    resolved = resolve_within_repo(candidate, asset_root(store.root))
+                    resolved = resolve_asset(candidate, asset_root(store.root), store.root)
                 except FeedbackPathError as exc:
                     findings.append(Finding("L2", ERROR, where, str(exc)))
                     continue
