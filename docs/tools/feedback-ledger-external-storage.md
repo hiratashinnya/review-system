@@ -64,3 +64,7 @@ python3 -m feedback_ledger check --canonical --require-base
 ```
 
 非公開台帳の下書き・変更・生成ビューの commit/push は非公開 checkout の Git 履歴にだけ行う。公開コード checkout に copy しない。非公開側の GitHub Actions で実データを検証する。
+
+### 工程 dispatch の入力検証
+
+工程 dispatch はコード側の artifact の commit/digest 束縛を維持し、外部台帳は独立した Git 証拠として検証する。非公開 checkout の HEAD は取得済み `origin/main` と一致させる。台帳・改訂案・棚卸しの TOML と allowlist のパス集合・バイトをその OID に照合し、未commit・追加・削除・symlink・未統合commit・検証中の HEAD 変化を拒否する。外部台帳は参照索引には含めるが、コード側の工程入力artifactの候補にはしない。`origin/main` はローカル取得済み参照であり、remote の最新性・承認者認証は別途運用で担保する。
