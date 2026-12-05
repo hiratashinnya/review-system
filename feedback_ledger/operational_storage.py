@@ -5,11 +5,10 @@ import os
 from pathlib import Path
 import subprocess
 
-from .paths_guard import FeedbackPathError
+from .paths_guard import FeedbackPathError, REQUIRED_MARKER, external_required
 from .storage_context import external_root, use_external_storage
 
 ROOT_ENV = "REVIEW_SYSTEM_FEEDBACK_ROOT"
-REQUIRED_MARKER = ".ai/feedback-external-required"
 PRIVATE_ORIGIN = "hiratashinnya/review-system-feedback"
 _ALLOWED_URLS = {
     f"https://github.com/{PRIVATE_ORIGIN}",
@@ -36,11 +35,6 @@ def _require_private_origin(root):
         urls = result.stdout.splitlines()
         if result.returncode or len(urls) != 1 or urls[0] not in _ALLOWED_URLS:
             raise StorageConfigurationError("ledger origin is not the approved repository")
-
-
-def external_required(code_root):
-    marker = Path(code_root) / REQUIRED_MARKER
-    return marker.exists() or marker.is_symlink()
 
 
 @contextmanager
