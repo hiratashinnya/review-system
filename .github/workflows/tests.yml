@@ -147,6 +147,7 @@ jobs:
           tests.unit.test_feedback_external_git tests.unit.test_feedback_allowlist_cli
           tests.unit.test_feedback_operational_storage tests.unit.test_feedback_policy_migration
           tests.unit.test_feedback_public_boundary tests.unit.test_feedback_allowlist_direct_api
+          tests.unit.test_feedback_environment
 
   advisory-ledger:
     if: github.event_name == 'pull_request'

@@ -7,10 +7,10 @@ import sys
 from tempfile import TemporaryDirectory
 
 from feedback_ledger.operational_storage import PRIVATE_ORIGIN, ROOT_ENV
-from feedback_ledger.schema import LEDGER_SPEC
+from feedback_ledger.schema import LEDGER_SPEC, PROPOSAL_SPEC
 from feedback_ledger.slugify_ref import slugify_topic
 from feedback_ledger.tomlwrite import dumps
-from tests.unit.test_feedback_ledger import ledger_data
+from tests.unit.test_feedback_ledger import ledger_data, proposal_data
 
 
 def git(root, *args):
@@ -25,10 +25,13 @@ def create_decoy(root):
     git(root, "remote", "add", "origin", f"https://github.com/{PRIVATE_ORIGIN}.git")
     for name in ("ledger", "queue", "triage"):
         (root / ".ai/feedback" / name).mkdir(parents=True)
-    data = ledger_data(topic="Synthetic unrelated operational ledger")
+    data = ledger_data(topic="Synthetic operational ledger")
     data["id"] = f'FBK-{data["occurred_at"]:%Y%m%d}-{slugify_topic(data["topic"])}'
     (root / ".ai/feedback/ledger" / (data["id"] + ".toml")).write_text(
         dumps(LEDGER_SPEC, data), encoding="utf-8")
+    proposal = proposal_data(id="FBP-20260919-synthetic-operational", derived_from=[data["id"]])
+    (root / ".ai/feedback/queue" / (proposal["id"] + ".toml")).write_text(
+        dumps(PROPOSAL_SPEC, proposal), encoding="utf-8")
     (root / ".ai/feedback/migration_allowlist.json").write_text("[]\n", encoding="utf-8")
     git(root, "add", "-A")
     git(root, "commit", "-qm", "synthetic operational fixture")
