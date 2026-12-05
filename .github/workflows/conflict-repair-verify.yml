@@ -78,8 +78,8 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Run Python test suite
-        run: python3 -m unittest discover tests
+      - name: Run Python test suite with isolated synthetic operational ledger
+        run: python3 -m tests.feedback_isolation
 
       - name: Issue 655 codex source regression suite
         run: python3 -m unittest discover -s tests/codex_worktree_exec
