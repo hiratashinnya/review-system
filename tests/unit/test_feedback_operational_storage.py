@@ -16,8 +16,9 @@ class OperationalStorageTests(ExternalCliFixture):
     def setUp(self):
         super().setUp()
         self.git(self.ledger, "remote", "add", "origin", f"https://github.com/{PRIVATE_ORIGIN}.git")
-        self.addCleanup(patch.stopall)
-        patch.dict(os.environ, {ROOT_ENV: str(self.ledger)}).start()
+        environment = patch.dict(os.environ, {ROOT_ENV: str(self.ledger)})
+        environment.start()
+        self.addCleanup(environment.stop)
 
     def test_configured_cli_and_consumers_use_external_storage(self):
         self.seed_entry()
@@ -47,6 +48,18 @@ assert capture(root)["rows"] == []
         self.assertIn(ROOT_ENV, self.cli("status", external=False, expected=4))
         self.assertIn(ROOT_ENV, self.cli("new-entry", "--from", self.draft,
                                          external=False, expected=4))
+
+    def test_direct_public_store_and_write_are_rejected(self):
+        from feedback_ledger.paths_guard import FeedbackPathError
+        from feedback_ledger.schema import LEDGER_SPEC
+        from feedback_ledger.store import load_store, write_document
+
+        (self.code / REQUIRED_MARKER).write_text("required\n", encoding="utf-8")
+        with self.assertRaises(FeedbackPathError):
+            load_store(self.code)
+        with self.assertRaises(FeedbackPathError):
+            write_document(self.code, LEDGER_SPEC, self.data)
+        self.assertFalse((self.code / ".ai/feedback/ledger" / self.entry.name).exists())
 
     def test_wrong_push_url_and_empty_configuration_are_rejected(self):
         self.git(self.ledger, "remote", "set-url", "--push", "origin",
