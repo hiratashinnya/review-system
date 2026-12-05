@@ -2,6 +2,7 @@
 import shutil
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from issue_envelope.query import index
 from issue_envelope.store import load, write
