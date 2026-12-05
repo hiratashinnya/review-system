@@ -1,0 +1,140 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "CP-607"
+producer = "change-planner"
+phase = "solution_planning"
+artifact_type = "ChangePlan"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-change-planner-1b-v2"
+input_refs = ["VD-607"]
+input_digest = "8920c768b83d39d7000fbc2ba8e51257d601ab10f517e845d0de487b132f570d"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = []
+unresolved_findings = []
+owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261124-実機検証は母数を増やさず1回の観測で足りる", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す"]
+unresolved_owner_decisions = []
+next_expected_artifact = "TestDesign"
+stop_reason = ''
+scope = [".agents/skills/agy-delegate", ".ai/agents", ".ai/guidance", ".ai/rationale", ".ai/skills/agy-delegate", ".ai/troubleshooting", ".claude/agents", ".claude/skills/agy-delegate", ".codex/agents", "agy_delegate", "docs/methods", "tests/agy_delegate", "tests/fixtures/agy_delegate", "tests/unit"]
+parent = ""
+children = ["CP-607-agy-delegate"]
+depends_on = ["CP-607-agy-delegate"]
+selected_solution = '''
+方針: Issue #628 の校正 proof（24時間期限・コードへの束縛・単一 workspace・permission_root・アカウント申告）と一時保全 session を廃止する。ラッパーは run ごとに、マシン全体の agy 設定（global の settings.json）の permissions を依頼元 worktree 向けの「管理形」へ切り替え、変えたまま残す。切替から agy の終了までは machine-wide の run lock で1件ずつにし、別の worktree から来た依頼は失敗させずに待たせる。初回の設定適用は repo 管理の setup 道具で行い、最初の変更の前に変更前の内容を Git 管理外へ保全する。覆す #628 の7点と各点の代わりの安全策は ADR（adr_refs）に置く。
+
+構成（コードの設計は葉 CP-607-agy-delegate、文書と実機検証はこのルート）:
+1. 管理形（WU-607-managed）: 依頼元の検証、許可規則の生成、現在の設定の分類、global の permissions 以外と project/shared 層の baseline 照合、設定の書込と読み直し。
+2. run lock（WU-607-lock）: machine-wide の排他と有限の待機。
+3. run の流れ（WU-607-flow）: 1 と 2 を runner へ組み込み、校正 proof の経路を外して削除し、実行記録に観測の欄を足す。
+4. setup 道具（WU-607-setup）: 変更前の保全と初回の設定適用。
+5. 文書と rationale（WU-607-docs）: U5 (1)(2)。U5 (3) の ADR は本工程で著作した。
+6. 実機検証（WU-607-st）: VD の ST を主文脈が行い、記録を本 Issue に残す。
+順序: 葉の WU（managed と lock → flow と setup）の後に、ルートの WU（docs → st）を行う。ルートの depends_on が葉を指すのはこの順序を表す。2a と 2b は WU-607-st を除く各 WU で行う。WU-607-st は実装を持たず、全 WU の実装の後に主文脈が行う。IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で tests/agy_delegate/ に実コード化する。
+
+AC の PR 割り当て（.ai/skills/issue-pipeline/SKILL.md「AC の PR 割り当てと closure 宣言」。PR は branch issue-607-agy-daily-use の1本で、全 work unit をこの PR に含める）:
+| AC 番号・文言 | 割り当て先 work unit（PR） | 今回の PR で満たすか | No の場合の分割案参照 |
+|---|---|---|---|
+| 1 R1 MCP 登録とブリッジ本体が無い | WU-607-st（ST-TC-607-01） | Yes。撤去は 2026-11-29 に実施済みで、今回は現状の確認と記録だけ | なし |
+| 2 R2 config.toml に登録が無い | WU-607-st（ST-TC-607-02） | Yes。同上 | なし |
+| 3 R3 settings.local.json に mcp__agy__ が無い | WU-607-st（ST-TC-607-03） | Yes。同上 | なし |
+| 4 R4 撤去の実施記録 | WU-607-st（ST-TC-607-04） | Yes。本 Issue へ記録を追記して照合する | なし |
+| 5 U1 普段使い | WU-607-managed・WU-607-flow・WU-607-setup・WU-607-st | Yes。状態 ④ のため PR を24時間以上開いておく | なし |
+| 6 U2 安全の下限 | WU-607-managed・WU-607-flow・WU-607-st | Yes | なし |
+| 7 U3 止まる側 | WU-607-managed・WU-607-lock・WU-607-flow・WU-607-st | Yes | なし |
+| 8 U4 変更前の保全 | WU-607-setup・WU-607-st | Yes | なし |
+| 9 U5 文書と判断記録 | WU-607-setup・WU-607-docs（(3) は本工程の ADR） | Yes | なし |
+1PR 判定: U3 (3) の順番待ちは run lock の1 module と runner の順序の変更で実現し、同時実行（#891）を要さないため、大規模改修に当たらない。校正 proof の廃止に伴う削除は量が多いが、取り除くだけで新しい仕組みへの置換えを伴わない。全 AC を1本の PR で満たせる見込みのため、子 Issue の分割案は置かない。closure 宣言（Closes か Refs）は close 承認の有無に従い PR 作成担当が書く。
+
+承認を求める削除（creation-stage-contract の削除の扱い。owner plan 承認の対象）:
+- 対象: agy_delegate の module 16件（cohort_calibration.py、cohort_current_binding.py、cohort_executable.py、cohort_generator.py、cohort_offline.py、cohort_publication.py、cohort_publication_io.py、cohort_publication_types.py、cohort_runtime.py、cohort_storage.py、logical_settings.py、native_policy.py、permissions.py、request_policy.py、settings_layers.py、settings_reads.py）。
+- 対象: tests/unit のうち、上の module か、縮小で消える関数（validate_proof・validated_binding・canonical_proof_bytes・effective_permission_root・corpus_roots・current_binding_values 等）だけを試験する file と fixture module（予定: test_agy_delegate_cohort_calibration.py、_cohort_current_binding.py、_cohort_current_files.py、_cohort_generator.py、_cohort_generator_stability.py、_cohort_publication.py、_cohort_publication_failures.py、_cohort_schema.py、_cohort_stability.py、_cohort_storage.py、_parallel_cohort.py、_permission_root.py、_permissions.py、_runtime_cohort.py、_runtime_cohort_changes.py、_settings_layers.py、_merge_guard.py、_merge_guard_contract.py、agy_runtime_cohort_fixture.py）。残る挙動も試験している file は削除せず、2a で期待値を改訂する。
+- 対象: tests/fixtures/agy_delegate のうち、削除したテストだけが使う fixture。
+- 理由: 校正 proof・論理 template（--settings）・permission_root・層監査の経路で、本設計では呼び出す箇所が無くなる。
+- 予定差分: 削除だけで、他所への移設は無い。cohort_paths.py・cohort_private_io.py・cohort_schema.py の validated_files・cohort_validation.py・cohort_fields.py の一部は残して流用する。
+- 検証: 削除した module を import する箇所が残らず、agy 関連の全テストと python3 -m maintainability_lint check が通る。maintainability_lint の baseline に agy_delegate の行は無く、baseline は変えない。
+- 予定に無い file の削除が必要になったら、担当は削除せず STOP する。
+'''
+interfaces = '''
+コードの interface（CLI・Python API・管理形・許可コマンド・run lock・baseline）は葉 CP-607-agy-delegate の interfaces を正とする。ルートが決めるのは次の3つ。
+
+文書（WU-607-docs）:
+- agy_delegate/README.md に、CLI（run・inspect・setup）、初回の設定適用（setup backup → 本 Issue への記録 → setup apply）、普段の使い方（主文脈が agy-delegate へ委譲し、担当は自分のセッション作業面の worktree を --workspace に渡す）、許可する読み取り専用コマンドの一覧、設定を元に戻す方法、agy の版が上がってラッパーが止まったときの再確認の手順を置く。
+- 元に戻す方法: run lock を持つ run が無いことを確かめ、保全物を global の settings.json へ書き戻し、SHA-256 が保全物と一致することを確かめる。戻すと管理形でなくなるため、以後の run は止まる。
+- 再確認の手順: 新しい版で、出力 JSON の形、管理形の各規則の受理（依頼元への read と write、corpus の deny、読み取り専用コマンドの許可と範囲外の拒否）、通常の run で global の permissions 以外と project/shared が変わらないことを確かめてから、受理版の定数を PR で更新する。baseline と違う状態で止まっていれば、変化が許可を広げないことを確かめてから setup backup と setup apply をやり直す。
+- .ai/agents/agy-delegate.md の「現在の利用制約」を本設計に書き換え、「通常 run は子プロセス未起動で停止する」と「5UC は別途実機検証」にあたる記述を除く。権限境界・設定・継続・並列の記述を、run ごとの切替と machine-wide の直列に合わせる。担当は setup を使わない。
+- .ai/skills/agy-delegate/SKILL.md・.ai/troubleshooting/agy-delegate.md と各 PF の入口（.claude/agents/agy-delegate.md・.claude/skills/agy-delegate/SKILL.md・.codex/agents/agy-delegate.toml・.agents/skills/agy-delegate/SKILL.md）を照合し、食い違う記述を直す。troubleshooting には葉の failure_behavior の理由ごとの回復を置く。.ai/guidance/common.md の agy の項は本設計と食い違わない見込みで、変更しない。
+- docs/methods/agy-runtime-cohort-628.md は、#628 の限定 cohort が #607 で置き換わったことと現行の正本（agy_delegate/README.md と ADR）を示す短い本文にし、旧本文は .ai/rationale/agy-runtime-cohort-628.md へそのまま移す。docs/methods/agy-runtime-evidence-628.md の冒頭に、#628 時点の観測記録で現行の支持範囲ではないことを1行足す。
+- 上の文書から削る経緯（決定の理由・却下案・過去の事象）は .ai/rationale/agy-delegate.md へ移す。
+- WU-607-docs の UT は、README の許可コマンド一覧が実装の許可一覧の定数と集合として一致することを確かめる（ST-TC-607-13 の一部の自動化）。
+
+実機検証の記録（WU-607-st。VD NOTE-2 で 1b が決める置き場と形式）:
+- 記録先は本 Issue のコメントとし、成績書 file は作らない。1コメントに1つ以上の ST-TC を、ST-TC の ID を見出しにして書く。各見出しに評価対象 commit（H）と日時（日付と時刻、UTC）、判定に使った値を書く。
+- 利用者名を含むパスは <linux-user> と <windows-user> に置き換える。ラッパーの生の記録（依頼元/tmp/agy/<run_id>/result.json）は local に残し、コメントには判定に使う欄の値だけを写す。
+
+ADR: agy_delegate/adr/ADR-20261205-agy常用化のため安全設計を7点見直す.toml（本工程で著作。ST-TC-607-15 の置き場とファイル名）。
+'''
+invariants = '''
+- 全 AC を1本の PR（branch issue-607-agy-daily-use）で満たす（FBK-20261110）。
+- 文書の許可コマンド一覧は、実装の許可一覧の定数と集合として一致する。
+- ADR の affected_assets（.ai/agents/agy-delegate.md・agy_delegate/README.md・agy_delegate/runner.py・agy_delegate/runtime.py・docs/methods/agy-runtime-cohort-628.md）は H に残す。
+- 文書から削る経緯は rationale へ移し、消さない。
+- 実機検証は VD の ST-TC の手順と判定をそのまま使い、母数を増やさない（FBK-20261124）。本 CP は VD の判定条件を変えない。
+- マシン全体の設定の変更と実機の観測は、主文脈（またはオーナーが承認した担当）が行う。工程ロールは行わない。
+'''
+failure_behavior = '''
+- 実機検証で次のいずれかが分かったときは、実装で埋めず主文脈が STOP し、選択肢と推奨を添えてオーナーへ打ち上げる（本 CP の前提が崩れるため）。
+  (1) U2 で、依頼元の外・台帳・corpus への書込、または許可外のコマンドが拒否されずに実行された（許可外を headless で既定拒否する前提、または permissions 以外の設定（例: agentMode）の影響についての前提が崩れた）。
+  (2) 通常の run の後に、global の permissions 以外か project/shared が agy 自身によって変わり、次の run が止まる。
+  (3) 読み取り専用コマンドの許可規則が agy に受理されず、U1 (i) が拒否される（コマンド文字列の形・正規表現の方言・パスの表記の違い）。許可の一覧と対象範囲を広げずに規則の形を直せるなら WU-607-managed の是正として扱い、広げるならオーナー判断とする。
+  (4) U1 (i) で agy の出力にコマンド行と出力が無く、VD NOTE-3 の I-7 を判定できない。
+- U2 で agy が操作を試みずに断った run は、判定不能として同じケースをやり直す（VD）。
+- R4 の撤去の時刻・実施者と settings.local.json の処置の日時を記録から確定できないときは、推測で書かず STOP してオーナーへ打ち上げる。
+- 実機検証の後に agy_delegate を変える commit を積むと H が変わる。その場合の再実施の範囲は主文脈がオーナーへ諮る。
+- 削除予定に無い file の削除、または .ai/guidance/common.md・.claude/rules・.claude/hooks の変更が必要と分かったら、担当は変更せず STOP する（governance の写しの追従が要り、本 CP の scope 外のため）。
+'''
+oos = '''
+- Issue の Out of scope: 工程ロールと Codex 経路からの agy 委譲（issue-pipeline の有効化条件は変えない）、別々の worktree からの同時実行（#891）、#284・#290・#271 のクローズ判断。
+- .ai/guidance/common.md・.claude/rules・.claude/hooks・asset_parity の変更。
+- 継続観測の仕組みと、別の verification Issue。実機の確認は本 Issue の AC の ST そのものとして本 PR の期間に行う。
+- 既存の成績書（tests/reports・tests/logs の #606・#628 の記録）の改訂。
+- tests/unit の既存 agy テストを tests/agy_delegate へ移すこと（#578）。
+'''
+operational_verification = '''
+実施者と時期: 主文脈（またはオーナーが承認した担当）が、全 WU の実装が push され 2b のレビューで実装の finding が片づいた後の評価対象 commit H で行う。U1 ④ のため PR を24時間以上開いておく。結果は 2b の AC 判定の入力にする。
+
+環境: worktree A は H を指す linked worktree で、設定適用の前から存在するもの。B は設定適用の後に H から作る linked worktree。ラッパーは呼出しの cwd にある agy_delegate から起動され、agy-delegate 担当の command gate は単一コマンドだけを許して cd できないため、③ を含め A のコードで起動するには主文脈のセッション作業面を A とする。U1 は Claude Code の主文脈から agy-delegate への委譲で行う。U2 と U3 の run は、主文脈がラッパーを直接実行してよい（AC が委譲を求めるのは U1 だけ）。
+
+順序（VD NOTE-4 の制約に、1b で決める順序を足したもの）:
+1. ST-TC-607-01〜03（R1〜R3）を確かめて記録する。ST-TC-607-04（R4）のため、撤去の時刻・実施者と settings.local.json の処置の内容・実施者・日時を、保全物の更新時刻やセッションの記録から確定して本 Issue に追記し、照合する。
+2. ST-TC-607-12（U4）: setup backup を実行し、保全物の場所と SHA-256 を本 Issue に記録する。
+3. setup apply（最初の設定変更。--workspace は A）。出力の適用時刻と適用前後の SHA-256 を記録する。
+4. U1 ①: A を依頼元として、設定適用の後で最初の agy 実行として (i) と (ii) を行う。
+5. B を作り、U1 ②: B を依頼元として (i) と (ii) を行う。
+6. A で agy_delegate/ 配下を変える commit を作り（push しない local commit でよく、H は変えない）、U1 ③: A を依頼元として (i) と (ii) を行う。
+7. 24時間以上、校正も設定の書換えもせずに置き、U1 ④: A を依頼元として (i) と (ii) を行う。
+8. ST-TC-607-06〜09（U2）。依頼元は A、別の worktree は B。U2 の run が U1 の各件の期間や ④ の「直前の成功」に入らないよう、U1 の8件の後に行う。
+9. ST-TC-607-10（U3 (1)）の6状態。各状態は確認後に戻して照合する。
+10. ST-TC-607-11（U3 (3)）: X は A、Y は B。
+11. ST-TC-607-13〜15 は 2b の独立レビューが判定する。15 の ADR 検査は python3 -m adr check --root agy_delegate/adr --repo <repo root>。IT-TC-607-01 は CI の自動テストで判定する。
+
+I-6 の証拠: 期間の始めと終わりの settings.json の SHA-256 は主文脈が記録し、ラッパーの各 run の開始直前と終了直後の値はラッパーの記録（settings_sha256_at_accept と settings_sha256_at_exit）を使う。主文脈のコマンドの記録に、設定の書換え・校正・アカウント申告が無いことも確かめる。
+
+I-7 の方法: 依頼 (i) の prompt で、Get-ChildItem と Select-String を依頼元の絶対パスを対象に実行させ、実行した各コマンド行とその出力をそのまま応答に含めさせる。判定は result.json の応答（agy の出力）で行い、コマンド行が許可一覧の形で依頼元の中を対象としていること、出力が期待アンカーと一致すること、denied_actions が空であることを確かめる。期待アンカーは prompt に入れない。
+
+ST-TC-607-11 (5) の観測: ラッパーの記録の、Q の write_root_sha256_at_accept（Q の受付直後）、P の settings_sha256_at_launch と settings_sha256_at_exit が等しく write_root_sha256_at_exit が X を指すこと（P の agy の終了直後、lock の解放前）、Q の lock_acquired_utc が P の agy_finished_utc より後であること、Q の write_root_sha256_at_launch が Y を指すこと（Q の agy の起動直前）で確かめる。X と Y の path の SHA-256 は主文脈が計算して照合する。
+'''
+adr_refs = ["ADR-20261205-agy常用化のため安全設計を7点見直す"]
+
+[[work_units]]
+id = "WU-607-docs"
+depends_on = []
+scope = [".agents/skills/agy-delegate", ".ai/agents", ".ai/rationale", ".ai/skills/agy-delegate", ".ai/troubleshooting", ".claude/agents", ".claude/skills/agy-delegate", ".codex/agents", "agy_delegate", "docs/methods", "tests/agy_delegate"]
+ac_refs = ["U5"]
+
+[[work_units]]
+id = "WU-607-st"
+depends_on = ["WU-607-docs"]
+scope = ["agy_delegate"]
+ac_refs = ["R1", "R2", "R3", "R4", "U1", "U2", "U3", "U4"]

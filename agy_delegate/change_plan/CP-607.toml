@@ -1,0 +1,143 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "CP-607-agy-delegate"
+producer = "change-planner"
+phase = "solution_planning"
+artifact_type = "ChangePlan"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-change-planner-1b-v2"
+input_refs = ["VD-607"]
+input_digest = "8920c768b83d39d7000fbc2ba8e51257d601ab10f517e845d0de487b132f570d"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = []
+unresolved_findings = []
+owner_decisions = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す"]
+unresolved_owner_decisions = []
+next_expected_artifact = "TestDesign"
+stop_reason = ''
+scope = ["agy_delegate", "tests/agy_delegate", "tests/fixtures/agy_delegate", "tests/unit"]
+parent = "CP-607"
+children = []
+depends_on = []
+selected_solution = '''
+agy_delegate の変更（WU-607-managed・WU-607-lock・WU-607-flow・WU-607-setup）。全体の方針・AC の割り当て・承認を求める削除はルート CP-607 にある。
+
+- 依頼元: 呼出元が --workspace で渡す directory W は、linked worktree の root（W/.git が「gitdir: 」で始まる通常 file）でなければならない。本体の作業ツリー（W/.git が directory）、worktree の root でない directory、他の登録済み worktree を内側に含む directory は依頼元にしない。登録済み worktree は本体の .git/worktrees/*/gitdir から、git を起動せずに読む。
+- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。
+- run ごとの切替: run lock の保持中に、現在の global の permissions が、ある依頼元 P の管理形と一致することを確かめる（P は存在しないか、依頼元の条件を満たす directory）。次に W の管理形を書き、読み直して一致を確かめてから agy を起動する。既に W の管理形なら書かない。permissions 以外のメンバは値を変えない。run の後も W の管理形のまま残す。
+- baseline: setup apply が、global の permissions 以外のメンバの fingerprint と、project/shared 層の fingerprint（有無と SHA-256）を記録する。run は毎回これと照合し、違えば起動しない。#628 と同じく、project/shared の一般 schema を推測しない。
+- 直列化: machine-wide の run lock で、設定の切替から agy の終了後の観測までを1件ずつにする。後の依頼は待ち、保持者の期限を超えたときだけ失敗する。
+- 校正 proof の廃止: proof の読取・発行・期限・generator hash・workspace と permission_root の束縛・アカウント申告を run の経路から外し、ルート CP の削除一覧のとおり削除する。Request.settings（論理 template）と Request.permission_root も廃止する。
+- 毎 run 残す照合: 実行ファイルの配置と同一性（settings_sources・launch_identity）、Windows 読取専用 helper による実行ファイル同一性・admin 候補 file の不存在・gateway 環境変数の不存在・子の自動更新無効、受理版 1.4.8 の完全一致、出力契約。
+- 拒否時の扱い: denied_actions が空でなければ失敗として返す既存の扱い（results.normalize の d0_denied_actions）を変えない（U2 の失敗判定はこれで満たす。VD U2 の 1b 確認事項）。
+
+work unit の範囲:
+- WU-607-managed: 依頼元の検証、管理形と許可コマンドの生成、現在の設定の分類と理由、baseline の読み書きと照合、設定の書込と読み直し。新しい module に置く。
+- WU-607-lock: run lock の取得・期限の記録・有限の待機。
+- WU-607-flow: runner・runtime・verified_process・cli・types・records の変更、校正 proof 経路の削除、実行記録の観測欄、inspect の再定義。既存テストの改訂と削除を含む。
+- WU-607-setup: setup backup と setup apply の CLI。
+'''
+interfaces = '''
+CLI（python3 -m agy_delegate）:
+- run --workspace W --executable PATH --prompt TEXT [--prompt TEXT ...] --print-timeout SECONDS --caller-state ready|stopped [--max-concurrency N] [--conversation ID] [--images --brain PATH]。--settings は廃止する（指定すると引数の誤り）。終了コードと stdout の JSON 行は既存どおり（成功候補だけ 0）。
+- inspect --workspace W --executable PATH: 書込も子プロセスの起動もせず、W の依頼元の検証、現在の global の分類、baseline との照合を行い、JSON（classification は managed か invalid、reasons、settings_sha256、write_root_sha256）を返す。invalid は終了コード 1。
+- setup backup --executable PATH: global の settings.json の bytes を ~/.local/share/agy-delegate/backup/settings-<UTC の日時>.json（directory 0700、file 0600、新規作成だけ）へ写し、JSON（backup_path、sha256、created_utc）を返す。保存先の祖先に .git があれば何もせず失敗する。設定は変えない。
+- setup apply --executable PATH --workspace W --backup PATH --backup-sha256 HEX: run lock を取り、保全物の SHA-256 が引数と一致し、かつ現在の settings.json の SHA-256 とも一致するときだけ、baseline を記録し、W の管理形を書いて読み直す。JSON（applied_utc、settings_sha256_before、settings_sha256_after、baseline の内容）を返す。
+- agy-delegate 担当の command gate（inspect と run だけ）は変えない。setup は主文脈だけが使う。
+
+Python API:
+- Request から settings と permission_root を除く。
+- Result に次を足し、CLI stdout にも出す（path そのものは出さない）: accepted_utc・lock_acquired_utc・agy_started_utc・agy_finished_utc（UTC の ISO8601 か null）、agy_prompt_launches（0 か 1）、settings_sha256_at_accept・settings_sha256_at_launch・settings_sha256_at_exit（global の settings.json の bytes の SHA-256 か null）、write_root_sha256_at_accept・write_root_sha256_at_launch・write_root_sha256_at_exit（その時点の管理形の依頼元の WSL canonical path の UTF-8 SHA-256、管理形でなければ null）、wrapper_root_sha256（起動した agy_delegate package directory の canonical path の UTF-8 SHA-256）。accept は run の開始直後（lock の前）、launch は agy の起動直前、exit は agy の終了直後で lock の解放前。
+- 実行記録（W/tmp/agy/<run_id>/result.json）と会話記録から permission_root を除き、会話の継続は workspace だけで束縛する。
+
+管理形（N は W の native 表記 //wsl.localhost/<distro>/<W の path>。既存 native_workspace_path と同じ）:
+- allow: read_file(N)、write_file(N)、command(regex:<一覧の規則>)、command(regex:<検索の規則>)
+- ask: なし
+- deny: write_file(N/doc-system-v2/nodes)
+- 比較は群ごとの規則の集合で行い、省略された群は空として扱う（agy の正規化で空配列が省かれ得るため）。
+
+読み取り専用コマンドの許可（実装の1定数を正本とし、文書はそれと一致させる）:
+- 一覧: Get-ChildItem。switch は -Name・-Recurse・-File・-Directory・-Force の任意の組合せ。対象は -LiteralPath に、W 自身かその配下の絶対パスを1つ。
+- 文字列検索: Select-String。switch は -SimpleMatch（任意）。-Pattern に検索語を1つ、-Path に W 配下の絶対パスを1つ（最後の要素に * と ? を使える）。
+- 絶対パスは N の表記（区切りは / か \ のどちらか一方）で始まり、続く要素は既存 SAFE_PATH の字種（英数字・_.-・ひらがな・カタカナ・漢字）に限り、.. を要素に持たない。パスと検索語は引用符で囲めるが、検索語は ; | & $ ` < > ( ) { } 引用符・改行・tab を含まない。switch の順序は問わない。
+- 正規表現は RE2 互換（lookaround を使わない）で、全体一致とする。
+
+run lock:
+- 置き場は ~/.local/state/agy-delegate/managed/v1/run.lock。fcntl.flock の排他で、保持者は取得時に期限（取得時刻＋print_timeout＋60秒。setup apply は取得時刻＋60秒）を同じ file へ記録する。
+- 待機側は保持者の期限＋30秒を過ぎても取れなければ agy_run_lock_overdue で失敗する。期限を読めないときは、待機の開始から3720秒（print_timeout の上限3600秒＋120秒）まで待つ。lock を強制解除しない（保持プロセスが終われば OS が解放する）。
+- 取得の順は、既存の workspace lock の後に run lock とする。run lock の保持中に workspace lock を待たない。
+
+baseline:
+- 置き場は ~/.local/state/agy-delegate/managed/v1/baseline.json（file 0600、directory 0700、同 UID、祖先 symlink の拒否）。形式は protocol（1）、recorded_utc、global_other_sha256、project と shared（それぞれ exists と sha256）。setup apply だけが書く。
+- global_other_sha256 は、global の JSON object から permissions を除き、useG1Credits が厳密な false のときは欠落と同じに扱った canonical JSON の SHA-256（#628 で認めた正規化だけを認める）。
+- private state の安全な読み書きは、既存 cohort_paths と cohort_private_io の検査（祖先 symlink の拒否・0700 と 0600・同 UID）を流用し、directory を cohorts/v1 から managed/v1 へ変える。
+'''
+invariants = '''
+- I1 依頼（prompt）を渡す agy の起動は、1 run に最大1回で、run lock の保持中に限り、次をすべて満たした後に行う: caller_state が ready。W が依頼元の条件を満たす。現在の global の permissions がいずれかの依頼元の管理形。global の permissions 以外と project/shared が baseline と一致。W の管理形の書込（または既に一致）と読み直しの一致。Windows helper の照合の合格。受理版 1.4.8 の一致。版照会の後の再照合（global の SHA-256 と管理形、baseline）の一致。
+- I2 caller_state が ready 以外なら、子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・lock・記録に触れない。
+- I3 マシン全体の settings.json を書くのは run lock の保持者（run と setup apply）だけで、書き換えるのは permissions だけ。書込は同じ directory の一時 file からの置換で行い、書いた後は読み直して照合する。
+- I4 管理形の書込範囲は1つの linked worktree の root だけで、その doc-system-v2/nodes は deny。読み取り専用コマンドの対象は W の中の絶対パスだけ。
+- I5 run lock は有限の待機の上限を持ち、強制解除も自動削除もしない。待機中の依頼は設定を読むだけで書かない。
+- I6 agy の拒否（denied_actions）と異常は失敗として返し、自動で再試行しない（既存）。
+- I7 期限付きの証拠、コードの hash、workspace の束縛、アカウント申告、permission_root を持たない。時刻の経過、agy_delegate のコード変更、worktree の追加は、それだけでは run を止めない。
+- I8 setup apply は、保全物の SHA-256 が引数とも現在の settings.json とも一致しなければ何も書かない。setup backup は設定を変えない。
+- I9 新しい Python module は100物理行以内とし、@dataclass と処理の class を同じ file に置かない（共通 guidance のコード構築原則）。
+'''
+failure_behavior = '''
+理由（reasons）と挙動。下の理由で止まるときは、いずれも依頼を渡す agy を起動せず、終了コード 1 を返す。複数に当たれば全部を返す。設定の事前の分類で止まったときは設定を書かない。
+- caller_stopped・caller_state_unverified: 事前検査（I2）。子プロセスは0。
+- workspace_not_linked_worktree: W が linked worktree の root でない（本体の作業ツリー、root でない directory を含む）。
+- workspace_contains_other_worktree: W の内側に他の登録済み worktree がある。
+- settings_global_unreadable_or_invalid: global を読めない、JSON でない、permissions が object でない。
+- settings_global_ask_present: ask が空でない（U3 の「ask を加える」）。
+- settings_global_allow_too_broad: read と write の対象が複数ある、または依頼元の条件を満たさない既存の directory（本体の作業ツリー・親の directory 等）を指す（U3 の「allow を依頼元 worktree より広げる」）。
+- settings_global_command_not_read_only: command の規則が管理形の2規則と一致しない（U3 の「コマンドの許可を読み取り専用より広げる」）。
+- settings_global_corpus_deny_missing: 対象の doc-system-v2/nodes の deny が無い（U3 の「corpus の deny を外す」）。
+- settings_global_unrecognized: 上の分類に当たらない差（未知の群・規則）。
+- settings_global_other_members_changed: global の permissions 以外が baseline と違う。
+- settings_project_layer_changed・settings_shared_layer_changed: 有無か SHA-256 が baseline と違う（U3 の「project・shared 層に設定を置く」）。
+- settings_baseline_missing: baseline が無いか壊れている（setup apply の前を含む）。
+- settings_global_write_unverified: 書いた後の読み直しが W の管理形と違う。自動では戻さず、次の run は分類で止まる。
+- agy_run_lock_overdue: 保持者の期限を過ぎても lock が解放されない。lock は消さない。
+- 既存の理由（実行ファイル系、Windows helper の照合失敗、agy_version_unverified_or_mismatch、出力契約・stderr・d0_denied_actions 等）は維持する。Windows helper の理由名から cohort の語を外すかは実装で決め、文書と一致させる。
+- setup backup の失敗（保存先が Git の作業ツリーの中、保存先の file が既にある、設定を読めない）と、setup apply の失敗（保全物の不一致、現在の設定と保全物の不一致、project/shared に空でない permissions・allow・ask・deny のメンバがある、global の useG1Credits が欠落でも false でもない、W が依頼元の条件を満たさない、lock）は、何も書かずに理由を返す。baseline を書いた後に設定の書込が失敗したときは baseline を残す。設定は置換の前のままか管理形のどちらかで、次の run の分類が判定する。
+- agy の版が 1.4.8 と違えば agy_version_unverified_or_mismatch で止まる。再確認の手順はルート CP の WU-607-docs が文書に置く。
+'''
+oos = '''
+- 本体の作業ツリーを依頼元にすること（workspace_not_linked_worktree で止める）。
+- 別々の worktree からの agy の同時実行（#891）。本 CP は待たせるだけ。
+- agy 内部の既定の書込先（brain・scratch 等）と、許可外の操作を headless で拒否する agy の既定の挙動そのもの。
+- 依頼元の中の symlink や junction を経由した範囲外のアクセスの検出。
+- 空でない project/shared 層を含む一般の合成（baseline と違えば止めるだけ）。
+- 設定を元に戻す専用のコマンド（手順は文書に置く）。
+'''
+operational_verification = '''
+実機の確認はルート CP-607 の WU-607-st で行う。本 CP の各 WU は、2a の UT（既存テストの期待値の改訂を含む）と 2b の独立レビューで確かめる。IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で tests/agy_delegate/ に実コード化する。
+'''
+adr_refs = ["ADR-20261205-agy常用化のため安全設計を7点見直す"]
+
+[[work_units]]
+id = "WU-607-flow"
+depends_on = ["WU-607-lock", "WU-607-managed"]
+scope = ["agy_delegate", "tests/agy_delegate", "tests/fixtures/agy_delegate", "tests/unit"]
+ac_refs = ["U1", "U2", "U3"]
+
+[[work_units]]
+id = "WU-607-lock"
+depends_on = []
+scope = ["agy_delegate", "tests/agy_delegate"]
+ac_refs = ["U3"]
+
+[[work_units]]
+id = "WU-607-managed"
+depends_on = []
+scope = ["agy_delegate", "tests/agy_delegate"]
+ac_refs = ["U2", "U3"]
+
+[[work_units]]
+id = "WU-607-setup"
+depends_on = ["WU-607-lock", "WU-607-managed"]
+scope = ["agy_delegate", "tests/agy_delegate"]
+ac_refs = ["U1", "U4", "U5"]
