@@ -4,6 +4,8 @@ from pathlib import Path
 
 from . import paths as paths_module
 from .allowlist import validated_allowlist
+from .operational_storage import StorageConfigurationError
+from .paths_guard import external_required
 from .model import (
     DocumentError,
     Finding,
@@ -19,6 +21,8 @@ from .store import Document, Store, _duplicate_ids, _relpath
 def load_store(root) -> Store:
     """3種の文書を読み込む。不在のディレクトリだけ空として扱う。"""
     root = Path(root)
+    if external_required(root):
+        raise StorageConfigurationError("public checkout is not a feedback ledger; configure private storage")
     documents: dict[str, list[Document]] = {}
     findings: list[Finding] = []
     for kind, spec in SPECS.items():
