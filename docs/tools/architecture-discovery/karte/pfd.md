@@ -205,7 +205,7 @@ flowchart TD
   W --> B["本文を再取得し完全一致を照合"]
   B -->|一致| OK["対象番号を返す"]
   W -->|応答不明| E
-  B -->|失敗・不一致| E
+  B -->|不一致等| E
 ```
 
 `karte.ac_owner_update` は受理 round の検証から read-back まで writer lock を保持する。直前再取得と PATCH は原子的 CAS ではない。PATCH 応答不明または read-back 失敗時は書込済みの可能性があり、結果を再取得して確認する。変更対象は satisfied の未チェック checkbox のみで、既存チェックの取り外しや文言変更はしない。根拠は `karte/ac_owner_update.py::perform,main`、`karte/ac_owner_evidence.py::require_trusted_round`、`karte/ac_check_update.py::plan,verify_written`、`karte/ac_owner_github.py::issue`、`karte/ac_repository.py::frozen`。`tests/unit/test_karte_ac_html_owner_flow.py::test_regressions_through_real_cli_and_mock_remote` は mock remote の drift 拒否・非 PATCH と正常時の読取・再読取・PATCH・read-back の順を assertion する。静的確認でありテストや外部更新は実行していない。
