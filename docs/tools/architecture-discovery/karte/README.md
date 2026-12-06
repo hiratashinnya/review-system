@@ -121,7 +121,7 @@ flowchart LR
 | 変更・証拠 | [PR #889 files](https://github.com/hiratashinnya/review-system/pull/889/files)、[merge SHA](https://github.com/hiratashinnya/review-system/commit/1ea7758bd84851c380b750d08fe42d56ec6f8eb1)、E18〜E22/T09〜T15。PFD の actor/0件/保存/表示、DFD の主体/原本/receipt/導出、上位境界注記に反映。 |
 | レビュー | #889 PR 本文は独立レビュー・再レビューの未解決 finding なしと報告。PR conversation、review submission、inline thread は取得結果0件で、レビュー原文・各 finding の処置履歴は確認できない。複数 new の対応が確定しない場合の表示は最終コードとテストで確認したが、レビュー指摘由来と断定しない。 |
 | 検証 | PR本文申告: karte 関連891件、追加・関連148件、lint/asset_parity/guidance_sync 成功。PR HEAD `5c40f27e0757e70233a1139a9de946c2d35db1e2` の GitHub Actions [tests](https://github.com/hiratashinnya/review-system/actions/runs/47304427271)、[asset-parity](https://github.com/hiratashinnya/review-system/actions/runs/47304427247)、[pages](https://github.com/hiratashinnya/review-system/actions/runs/47304427364) は success。今回の静的確認はこれらの実行を代替しない。 |
-| 残件・責任 | #838 側が今回の実装差分を取り込む。#745 C06 の全体照合、#838 の既存 finding 10件、REC 隔離再試行、独立レビュー、完了直前 main 再照合は別途必要。#889 のレビュー報告を #888 の clean とみなさない。 |
+| 残件・責任 | #838 側が今回の実装差分を取り込む。#745 C06 の全体照合、#838 の既存 finding 10件、REC の残る隔離検証、独立レビュー、完了直前 main 再照合は別途必要。#889 のレビュー報告を #888 の clean とみなさない。 |
 
 ## F1 試行記録
 
@@ -173,7 +173,7 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 | F-838-05 | systemMessage の受信先と主文脈の結果受領の混同。 | open・修正を静的確認。 |
 | F-838-06 | activate が次 round も pointer に保存するとの誤記。 | open・修正を静的確認。 |
 | F-838-07 | DFD L2 の scope 原本から保護処理への読取欠落。 | open・修正を静的確認。 |
-| F-838-08 | REC と旧レビューの原記録を第三者が再取得できない。 | open・原記録取得先不明と未検証を明記し、再試行と永続的証拠記録を残件に追加／再レビュー待ち。 |
+| F-838-08 | REC と旧レビューの原記録を第三者が再取得できない。 | open・当時は原記録取得先不明として再試行と永続記録を残件に追加。現在取得できる転記と REC-02 再検証は試行節に記載、全対話・独立操作ログは未確認／再レビュー待ち。 |
 | F-838-09 | T06 は hardlink 対象の非変更を assertion していない。 | open・symlink と hardlink の assertion を区別／再レビュー待ち。 |
 | F-838-10 | 原申告 `severity: medium` がカルテの語彙と異なる。 | open・原値を保全し、無変換では取込不可、取込用分類は未確定と明記／再レビュー待ち。 |
 
@@ -187,7 +187,7 @@ Skill 改善要否は判断保留。D2〜D5 展開前に、未完の D1 検証�
 | --- | --- | --- |
 | new@1 | PFD P1-D1-06、DFD D1-H-03〜05、IF と E23〜E25/T16〜T20 を追加。対象前提、confirm、既存検索・locked、外部投稿後失敗、URL、再実行、lock/競合を固定 SHA の実装・テスト assertion と照合。 | 是正後の独立レビュー。 |
 | new@2 | PFD P1-D1-07〜10、DFD D1-F-01〜04、IF と E26〜E30/T21〜T26 を追加。診断・飽和・diff source・空差分・全 Attempt・verdict と check の区別、Stop 接点と再入を照合。 | 是正後の独立レビュー、全入口・分岐の網羅確認。 |
-| new@3 | REC 旧結果は不合格/未検証として維持。期待結果を知らない隔離実行者・原証拠の取得、7軸評価を必要作業として明示。 | 本文で期待結果を読んだ作成担当自身の再演は検証にならない。この環境では隔離実行者・旧原記録を確保できず実測未実施。AC5未達、Skill 改善要否未確定。 |
+| new@3 | REC 旧結果は不合格/未検証として維持。期待結果を知らない隔離実行者・原証拠の取得、7軸評価を必要作業として明示。 | 本文で期待結果を読んだ作成担当自身の再演は検証にならない。当時は隔離実行者・旧原記録を確保できず実測未実施。その後の転記・REC-02 再検証は試行節を参照。AC5 の最終判定・Skill 改善要否は未確定。 |
 | new@4 | 下記の main、関連 Issue/PR、受入キューの中間再照合を実施。 | 他の残件があるため完了直前ではない。完了候補に対する再照合を実施するまでAC8未達。 |
 
 ### 中間ドリフト照合（2026-12-05）
