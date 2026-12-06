@@ -1,6 +1,6 @@
 # karte のレビュー取込 PFD
 
-- 対象：#838 のうちレビュー取込・activate・decide・保存・復旧、通知 hook、申し送り preview/post/recheck、status/check/append/close-attempt。外部工程は接点のみ。
+- 対象：#838 のうちレビュー取込・activate・decide・保存・復旧、通知 hook、申し送り preview/post/recheck、status/check/append/close-attempt、AC checkbox 更新。外部工程は接点のみ。
 - 着手基準 main：`92a0f50d82bc8e6a3920a2af2b1c752605549902`。#889 吸収後の実装基準：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。変更対象の証拠は [概要 E18〜E22/T09〜T15](README.md#根拠台帳)、変更されていない旧行範囲は着手基準。静的調査のみ、テストは実行していない。
 - 上位は [Level 0](../level-0.md) の P0-05・P0-06・P0-07・P0-10 と S3・S7（通知側）。既存の [取込契約](../../../../karte/README.md)、[分割・判断の経緯](../../../../.ai/rationale/karte-module-split.md) を再定義せず参照する。データは [DFD](dfd.md)。変更箇所は統合後 SHA、その他の旧根拠は着手基準 SHA を参照。
 - #889 差分吸収照合：`1ea7758bd84851c380b750d08fe42d56ec6f8eb1`。全体の完了直前再照合・独立レビューは未完了。
@@ -11,11 +11,12 @@
 flowchart TD
   subgraph Main["主文脈"]
     A["期待値・必要な AC snapshot を設定する"]
-    R["取込・再照合結果を受領する"]
+    R["取込・再照合・AC 更新の結果を受領する"]
     HC["申し送り再照合を要求する"]
     HP["preview を確認し confirm 付き post を要求する"]
     PI["1a/1b の原本を取り込む"]
     RH["render で履歴を照会する"]
+    AU["AC checkbox 更新を要求する"]
   end
   subgraph Reviewer["独立レビュー担当"]
     B["phase 別の専用原本を新規保存する"]
@@ -38,6 +39,8 @@ flowchart TD
   NH -->|systemMessage がある場合に直送| Owner
   HP --> HPost["P0-10 境界: preview/post"] --> R
   HPost <--> GH
+  AU --> ACU["P0-06 接点: AC checkbox 更新"] --> R
+  ACU <--> GH
   Fxr["issue-fixer: append / close-attempt"] --> Fix["P0-06 是正記録"]
   Stop["P0-05 fixer Stop"] --> Check["karte check"] --> StopResult["Stop 判定へ検査結果を返す"]
   Fix --> R
@@ -184,6 +187,28 @@ flowchart TD
 ```
 
 E21・T09/T13。表示は read-only の導出であり、receipt や finding を更新せず AC の充足を証明しない。ID候補数の不一致は誤対応を避けるが候補数一致時の全条件まで証明するものではない。読取・digest の異常表示と ID未確定の専用 assertion は未確認。#310 の工程完了 hook は #889 で未変更。
+
+## L1 — AC checkbox 更新（独立 CLI）
+
+```mermaid
+flowchart TD
+  M["主文脈: Issue・round・repository・snapshot source・dry-run"] --> V["受理済み clean round・原本・origin を照合"]
+  V -->|不一致| E["拒否・診断"]
+  V -->|一致| G["GitHub Issue 本文を取得"]
+  G -->|取得成功| P["凍結 AC と判定を照合し更新案を作成"]
+  G -->|取得失敗| E
+  P -->|照合失敗| E
+  P -->|変更なし / dry-run| O["対象番号を返す・書込なし"]
+  P -->|変更あり| R["本文を直前に再取得し一致を確認"]
+  R -->|取得失敗・不一致| E
+  R -->|一致| W["Issue 本文を PATCH"]
+  W --> B["本文を再取得し完全一致を照合"]
+  B -->|一致| OK["対象番号を返す"]
+  W -->|応答不明| E
+  B -->|失敗・不一致| E
+```
+
+`karte.ac_owner_update` は受理 round の検証から read-back まで writer lock を保持する。直前再取得と PATCH は原子的 CAS ではない。PATCH 応答不明または read-back 失敗時は書込済みの可能性があり、結果を再取得して確認する。変更対象は satisfied の未チェック checkbox のみで、既存チェックの取り外しや文言変更はしない。根拠は `karte/ac_owner_update.py::perform,main`、`karte/ac_owner_evidence.py::require_trusted_round`、`karte/ac_check_update.py::plan,verify_written`、`karte/ac_owner_github.py::issue`、`karte/ac_repository.py::frozen`。`tests/unit/test_karte_ac_html_owner_flow.py::test_regressions_through_real_cli_and_mock_remote` は mock remote の drift 拒否・非 PATCH と正常時の読取・再読取・PATCH・read-back の順を assertion する。静的確認でありテストや外部更新は実行していない。
 
 ## L1 — P0-07 通知 hook
 
@@ -397,6 +422,7 @@ E30・T21/T25。状態書換なし。類似は宣言（同 root_cause かつ同 
 | P0-06 | P1-D1-01〜04 | 主文脈の期待値、reviewer 原本／従来 report、既存状態 → 更新状態・終了コード。取込実行は `karte`、原本作成と回復判断は各呼出元。 |
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
 | P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
+| P0-06（AC 更新接点） | L1 AC checkbox 更新 | 凍結原本・受理 round・origin・live Issue → 条件付き Issue 更新または拒否・診断。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
 | P0-10（申し送り生成接点） | P1-D1-06 | 対象 finding・宛先・確認 token → GitHub コメント（条件付き）・検証記録または部分失敗。 |
 | P0-06（是正）／P0-05（Stop 接点） | P1-D1-07〜10 | 診断・diff・既存 S3 → Attempt/Result、check 結果・status。Stop 側の後段は D2。 |
