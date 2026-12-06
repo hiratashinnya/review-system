@@ -53,7 +53,7 @@ chosen = '''
    残した: corpus の deny と、許可範囲を広げる追加の規則を拒否すること。
    代わりの安全策: 他の worktree は allow の外に置いて headless の既定で拒否させ、run lock で依頼元ごとの範囲を時間で分ける。
 
-7点とは別に、管理形は依頼元の中のエージェントへの指示文 G（CLAUDE.md・AGENTS.md・.ai・.agents・.github）への書込も deny にし、その deny が欠けた設定では起動しない（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）。G は実行されるコードではないので E とは別の定数に置く。agy に指示文の素案を書かせるときは G の外の場所に書かせ、採用するときに依頼したロールが反映する。root の CLAUDE.local.md・AGENTS.override.md と、下位 directory に新しく置かれた CLAUDE.md・AGENTS.md は G の列挙に入らない（扱いはオーナーへ諮っている。CP-607-agy-delegate の interfaces の「G で閉じない残り経路」）。
+7点とは別に、管理形は依頼元の中のエージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github の7件）への書込も deny にし、その deny が欠けた設定では起動しない（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）。G は実行されるコードではないので E とは別の定数に置く。root の CLAUDE.local.md・AGENTS.override.md は snapshot の依頼元には無いが、agy が作れば次のセッションに読み込まれるので G に入れた（1b 改訂の STOP S1 へのオーナー判断 2026-12-06 の (a)）。agy に指示文の素案を書かせるときは G の外の場所に書かせ、採用するときに依頼したロールが反映する。下位 directory に新しく置かれた CLAUDE.md・AGENTS.md は、agy の設定にワイルドカードが無く列挙で閉じられないので G に入らず、残余リスクとして利用者向け文書に書く（同じオーナー判断。CP-607-agy-delegate の interfaces の「G で閉じない残り経路」）。
 
 project/shared 層は #628 と同じく一般の schema を推測せず、setup apply が記録した fingerprint（有無と SHA-256）との一致を毎 run 求める。setup apply は、project/shared に空でない permissions・allow・ask・deny のメンバがあれば記録しない。設計の詳細は CP-607 と CP-607-agy-delegate にある。
 '''
@@ -116,7 +116,7 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
-エージェントへの指示文（CLAUDE.md・AGENTS.md・.ai・.agents・.github）を deny にせず、書換えは実行記録の差分と PR の差分のレビューで捕まえる
+エージェントへの指示文（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を deny にせず、書換えは実行記録の差分と PR の差分のレビューで捕まえる
 '''
 rejection_reason = '''
 指示文は次のセッションやサブエージェントが確認なしに読み込み、commit の前でも効くため、差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いがそろわない。オーナー判断（2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）で、全部を deny にする案を選んだ。
@@ -183,7 +183,7 @@ positive = '''
 主文脈は準備操作なしに、どの linked worktree からでも agy-delegate へ依頼できる。安全の判定が毎 run の実測になり、期限切れや束縛の違いでは止まらない。別の worktree からの依頼は失敗せずに待つ。
 '''
 negative = '''
-マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、待ち時間が延びる。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、file と directory への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・AGENTS.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。root の CLAUDE.local.md・AGENTS.override.md と、下位 directory に新しく置かれた CLAUDE.md・AGENTS.md は G の列挙で閉じない（扱いはオーナーへ諮っている）。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。
+マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、待ち時間が延びる。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、file と directory への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。依頼元の下位 directory に agy が新しく CLAUDE.md・AGENTS.md を置く経路は G の列挙で閉じない（agy の設定にワイルドカードが無い。オーナー判断 2026-12-06 で残余リスクとして利用者向け文書に書く）。これらと root の CLAUDE.local.md・AGENTS.override.md を Claude Code・Codex が読み込むことは、公式文書でも実機でも未確認である（2a の前に公式文書で確かめる）。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。
 '''
 followups = '''
 別々の worktree からの同時実行は #891 で扱う。標準ライブラリと同名の file と sitecustomize.py・usercustomize.py を hook・ツールが import する経路は #893 で塞ぐ（#607 はそれを待たない）。U2 で headless の既定拒否が成り立たない、実行面の deny が効かない、通常の run で permissions 以外か project/shared が変わる、許可の規則が受理されない、のいずれかが分かれば本判断を見直す（CP-607 の failure_behavior）。

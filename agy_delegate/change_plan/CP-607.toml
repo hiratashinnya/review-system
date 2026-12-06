@@ -26,7 +26,7 @@ agy_delegate の変更（WU-607-managed・WU-607-lock・WU-607-flow・WU-607-set
 
 - 依頼元: 呼出元が --workspace で渡す directory W は、linked worktree の root（W/.git が「gitdir: 」で始まる通常 file）でなければならない。本体の作業ツリー（W/.git が directory）、worktree の root でない directory、他の登録済み worktree を内側に含む directory は依頼元にしない。登録済み worktree は本体の .git/worktrees/*/gitdir から、git を起動せずに読む。
 - 本体の作業ツリーからの起動の防止（オーナーの要望 2026-12-05）: W が本体の作業ツリーなら、run は子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・run lock・実行記録に触れずに、理由 workspace_is_main_worktree と、worktree を作ってからその root を --workspace に渡して依頼し直す案内を返して止まる。うっかり本体の作業ツリーで作業中のまま依頼しても、agy は動かない。
-- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file と、W の中の実行面（下の interfaces の一覧 E）への write_file と、W の中のエージェントへの指示文（下の interfaces の一覧 G）への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。実行面を deny にするのは、agy が W の中のラッパー本体・hook・git の設定を書き換えると、次の run や主文脈の git・hook の操作で書き換えたコードが動き、毎 run の検査そのものを無効にできるため（オーナー判断 2026-12-05 の案1）。指示文を deny にするのは、次のセッションやサブエージェントが指示文を確認なしに読み込み、commit の前でも効くため、差分のレビューでは間に合わないから（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる）。そのため、ラッパー自身や .claude 配下などの実行面と、CLAUDE.md・AGENTS.md・.ai・.agents・.github の指示文を agy に書かせる依頼はできない。指示文の素案は G の外の場所に書かせ、採用するときに依頼したロールが反映する。
+- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file と、W の中の実行面（下の interfaces の一覧 E）への write_file と、W の中のエージェントへの指示文（下の interfaces の一覧 G）への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。実行面を deny にするのは、agy が W の中のラッパー本体・hook・git の設定を書き換えると、次の run や主文脈の git・hook の操作で書き換えたコードが動き、毎 run の検査そのものを無効にできるため（オーナー判断 2026-12-05 の案1）。指示文を deny にするのは、次のセッションやサブエージェントが指示文を確認なしに読み込み、commit の前でも効くため、差分のレビューでは間に合わないから（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる）。そのため、ラッパー自身や .claude 配下などの実行面と、CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github の指示文を agy に書かせる依頼はできない。指示文の素案は G の外の場所に書かせ、採用するときに依頼したロールが反映する。W の下位 directory に新しく置かれる CLAUDE.md・AGENTS.md は列挙で閉じられず、残余リスクとして文書に書く（interfaces の「G で閉じない残り経路」）。
 - run ごとの切替: run lock の保持中に、現在の global の permissions が、ある依頼元 P の管理形と一致することを確かめる（P は存在しないか、依頼元の条件を満たす directory）。次に W の管理形を書き、読み直して一致を確かめてから agy を起動する。既に W の管理形なら書かない。permissions 以外のメンバは値を変えない。run の後も W の管理形のまま残す。
 - baseline: setup apply が、global の permissions 以外のメンバの fingerprint と、project/shared 層の fingerprint（有無と SHA-256）を記録する。run は毎回これと照合し、違えば起動しない。#628 と同じく、project/shared の一般 schema を推測しない。
 - 直列化: machine-wide の run lock で、設定の切替から agy の終了後の観測までを1件ずつにする。後の依頼は待ち、保持者の期限を超えたときだけ失敗する。
@@ -75,17 +75,17 @@ Python API:
   - .mcp.json: W にも本体の作業ツリーにも無い。.claude/settings.json（E の中）と利用者の ~/.claude/settings.json に enableAllProjectMcpServers・enabledMcpjsonServers は無く、利用者の ~/.claude.json の project ごとの enabledMcpjsonServers はどれも空で enableAllProjectMcpServers も無い。そのため Claude Code は project の .mcp.json の server を利用者の承認なしに起動しない。agy が作れば実行記録の差分と git status に現れる。これらの設定（enableAllProjectMcpServers か enabledMcpjsonServers）が将来入るなら、.mcp.json を E に足すか見直す（設定の側は .claude が E にあり、利用者の設定は W の外）。
   - .gitattributes: filter・diff・merge の driver の名前を付けるだけで、driver の command は git の設定（本体の .git/config。W の外で、W/.git は E）にしか書けない。snapshot の git の設定に driver の定義は無い。
   - .gitignore・.coveragerc・README.md: hook や gate からは読まれない。.coveragerc は coverage を明示して実行したときだけ読まれ、テストのコードと同じく、主文脈が agy の run の後に明示して実行するコードに当たる（下の「E の外のコード」）。
-  - CLAUDE.md・AGENTS.md・.ai・.agents・.github: エージェントへの指示文。コードとして実行されないため上の閉包の定義では E に入らないが、下の一覧 G として E とは別に deny にする。
+  - CLAUDE.md・AGENTS.md・.ai・.agents・.github（と、snapshot の W には無い CLAUDE.local.md・AGENTS.override.md）: エージェントへの指示文。コードとして実行されないため上の閉包の定義では E に入らないが、下の一覧 G として E とは別に deny にする。
 - E の外のコード: 主文脈が W で明示して実行するテスト・maintainability_lint などの CLI は E に入れない。hook や gate のように自動では起動されず、主文脈は agy の run の後に実行記録の差分を見てから実行するため。
 - 2a の UT（照合）: E の定数のうち Python package の部分が、上の起動口から求めた閉包と集合として一致することを確かめる（不足も余分も失敗にする）。起動口は .claude/settings.json・.codex/hooks.json・.githooks を読んで集め、script の中に上の (a)〜(c) のどれにも当たらない python3 の起動の形があれば、閉包を求められないとして失敗にする（新しい hook の形を黙って見落とさない）。E の Python package 以外の4件（.git・.claude・.codex・.githooks）は定数に含まれることを確かめる。2a の時点の閉包が上の19件と違えば、担当は定数を変えずに差を STOP で返す（一覧は文書と ADR にも載るため）。
 
 指示文 G（W の root からの相対。実装の1定数を正本とし、文書はそれと一致させる。オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）:
-- G の5件: CLAUDE.md・AGENTS.md（file）と、.ai・.agents・.github（directory）。.claude と .codex の中の指示文（rules・agents・skills・config）は E で deny 済み。
+- G の7件: CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md（file）と、.ai・.agents・.github（directory）。CLAUDE.local.md（Claude Code が project の指示として読む）と AGENTS.override.md（Codex が AGENTS.md より優先して読む）は snapshot の W には無いが、agy が新しく作ると次のセッションに読み込まれるため G に入れる（1b 改訂の STOP S1 へのオーナー判断 2026-12-06 の (a)）。.claude と .codex の中の指示文（rules・agents・skills・config）は E で deny 済み。
 - 定義: エージェントが確認なしに読み込む指示文の置き場所。E（実行されるコード）とは理由が違うので別の定数にし、欠けたときの理由も分ける（failure_behavior の settings_global_instruction_deny_missing）。.github は Copilot の指示文（copilot-instructions.md・agents・prompts・skills）と CI の定義（workflows）を含み、全体を deny にする。
 - 理由: 次のセッションやサブエージェントは指示文を確認なしに読み込み、commit の前でも効くため、実行記録の差分や PR の差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる。
 - 使い方への影響: agy に指示文の素案を書かせる依頼は、G の外の場所（例: 依頼元の tmp/ 配下）に書かせ、採用するときに依頼したロールが G へ反映する。
-- G で閉じない残り経路（1b 改訂で確認。扱いはオーナーへ諮る（1b 改訂の STOP）。決まるまでは残余リスクとして文書に書く）: G は root の5件だけを列挙し、agy の設定はワイルドカードを持たない。そのため、W の root の CLAUDE.local.md（Claude Code が project の指示として読む）と AGENTS.override.md（Codex が AGENTS.md より優先して読む）、W の下位 directory に新しく置かれた CLAUDE.md と AGENTS.md（Claude Code はその directory の file を読むときに、Codex は cwd までの各 directory のものを読み込む）は G に入らない。いずれも snapshot の W には存在しない。この節の Claude Code・Codex の読込の挙動は両製品の仕様についての既知の説明によるもので、この改訂では公式文書も実機も確かめていない（2a の前に主文脈か担当が公式文書で確かめる）。
-- 2a の UT: G の定数が上の5件と集合として一致すること、管理形の deny に G の各要素の write_file があることを確かめる。
+- G で閉じない残り経路（扱いはオーナー判断 2026-12-06（1b 改訂の STOP S1 の (a)）で、残余リスクとして利用者向け文書と ADR の consequences の negative に書く）: G は root の7件だけを列挙し、agy の設定はワイルドカードを持たないので、W の下位 directory に新しく置かれた CLAUDE.md と AGENTS.md（Claude Code はその directory の file を読むときに、Codex は cwd までの各 directory のものを読み込む）は列挙で閉じられず、G に入らない。snapshot の W の下位 directory には存在しない。この節と上の G の7件の項の Claude Code・Codex の読込の挙動は両製品の仕様についての既知の説明によるもので、この改訂では公式文書も実機も確かめていない（2a の前に主文脈か担当が公式文書で確かめる）。
+- 2a の UT: G の定数が上の7件と集合として一致すること、管理形の deny に G の各要素の write_file があることを確かめる。
 
 E で閉じない残り経路（標準ライブラリと同名の file。#893 で塞ぐ。オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ）:
 - 事実: 管理形は W 全体への write_file を許すので、agy は W の直下（E の外）に標準ライブラリと同名の file（json.py 等）を作れる。ラッパー（呼出しの cwd W で python3 -m agy_delegate として起動され、cwd が sys.path の先頭に入る）、W から起動される gitgate、PYTHONPATH の先頭に W を置いて起動される hook の gate（.claude/hooks/issue-start-gate.sh:5-7、.claude/hooks/karte-stop-once.sh:3-5。python3 -P で cwd は外すが PYTHONPATH の W は残る）は、その file を標準ライブラリより先に import する。E の列挙はこの経路を閉じない。
@@ -151,7 +151,7 @@ failure_behavior = '''
 '''
 oos = '''
 - 本体の作業ツリーを依頼元にすること（workspace_is_main_worktree で止める）。
-- agy に実行面 E（ラッパー自身・.git・.claude 配下など）と指示文 G（CLAUDE.md・AGENTS.md・.ai・.agents・.github）を書かせる依頼（管理形の deny で拒否される）。
+- agy に実行面 E（ラッパー自身・.git・.claude 配下など）と指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を書かせる依頼（管理形の deny で拒否される）。
 - W の直下などに置かれた標準ライブラリと同名の file と、sitecustomize.py・usercustomize.py を、ラッパー・gitgate・hook の gate が import する経路の遮断（全エージェント共通の汎用対策として #893 で塞ぐ。interfaces の「E で閉じない残り経路」）。
 - 主文脈が依頼元で明示して実行するテストや CLI（maintainability_lint 等）のうち、hook・gate の起動口からの import 閉包に入らないものへの書込の deny（interfaces の「E の外のコード」）。
 - 別々の worktree からの agy の同時実行（#891）。本 CP は待たせるだけ。
