@@ -16,6 +16,12 @@ flowchart LR
   D0_D1 -->|保存状態| S
   D0_D1 -->|診断・結果| M
   D0_D1 -->|診断・結果| R
+  M -->|Issue・round・repository・snapshot source・dry-run| D0_AC("D0-AC AC checkbox 更新")
+  S -->|受理 round・原本・pointer| D0_AC
+  ACOrigin["checkout origin"] -->|host・repository| D0_AC
+  D0_AC -->|Issue 読取・条件付き PATCH| ACGH["GitHub Issue"]
+  ACGH -->|本文・結果| D0_AC
+  D0_AC -->|対象番号・診断| M
   M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
   S -->|対象 finding| D0_O
   D0_O -->|owner 印・判断| S
@@ -150,6 +156,26 @@ flowchart LR
 `RR` 保存後、`C` 保存前に失敗すれば原本だけが残り、receipt／digest は永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
 
 `G` の読取は L1 の `G → P3` に対応する。保護 policy は申告履歴と owner 印を読み、owner 印があれば reviewer の異なる申告を記録しつつカルテの scope は owner 決定を保持する（`karte/reviewer_policy.py:32-59`）。
+
+## L1 — D0-AC AC checkbox 更新
+
+```mermaid
+flowchart LR
+  M["主文脈"] -->|対象・source・dry-run| P("D1-AC-01 受理 round と origin 照合")
+  S[("S3 カルテ・pointer・review/AC 原本")] -->|receipt・Summary・snapshot| P
+  O["checkout origin"] -->|host・repository| P
+  P -->|検証済み判定・snapshot| Q("D1-AC-02 live 照合・条件付き更新")
+  Q -->|本文取得・直前再取得・条件付き PATCH・read-back| GH["GitHub Issue"]
+  GH -->|本文・応答| Q
+  P -->|拒否診断| M
+  Q -->|対象番号・拒否診断| M
+```
+
+| 上位／下位 | 対応 |
+| --- | --- |
+| D0-AC → D1-AC-01／02 | 要求・受理原本・origin・Issue 本文 → 条件付き Issue 更新・対象番号／診断。dry-run は PATCH しない。 |
+
+writer lock は受理 round 検証から read-back まで保持するが、GitHub の別 writer を排他せず、直前再取得と PATCH は原子的 CAS ではない。PATCH 応答不明または read-back 失敗時は書込済みの可能性があり、結果を再取得して確認する。[PFD](pfd.md#l1--ac-checkbox-更新独立-cli) に実装とテストの静的根拠を示す。
 
 ## L1 — D0-N 通知と D0-H 申し送り
 
