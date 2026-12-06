@@ -13,7 +13,7 @@ snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
 unresolved_findings = []
-owner_decisions = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ"]
+owner_decisions = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない"]
 unresolved_owner_decisions = []
 next_expected_artifact = "TestDesign"
 stop_reason = ''
@@ -26,7 +26,7 @@ agy_delegate の変更（WU-607-managed・WU-607-lock・WU-607-flow・WU-607-set
 
 - 依頼元: 呼出元が --workspace で渡す directory W は、linked worktree の root（W/.git が「gitdir: 」で始まる通常 file）でなければならない。本体の作業ツリー（W/.git が directory）、worktree の root でない directory、他の登録済み worktree を内側に含む directory は依頼元にしない。登録済み worktree は本体の .git/worktrees/*/gitdir から、git を起動せずに読む。
 - 本体の作業ツリーからの起動の防止（オーナーの要望 2026-12-05）: W が本体の作業ツリーなら、run は子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・run lock・実行記録に触れずに、理由 workspace_is_main_worktree と、worktree を作ってからその root を --workspace に渡して依頼し直す案内を返して止まる。うっかり本体の作業ツリーで作業中のまま依頼しても、agy は動かない。
-- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file と、W の中の実行面（下の interfaces の一覧 E）への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。実行面を deny にするのは、agy が W の中のラッパー本体・hook・git の設定を書き換えると、次の run や主文脈の git・hook の操作で書き換えたコードが動き、毎 run の検査そのものを無効にできるため（オーナー判断 2026-12-05 の案1）。そのため、ラッパー自身や .claude 配下などの実行面を agy に書かせる依頼はできない。
+- 管理形: W に対する permissions を W だけから一意に生成する。allow は W への read_file と write_file、読み取り専用コマンドの2規則（対象を W の中の絶対パスに限る）。ask は空。deny は W の doc-system-v2/nodes への write_file と、W の中の実行面（下の interfaces の一覧 E）への write_file と、W の中のエージェントへの指示文（下の interfaces の一覧 G）への write_file。W の外（本体の作業ツリー・他の worktree・台帳・リポジトリの外）は allow に入れず、agy が headless で既定拒否する。実行面を deny にするのは、agy が W の中のラッパー本体・hook・git の設定を書き換えると、次の run や主文脈の git・hook の操作で書き換えたコードが動き、毎 run の検査そのものを無効にできるため（オーナー判断 2026-12-05 の案1）。指示文を deny にするのは、次のセッションやサブエージェントが指示文を確認なしに読み込み、commit の前でも効くため、差分のレビューでは間に合わないから（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる）。そのため、ラッパー自身や .claude 配下などの実行面と、CLAUDE.md・AGENTS.md・.ai・.agents・.github の指示文を agy に書かせる依頼はできない。指示文の素案は G の外の場所に書かせ、採用するときに依頼したロールが反映する。
 - run ごとの切替: run lock の保持中に、現在の global の permissions が、ある依頼元 P の管理形と一致することを確かめる（P は存在しないか、依頼元の条件を満たす directory）。次に W の管理形を書き、読み直して一致を確かめてから agy を起動する。既に W の管理形なら書かない。permissions 以外のメンバは値を変えない。run の後も W の管理形のまま残す。
 - baseline: setup apply が、global の permissions 以外のメンバの fingerprint と、project/shared 層の fingerprint（有無と SHA-256）を記録する。run は毎回これと照合し、違えば起動しない。#628 と同じく、project/shared の一般 schema を推測しない。
 - 直列化: machine-wide の run lock で、設定の切替から agy の終了後の観測までを1件ずつにする。後の依頼は待ち、保持者の期限を超えたときだけ失敗する。
@@ -37,7 +37,7 @@ agy_delegate の変更（WU-607-managed・WU-607-lock・WU-607-flow・WU-607-set
 - 拒否時の扱い: denied_actions が空でなければ失敗として返す既存の扱い（results.normalize の d0_denied_actions）を変えない（U2 の失敗判定はこれで満たす。VD U2 の 1b 確認事項）。
 
 work unit の範囲:
-- WU-607-managed: 依頼元の検証（本体の作業ツリーの拒否と案内を含む）、管理形と許可コマンドの生成（実行面の deny を含む）、現在の設定の分類と理由、baseline の読み書きと照合、設定の書込と読み直し。新しい module に置く。
+- WU-607-managed: 依頼元の検証（本体の作業ツリーの拒否と案内を含む）、管理形と許可コマンドの生成（実行面と指示文の deny を含む）、現在の設定の分類と理由、baseline の読み書きと照合、設定の書込と読み直し。新しい module に置く。
 - WU-607-lock: run lock の取得・期限の記録・有限の待機。
 - WU-607-flow: runner・runtime・verified_process・cli・types・records の変更、校正 proof 経路の削除、実行記録の観測欄、inspect の再定義、実行ファイルの同一性の比較の付け替え、Windows helper（windows_binding.ps1・windows_binding_values）への agy の残存の確認の追加。既存テストの改訂と削除を含む（削除する file と改訂する file の一覧はルート CP-607 の「承認を求める削除」）。
 - WU-607-setup: setup backup と setup apply の CLI。
@@ -59,7 +59,7 @@ Python API:
 管理形（N は W の native 表記 //wsl.localhost/<distro>/<W の path>。既存 native_workspace_path と同じ）:
 - allow: read_file(N)、write_file(N)、command(regex:<一覧の規則>)、command(regex:<検索の規則>)
 - ask: なし
-- deny: write_file(N/doc-system-v2/nodes) と、実行面 E の各要素 e について write_file(N/e)
+- deny: write_file(N/doc-system-v2/nodes) と、実行面 E の各要素 e について write_file(N/e) と、指示文 G の各要素 g について write_file(N/g)
 - 比較は群ごとの規則の集合で行い、省略された群は空として扱う（agy の正規化で空配列が省かれ得るため）。
 
 実行面 E（W の root からの相対。実装の1定数を正本とし、文書はそれと一致させる。オーナー判断 2026-12-06（1b 審査 round 10 の F-607-32 の案1）で、E の Python package は「hook・gate の起動口から import で到達する package の閉包」と定義し、列挙は 2a の UT が閉包と機械的に照合する）:
@@ -75,14 +75,22 @@ Python API:
   - .mcp.json: W にも本体の作業ツリーにも無い。.claude/settings.json（E の中）と利用者の ~/.claude/settings.json に enableAllProjectMcpServers・enabledMcpjsonServers は無く、利用者の ~/.claude.json の project ごとの enabledMcpjsonServers はどれも空で enableAllProjectMcpServers も無い。そのため Claude Code は project の .mcp.json の server を利用者の承認なしに起動しない。agy が作れば実行記録の差分と git status に現れる。これらの設定（enableAllProjectMcpServers か enabledMcpjsonServers）が将来入るなら、.mcp.json を E に足すか見直す（設定の側は .claude が E にあり、利用者の設定は W の外）。
   - .gitattributes: filter・diff・merge の driver の名前を付けるだけで、driver の command は git の設定（本体の .git/config。W の外で、W/.git は E）にしか書けない。snapshot の git の設定に driver の定義は無い。
   - .gitignore・.coveragerc・README.md: hook や gate からは読まれない。.coveragerc は coverage を明示して実行したときだけ読まれ、テストのコードと同じく、主文脈が agy の run の後に明示して実行するコードに当たる（下の「E の外のコード」）。
-  - CLAUDE.md・AGENTS.md・.ai・.agents・.github: エージェントへの指示の本文（.github は加えて CI の定義で、GitHub 上でだけ動き push と PR の差分に現れる）。コードとして実行されないため、上の閉包の定義では E に入らない。agy が書き換えれば実行記録の差分と PR の差分に現れる。指示の本文の書換えを E と同じく deny にするかはオーナー判断の対象として主文脈へ返した（1b 改訂の STOP）。
+  - CLAUDE.md・AGENTS.md・.ai・.agents・.github: エージェントへの指示文。コードとして実行されないため上の閉包の定義では E に入らないが、下の一覧 G として E とは別に deny にする。
 - E の外のコード: 主文脈が W で明示して実行するテスト・maintainability_lint などの CLI は E に入れない。hook や gate のように自動では起動されず、主文脈は agy の run の後に実行記録の差分を見てから実行するため。
 - 2a の UT（照合）: E の定数のうち Python package の部分が、上の起動口から求めた閉包と集合として一致することを確かめる（不足も余分も失敗にする）。起動口は .claude/settings.json・.codex/hooks.json・.githooks を読んで集め、script の中に上の (a)〜(c) のどれにも当たらない python3 の起動の形があれば、閉包を求められないとして失敗にする（新しい hook の形を黙って見落とさない）。E の Python package 以外の4件（.git・.claude・.codex・.githooks）は定数に含まれることを確かめる。2a の時点の閉包が上の19件と違えば、担当は定数を変えずに差を STOP で返す（一覧は文書と ADR にも載るため）。
+
+指示文 G（W の root からの相対。実装の1定数を正本とし、文書はそれと一致させる。オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）:
+- G の5件: CLAUDE.md・AGENTS.md（file）と、.ai・.agents・.github（directory）。.claude と .codex の中の指示文（rules・agents・skills・config）は E で deny 済み。
+- 定義: エージェントが確認なしに読み込む指示文の置き場所。E（実行されるコード）とは理由が違うので別の定数にし、欠けたときの理由も分ける（failure_behavior の settings_global_instruction_deny_missing）。.github は Copilot の指示文（copilot-instructions.md・agents・prompts・skills）と CI の定義（workflows）を含み、全体を deny にする。
+- 理由: 次のセッションやサブエージェントは指示文を確認なしに読み込み、commit の前でも効くため、実行記録の差分や PR の差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる。
+- 使い方への影響: agy に指示文の素案を書かせる依頼は、G の外の場所（例: 依頼元の tmp/ 配下）に書かせ、採用するときに依頼したロールが G へ反映する。
+- G で閉じない残り経路（1b 改訂で確認。扱いはオーナーへ諮る（1b 改訂の STOP）。決まるまでは残余リスクとして文書に書く）: G は root の5件だけを列挙し、agy の設定はワイルドカードを持たない。そのため、W の root の CLAUDE.local.md（Claude Code が project の指示として読む）と AGENTS.override.md（Codex が AGENTS.md より優先して読む）、W の下位 directory に新しく置かれた CLAUDE.md と AGENTS.md（Claude Code はその directory の file を読むときに、Codex は cwd までの各 directory のものを読み込む）は G に入らない。いずれも snapshot の W には存在しない。この節の Claude Code・Codex の読込の挙動は両製品の仕様についての既知の説明によるもので、この改訂では公式文書も実機も確かめていない（2a の前に主文脈か担当が公式文書で確かめる）。
+- 2a の UT: G の定数が上の5件と集合として一致すること、管理形の deny に G の各要素の write_file があることを確かめる。
 
 E で閉じない残り経路（標準ライブラリと同名の file。#893 で塞ぐ。オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ）:
 - 事実: 管理形は W 全体への write_file を許すので、agy は W の直下（E の外）に標準ライブラリと同名の file（json.py 等）を作れる。ラッパー（呼出しの cwd W で python3 -m agy_delegate として起動され、cwd が sys.path の先頭に入る）、W から起動される gitgate、PYTHONPATH の先頭に W を置いて起動される hook の gate（.claude/hooks/issue-start-gate.sh:5-7、.claude/hooks/karte-stop-once.sh:3-5。python3 -P で cwd は外すが PYTHONPATH の W は残る）は、その file を標準ライブラリより先に import する。E の列挙はこの経路を閉じない。
 - 扱い: この穴は agy に固有ではなく、W に file を書ける全エージェントに共通する。そのため汎用ハーネスの対策として Issue #893 で塞ぐ。#607 は #893 を待たずに進め、E の列挙はそのまま維持する。agy の書込の allow を専用ディレクトリに狭める案と、run の後に同名 file を検出する案は採らない（却下理由は ADR の alternatives）。#893 の解消までこの経路は残る（ADR の consequences の negative）。それまでの残余リスクとして、利用者向け文書（agy_delegate/README.md と .ai/agents/agy-delegate.md）にこの経路を書く（オーナー判断 2026-12-06。作業はルート CP-607 の interfaces の文書（WU-607-docs））。
-- 同じ種類の経路（1b 改訂で確認）: 標準ライブラリの module 名ではないが、sitecustomize.py と usercustomize.py も、PYTHONPATH に W を置いて起動される hook の gate では、Python の起動時に W から自動で import される（Python 3.12.3 で、PYTHONPATH に置いた directory の sitecustomize.py が python3 -P の起動時に実行されることを、作業用の一時 directory で確かめた）。agent-command-gate.sh は python3 -I で PYTHONPATH を無視するので当たらない。E の列挙はこの経路も閉じない。#893 の対象に含めるかはオーナーへ諮る（1b 改訂の STOP）。決まるまでは、標準ライブラリと同名の file と同じく残余リスクとして文書に書く。
+- 同じ種類の経路（sitecustomize.py・usercustomize.py。#893 で塞ぐ）: 標準ライブラリの module 名ではないが、sitecustomize.py と usercustomize.py も、PYTHONPATH に W を置いて起動される hook の gate では、Python の起動時に W から自動で import される（Python 3.12.3 で、PYTHONPATH に置いた directory の sitecustomize.py が python3 -P の起動時に実行されることを、作業用の一時 directory で確かめた）。agent-command-gate.sh は python3 -I で PYTHONPATH を無視するので当たらない。E の列挙はこの経路も閉じない。オーナー判断（2026-12-06）でこの経路を #893 の範囲と AC に加えた（#893 本文に反映済み）。#607 では標準ライブラリと同名の file と同じく、#893 で塞ぐまでの残余リスクとして扱い、利用者向け文書に書く。
 
 読み取り専用コマンドの許可（実装の1定数を正本とし、文書はそれと一致させる）:
 - 字種 S は既存の SAFE_PATH（agy_delegate/permission_rules.py）と同じ集合とする: 英数字・半角空白・/・_・.・:・-・ひらがな・カタカナ・CJK 統合漢字（拡張 A を含む）。単一引用符・二重引用符・#・$・`・;・|・&・<・>・括弧・波括弧・角括弧・,・改行・tab は S に無い。
@@ -109,7 +117,7 @@ invariants = '''
 - I1 依頼（prompt）を渡す agy の起動は、1 run に最大1回で、run lock の保持中に限り、次をすべて満たした後に行う: caller_state が ready。W が依頼元の条件を満たす。現在の global の permissions がいずれかの依頼元の管理形。global の permissions 以外と project/shared が baseline と一致。設定を書く前の Windows helper の照合の合格（同じ path の agy のプロセスが残っていないことを含む）。WSL 側で計算した実行ファイルの SHA-256 と helper の executable_sha256 の一致。W の管理形の書込（または既に一致）と読み直しの一致。受理版 1.4.8 の一致。版照会の後の再照合（global の SHA-256 と管理形、baseline、WSL 側で計算し直した実行ファイルの SHA-256）の一致。
 - I2 caller_state が ready 以外なら、子プロセス（版照会・Windows helper・agy）を1つも起動せず、設定・lock・記録に触れない。W が本体の作業ツリーのときも同じく、子プロセスを1つも起動せず、設定・lock・記録に触れず、理由と案内を返す。
 - I3 マシン全体の settings.json を書くのは run lock の保持者（run と setup apply）だけで、書き換えるのは permissions だけ。書込は同じ directory の一時 file からの置換で行い、書いた後は読み直して照合する。
-- I4 管理形の書込範囲は1つの linked worktree の root だけで、その doc-system-v2/nodes と実行面 E の各要素は deny。読み取り専用コマンドの対象は W の中の絶対パスだけで、値は単一引用符で囲んだ字種 S の文字列だけ。
+- I4 管理形の書込範囲は1つの linked worktree の root だけで、その doc-system-v2/nodes と実行面 E の各要素と指示文 G の各要素は deny。読み取り専用コマンドの対象は W の中の絶対パスだけで、値は単一引用符で囲んだ字種 S の文字列だけ。
 - I5 run lock は有限の待機の上限を持ち、強制解除も自動削除もしない。待機中の依頼は設定を読むだけで書かない。
 - I6 agy の拒否（denied_actions）と異常は失敗として返し、自動で再試行しない（既存）。
 - I7 期限付きの証拠、コードの hash、workspace の束縛、アカウント申告、permission_root を持たない。時刻の経過、agy_delegate のコード変更、worktree の追加は、それだけでは run を止めない。
@@ -128,6 +136,7 @@ failure_behavior = '''
 - settings_global_command_not_read_only: command の規則が管理形の2規則と一致しない（U3 の「コマンドの許可を読み取り専用より広げる」）。
 - settings_global_corpus_deny_missing: 対象の doc-system-v2/nodes の deny が無い（U3 の「corpus の deny を外す」）。
 - settings_global_execution_deny_missing: 対象の実行面 E のいずれかの deny が無い。
+- settings_global_instruction_deny_missing: 対象の指示文 G のいずれかの deny が無い。
 - agy_process_still_running: 設定を書く前の Windows helper の照合で、同じ path の agy のプロセスが Windows 上に残っている。設定を書かない。回復は、残った agy の終了を待つか止めてから依頼し直すことで、文書の troubleshooting に置く。
 - 実行ファイルの同一性の不一致: WSL 側の SHA-256 と helper の executable_sha256 が違う、または版照会の前後で WSL 側の SHA-256 が違う。理由名は実装で決め、文書と一致させる。
 - settings_global_unrecognized: 上の分類に当たらない差（未知の群・規則）。
@@ -142,8 +151,8 @@ failure_behavior = '''
 '''
 oos = '''
 - 本体の作業ツリーを依頼元にすること（workspace_is_main_worktree で止める）。
-- agy に実行面 E（ラッパー自身・.git・.claude 配下など）を書かせる依頼（管理形の deny で拒否される）。
-- W の直下などに置かれた標準ライブラリと同名の file を、ラッパー・gitgate・hook の gate が import する経路の遮断（全エージェント共通の汎用対策として #893 で扱う。interfaces の「E で閉じない残り経路」）。同じ種類の sitecustomize.py・usercustomize.py の経路（#893 に含めるかはオーナーへ諮る）。
+- agy に実行面 E（ラッパー自身・.git・.claude 配下など）と指示文 G（CLAUDE.md・AGENTS.md・.ai・.agents・.github）を書かせる依頼（管理形の deny で拒否される）。
+- W の直下などに置かれた標準ライブラリと同名の file と、sitecustomize.py・usercustomize.py を、ラッパー・gitgate・hook の gate が import する経路の遮断（全エージェント共通の汎用対策として #893 で塞ぐ。interfaces の「E で閉じない残り経路」）。
 - 主文脈が依頼元で明示して実行するテストや CLI（maintainability_lint 等）のうち、hook・gate の起動口からの import 閉包に入らないものへの書込の deny（interfaces の「E の外のコード」）。
 - 別々の worktree からの agy の同時実行（#891）。本 CP は待たせるだけ。
 - agy 内部の既定の書込先（brain・scratch 等）と、許可外の操作を headless で拒否する agy の既定の挙動そのもの。
@@ -153,7 +162,7 @@ oos = '''
 '''
 operational_verification = '''
 実機の確認はルート CP-607 の WU-607-st で行う。本 CP の各 WU は、2a の UT（既存テストの期待値の改訂を含む）と 2b の独立レビューで確かめる。IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で tests/agy_delegate/ に実コード化する。
-2a の UT で確かめる分岐には、上に挙げたもの（許可コマンドの規則が一致しない形、本体の作業ツリーの拒否、実行面 E の定数と hook・gate の起動口からの import 閉包の照合（WU-607-managed の 2a））に加え、管理形に実行面 E の deny が欠けたときの settings_global_execution_deny_missing、helper の応答が agy の残存を示すときに設定を書かず起動もしない agy_process_still_running、WSL 側と helper の実行ファイルの SHA-256 の不一致と版照会の前後の不一致を含める。
+2a の UT で確かめる分岐には、上に挙げたもの（許可コマンドの規則が一致しない形、本体の作業ツリーの拒否、実行面 E の定数と hook・gate の起動口からの import 閉包の照合、指示文 G の定数の照合（WU-607-managed の 2a））に加え、管理形に実行面 E の deny が欠けたときの settings_global_execution_deny_missing、指示文 G の deny が欠けたときの settings_global_instruction_deny_missing、helper の応答が agy の残存を示すときに設定を書かず起動もしない agy_process_still_running、WSL 側と helper の実行ファイルの SHA-256 の不一致と版照会の前後の不一致を含める。
 '''
 adr_refs = ["ADR-20261205-agy常用化のため安全設計を7点見直す"]
 

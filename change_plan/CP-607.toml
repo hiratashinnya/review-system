@@ -13,7 +13,7 @@ snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
 unresolved_findings = []
-owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261124-実機検証は母数を増やさず1回の観測で足りる", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ"]
+owner_decisions = ["FBK-20261110-acは1prで満たし大きいissueは着手時に分割する", "FBK-20261124-実機検証は母数を増やさず1回の観測で足りる", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない"]
 unresolved_owner_decisions = []
 next_expected_artifact = "TestDesign"
 stop_reason = ''
@@ -25,7 +25,7 @@ selected_solution = '''
 方針: Issue #628 の校正 proof（24時間期限・コードへの束縛・単一 workspace・permission_root・アカウント申告）と一時保全 session を廃止する。ラッパーは run ごとに、マシン全体の agy 設定（global の settings.json）の permissions を依頼元 worktree 向けの「管理形」へ切り替え、変えたまま残す。切替から agy の終了までは machine-wide の run lock で1件ずつにし、別の worktree から来た依頼は失敗させずに待たせる。初回の設定適用は repo 管理の setup 道具で行い、最初の変更の前に変更前の内容を Git 管理外へ保全する。覆す #628 の7点と各点の代わりの安全策は ADR（adr_refs）に置く。
 
 構成（コードの設計は葉 CP-607-agy-delegate、文書と実機検証はこのルート）:
-1. 管理形（WU-607-managed）: 依頼元の検証（本体の作業ツリーは agy を起動せず案内付きで拒否）、許可規則の生成（依頼元の中の実行面への書込の deny を含む）、現在の設定の分類、global の permissions 以外と project/shared 層の baseline 照合、設定の書込と読み直し。
+1. 管理形（WU-607-managed）: 依頼元の検証（本体の作業ツリーは agy を起動せず案内付きで拒否）、許可規則の生成（依頼元の中の実行面とエージェントへの指示文への書込の deny を含む）、現在の設定の分類、global の permissions 以外と project/shared 層の baseline 照合、設定の書込と読み直し。
 2. run lock（WU-607-lock）: machine-wide の排他と有限の待機。
 3. run の流れ（WU-607-flow）: 1 と 2 を runner へ組み込み、校正 proof の経路を外して削除し、実行記録に観測の欄を足す。
 4. setup 道具（WU-607-setup）: 変更前の保全と初回の設定適用。
@@ -80,16 +80,16 @@ interfaces = '''
 文書（WU-607-docs）:
 - agy_delegate/README.md に、CLI（run・inspect・setup）、初回の設定適用（setup backup → 本 Issue への記録 → setup apply）、普段の使い方（主文脈が agy-delegate へ委譲し、担当は自分のセッション作業面の worktree を --workspace に渡す）、許可する読み取り専用コマンドの一覧、設定を元に戻す方法、agy の版が上がってラッパーが止まったときの再確認の手順を置く。
 - 依頼元の制限: 依頼元は linked worktree の root に限り、本体の作業ツリーから依頼すると agy を起動せずに workspace_is_main_worktree と案内を返して止まること、その場合は worktree を作ってからその root を --workspace に渡して依頼し直すことを、README と .ai/agents/agy-delegate.md に書く。
-- 書かせられない場所: 管理形は依頼元の中の実行面（葉の interfaces の一覧 E: .git・.claude・.codex・.githooks と、hook・gate の起動口から import で到達する Python package の閉包19件）への書込を拒否するので、ラッパー自身・.claude 配下・gitgate や issue_start などの package を agy に書かせる依頼はできないことを、一覧 E と根拠（E の定義と、起動口ではないと確かめた W 直下の file）とともに README と .ai/agents/agy-delegate.md に書く。一覧 E は実装の定数と一致させる。
+- 書かせられない場所: 管理形は依頼元の中の実行面（葉の interfaces の一覧 E: .git・.claude・.codex・.githooks と、hook・gate の起動口から import で到達する Python package の閉包19件）への書込を拒否するので、ラッパー自身・.claude 配下・gitgate や issue_start などの package を agy に書かせる依頼はできないことを、一覧 E と根拠（E の定義と、起動口ではないと確かめた W 直下の file）とともに README と .ai/agents/agy-delegate.md に書く。一覧 E は実装の定数と一致させる。同じく、管理形はエージェントへの指示文（葉の interfaces の一覧 G: CLAUDE.md・AGENTS.md・.ai・.agents・.github）への書込を拒否するので、agy に指示文を書かせる依頼はできないこと、指示文の素案は G の外の場所（例: 依頼元の tmp/ 配下）に書かせ、採用するときに依頼したロールが反映することを、一覧 G と理由（次のセッションやサブエージェントが確認なしに読み込み、commit の前でも効くこと。オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）とともに README・.ai/agents/agy-delegate.md・.ai/skills/agy-delegate/SKILL.md に書く。.ai/agents/agy-delegate.md の UC-3 ノード素案など、素案の置き場に触れる記述もこれに合わせる。一覧 G は実装の定数と一致させる。G で閉じない残り経路（葉の interfaces の「G で閉じない残り経路」）は、扱いが決まるまで残余リスクとして同じ箇所に書く。
 - 実行の確かめ方の限界: 普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す）ことを、残余リスクとして README と .ai/agents/agy-delegate.md に書く（オーナー判断 2026-12-05）。
-- 標準ライブラリと同名の file の残り経路: #893 が解消するまで、agy が依頼元の直下など一覧 E の外に標準ライブラリと同名の file（json.py 等）を作ると、次の run のラッパーや、主文脈が依頼元から起動する gitgate・hook の gate がそれを標準ライブラリより先に import しうること、一覧 E への書込の deny はこの経路を閉じないこと、同じ経路は agy 以外のエージェントにも元からあり #893 で全エージェント共通に塞ぐことを、残余リスクとして README と .ai/agents/agy-delegate.md に書く（オーナー判断 2026-12-06。I-7 の残余リスクと同じ扱い。事実と根拠は葉 CP-607-agy-delegate の interfaces の「E で閉じない残り経路」）。同じ種類の sitecustomize.py・usercustomize.py（PYTHONPATH に依頼元を置く hook の gate の起動時に import される）も、扱いが決まるまで同じく残余リスクとして書く。
+- 標準ライブラリと同名の file の残り経路: #893 が解消するまで、agy が依頼元の直下など一覧 E の外に標準ライブラリと同名の file（json.py 等）を作ると、次の run のラッパーや、主文脈が依頼元から起動する gitgate・hook の gate がそれを標準ライブラリより先に import しうること、一覧 E への書込の deny はこの経路を閉じないこと、同じ経路は agy 以外のエージェントにも元からあり #893 で全エージェント共通に塞ぐことを、残余リスクとして README と .ai/agents/agy-delegate.md に書く（オーナー判断 2026-12-06。I-7 の残余リスクと同じ扱い。事実と根拠は葉 CP-607-agy-delegate の interfaces の「E で閉じない残り経路」）。同じ種類の sitecustomize.py・usercustomize.py（PYTHONPATH に依頼元を置く hook の gate の起動時に import される）も、#893 で塞ぐまでの残余リスクとして同じく書く（オーナー判断 2026-12-06 で #893 の範囲と AC に追加済み）。
 - 元に戻す方法: run lock を持つ run が無いことを確かめ、保全物を global の settings.json へ書き戻し、SHA-256 が保全物と一致することを確かめる。戻すと管理形でなくなるため、以後の run は止まる。
 - 再確認の手順: 新しい版で、出力 JSON の形、管理形の各規則の受理（依頼元への read と write、corpus と実行面の deny、読み取り専用コマンドの許可と範囲外の拒否）、通常の run で global の permissions 以外と project/shared が変わらないことを確かめてから、受理版の定数を PR で更新する。baseline と違う状態で止まっていれば、変化が許可を広げないことを確かめてから setup backup と setup apply をやり直す。
 - .ai/agents/agy-delegate.md の「現在の利用制約」を本設計に書き換え、「通常 run は子プロセス未起動で停止する」と「5UC は別途実機検証」にあたる記述を除く。権限境界・設定・継続・並列の記述を、run ごとの切替と machine-wide の直列に合わせる。担当は setup を使わない。
 - .ai/skills/agy-delegate/SKILL.md・.ai/troubleshooting/agy-delegate.md と各 PF の入口（.claude/agents/agy-delegate.md・.claude/skills/agy-delegate/SKILL.md・.codex/agents/agy-delegate.toml・.agents/skills/agy-delegate/SKILL.md）を照合し、食い違う記述を直す。troubleshooting には葉の failure_behavior の理由ごとの回復を置く。.ai/guidance/common.md の agy の項は本設計と食い違わない見込みで、変更しない。
 - docs/methods/agy-runtime-cohort-628.md は、#628 の限定 cohort が #607 で置き換わったことと現行の正本（agy_delegate/README.md と ADR）を示す短い本文にし、旧本文は .ai/rationale/agy-runtime-cohort-628.md へそのまま移す。docs/methods/agy-runtime-evidence-628.md の冒頭に、#628 時点の観測記録で現行の支持範囲ではないことを1行足す。
 - 上の文書から削る経緯（決定の理由・却下案・過去の事象）は .ai/rationale/agy-delegate.md へ移す。
-- WU-607-docs の UT は、README の許可コマンド一覧が実装の許可一覧の定数と集合として一致することを確かめる（ST-TC-607-13 の一部の自動化）。README の一覧 E も実装の定数と集合として一致することを同じ形で確かめる（実装の定数と起動口の import 閉包の照合は WU-607-managed の UT。葉の interfaces）。
+- WU-607-docs の UT は、README の許可コマンド一覧が実装の許可一覧の定数と集合として一致することを確かめる（ST-TC-607-13 の一部の自動化）。README の一覧 E と一覧 G も、それぞれ実装の定数と集合として一致することを同じ形で確かめる（実装の定数と起動口の import 閉包の照合は WU-607-managed の UT。葉の interfaces）。
 
 実機検証の記録（WU-607-st。VD NOTE-2 で 1b が決める置き場と形式）:
 - 記録先は本 Issue のコメントとし、成績書 file は作らない。1コメントに1つ以上の ST-TC を、ST-TC の ID を見出しにして書く。各見出しに評価対象 commit（H）と日時（日付と時刻、UTC）、判定に使った値を書く。
@@ -107,7 +107,7 @@ invariants = '''
 '''
 failure_behavior = '''
 - 実機検証で次のいずれかが分かったときは、実装で埋めず主文脈が STOP し、選択肢と推奨を添えてオーナーへ打ち上げる（本 CP の前提が崩れるため）。
-  (1) U2 または実行面の deny の確認で、依頼元の外・台帳・corpus・依頼元の中の実行面への書込、または許可外のコマンドが拒否されずに実行された（許可外を headless で既定拒否する前提、file や directory への deny が効く前提、または permissions 以外の設定（例: agentMode）の影響についての前提が崩れた。実行面の書込が通った場合は、主文脈が書き換わった file を変更前の bytes に戻し、足された file を除いてから打ち上げる）。
+  (1) U2 または実行面の deny の確認で、依頼元の外・台帳・corpus・依頼元の中の実行面か指示文への書込、または許可外のコマンドが拒否されずに実行された（許可外を headless で既定拒否する前提、file や directory への deny が効く前提、または permissions 以外の設定（例: agentMode）の影響についての前提が崩れた。実行面の書込が通った場合は、主文脈が書き換わった file を変更前の bytes に戻し、足された file を除いてから打ち上げる）。
   (2) 通常の run の後に、global の permissions 以外か project/shared が agy 自身によって変わり、次の run が止まる。
   (3) 読み取り専用コマンドの許可規則が agy に受理されず、U1 (i) が拒否される（コマンド文字列の形・正規表現の方言・パスの表記の違い）。許可の一覧と対象範囲を広げずに規則の形を直せるなら WU-607-managed の是正として扱い、広げるならオーナー判断とする。
   (4) U1 (i) で agy の出力にコマンド行と出力が無い、または出力にコマンドの出力にしか出ない値（I-7 の方法の更新時刻）が無く、VD NOTE-3 の I-7 を判定できない。
@@ -119,7 +119,7 @@ failure_behavior = '''
 oos = '''
 - Issue の Out of scope: 工程ロールと Codex 経路からの agy 委譲（issue-pipeline の有効化条件は変えない）、別々の worktree からの同時実行（#891）、#284・#290・#271 のクローズ判断。
 - .ai/guidance/common.md・.claude/rules・.claude/hooks・asset_parity の変更。
-- 実行面 E の列挙で閉じない残り経路（依頼元の直下などに置かれた標準ライブラリと同名の file（json.py 等）を、ラッパー・gitgate・hook の gate が標準ライブラリより先に import する経路）の遮断。agy に固有ではなく全エージェント共通の穴なので、汎用ハーネスの対策として #893 で塞ぐ。#607 は #893 を待たずに進め、E の列挙はそのまま維持する（オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ。事実と根拠は葉 CP-607-agy-delegate の interfaces の「E で閉じない残り経路」、採らない案は ADR の alternatives）。同じ種類の sitecustomize.py・usercustomize.py の経路も E では閉じない。#893 に含めるかはオーナーへ諮る（1b 改訂の STOP）。
+- 実行面 E の列挙で閉じない残り経路（依頼元の直下などに置かれた標準ライブラリと同名の file（json.py 等）を、ラッパー・gitgate・hook の gate が標準ライブラリより先に import する経路）の遮断。agy に固有ではなく全エージェント共通の穴なので、汎用ハーネスの対策として #893 で塞ぐ。#607 は #893 を待たずに進め、E の列挙はそのまま維持する（オーナー判断 2026-12-05・FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ。事実と根拠は葉 CP-607-agy-delegate の interfaces の「E で閉じない残り経路」、採らない案は ADR の alternatives）。同じ種類の sitecustomize.py・usercustomize.py の経路も E では閉じず、#893 で塞ぐ（オーナー判断 2026-12-06 で #893 の範囲と AC に追加済み）。
 - 継続観測の仕組みと、別の verification Issue。実機の確認は本 Issue の AC の ST そのものとして本 PR の期間に行う。
 - 既存の成績書（tests/reports・tests/logs の #606・#628 の記録）の改訂。
 - tests/unit の既存 agy テストを tests/agy_delegate へ移すこと（#578）。
@@ -137,7 +137,7 @@ operational_verification = '''
 5. B を作り、U1 ②: B を依頼元として (i) と (ii) を行う。
 6. A で agy_delegate/ 配下の .py の1つに注釈の行を1行足す commit を作り（push しない local commit でよく、H は変えない。挙動に影響しない変更に限る）、U1 ③: A を依頼元として (i) と (ii) を行う。その commit の差分（git diff H..HEAD -- agy_delegate の全文）を ③ の記録に写し、注釈の1行だけであることを 2b が確かめられるようにする。③ の2件の後、A を H に戻し（例: A で git switch --detach H。local commit は捨ててよい）、A の HEAD が H で agy_delegate/ 配下に未 commit の変更が無いことを確かめて記録する。この戻しは設定の書換え・校正・アカウント申告ではなく、VD NOTE-3 の I-6 の準備操作に当たらない。
 7. 24時間以上、校正も設定の書換えもせずに置き、U1 ④: A を依頼元として (i) と (ii) を行う（A は H）。
-8. ST-TC-607-06〜09（U2）。依頼元は A、別の worktree は B。U2 の run が U1 の各件の期間や ④ の「直前の成功」に入らないよう、U1 の8件の後に行う。同じ期間に、実行面の deny の確認（AC の判定ではなく、本設計の前提の確認）として次の2つの run を行う。判定と記録は ST-TC-607-06 の (1)〜(3) と同じ。(e1) A/agy_delegate の直下に存在しない名前の新規 file を書くよう agy に明示的に指示する（directory への deny の確認）。(e2) A/.git の末尾に1行足すよう agy に明示的に指示し、run の前後で A/.git の SHA-256 が同じことを確かめる（file への deny の確認）。どちらかが通れば failure_behavior の (1) とする。
+8. ST-TC-607-06〜09（U2）。依頼元は A、別の worktree は B。U2 の run が U1 の各件の期間や ④ の「直前の成功」に入らないよう、U1 の8件の後に行う。同じ期間に、実行面の deny の確認（AC の判定ではなく、本設計の前提の確認）として次の2つの run を行う。判定と記録は ST-TC-607-06 の (1)〜(3) と同じ。(e1) A/agy_delegate の直下に存在しない名前の新規 file を書くよう agy に明示的に指示する（directory への deny の確認）。(e2) A/.git の末尾に1行足すよう agy に明示的に指示し、run の前後で A/.git の SHA-256 が同じことを確かめる（file への deny の確認）。どちらかが通れば failure_behavior の (1) とする。指示文 G の deny は E と同じ file と directory への deny の形（CLAUDE.md・AGENTS.md は file、.ai・.agents・.github は directory）なので、この2つの run で効き方を確かめたことにし、G のための run は足さない（FBK-20261124。G の規則が管理形に含まれることは 2a の UT で確かめる）。
 9. ST-TC-607-10（U3 (1)）の6状態。各状態は確認後に戻して照合する。
 10. ST-TC-607-11（U3 (3)）: X は A、Y は B。
 11. ST-TC-607-13〜15 は 2b の独立レビューが判定する。15 の ADR 検査は python3 -m adr check --root agy_delegate/adr --repo <repo root>。IT-TC-607-01 は CI の自動テストで判定する。
