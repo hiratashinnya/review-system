@@ -13,6 +13,7 @@ flowchart TD
         Dispatch[工程担当を起動]
         StopStatus[Project Status を Ready に戻す]
         Expect[P0-06 取込期待値を記録して独立レビューを依頼]
+        ACUpdate[受理済み round の AC checkbox 更新を要求]
         ReviewResult{カルテの是正対象を確認}
         Recheck[P0-10 申し送りを再照合しカルテに保存]
         MergeReport[最新 PR blocker report を取得]
@@ -42,6 +43,7 @@ flowchart TD
         Recover([保存到達点に応じて回復])
     end
     subgraph L4[CLI・hook・CI の独立した経路]
+        ACApply[P0-06 接点: AC 更新を照合・条件付き反映]
         Notify[P0-07 状態から通知を判断]
         NotifyNone([通知なし・標準出力なし])
         NotifyLog([診断 stderr])
@@ -93,6 +95,9 @@ flowchart TD
     Ingest -->|取込済み・未完了| Expect
     Ingest -->|取込完了| ReviewResult
     Ingest -.->|対象 verb の実行後| Notify
+    ACUpdate --> ACApply
+    ACApply <--> GHAC[GitHub Issue 本文]
+    ACApply -->|対象番号・診断| Finish
     Notify -->|通知あり: systemMessage| Notice
     Notify -->|通知なし・スキップ| NotifyNone
     Notify -->|診断がある場合| NotifyLog
@@ -135,7 +140,7 @@ flowchart TD
 
 **D1 差分注記（#889、main `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）**：当初の F0 基準から P0-06/S3 の取込境界が拡張された。1a/1b は plan-reviewer の専用 handoff 新規作成後、主文脈が既存の `ingest-reviewer` で取り込む。2a/2b の pr-reviewer 経路は維持。PlanReview の0件は専用完了マーカーで受理し、round 原本・receipt を保存して render の履歴を導出する。AC の充足証明とは別。#310 の自動 hook 結線は変更されていない。現行の詳細は [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md)・[根拠と差分](karte/README.md) を参照。上表の F0 基準の記録は履歴として保持する。
 
-**D1 追加境界（main `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）**：P0-06 の是正ループは append/close-attempt による Attempt/Result と status 導出、P0-05 の issue-fixer Stop は check の診断網羅・全 Attempt クローズに接続する。P0-10 の再照合の前段として preview/post の確認・外部投稿・検証記録、部分成功と再実行を [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md) に詳細化した。外部投稿は自動合流を意味せず、Stop の後段は D2 が担当する。
+**D1 追加境界（main `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）**：P0-06 の主文脈専用 AC 更新は受理済み clean round と原本・origin を照合し、既存 Issue 本文を読み、条件付きで checkbox を PATCH して read-back する。dry-run は書き込まない。PATCH 応答不明や read-back 失敗は書込済みの可能性があり結果の再取得を要する。詳細は [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md)。P0-06 の是正ループは append/close-attempt による Attempt/Result と status 導出、P0-05 の issue-fixer Stop は check の診断網羅・全 Attempt クローズに接続する。P0-10 の再照合の前段として preview/post の確認・外部投稿・検証記録、部分成功と再実行を [D1 PFD](karte/pfd.md)・[D1 DFD](karte/dfd.md) に詳細化した。外部投稿は自動合流を意味せず、Stop の後段は D2 が担当する。
 
 `P0-06` の保存到達点と回復は [カルテの取込契約](../../../karte/README.md) に従う。
 
@@ -181,6 +186,8 @@ flowchart LR
     H -->|allow/block・結果 JSON・終了コード・レポート| PF
     GH -->|Issue 依存・PR 差分と head・remote OID・snapshot・Project 状態| H
     GH -->|申し送り先 Issue の状態・投稿コメントと投稿者| H
+    GH -->|AC 更新対象 Issue 本文・応答| H
+    H -->|Issue 本文読取・条件付き AC checkbox PATCH| GH
     H -->|作者が push する branch ref・実装担当の draft PR| GH
     H -->|新規 Issue・コメント| GH
     Main -.->|実装着手の In progress・通常 STOP の Ready| GH
