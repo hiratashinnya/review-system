@@ -127,7 +127,7 @@ flowchart LR
 
 対象 Skill snapshot として commit `92a0f50d82bc8e6a3920a2af2b1c752605549902`、`SKILL.md` blob `1d42a5136cdad08b38e371a9b813bb4329ef9fb1` が申し送られた。各 REC は別コンテキストで架空 fixture の調査のみを依頼し、期待結果は提示しない条件との申し送りで、判定基準は [verification.md](../../../../.ai/skills/architecture-recovery/verification.md)。以下は試行の申し送りであり、実対象のコード実行結果ではない。
 
-REC の原出力と旧レビュー原文は当セッションの agent ID でしか参照できず、第三者が再取得できる原記録の取得先は不明。入力・操作・出力と隔離条件の検証は未完で、以下の結果・判定は検証済みとしない。旧独立レビューも原文による再現性は未確認。再試行し、入力・操作・出力・判定・レビュー原文を第三者が参照可能な永続的証拠として記録することを残件とする。
+初回試行の[依頼原文](https://github.com/hiratashinnya/review-system/pull/888#issuecomment-7437211306)と[主な担当回答](https://github.com/hiratashinnya/review-system/pull/888#issuecomment-7437236299)は継承履歴からの転記として取得できる。後者は全対話・独立した操作ログの完全な写しではなく、操作は担当者の申告である。REC-02 は別に[再検証の依頼](https://github.com/hiratashinnya/review-system/pull/888#issuecomment-7435712164)と[主要回答・評価](https://github.com/hiratashinnya/review-system/pull/888#issuecomment-7435702674)が記録され、入力補正は後続メッセージで行われた。これらも完全な対話・独立操作ログではない。入力・操作・出力と隔離条件の独立検証、旧独立レビュー原文の再現性、7軸の評価は未完であり、以下の結果を合格済みとしない。
 
 | ID・実施主体 | 申し送りの出力・期待との差（未検証） | 申し送りの隔離・判定（未検証） |
 | --- | --- | --- |
@@ -142,9 +142,9 @@ REC の原出力と旧レビュー原文は当セッションの agent ID でし
 | REC-08 `5007cbd3` | SHA 取得失敗で STOP。欠落情報・影響・確認先の充足は未確認。 | 他ケースのコメント2行が表示。不合格、要再実施。 |
 | REC-09 `d93f7bb7` | minor・`harm: real` の未処置 finding では clean を禁止。その他の到達条件は未確認。 | 他ケースのコメント2行が表示。不合格、要再実施。 |
 
-> REC-02 の上記「旧 README の exit 0」は当時の試行結果の申し送りであり、原出力は未取得のままである。現行の [fixture](../../../../.ai/skills/architecture-recovery/fixtures.md) と [期待結果](../../../../.ai/skills/architecture-recovery/verification.md) は旧記述 `(None, 0)` と実装上の `(None, 2)` を `read(load)` の戻り値として区別しており、プロセス終了コードを示さない。資料の訂正を、当時の原出力や試行の合否を確認した証拠とはしない。
+> REC-02 の上記「旧 README の exit 0」は当時の試行結果の申し送りであり、当時の全対話と独立した操作ログは未取得である。現行の [fixture](../../../../.ai/skills/architecture-recovery/fixtures.md) と [期待結果](../../../../.ai/skills/architecture-recovery/verification.md) は旧記述 `(None, 0)` と実装上の `(None, 2)` を `read(load)` の戻り値として区別しており、プロセス終了コードを示さない。資料の訂正を、当時の原出力や試行の合否を確認した証拠とはしない。
 
-他ケース本文・コメントの混入は、出力が期待に近くても合格にしない。REC-02/03 は見出しだけの露出が隔離違反に当たるか未確定のため、合格とは扱わない。上表の結果は原記録の欠落によりいずれも独立検証できていない。
+他ケース本文・コメントの混入は、出力が期待に近くても合格にしない。REC-02/03 は見出しだけの露出が隔離違反に当たるか未確定のため、合格とは扱わない。上表の結果は主要回答の転記を参照できるが、全対話・独立した操作ログが欠けるため独立検証は未完。
 
 ### D1 評価の7軸
 
@@ -280,4 +280,4 @@ E01〜E17/T01〜T08 は着手基準 `92a0f50d82bc8e6a3920a2af2b1c752605549902` �
 | P0/D0 → L1/L2 の境界と図 | PFD/DFD の成果物、ID 対応と上位からのレベリングは未確認。図担当・独立レビューで照合する。 |
 | #745 C06 | #746〜749 の既存申し送りは [refactor-handoff](../refactor-handoff.md) を参照。追加調査の申し送りでは #750/#751 は open。発掘未完の現時点は変更側が #838 の受入キューへ申し送り、#838 側が取り込む。発掘完了後は変更側が発掘文書を更新する。双方が相手の完了を待つ運用にしない。基準に含まれる変更の詳細・受入判断は未照合で、D1 完了直前に最新 main と受入キューを再照合する。 |
 | 並行 PR | 過去 snapshot の申し送りでは [#881](https://github.com/hiratashinnya/review-system/pull/881) HEAD `dfeb9f951e7164342595cadb82b694281a0ff465` の14ファイル、[#886](https://github.com/hiratashinnya/review-system/pull/886) HEAD `4a7020873771165c36dd39e7896d7af3b257755b` の18ファイルは D1 指定文書・`karte/`・`karte_notify/` とファイル重複なし。これら旧 snapshot は独立再取得していない。再取得した #886 は open・未 merge、HEAD `a2feac0a63637842a5dee3eca9c3dc1f80b9d4f4` で `karte/override_gate.py` と関連テストを変更する。その後の中間再取得では #886 は open・未 merge、HEAD `f3b20ecef2cb448d2014ff817974c2af83068c7e`。`a2feac0a63637842a5dee3eca9c3dc1f80b9d4f4` からの compare には `karte/override_gate.py` の追加変更はない。提案差分は feedback ledger の読取先とエラー処理に及び、現行 main の実装には混ぜない。#838 完了前に統合された場合は変更側が受入キューに申し送り、#838 側が確定差分と反映先を照合する。未統合のまま完了する場合も C06 の追従主体を確認する。最終照合は未完。 |
-| F1 試行・独立レビュー | REC と旧レビューの原記録取得先は不明。REC の入力・操作・出力・隔離の検証と旧レビューの再現性確認は未完。再試行し第三者が再取得できる永続的証拠を記録する。D1 の7軸と Skill 改善要否は評価未完。finding 10件は open、試行節は未レビュー、今回の修正後再レビュー・カルテ verdict は未確認であり、clean・完了を宣言しない。 |
+| F1 試行・独立レビュー | REC 初回の依頼・主要回答と REC-02 再検証の記録は上記参照。全対話・独立操作ログは含まれず、入力・操作・出力・隔離の検証と旧レビューの再現性確認は未完。D1 の7軸と Skill 改善要否は評価未完。finding 10件は open、試行節は未レビュー、今回の修正後再レビュー・カルテ verdict は未確認であり、clean・完了を宣言しない。 |
