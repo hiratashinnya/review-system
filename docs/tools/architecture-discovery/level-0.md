@@ -166,7 +166,7 @@ flowchart LR
     H([D0 開発基盤])
     S1[(S1 Git refs・worktree・所有台帳)]
     S2[(S2 工程成果物・handoff)]
-    S3[(S3 レビュー原本・カルテ・scope 原本・進行ポインタ)]
+    S3[(S3 レビュー原本・カルテ・scope・AC 原本・進行状態)]
     S4[(S4 ADR・FBK・FBP・TRG)]
     S5[(S5 規範・設定・schema・baseline)]
     S6[(S6 スナップショット・診断レポート・生成 guidance)]
@@ -197,8 +197,8 @@ flowchart LR
     H -->|照合用 ref・作成や採用の Git 状態・更新後の所有状態| S1
     H -->|工程成果物・回収済み handoff| S2
     S2 -->|成果物・受領済み handoff| H
-    H -->|取込期待値・レビュー原本・scope 原本・来歴・カルテ・進行状態| S3
-    S3 -->|レビュー原本・取込期待値・進行状態・カルテ| H
+    H -->|取込期待値・レビュー原本・scope 原本・来歴・カルテ・AC 原本・origin 束縛・進行状態| S3
+    S3 -->|レビュー原本・取込期待値・進行状態・カルテ・AC 原本・origin 束縛| H
     S3 -->|記録済みの申し送り| H
     H -->|申し送りの検証状態と成功時の検証日時| S3
     H -->|設計判断・オーナー判断・追跡状態| S4
@@ -217,7 +217,7 @@ flowchart LR
 | --- | --- | --- |
 | `S1` D2/D3 | Git がローカル ref と worktree を保持。起点の検証が照合用 ref を更新し、作成・採用が branch の checkout を変える。`tmp/_worktree/ledger.json` は main worktree にある所有情報の原本で、工程ゲート、フック、`gitgate` が `issue_start` の台帳 API を使って更新する。作者の push 済み remote ref と draft PR の head は GitHub/Git から照会する。 | [起点検証](../../../branch_source/policy.py) · [所有台帳](../../../issue_start/worktree_ledger.py) · [台帳テスト](../../../tests/unit/test_worktree_ledger.py) |
 | `S2` D2/D3 | 工程担当が所定のディレクトリに canonical TOML と工程 handoff を作成し、回収処理が回収物を主 checkout に保存する。dispatcher の承認・期待値・Git OID を成果物の申告と照合する。 | [配置規則](../../../issue_envelope/placement.py) · [工程 handoff](../../../issue_envelope/handoff.py) · [回収](../../../gitgate/worktree_collect_handoff.py) · [配置テスト](../../../tests/issue_envelope_tests/test_artifact_paths.py) |
-| `S3` D1 | 主文脈が `activate` で取込期待値を `tmp/_karte/active.json` に記録する。独立レビュー担当は主 checkout の `tmp/_handoff/pr-reviewer--<key>.md` にレビュー原本を直接保存する。`karte` の取込処理が scope 申告原本・来歴、`tmp/_karte/issue-<N>.md`、進行ポインタを更新し、`status` の表示は導出する。`handoff-recheck` は同じカルテの申し送り記録を読み、観測後の変更がないことを確かめて検証状態を書き戻す。検証日時を更新するのは `verified` を保存するとき。 | [レビュー原本パス](../../../karte/handoff_path.py) · [カルテの保存境界](../../../karte/README.md) · [来歴](../../../karte/scope_origin_store.py) · [来歴テスト](../../../tests/unit/test_karte_scope_origin.py) · [申し送りの書戻し](../../../karte/finding_handoff_store.py) |
+| `S3` D1 | 主文脈が `activate` で取込期待値を `tmp/_karte/active.json` に記録する。AC snapshot 指定時は Issue 本文を round 別原本に保存し、認識可能な checkout origin があれば host/repository を束縛する。dispatch・取込は原本と期待値を照合し、AC 更新は受理済み原本と origin 束縛を検証する。独立レビュー担当は主 checkout の `tmp/_handoff/pr-reviewer--<key>.md` にレビュー原本を直接保存する。`karte` の取込処理が scope 申告原本・来歴、`tmp/_karte/issue-<N>.md`、進行ポインタを更新し、`status` の表示は導出する。`handoff-recheck` は同じカルテの申し送り記録を読み、観測後の変更がないことを確かめて検証状態を書き戻す。検証日時を更新するのは `verified` を保存するとき。 | [レビュー原本パス](../../../karte/handoff_path.py) · [カルテの保存境界](../../../karte/README.md) · [来歴](../../../karte/scope_origin_store.py) · [来歴テスト](../../../tests/unit/test_karte_scope_origin.py) · [申し送りの書戻し](../../../karte/finding_handoff_store.py) |
 | `S4` D4 | `<tool>/adr/*.toml` は道具別設計判断の追跡原本。`.ai/feedback/{ledger,queue,triage}/*.toml` はオーナー判断・改訂案・棚卸しの記録。各 CLI が保存し、索引と表示はそこから導出。 | [ADR schema](../../../adr/schema.py) · [台帳パス](../../../feedback_ledger/paths_layout.py) · [ADR README](../../../adr/README.md) · [台帳 README](../../../feedback_ledger/README.md) |
 | `S5` D5 | 版管理された規範・schema・例外・`maintainability_lint/baseline.json` が判定入力。lint の baseline は明示生成できる負債集合。`.ai/guidance/` と共通原則 Skill の原稿は guidance の入力正本。 | [baseline の読み書き](../../../maintainability_lint/baseline.py) · [guidance の入力・出力パス](../../../guidance_sync/sources.py) · [guidance テスト](../../../tests/unit/test_guidance_sync.py) |
 | `S6` D5 | `blocker_gate` が Issue 依存から snapshot JSON を生成し、Actions が `blocker-snapshot` ブランチへ発行する。gate と Project 同期は完全性や鮮度を用途別に検証する。Project 同期 CLI はローカルに `report.json` を保存し、Actions が `project-status-sync-report` ブランチへ発行する。`AGENTS.md` と `.github/copilot-instructions.md` は `guidance_sync` が原稿から導出する展開先。 | [snapshot 発行](../../../.github/workflows/blocker-snapshot.yml) · [鮮度の検証](../../../project_status_sync/snapshot_check.py) · [レポート発行](../../../.github/workflows/project-status-sync.yml) · [guidance 同期](../../../guidance_sync/sync.py) |
