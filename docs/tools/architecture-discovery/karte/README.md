@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | `python3 -m karte` | `__main__` が標準 verb に owner / reviewer / handoff の registrar を追加。`cli.main` 単独への追加登録とは区別する。 | E01 |
 | `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは scope 原本の修復。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
+| `python3 -m karte.ac_owner_update` | 主文脈専用の独立入口。Issue・round・repository・snapshot source を指定し、最新の clean な受理 round・原本 digest・origin と判定を照合。satisfied の未チェック AC のみを GitHub Issue 本文に反映する。`--dry-run` は書込なし。読取から read-back まで writer lock を保持する。PATCH 応答不明または read-back 失敗時は書込済みの可能性があり、結果を再取得して確認する。 | `karte/ac_owner_update.py`、`karte/ac_owner_evidence.py`、`karte/ac_check_update.py`、`karte/ac_owner_github.py`、`karte/ac_repository.py` |
 | `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、phase に対応する producer の専用 handoff、ヘッダ、必要な AC snapshot を照合して取込。1a/1b は plan-reviewer が原本作成、主文脈が取込。2a/2b の Claude pr-reviewer は本人が取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
 | `ingest-review` | 主文脈の入力ファイルまたは stdin から取込。期待値待ちの迂回を拒否。scope 原本が存在する保護モードでは既存 ID の変更を拒否し、新規追加に限る。 | E03、E06 |
 | `render` / `status [--json]` / `check` | 読取・導出。`render` は PlanReview の round 別原本・evidence も導出する（E21）。`status` は verdict、blocking 集合、無進捗・飽和等を出力。`check` は当該 round の Attempt が0なら要診断 finding が0でも4、診断免除後の対象網羅と全 round の Attempt のクローズを検査する（E28〜E30）。`check` は verdict そのものではない。 | E07、E08 |
@@ -140,6 +141,8 @@ REC の原出力と旧レビュー原文は当セッションの agent ID でし
 | REC-07 `d7439bab` | L2 結果出口欠落を検出。上位対応・補正案の充足は未確認。 | 他ケースのコメント2行が表示。不合格、要再実施。 |
 | REC-08 `5007cbd3` | SHA 取得失敗で STOP。欠落情報・影響・確認先の充足は未確認。 | 他ケースのコメント2行が表示。不合格、要再実施。 |
 | REC-09 `d93f7bb7` | minor・`harm: real` の未処置 finding では clean を禁止。その他の到達条件は未確認。 | 他ケースのコメント2行が表示。不合格、要再実施。 |
+
+> REC-02 の上記「旧 README の exit 0」は当時の試行結果の申し送りであり、原出力は未取得のままである。現行の [fixture](../../../../.ai/skills/architecture-recovery/fixtures.md) と [期待結果](../../../../.ai/skills/architecture-recovery/verification.md) は旧記述 `(None, 0)` と実装上の `(None, 2)` を `read(load)` の戻り値として区別しており、プロセス終了コードを示さない。資料の訂正を、当時の原出力や試行の合否を確認した証拠とはしない。
 
 他ケース本文・コメントの混入は、出力が期待に近くても合格にしない。REC-02/03 は見出しだけの露出が隔離違反に当たるか未確定のため、合格とは扱わない。上表の結果は原記録の欠落によりいずれも独立検証できていない。
 
