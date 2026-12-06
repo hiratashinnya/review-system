@@ -17,6 +17,7 @@ flowchart TD
     PI["1a/1b の原本を取り込む"]
     RH["render で履歴を照会する"]
     AU["AC checkbox 更新を要求する"]
+    OD["オーナー判断の記録を要求する"]
   end
   subgraph Reviewer["独立レビュー担当"]
     B["phase 別の専用原本を新規保存する"]
@@ -39,6 +40,7 @@ flowchart TD
   NH -->|systemMessage がある場合に直送| Owner
   HP --> HPost["P0-10 境界: preview/post"] --> R
   HPost <--> GH
+  OD --> DEC["P0-06 接点: decide で判断を保存"] --> R
   AU --> ACU["P0-06 接点: AC checkbox 更新"] --> R
   ACU <--> GH
   Fxr["issue-fixer: append / close-attempt"] --> Fix["P0-06 是正記録"]
@@ -187,6 +189,24 @@ flowchart TD
 ```
 
 E21・T09/T13。表示は read-only の導出であり、receipt や finding を更新せず AC の充足を証明しない。ID候補数の不一致は誤対応を避けるが候補数一致時の全条件まで証明するものではない。読取・digest の異常表示と ID未確定の専用 assertion は未確認。#310 の工程完了 hook は #889 で未変更。
+
+## L1 — decide によるオーナー判断の記録
+
+```mermaid
+flowchart TD
+  M["主文脈: オーナー判断・finding を指定"] --> L["writer lock 内でカルテ読取・入力検証（指定時 override 参照を照合）"]
+  L -->|拒否| E["診断"]
+  L -->|受理| D["判断をカルテへ反映"]
+  D --> S{"scope の指定あり"}
+  S -->|あり| G["owner 印を scope 原本へ保存"]
+  S -->|なし| W["カルテを保存"]
+  G -->|保存成功| W
+  G -->|失敗| E
+  W -->|成功| O["結果を返す"]
+  W -->|失敗| E
+```
+
+主文脈がオーナー判断を記録し、CLI は判断者本人の認証を行わない。印の保存に失敗すればカルテを書かず、印の保存後にカルテ保存が失敗すると印が残る。scope 指定がない場合は印を追加しない。参照が指定された場合は override を検証する。根拠: `karte/owner_cli.py::cmd_decide`、`karte/verb_boundary.py::fail_close`、`tests/unit/test_karte_owner_failure_order.py` の静的確認。テストは実行していない。
 
 ## L1 — AC checkbox 更新（独立 CLI）
 
@@ -422,7 +442,7 @@ E30・T21/T25。状態書換なし。類似は宣言（同 root_cause かつ同 
 | P0-06 | P1-D1-01〜04 | 主文脈の期待値、reviewer 原本／従来 report、既存状態 → 更新状態・終了コード。取込実行は `karte`、原本作成と回復判断は各呼出元。 |
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
 | P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
-| P0-06（AC 更新接点） | L1 AC checkbox 更新 | 凍結原本・受理 round・origin・live Issue → 条件付き Issue 更新または拒否・診断。 |
+| P0-06（owner 判断） | L1 decide | オーナー判断・対象 finding → owner 印・カルテまたは保存段階に応じた診断。DFD の D0-O／D1-O-01 に対応。 |\n| P0-06（AC 更新接点） | L1 AC checkbox 更新 | 凍結原本・受理 round・origin・live Issue → 条件付き Issue 更新または拒否・診断。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
 | P0-10（申し送り生成接点） | P1-D1-06 | 対象 finding・宛先・確認 token → GitHub コメント（条件付き）・検証記録または部分失敗。 |
 | P0-06（是正）／P0-05（Stop 接点） | P1-D1-07〜10 | 診断・diff・既存 S3 → Attempt/Result、check 結果・status。Stop 側の後段は D2。 |
