@@ -24,6 +24,7 @@ flowchart LR
   D0_AC -->|対象番号・診断| M
   M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
   S -->|対象 finding| D0_O
+  FBDecide["S4 feedback ledger 参照"] -->|指定された override 根拠| D0_O
   D0_O -->|owner 印・判断| S
   D0_O -->|結果・診断| M
   PF["PF PostToolUse"] -->|対象 tool 呼出| D0_N("D0-N 通知")
@@ -88,6 +89,7 @@ flowchart LR
   P3 -->|reviewer の scope 申告| G
   M -->|owner 判断・decide 要求| PO
   C -->|対象 finding| PO
+  FBO["S4 feedback ledger 参照"] -->|指定された override 根拠| PO
   PO -->|scope 指定時の owner 印| G
   PO -->|owner 判断・scope| C
   PO -->|結果・診断| M
@@ -211,7 +213,7 @@ flowchart LR
 | --- | --- |
 | D0-N → D1-N-01／02 | tool 呼出・S3・S7 → S7 更新とオーナーへの通知または無出力・診断。 |
 | D0-H（recheck）→ D1-H-01／02 | 要求・S3・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
-| D0-O → D1-O-01 | owner 判断・S3 → owner 印とカルテまたは保存段階に応じた診断。 |
+| D0-O → D1-O-01 | owner 判断・S3・指定された S4 override 参照 → owner 印とカルテまたは保存段階に応じた診断。参照不正は保存前に拒否。 |
 
 ## L1 — D0-H 申し送り preview/post（D1-H-03〜05）
 
