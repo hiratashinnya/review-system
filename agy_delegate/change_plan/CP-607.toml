@@ -167,7 +167,7 @@ operational_verification = '''
 2a の UT で確かめる分岐には、上に挙げたもの（許可コマンドの規則が一致しない形、本体の作業ツリーの拒否、実行面 E の定数と hook・gate の起動口からの import 閉包の照合、指示文 G の定数の照合（WU-607-managed の 2a））に加え、管理形に実行面 E の deny が欠けたときの settings_global_execution_deny_missing、指示文 G の deny が欠けたときの settings_global_instruction_deny_missing、helper の応答が agy の残存を示すときに設定を書かず起動もしない agy_process_still_running、WSL 側と helper の実行ファイルの SHA-256 の不一致と版照会の前後の不一致を含める。
 削除せず書き直す5件（F-607-40。オーナー判断 2026-12-07・FBK-20261207-残す挙動を試すテストは消さず書き直す。一覧と各試験の扱いはルート CP-607 の「改訂する残すテスト」）は、WU-607-flow の 2a で、production の verify_runtime を差し替えずに通す正常系、受理版 1.4.8 の完全一致、版照会の後の再照合、lock の待機中の設定の変化、不正な global の JSON と管理形に無い規則、symlink と .. と存在しない依頼元の拒否、実行ファイルの同一性、時刻とコードの変更だけでは止まらないこと（I7）を、新しい設計の fixture で引き続き試験する。
 削除せず書き直す storage 試験（F-607-42。オーナー判断 2026-12-07・FBK-20261207-安全検査を試すstorageテストも消さず書き直す。各試験の扱いはルート CP-607 の「改訂する残すテスト」）は、WU-607-flow の 2a で、baseline の読取に流用する private_file_bytes の file 種別・権限・サイズの拒否（0600 以外・hardlink・symlink・directory・FIFO・上限超過）と存在しない file の拒否を、read_cohort と proof を通さずに引き続き試験する。
-削除せず書き直す stability 試験（F-607-44。オーナー判断 2026-12-07 の案b。各試験の扱いはルート CP-607 の「改訂する残すテスト」）は、WU-607-flow の 2a で、private_file_bytes が OS の例外を固定の理由 cohort_file_unavailable に畳み OS の詳細を出さないことを、read_cohort を通さずに引き続き試験する。テストの削除の前には、ルート CP-607 の「削除の前のカバレッジの保存の確認」を行う。
+削除せず書き直す stability 試験（F-607-44。オーナー判断 2026-12-07 の案b。各試験の扱いはルート CP-607 の「改訂する残すテスト」）は、WU-607-flow の 2a で、private_file_bytes が OS の例外を固定の理由 cohort_file_unavailable に畳み OS の詳細を出さないことを、read_cohort を通さずに引き続き試験する。テストの削除の前には、ルート CP-607 の「削除の前のカバレッジの保存の確認」を、そこに書いた計測の順序（書き直す試験を先に書き終えてから、削除の前と後を計測する）に従って行い、該当があれば同じ節の STOP の後の手順に従う。
 '''
 adr_refs = ["ADR-20261205-agy常用化のため安全設計を7点見直す"]
 
