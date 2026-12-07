@@ -252,7 +252,7 @@ flowchart TD
 
 `Bash`・`ctx_execute`・`ctx_batch_execute` の入力から `python[3] -m karte` の `ingest-reviewer` / `ingest-review` / `decide` / `close-attempt` または対象 Codex reviewer wrapper を検出する。tool の成功／失敗は判定しない。複数候補は最初の一致のみ。`--issue` が取れなければ status が pointer を使う。status 非 0・起動失敗・30 秒 timeout・不正 JSON、Issue 不明、root／既読パス解決失敗は通知を出さず stderr に診断し 0 を返す。対象外・不正 payload は無出力で 0。
 
-既読が欠落・symlink・通常ファイル以外、読取エラー、JSON 構文不正または非 object の場合は初回扱い。有効な JSON object は schema 全体を検証せず既読として渡すため、不正なフィールドを含んでも必ず初回にはならない。初回、open、初めての resolved、verdict／escalate 変化、継続する escalate は通知し、既読 resolved のみで変化がなければ無出力。通知の有無にかかわらず既読を**出力前に**保存する。保存失敗は stderr に記録し通知判定は継続するため、通知ありなら出力し次回重複し得る。保存成功後に出力が失敗する窓は原子的な配信保証ではない。根拠：`karte_notify/hook.py:63-166`、`karte_notify/trigger.py:14-67`、`karte_notify/notify.py:102-117,138-196`。`tests/unit/test_karte_notify.py:450-504,575-606,621-661`、`tests/unit/test_karte_notify_fail_open.py:150-212` の assertion を静的照合。既読書込失敗時の通知はコードで確認、該当 assertion は未確認。
+通常 hook 経路では既読パスの symlink はパス解決時に拒否され、`SNAPSHOT_PATH_ERROR` を診断して通知なし・0 で終了する。パス解決後、既読が欠落・通常ファイル以外、読取エラー、JSON 構文不正または非 object の場合は初回扱い。`read_snapshot` 単体は symlink にも `None` を返すが、通常経路で解決時に検出した symlink の処理とは別である。有効な JSON object は schema 全体を検証せず既読として渡すため、不正なフィールドを含んでも必ず初回にはならない。初回、open、初めての resolved、verdict／escalate 変化、継続する escalate は通知し、既読 resolved のみで変化がなければ無出力。通知の有無にかかわらず既読を**出力前に**保存する。保存失敗は stderr に記録し通知判定は継続するため、通知ありなら出力し次回重複し得る。保存成功後に出力が失敗する窓は原子的な配信保証ではない。根拠：`karte_notify/hook.py:63-166`、`karte_notify/trigger.py:14-67`、`karte_notify/notify.py:102-117,138-196`。`tests/unit/test_karte_notify.py:450-504,575-606,621-661`、`tests/unit/test_karte_notify_fail_open.py:150-212` の assertion を静的照合。既読書込失敗時の通知はコードで確認、該当 assertion は未確認。
 
 ## L1 — P0-10 申し送りの作成（P1-D1-06）
 
