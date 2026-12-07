@@ -1,0 +1,98 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "CP-880-content-policy-lint"
+producer = "change-planner"
+phase = "solution_planning"
+artifact_type = "ChangePlan"
+issue = 880
+run_id = "run-880-step2-1b"
+target_key = "issue-880-step2"
+input_refs = ["VD-880-content-policy-lint"]
+input_digest = "e793df8a06e67973f710ad278e01859879664ad3d50bc1a7643c29bb1998bba5"
+snapshot_oid = "dfeb9f951e7164342595cadb82b694281a0ff465"
+status = "ready"
+verification = []
+unresolved_findings = []
+owner_decisions = []
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+scope = ["content_policy_lint"]
+parent = "CP-880"
+children = []
+depends_on = []
+selected_solution = '''
+STEP 2 の 1 PR で次を行う。1PR判定は VD-880 の各 AC の 1PR判定に従う。
+(a) content_policy_lint/policy.json: issue_reference の regex を (?<!&)#[0-9]+(?![0-9A-Za-z]) に変更する。新種別 archive_and_evidence を追加し、VD-880 NOTE-3 の承認済み 13 glob を収める。matrix の全 7 ルールに archive_and_evidence 列を追加し、全セルを false とする。default 列、既存種別の glob、既存 matrix 値、remediation 文言は変えない。
+(b) 判定器: content_policy_lint の *.py は変更しない。AC-S2-01 の条件は正規表現だけで満たす前提である。実装中に正規表現だけでは満たせない条件が見つかった場合は実装を止め、CP を改訂して記録してから *.py を変える（VD-880 AC-S2-04(a)）。
+(c) tests/unit/test_content_policy_lint.py: 検出境界、承認済み glob の許可、禁止維持の境界、設定異常の fail-close の追加テストを足す。既存 9 テストは削除も変更もしない。検出対象の文字列は実行時の連結で組み立て、ソース行自体が新ポリシーで違反にならないようにする（VD-880 NOTE-1）。
+(d) ADR: content_policy_lint/adr/ADR-20261208-内容配置制約の許可境界.toml を 1b で作成済み。承認済み 13 glob の正本と理由、禁止維持の一覧と理由を記録する。既存の adr/rationale.md と rationale には複製しない。
+(e) content_policy_lint/README.md: 種別一覧と記録先の許可を現行の契約に合わせて更新する。個別抑制と baseline が無いことを明記する。
+(f) 記録（R）: content_policy_lint/verify/reports と verify/logs に再走査記録を置く。R は実装 commit（S）の後に commit し、VD-880 AC-S2-07 の手順で作る。R には STEP 3 の作業単位割り当て（AC-S2-10）と既存レビュー契約の確認結果を含める。
+AC 割り当ては work_units[].ac_refs のとおり全 10 件。全 AC は本 1 PR に入るため子 Issue 案は不要。PR 881 と統合するか stack にするかは U5 の判断で、主文脈が owner へ提示する。Issue の AC 割り当てと closure 宣言は主文脈が行う。
+'''
+interfaces = '''
+CLI: python3 -m content_policy_lint check [--format text|json] [--paths ...] [--root ...] の引数、出力形式、終了コード 0/1/2 は変えない。
+policy.json の公開契約: トップレベルキーは file_types・rules・matrix・remediations のまま。file_types に archive_and_evidence を追加する。matrix の列は file_types の種別名と default の集合に一致させる。
+内部関数（policy.py の load、globs.py の path_matches と classify、scanner、gitfiles）のシグネチャは変えない。
+ADR 契約: 既存の python3 -m adr new-entry と check を使い、content_policy_lint/adr/ 配下に置く。
+'''
+invariants = '''
+- 種別の glob 和集合は snapshot の glob 集合に承認済み 13 glob を加えたものと完全に一致する（VD-880 AC-S2-04(e)）。
+- 承認済み 13 glob は archive_and_evidence に収め、その matrix 列は 7 ルールすべて false。
+- 既存種別の glob、既存 matrix 値、rules のキー集合、remediations の全文は不変。
+- 同一 path が 2 種別に一致すれば異常（exit 2）。承認済み glob と既存 adr 種別の重複はこれに当たる。
+- *.py、maintainability_lint/baseline.json、CI、Stop hook、個別抑制は変更しない。
+- 禁止維持の対象（tests/designs/**、*/verify/designs/**、docs/methods/**、規範・Skill・agent・hooks・コード・README・workflows、tests/unit、tests/fixtures）は default のまま。
+- 新規の工程 artifact と ADR の本文は、content_policy_lint の 7 ルールの標本を含まない。番号記号は <#> の表記で書く。
+'''
+failure_behavior = '''
+- 設定異常（matrix セルの欠落・非 bool、空 glob、同一 path の二重分類、regex の不正）は既存の loader が exit 2 で fail-close する。ケースごとの原因文字列は VD-880 AC-S2-05 に従う。
+- 正規表現が意図と異なる一致を返した場合は、2a の Red 確認または 2b の独立レビューで検出し、実装を止めて CP を改訂する。
+- 再走査記録（R）の完全性条件（exit、stderr、JSON、files_checked、集計の整合、旧新の帰属）が満たせない場合は R を作らず停止する。
+- 2b の独立レビューは差分、テスト実行結果、R の照合を行い、不合格なら是正ループへ戻す。
+- PR の統合か stack か、U7 専用 glob は未決のオーナー判断であり、本 CP では決めず主文脈へ STOP 報告する。
+'''
+oos = '''
+既存違反の大量是正（STEP 3）。U7 専用 glob の追加（STEP 3 着手前のオーナー承認事項）。既存 ADR の一括移行。CI と Stop hook への結線。ルールの追加・削除・文言変更。構文解析による誤検出の解消。既存レビュー契約の改修（STEP 4）。個別抑制と baseline の新設。feedback_ledger（FBK）エントリの新設。PR 881 との統合・stack 判断（オーナー判断）。
+'''
+operational_verification = '''
+1. python3 -m unittest tests.unit.test_content_policy_lint が既存 9 件と追加分すべて PASS する。
+2. python3 -m content_policy_lint check --format json の結果を R に記録する。設定異常ケースは exit 2 である。
+3. python3 -m adr check --root content_policy_lint/adr --repo . --require-base が exit 0 である。
+4. python3 -m maintainability_lint check が exit 0 で、baseline.json に差分がない。
+5. python3 -m issue_envelope check --repo . が CP と VD の canonical、包含木、AC 網羅で通る。
+6. VD-880 AC-S2-07 の手順で S と R を作り、R を S の後に commit する。最後に AC-S2-08 の自己清浄 check を実行する。
+実行できなかった項目は報告に明記する。
+'''
+adr_refs = ["ADR-20261208-内容配置制約の許可境界"]
+
+[[work_units]]
+id = "WU-1-policy-config"
+depends_on = []
+scope = ["content_policy_lint/policy.json"]
+ac_refs = ["AC-S2-01", "AC-S2-02", "AC-S2-03", "AC-S2-04"]
+
+[[work_units]]
+id = "WU-2-unit-tests"
+depends_on = ["WU-1-policy-config"]
+scope = ["tests/unit/test_content_policy_lint.py"]
+ac_refs = ["AC-S2-01", "AC-S2-02", "AC-S2-03", "AC-S2-05", "AC-S2-06"]
+
+[[work_units]]
+id = "WU-3-adr"
+depends_on = ["WU-1-policy-config"]
+scope = ["content_policy_lint/adr/ADR-20261208-内容配置制約の許可境界.toml"]
+ac_refs = ["AC-S2-09"]
+
+[[work_units]]
+id = "WU-4-readme"
+depends_on = ["WU-1-policy-config"]
+scope = ["content_policy_lint/README.md"]
+ac_refs = ["AC-S2-04"]
+
+[[work_units]]
+id = "WU-5-records"
+depends_on = ["WU-2-unit-tests", "WU-3-adr", "WU-4-readme"]
+scope = ["content_policy_lint/verify/logs", "content_policy_lint/verify/reports"]
+ac_refs = ["AC-S2-07", "AC-S2-08", "AC-S2-10"]

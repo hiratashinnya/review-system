@@ -1,0 +1,90 @@
+schema = "harness-adr/v1.0"
+id = "ADR-20261208-内容配置制約の許可境界"
+topic = "内容配置制約の許可境界"
+decided_at = 2026-12-08
+phase = "solution_planning"
+recorded_by = "change-planner（Claude Code (AI) の general-purpose サブエージェントが作成）"
+affected_assets = ["content_policy_lint/README.md", "content_policy_lint/policy.json", "tests/unit/test_content_policy_lint.py"]
+supersedes = ""
+owner_decision_refs = []
+
+[[source]]
+issue = 880
+pr = 881
+
+[context]
+problem = '''
+content_policy_lint の 7 ルール × 種別の既定値は禁止（default）のみで、記録責務を持つ資産（退役した保全先、検証成績書・ログ、検証層ノードの本体、進捗ハブ）が既定の禁止に当たる。STEP 1 の全件走査で、これらの一部は正当な記録であり、一方で規範・設計・コードの同種の語は禁止のまま維持すべきことが確認された。許可の境界を判定器の緩和ではなく設定の確定として記録する必要がある。
+'''
+constraints = '''
+判定器の取得・分類・出力・終了コードは変えない。ルールの追加・削除、remediation 文言の変更、個別抑制、baseline は導入しない。既存の道具別 ADR 契約と既存 records 種別の分類は変えない。同一判断を rationale へ複製しない。
+'''
+
+[decision]
+chosen = '''
+1. issue_reference の検出境界は判定器コードを変えず、正規表現の後読み・先読みで表す。番号記号の直前が & の場合と、数字列の直後が ASCII の英数字の場合に一致しない。
+2. 承認済みの 13 glob は新設種別 archive_and_evidence に収め、その matrix 列は 7 ルールすべて false とする。既存種別の glob と matrix 値は変えない。
+3. 禁止の維持対象（規範・設計・コード・テストデータ等）は default のまま変えない。その一覧と理由は本 ADR に記す。
+4. 承認の所在は、オーナーが STEP 2 の PR を merge した記録で担保する。feedback_ledger のエントリは作らず owner_decision_refs は空とする。
+'''
+rationale = '''
+後読みの (?<!&) と先読みの (?![0-9A-Za-z]) は、既存の正規表現の判定と同じ走査で、数字列の途中での切れた一致を作らずに境界を表せる。判定器コードの変更を要しないため、取得・分類・出力の契約を保てる。
+新種別に分けるのは、records 種別の既存契約を変えずに、各 glob の正本と理由を種別単位で追跡できるようにするためである。
+各 glob の正本と理由は下記のとおり。
+- archive/**: 正本は退役したツールと旧コーパスの保全先（例 archive/docidx-v1/・archive/backref-v1/）。現行規範ではなく経緯の一次情報であり、削除せず保全する。
+- docs/archive/**: 正本は退役した文書の保全先。削除せず移設または archive 化した区分の保全である。
+- doc-system-v1-archive/**: 正本は退役した v1 コーパス。v1 の決定履歴の保全である。
+- doc-system-v2/nodes/04-verification/fnd/**: 正本は指摘（FND）の本体。解消の経緯を記録する本来の場所である。
+- doc-system-v2/nodes/04-verification/dd/**: 正本は判断ログ（DD）の本体。暫定決定の経緯を記録する本来の場所である。
+- doc-system-v2/nodes/04-verification/q/**: 正本は未決論点（Q）の本体。論点と決定の経緯を記録する本来の場所である。
+- doc-system-v2/nodes/04-verification/pend/**: 正本は保留事項（PEND）の本体。保留の理由と経緯を記録する本来の場所である。
+- */verify/reports/**: 正本は各部品の検証成績書（TR）。実行日時・結果・判定根拠という経緯情報が成果そのものである。
+- */verify/logs/**: 正本はテスト実行ログ。実行の証跡であり、ログ内の表示を証跡として残す必要がある。
+- tests/reports/**: 正本は review_system の TC/TR 成績書。テスト結果の記録である。
+- tests/logs/**: 正本は review_system のテスト実行ログ。実行の証跡である。
+- doc-system-v2/00-dashboard.md: 正本は doc_system の進捗ハブ。状態の要約として決定の結果を含むため許可する。
+- docs/dashboard.md: 正本は review_system の進捗と Q# の要約（状態のハブ）。決定の結果を含むため許可する。
+禁止を維持する対象とその理由は次のとおり。
+- tests/designs/** と */verify/designs/**: テスト設計（TD）の現行正本。現行の設計内容を述べる本文に経緯が混ざると現行契約と区別できなくなる。tests/reports の結果書は TD 本文に結果を付加した別の正本であり、二重管理ではない。
+- docs/methods/**: 方法論の規範。現行手順として本文を書き換えるべき区分であり、経緯は rationale へ移す。
+- 規範・Skill・agent・hooks・コード・README・workflows（.ai/・.claude/・.codex/・.github/ 配下の現行契約、コード、各 README）: 現行契約を述べる本文であり、経緯は rationale へ移す。
+- tests/unit と tests/fixtures: テストコードとテストデータ。誤検出は意味と動作を保持した等価な記述へ変更して是正し、経緯の許可対象にはしない。
+'''
+tracking_status = "filed"
+tracking_issue = 880
+no_tracking_reason = ''
+
+[[alternatives]]
+option = '''
+判定器コードに語境界の判定を実装する。
+'''
+rejection_reason = '''
+正規表現で同じ境界を表せるため、判定器の変更を要する理由がない。判定器の変更はオーナー承認の範囲を超えるおそれがあり、取得・分類・出力の契約を変える危険がある。
+'''
+
+[[alternatives]]
+option = '''
+承認済みの glob を既存の records 種別へ追加する。
+'''
+rejection_reason = '''
+records の既存の許可契約を変えずに各 glob の正本と理由を追跡するため、新種別に分ける。records に混ぜると matrix の意味が曖昧になる。
+'''
+
+[[alternatives]]
+option = '''
+許可するファイルを個別に列挙する。
+'''
+rejection_reason = '''
+Issue 本文 4.7 節の方針に反する。許可は glob で定義する専用の種別に限る。
+'''
+
+[consequences]
+positive = '''
+判定器の取得・分類・出力・終了コードは変わらない。新種別の matrix 列は 7 ルールすべて false のため、記録資産以外の禁止は維持される。
+'''
+negative = '''
+後読みと先読みを含む正規表現は読みにくい。新種別の許可で archive 配下の全ファイルが許可側になるため、その正当性は各 glob の根拠に依る。既存種別と重複する path は異常として扱う。
+'''
+followups = '''
+既存違反の是正は STEP 3 で扱い、本 ADR の対象外である。U7 の専用 glob は STEP 3 の着手前にオーナー承認を得る。
+'''
