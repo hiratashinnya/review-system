@@ -34,7 +34,7 @@
 | `.writer.lock` | `tmp/_karte/` の安定 inode に `flock(LOCK_EX)`。symlink、複数 hard link、通常ファイル以外を拒否。共有ロックは `locked=True` の verb と handoff 書戻し区間に適用し、外部通信全体をロックするわけではない（E12、E16、T06）。 |
 | 通知既読 `tmp/_karte/notified/issue-<N>.json` | `karte_notify` の導出スナップショット。カルテの判定正本ではない。欠損・不正な JSON は初回扱い、原子的書込失敗でも通知本文があれば返す（E13、E14、T07）。 |
 
-取込は単一の全体トランザクションではない。`ingest_locked` は検証後、Summary 付き report または PlanReview なら round 原本を先に保存・照合し receipt をメモリに設定 → 来歴 begin → policy がある場合に scope 申告原本を保存 → カルテ原子的保存（receipt を含む）→ 来歴 commit → active pointer の順に進む（E03、E20）。拒否前にもロック・ディレクトリが作られ得る。
+取込は単一の全体トランザクションではない。`ingest_locked` は検証後、Summary 付き report または PlanReview なら round 原本を先に保存・照合し receipt をメモリに設定 → 来歴 begin → policy が reviewer 宣言を記録する場合に scope 申告原本を作成・追記 → カルテ原子的保存（receipt を含む）→ 来歴 commit → active pointer の順に進む（E03、E20）。拒否前にもロック・ディレクトリが作られ得る。
 
 | 到達点 | 残る状態・回復 |
 | --- | --- |
