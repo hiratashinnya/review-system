@@ -205,7 +205,7 @@ flowchart LR
   H2 -->|各件結果・終了コード・診断| M
 ```
 
-`D1-N-01` は対象 tool 呼出の入力を検出し `karte status --json` を別途実行する。tool の結果を status とみなさない。`D1-N-02` は既読の欠落／破損を初回扱いにして判定し、通知不要でも既読を出力前に更新する。`systemMessage` はモデル出力を経ずオーナーのチャットへ直送され、取込や再照合の結果を主文脈が受領する経路とは別（`karte_notify/hook.py:3-9`、`.ai/rationale/issue-pipeline.md`「karte 判定通知の配送と表示の実装」）。status／Issue／既読パス取得失敗は skip、既読書込失敗は stderr に残し通知判定を継続する。S7 は `tmp/_karte/notified/issue-<N>.json` であり、上位 S7 の MCP cooldown はこの図の対象外。通知条件、根拠、assertion の範囲は [PFD の P0-07](pfd.md#l1--p0-07-通知-hook)。
+`D1-N-01` は対象 tool 呼出の入力を検出し `karte status --json` を別途実行する。tool の結果を status とみなさない。`D1-N-02` は既読が欠落・symlink・通常ファイル以外、読取エラー、JSON 構文不正または非 object の場合に初回扱いで判定し、通知不要でも既読を出力前に更新する。`systemMessage` はモデル出力を経ずオーナーのチャットへ直送され、取込や再照合の結果を主文脈が受領する経路とは別（`karte_notify/hook.py:3-9`、`.ai/rationale/issue-pipeline.md`「karte 判定通知の配送と表示の実装」）。status／Issue／既読パス取得失敗は skip、既読書込失敗は stderr に残し通知判定を継続する。有効な JSON object は schema 全体を検証せず既読として渡すため、不正なフィールドを含んでも必ず初回にはならない（`karte_notify/notify.py::read_snapshot,decide`、`tests/unit/test_karte_notify_fail_open.py::TestReadSnapshotFailsOpen` の静的照合）。S7 は `tmp/_karte/notified/issue-<N>.json` であり、上位 S7 の MCP cooldown はこの図の対象外。通知条件、根拠、assertion の範囲は [PFD の P0-07](pfd.md#l1--p0-07-通知-hook)。
 
 `D1-H-01` は lock 外で現在の宛先、open Issue、記録コメントの URL・投稿者・転記内容と hash を照合する。観測成功は verified／時刻、観測失敗・不一致は invalid の候補となる。`D1-H-02` は lock 内で S3 を再読込し元 snapshot と一致した場合だけ保存する。競合・保存失敗は 4 で古い状態が残り得るため、観測失敗時も invalid の永続化は保証されない。件ごとの結果、終了コードとテスト根拠は [PFD の P0-10](pfd.md#l1--p0-10-申し送り再照合)。
 
@@ -226,13 +226,13 @@ flowchart LR
   P("D1-H-03 preview 生成")
   Q("D1-H-04 confirm・観測・投稿")
   W("D1-H-05 snapshot 再照合と保存")
-  M -->|finding・宛先・agent| P
+  M -->|finding ID・宛先・agent| P
   S3 -->|finding・disposition・宛先| P
   O -->|repository| P
   P -->|Issue 状態照会| GH
   GH -->|open・locked| P
   P -->|本文・token・警告・診断| M
-  M -->|finding・宛先・agent・confirm| Q
+  M -->|finding ID・宛先・agent・confirm| Q
   O -->|repository| Q
   S3 -->|finding・snapshot| Q
   Q -->|Issue・認証・一覧・読み戻し要求| GH
@@ -248,7 +248,7 @@ flowchart LR
 | データ | 原本・責務・信頼 |
 | --- | --- |
 | 投稿予定本文・token | finding の ID/harm/summary/locus/expected に基づく hash と body/target/agent に束縛された導出値。preview は保存しない。post が再計算し照合。 |
-| 外部コメント | GitHub に保存される外部データ。post が条件付き作成する。既存候補は login・ID/hash で検索後、URL/内容/投稿者を再検証する。 |
+| 外部コメント | GitHub に保存される外部データ。post が条件付き作成する。既存候補は login・finding ID/hash で検索後、URL/内容/投稿者を再検証する。 |
 | 観測時 snapshot | メモリ上の digest/deferred_to/status/disposition/handoff。store が lock 内で現在値と比較。 |
 | HandoffRecord | カルテ finding 内に宛先・URL・content hash・検証日時・verified/invalid を保存。post 成功又は recheck により更新。コメントが存在しても record が保存済みとは限らない。 |
 
