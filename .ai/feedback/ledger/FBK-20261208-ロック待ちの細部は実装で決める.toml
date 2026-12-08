@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261208-ロック待ちの細部は実装で決める"
+topic = "ロック待ちの細部は実装で決める"
+theme = "開発工程"
+occurred_at = 2026-12-08
+decision_point = "scope-split"
+overridden_role = "main-thread"
+divergence = "narrowing"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 18
+finding_ids = ["F-607-51"]
+
+[narrative]
+background = '''
+#607 工程1b で、同じ依頼元からの別々の呼出しの workspace lock の待機の上限に run lock の待機の上限 R を足す（案B）を CP に反映した代行が、run lock の保持者が入れ替わったときに待機側が期限を読み直すかが CP に決まっておらず、3件以上が同時に待つと R で足りない場合があると報告した。
+'''
+recommendation = '''
+主文脈の推奨：保持者が入れ替わったら期限を読み直すと CP に書き、3件以上での失敗は残るリスクとして文書化する。
+'''
+recommendation_reason = '''
+決めずに審査へ出すと CP の仕様の穴として指摘されると考えたため。U3 の「後の依頼は待つ」に揃えるため。
+'''
+uncertainty = '''
+審査がこの点を CP の欠陥として扱うかは未確定。
+'''
+owner_verbatim = '''
+それ実装では？上流工程で決めること？
+'''
+inferred_reason = '''
+推測：オーナーは、lock の待機の再読込や3件以上の競合の扱いは実装の細部であり、上流（1b の CP/ADR）で決める事項ではないと判断した。CP は設計判断の水準に留め、この種の細部は 2b の実装に委ねる。
+'''
