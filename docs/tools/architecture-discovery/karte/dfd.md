@@ -23,7 +23,7 @@ flowchart LR
   D0_AC -->|Issue 読取・条件付き PATCH| ACGH["GitHub Issue"]
   ACGH -->|本文・結果| D0_AC
   D0_AC -->|対象番号・診断| M
-  M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
+  M -->|repair 要求| D0_R("D0-R scope 原本の修復")\n  S -->|scope 原本| D0_R\n  D0_R -->|修復済み原本・backup| S\n  D0_R -->|除外行・結果・診断| M\n  M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
   S -->|対象 finding| D0_O
   FBDecide["S4 feedback ledger 参照"] -->|指定された override 根拠| D0_O
   D0_O -->|owner 印・判断| S
@@ -169,6 +169,22 @@ flowchart LR
 `RR` 保存後、`C` 保存前の失敗では review 原本が残り、到達点によって来歴 pending や scope 申告原本も残り得る。receipt／digest はカルテに永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
 
 `G` の読取は L1 の `G → P3` に対応する。保護 policy は申告履歴と owner 印を読み、owner 印があれば reviewer の異なる申告を記録しつつカルテの scope は owner 決定を保持する（`karte/reviewer_policy.py:32-59`）。
+
+## L1 — D0-R scope 原本の修復
+
+```mermaid
+flowchart LR
+  M["主文脈"] -->|Issue・repair 要求| P("D1-R-01 検査・修復")
+  S[("S3 scope 原本")] -->|元内容| P
+  P -->|不正行がある場合に backup・修復原本| S
+  P -->|除外行・結果・診断| M
+```
+
+| 上位／下位 | 対応 |
+| --- | --- |
+| D0-R → D1-R-01 | 修復要求・scope 原本 → 条件付き backup と修復原本、除外行・結果／診断。進行 pointer は更新しない。 |
+
+不存在・不正行なしでは scope 原本と backup を変更せず、lock 等の作成は別。backup 後の失敗や原本置換後の検査失敗では部分状態が残り得る。条件と静的なテスト根拠は [PFD](pfd.md#l1--scope-原本の修復) を参照。
 
 ## L1 — D0-AC AC checkbox 更新
 
