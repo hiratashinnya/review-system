@@ -85,6 +85,9 @@ flowchart LR
   X -->|自己申告原本| P2
   A -->|期待値・round| P2
   AC -->|凍結 AC| P2
+  A -->|Summary 付き reviewer 取込時に再読取| P3
+  AC -->|同条件で原本を再照合| P3
+  ACOriginL1 -->|同条件で束縛を再照合| P3
   C -->|既存 findings・round| P2
   G -->|owner 印・申告履歴| P2
   G -->|owner 印・申告履歴| P3
@@ -112,7 +115,7 @@ flowchart LR
   P4 -->|履歴・evidence・診断| R
 ```
 
-矢印は論理的な読み書きを表し、物理的な保存順は [PFD L2](pfd.md#l2--p1-d1-0304-の分岐と保存到達点) のとおり。`decide --scope` は主文脈による owner 判断を受けて `G` の owner 印を先に保存し、その後 `C` を保存する。印の保存失敗なら `C` を書かず、`C` の保存失敗なら印が残る。`P3` は reviewer 申告を書き、既存 owner 印を読み scope を保持するが owner 印を作らない。保護経路では reviewer の disposition 等の owner 専権欄を無視する（`karte/owner_cli.py:65-89`、`karte/reviewer_policy.py:12-28,38-67`、`tests/unit/test_karte_owner_failure_order.py:16-35`、`tests/unit/test_karte_reviewer_ingest.py:1644-1653`）。原本の内容は信頼済みとせず、ヘッダ、snapshot と finding の機械的整合だけを検証する。
+`P3` は Summary 付きで reviewer 宣言を記録する取込時、review 原本を保存する前に active pointer・AC 原本・origin 束縛を再読取・照合する。Summary なしの PlanReview や主文脈の非宣言経路には、この AC 再照合を一般化しない（`karte/ingest_review.py::ingest_locked`、`karte/ingest_ac_receipt.py::accepted`、`karte/ingest_receipt.py::record`）。矢印は論理的な読み書きを表し、物理的な保存順は [PFD L2](pfd.md#l2--p1-d1-0304-の分岐と保存到達点) のとおり。`decide --scope` は主文脈による owner 判断を受けて `G` の owner 印を先に保存し、その後 `C` を保存する。印の保存失敗なら `C` を書かず、`C` の保存失敗なら印が残る。`P3` は reviewer 申告を書き、既存 owner 印を読み scope を保持するが owner 印を作らない。保護経路では reviewer の disposition 等の owner 専権欄を無視する（`karte/owner_cli.py:65-89`、`karte/reviewer_policy.py:12-28,38-67`、`tests/unit/test_karte_owner_failure_order.py:16-35`、`tests/unit/test_karte_reviewer_ingest.py:1644-1653`）。原本の内容は信頼済みとせず、ヘッダ、snapshot と finding の機械的整合だけを検証する。
 
 | データ ID | 実体・保存／更新主体・信頼 | PFD／証拠 |
 | --- | --- | --- |
@@ -155,7 +158,7 @@ flowchart LR
 | 上位／下位 | 入力と出力の対応 | 状態・異常時の差 |
 | --- | --- | --- |
 | D0-D1 → D1-D1-01〜04 | 期待値・原本・既存 S3・AC 指定時の origin・照会要求 → 検証結果・更新 S3・表示・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
-| D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴 → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
+| D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴・該当時の A／AC／origin → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
 | D1-D1-02 → L2 | 未分解 | 主な責務は束縛・report の照合で、受理候補と拒否診断は L1 に示し、後段の部分保存は D1-D1-03 の L2 で扱う。拒否時も lock file 等や activate 時に stage 済みの AC 原本は残り得る。[PFD L2 の到達点](pfd.md#l2--p1-d1-0304-の分岐と保存到達点)と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
 
 `RR` 保存後、`C` 保存前の失敗では review 原本が残り、到達点によって来歴 pending や scope 申告原本も残り得る。receipt／digest はカルテに永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
