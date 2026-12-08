@@ -11,7 +11,7 @@
 | 主体・入口 | 入出力・副作用 | 根拠 |
 | --- | --- | --- |
 | `python3 -m karte` | `__main__` が標準 verb に owner / reviewer / handoff の registrar を追加。`cli.main` 単独への追加登録とは区別する。 | E01 |
-| `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは scope 原本の修復。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
+| `activate` | 主文脈が Issue、必要なら review envelope 期待値と AC snapshot を指定。既存台帳の最新 round（なければ 0）と期待値等を active pointer に記録し、次 round は取込時に導出する。repair モードは envelope 併用を拒否し、pointer を更新せず scope 原本を修復する。詳細は [PFD](pfd.md#l1--scope-原本の修復)・[DFD](dfd.md#l1--d0-r-scope-原本の修復)。 | E02、E05、`karte/active_pointer.py:49-66`、`karte/pointer_completion.py:63-75` |
 | `python3 -m karte.ac_owner_update` | 主文脈専用の独立入口。Issue・round・repository・snapshot source を指定し、最新の clean な受理 round・原本 digest・origin と判定を照合。satisfied の未チェック AC のみを GitHub Issue 本文に反映する。`--dry-run` は書込なし。読取から read-back まで writer lock を保持するが、GitHub の他者編集は排他せず、直前再取得と PATCH の間は CAS がないため他者変更を上書きし得る。PATCH 応答不明または read-back 失敗時は書込済みの可能性があり、結果を再取得して確認する。 | `karte/ac_owner_update.py`、`karte/ac_owner_evidence.py`、`karte/ac_check_update.py`、`karte/ac_owner_github.py`、`karte/ac_repository.py`、`tests/unit/test_karte_ac_html_owner_flow.py::test_regressions_through_real_cli_and_mock_remote`（mock で drift 拒否と正常時の read→read→PATCH→read-back を静的照合） |
 | `ingest-reviewer --from` | active pointer の Issue・round と独立した期待値を用い、phase に対応する producer の専用 handoff、ヘッダ、必要な AC snapshot を照合して取込。1a/1b は plan-reviewer が原本作成、主文脈が取込。2a/2b の Claude pr-reviewer は本人が取込。`--issue` は受けず、明示 round は台帳最新値に限る。 | E03、E04、E05 |
 | `ingest-review` | 主文脈の入力ファイルまたは stdin から取込。期待値待ちの迂回を拒否。scope 原本が存在する保護モードでは既存 ID の変更を拒否し、新規追加に限る。 | E03、E06 |
