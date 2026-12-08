@@ -467,7 +467,8 @@ E30・T21/T25。状態書換なし。類似は宣言（同 root_cause かつ同 
 | P0-06 | P1-D1-01〜04 | 主文脈の期待値、reviewer 原本／従来 report、既存状態 → 更新状態・終了コード。取込実行は `karte`、原本作成と回復判断は各呼出元。 |
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
 | P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
-| P0-06（scope 原本修復） | L1 scope 原本の修復 | 原本・修復要求 → 世代付き backup・修復済み原本または拒否。pointer は更新しない。 |\n| P0-06（owner 判断） | L1 decide | オーナー判断・対象 finding → owner 印・カルテまたは保存段階に応じた診断。DFD の D0-O／D1-O-01 に対応。 |
+| P0-06（scope 原本修復） | L1 scope 原本の修復 | 原本・修復要求 → 世代付き backup・修復済み原本または拒否。pointer は更新しない。 |
+| P0-06（owner 判断） | L1 decide | オーナー判断・対象 finding → owner 印・カルテまたは保存段階に応じた診断。DFD の D0-O／D1-O-01 に対応。 |
 | P0-06（AC 更新接点） | L1 AC checkbox 更新 | 凍結原本・受理 round・origin・live Issue → 条件付き Issue 更新または拒否・診断。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
 | P0-10（申し送り生成接点） | P1-D1-06 | 対象 finding・宛先・確認 token → GitHub コメント（条件付き）・検証記録または部分失敗。 |
