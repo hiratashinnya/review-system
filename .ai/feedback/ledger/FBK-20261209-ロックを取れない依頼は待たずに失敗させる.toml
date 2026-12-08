@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"
+topic = "ロックを取れない依頼は待たずに失敗させる"
+theme = "品質原則"
+occurred_at = 2026-12-09
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/adr/ADR-20261205-agy常用化のため安全設計を7点見直す.toml", "agy_delegate/change_plan/CP-607.toml", "agy_delegate/verification_design/VD-607.toml", "change_plan/CP-607.toml", "verification_design/VD-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 19
+finding_ids = []
+
+[narrative]
+background = '''
+#607 の AC U3 は「別の worktree から同時に依頼が来ても、後の依頼は失敗ではなく前の依頼の完了を待って実行される」と定め、1b の CP は run lock の有限の待機（保持者の期限＋30秒、3720秒）と、同じ依頼元の別々の呼出しの workspace lock の待機の上限に run lock の待機の上限 R を足す案B（主文脈の推奨・2026-12-08 採用）を置いていた。1b の審査が clean になった後の計画承認で、オーナーはこれを承認しなかった。
+'''
+recommendation = '''
+主文脈の推奨：後の依頼は待たせる。同じ依頼元の別々の呼出しも、workspace lock の待機の上限に run lock の待機の上限を足して待たせる（案B）。
+'''
+recommendation_reason = '''
+AC U3 の「後の依頼は待つ」に揃え、普段使いでやり直しを起こさないため。
+'''
+uncertainty = '''
+すぐ失敗にしたときの、利用者側の再試行・別手段への切替の頻度は見積もっていない。
+'''
+owner_verbatim = '''
+ロック取れなかったときは失敗にして。依頼側が長時間待機するくらいなら別の手段で実施するほうがいい。
+'''
+inferred_reason = '''
+推測：オーナーの逐語のとおり、依頼側が長時間待たされる設計より、ロックを取れなければすぐ失敗させ、依頼側が別の手段を選べる方がよいと判断した。run lock と作業場所のロックの両方に適用し、AC U3 の文言も「待たずに失敗し、agy を起動せず理由を返す」へ改めた（2026-12-09 確認済み）。
+'''
