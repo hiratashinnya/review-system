@@ -4,9 +4,9 @@ topic = "agy常用化のため安全設計を7点見直す"
 decided_at = 2026-12-05
 phase = "solution_planning"
 recorded_by = "Claude Code (AI) change-planner"
-affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/runner.py", "agy_delegate/runtime.py", "docs/methods/agy-runtime-cohort-628.md"]
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
 supersedes = ""
-owner_decision_refs = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない"]
+owner_decision_refs = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す"]
 
 [[source]]
 issue = 607
@@ -56,6 +56,10 @@ chosen = '''
 7点とは別に、管理形は依頼元の中のエージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github の7件）への書込も deny にし、その deny が欠けた設定では起動しない（オーナー判断 2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）。G は実行されるコードではないので E とは別の定数に置く。root の CLAUDE.local.md・AGENTS.override.md は snapshot の依頼元には無いが、agy が作れば次のセッションに読み込まれるので G に入れた（1b 改訂の STOP S1 へのオーナー判断 2026-12-06 の (a)）。agy に指示文の素案を書かせるときは G の外の場所に書かせ、採用するときに依頼したロールが反映する。下位 directory に新しく置かれた CLAUDE.md・AGENTS.md は、agy の設定にワイルドカードが無く列挙で閉じられないので G に入らず、残余リスクとして利用者向け文書に書く（同じオーナー判断。CP-607-agy-delegate の interfaces の「G で閉じない残り経路」）。
 
 project/shared 層は #628 と同じく一般の schema を推測せず、setup apply が記録した fingerprint（有無と SHA-256）との一致を毎 run 求める。setup apply は、project/shared に空でない permissions・allow・ask・deny のメンバがあれば記録しない。設計の詳細は CP-607 と CP-607-agy-delegate にある。
+
+1回の呼出しの複数の依頼（1b 審査 round 17 の F-607-49 を受けたオーナー判断 2026-12-08 の案1）: CLI の複数の --prompt と API で渡された依頼は、依頼元が別々でも入力の順に1件ずつ実行し、前の依頼の run が run lock を放してから次の依頼の run を始める。別の依頼元の依頼をスレッドで並列に実行する仕組み（workspace_batch.run_parallel の ThreadPoolExecutor）はやめ、--max-concurrency は廃止して、指定すると子プロセスを起動する前に引数の誤り（終了コード 2）にする。API は run_parallel(requests, *, max_concurrency) を run_in_order(requests) に置き換える。依頼元が祖先と子孫の関係にある依頼の一括拒否、同じ依頼元の依頼の待機の上限、結果を入力の順に返すことは変えない。別々の呼出しで来た依頼（別の worktree からの同時の依頼）は run lock で順番を待ち、同時実行は #891 で扱う。
+
+#628 の経路の廃止に伴う削除の扱い: 廃止する module と、それだけを試験するテストを削除する。削除する module を import していても、新しい設計で残る挙動を試験しているテストは消さず書き直す（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す）。削除するテストだけが通っていた残す module の行と分岐を失わないことは、2a の計測と記録、2a の独立レビュー、2b の照合で確かめ、2a の担当はその結果を理由に止まらない（オーナー判断 2026-12-07 の案A）。工程の担当は追跡 file を削除できないので、削除は主文脈が 2a の独立レビューの後・2b の前に1つの commit で行う。対象・条件・手順は CP-607 の「承認を求める削除」にある。
 '''
 rationale = '''
 オーナー判断（owner_decision_refs のうち 2026-12-04 の4件）:稼働化は #607 の中で行う。設定は変えたままでよく、使い勝手から見直す。5点（期限・コードへの束縛・単一の作業ディレクトリ・全コマンド拒否・アカウント申告）を見直す。書込は依頼元 worktree の中だけでよいが、1件ずつしか依頼できない状態は是正する（大規模改修が要るなら別 Issue）。
@@ -69,6 +73,8 @@ linked worktree だけを依頼元にした理由: 本体の作業ツリーを�
 標準ライブラリと同名の file の経路を #893 に回した理由（FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ）: 管理形は依頼元の root 全体への書込を許すため、agy は実行面の列挙の外である依頼元の直下に json.py などを作れる。ラッパーは依頼元を cwd として python3 -m で起動され、hook の起動口は PYTHONPATH の先頭に作業ツリーの root を置く（.claude/hooks/issue-start-gate.sh:5-7、.claude/hooks/karte-stop-once.sh:3-5）ので、その file が標準ライブラリより先に import される。この穴は agy に固有ではなく、作業ツリーに file を書ける全エージェントに共通する。オーナーは、気づいたのが今回だっただけで、標準ライブラリと同名の Python file を作れないように汎用に防ぐべきと判断した（2026-12-05）。そのため汎用ハーネスの対策として #893 で塞ぎ、#607 はそれを待たずに進め、実行面の列挙はそのまま維持する。同じ種類の sitecustomize.py・usercustomize.py の経路も、オーナー判断（2026-12-06）で #893 の範囲と AC に加えた。
 エージェントへの指示文を deny にした理由（FBK-20261206-agyにエージェントへの指示文を書かせない。1b 審査 round 10 の F-607-32 の是正で主文脈が示した案 C をオーナーが選んだ）: 指示文は次のセッションやサブエージェントが確認なしに読み込み、commit の前でも効くため、実行記録の差分や PR の差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる。指示文の素案を agy に書かせる使い方は、G の外の場所に書かせて採用時にロールが反映する形で残る。
 本体の作業ツリーからの起動を止める理由（オーナーの要望 2026-12-05）: 主文脈が本体の作業ツリーで作業したまま、うっかり依頼しても agy が動かないようにする。
+1回の呼出しの複数の依頼を入力の順に1件ずつにした理由（オーナー判断 2026-12-08 の案1）: run lock で agy の実行はマシン全体で1件ずつになるので、別の依頼元の依頼をスレッドで並列に投入しても agy は並列に動かず、待機が lock の中に移るだけで、並列の上限の値も意味を持たない。仕組みを外せば、run の流れは1件の run の繰り返しだけになる。run_parallel を run_in_order に改めるのは、挙動が並列でなくなり、名前だけで責務が伝わるようにするため（共通 guidance のコード構築原則）。
+残す挙動を試すテストを消さず書き直し、カバレッジの保存を確かめる理由（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す、オーナー判断 2026-12-07）: 削除する module を import するテストを一律に消すと、残す挙動（本番の verify_runtime が止まらないこと、private_file_bytes の file の検査など）を試験する唯一の試験まで失われる。同じ種類の取りこぼしが審査で3回続いたため、名前での列挙ではなく、削除するテストだけが通る残す行と分岐の計測で取りこぼしを見つける。
 '''
 tracking_status = "filed"
 tracking_issue = 891
@@ -100,10 +106,42 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
+--max-concurrency を受け付け続け、値は効かないことを文書と help に明示する
+'''
+rejection_reason = '''
+効かない option を残すと、利用者は並列に実行されると読み違える。API に効かない引数を持たない既存の契約（tests/unit/test_agy_delegate_api_contract.py の test_production_api_has_no_verifier_injection_or_inert_fields）とも合わない。CLI の利用者は agy-delegate 担当と主文脈だけで、この引数を書いている文書（agy_delegate/README.md と .ai/agents/agy-delegate.md）は同じ PR で改める。廃止すれば、指定した呼出しは子プロセスを起動する前に引数の誤りで止まり、黙って挙動が変わることはない。オーナー判断（2026-12-08 の案1。1b 審査 round 17 の F-607-49）で、扱いは change-planner が決めるとされた。
+'''
+
+[[alternatives]]
+option = '''
+1回の呼出しの別の依頼元の依頼をスレッドで並列に投入する仕組み（run_parallel・ThreadPoolExecutor・--max-concurrency）を残し、agy の実行だけを run lock で直列にする
+'''
+rejection_reason = '''
+run lock の下では agy は並列に動かず、後のスレッドが lock を待つだけになり、並列の上限の値も意味を持たない。2件の実行期間が重なることを求める既存の試験（test_agy_delegate_parallel_execution.py）は lock を組み込むと通らず、並列を前提にした試験と文書を、実際には起きない並列に合わせて保つことになる。オーナー判断（2026-12-08 の案1。1b 審査 round 17 の F-607-49）で、並列をやめて入力の順に1件ずつ実行する案を選んだ。
+'''
+
+[[alternatives]]
+option = '''
+API の名前 run_parallel を据え置き、max_concurrency の引数だけを外す
+'''
+rejection_reason = '''
+名前が並列の実行を示したまま、挙動は1件ずつになり、名前だけで責務が伝わらない（共通 guidance のコード構築原則）。名前を改めると 2a の時点でその名前を import する試験の file は Red になるが、Request の欄の廃止で agy の試験の多くはもともと 2a で Red になるので、増える影響は小さい。
+'''
+
+[[alternatives]]
+option = '''
 agy の project 層に依頼元ごとの設定を置き、別々の worktree からの依頼を同時に実行する
 '''
 rejection_reason = '''
 project 層に設定を置く状態は U3 で起動しない側の条件であり、project 層の効力と合成も実測していない。同時実行は #891 で扱う。
+'''
+
+[[alternatives]]
+option = '''
+private_file_bytes の file の検査を試験する storage 試験のケースを private_io 試験へ移し、storage 試験は削除する（1b 審査 round 12 の F-607-42 の案a）
+'''
+rejection_reason = '''
+審査担当はこの案を推奨したが、オーナーが覆し、storage 試験を消さず read_cohort を通さずに private_file_bytes を直接試す形に書き直す案を選んだ（FBK-20261207-安全検査を試すstorageテストも消さず書き直す）。
 '''
 
 [[alternatives]]
@@ -120,6 +158,38 @@ option = '''
 '''
 rejection_reason = '''
 指示文は次のセッションやサブエージェントが確認なしに読み込み、commit の前でも効くため、差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いがそろわない。オーナー判断（2026-12-06・FBK-20261206-agyにエージェントへの指示文を書かせない）で、全部を deny にする案を選んだ。
+'''
+
+[[alternatives]]
+option = '''
+カバレッジの保存を 2b で確かめる行が残る test file を 2a では削除せず、2b で確かめてから削除する（F-607-46 の案A の当初の形）
+'''
+rejection_reason = '''
+その file は 2b の縮小で消える関数や削除する module を import して試すので、2b の code では動かない。issue-implementer は全パスを確かめてから PR を開くので、動かない file を残すと 2b が完了しない。2b の前に削除し、行の保存は 2a の記録と 2b の照合で確かめる。
+'''
+
+[[alternatives]]
+option = '''
+カバレッジの保存を満たさない行が出たら 2a で止まり、止まるたびに新しい branch で作り直す（1b 審査 round 15 の F-607-46 の案B）
+'''
+rejection_reason = '''
+2a が止まる見込みが高く、そのたびに branch と工程を作り直す手戻りが大きい。書き直した試験の引き継ぎもその都度オーナー判断になる。継続検査（issue_start/author_continuation.py）は上限の STOP の後にしか同じ role を同じ branch へ再 dispatch させないので、同じ branch で止まって再開する形は取れない。オーナー判断（2026-12-07 の案A）で、2a で止まらず記録して進む案を選んだ。
+'''
+
+[[alternatives]]
+option = '''
+カバレッジの比較から外す対象を、縮小で消える関数の列挙で広げる（1b 審査 round 14 の F-607-45 の案a）
+'''
+rejection_reason = '''
+名前を挙げていない関数を比較から外さないという承認済みの解釈に触れ、書き直す関数を関数単位で尽くせない。オーナー判断（2026-12-07 の案b）で採らなかった。
+'''
+
+[[alternatives]]
+option = '''
+カバレッジの計測を 2b の Green の後へ移す（1b 審査 round 14 の F-607-45 の案c）
+'''
+rejection_reason = '''
+削除の承認の前提（2a の時点の削除）と工程の順序を変える。オーナー判断（2026-12-07 の案b）で採らなかった。
 '''
 
 [[alternatives]]
@@ -144,6 +214,22 @@ option = '''
 '''
 rejection_reason = '''
 安全の下限（止まる側に倒す）を次の run で崩せる経路が残る。オーナー判断（2026-12-05）で、実行面を deny にする案を選んだ。
+'''
+
+[[alternatives]]
+option = '''
+削除する module を import するテストは削除のままとし、残す挙動には代わりの UT を名前と対応で書く（1b 審査 round 11 の F-607-40 の案b）
+'''
+rejection_reason = '''
+主文脈と審査担当はこの案を推奨したが、オーナーが覆し、残す挙動を試験している5件を消さず書き直す案を選んだ（FBK-20261207-残す挙動を試すテストは消さず書き直す）。
+'''
+
+[[alternatives]]
+option = '''
+削除するテストの import・patch の対象・呼び出す関数に残す module のものが1つでもあれば、そのテストを削除しない
+'''
+rejection_reason = '''
+試しに当てると削除するテスト11件中少なくとも9件が該当した。入口や道具として残す部品を使うだけのテストも拾い、2a が必ず止まる。オーナー判断（2026-12-07）で、削除するテストだけが通る残す行と分岐の計測による判定に置き換えた。
 '''
 
 [[alternatives]]
