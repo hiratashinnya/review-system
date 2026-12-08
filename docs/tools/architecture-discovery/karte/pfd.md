@@ -18,6 +18,7 @@ flowchart TD
     RH["render で履歴を照会する"]
     AU["AC checkbox 更新を要求する"]
     OD["オーナー判断の記録を要求する"]
+    RepairReq["scope 原本の修復を要求する"]
   end
   subgraph Reviewer["独立レビュー担当"]
     B["phase 別の専用原本を新規保存する"]
@@ -40,6 +41,7 @@ flowchart TD
   NH -->|systemMessage がある場合に直送| Owner
   HP --> HPost["P0-10 境界: preview/post"] --> R
   HPost <--> GH
+  RepairReq --> Repair["P0-06 接点: scope 原本を修復"] --> R
   OD --> DEC["P0-06 接点: decide で判断を保存"] --> R
   AU --> ACU["P0-06 接点: AC checkbox 更新"] --> R
   ACU <--> GH
@@ -192,6 +194,26 @@ flowchart TD
 ```
 
 E21・T09/T13。表示は read-only の導出であり、receipt や finding を更新せず AC の充足を証明しない。ID候補数の不一致は誤対応を避けるが候補数一致時の全条件まで証明するものではない。読取・digest の異常表示と ID未確定の専用 assertion は未確認。#310 の工程完了 hook は #889 で未変更。
+
+## L1 — scope 原本の修復
+
+```mermaid
+flowchart TD
+  M["主文脈: activate --repair-declared-scope"] --> V["Issue・envelope 引数を検査"]
+  V -->|不正・併用| E["拒否・診断"]
+  V -->|受理| R["writer lock 内で原本を読む"]
+  R -->|不存在 / 不正行なし| N["0・原本は無変更"]
+  R -->|不正行あり| B["元内容を世代付き backup に保存"]
+  B -->|成功| W["原本の一致を再確認して不正行を除き置換"]
+  B -->|失敗| E
+  W -->|成功| O["0・除外行を表示"]
+  W -->|失敗| E
+  R -->|読取不能| E
+```
+
+この分岐は修復後に早期 return し、進行 pointer を向け直さない。review envelope は完全・部分指定とも併用できない。`--ac-snapshot-file` と `--legacy-finding-only` はこの早期 return の後で通常経路が読むため、envelope がない repair 経路では処理されない。空白でない行を構文・型規則で検査して不正行を除き、内容の意味的な正しさまでは保証しない。元ファイルは `.bak`、`.bak.1` 以降に上書きせず保存し、原本の読取値を再確認して原子的に置換する。原本が存在しないか不正行がなければ原本・backup は変更しない（lock 等の作成は別）。不正 UTF-8 は拒否して原本・backup を変更しない。backup 後の失敗では backup が残り、置換成功後の directory fsync やディレクトリ検査が失敗した場合は、エラーでも原本が更新済みのことがある。詳細な非協調書込時の限界は [契約](../../../../karte/README.md) を参照。
+
+固定実装は `karte/owner_cli.py::cmd_activate`、`karte/scope_ledger_repair.py::repair`、`karte/scope_atomic.py`。 `tests/unit/test_karte_reviewer_ingest.py` の `test_r3_corrupt_declared_scope_names_the_repair_and_the_repair_restores_service`、`test_scope_invalid_utf8_refuses_without_writes`、`test_scope_repair_keeps_backup_if_symlink_appears_after_backup`、`test_scope_repair_does_not_overwrite_symlink_backup` は復旧・不正 UTF-8・backup 後拒否・世代の非上書きを検査。`tests/unit/test_karte_scope_atomic_durability.py::test_backup_syncs_file_then_links_then_syncs_directory` は file fsync・link・directory fsync の順を assertion。いずれも静的照合で今回実行していない。
 
 ## L1 — decide によるオーナー判断の記録
 
@@ -445,7 +467,7 @@ E30・T21/T25。状態書換なし。類似は宣言（同 root_cause かつ同 
 | P0-06 | P1-D1-01〜04 | 主文脈の期待値、reviewer 原本／従来 report、既存状態 → 更新状態・終了コード。取込実行は `karte`、原本作成と回復判断は各呼出元。 |
 | P1-D1-03／04 | P2-D1-01／02・W0〜W5 | 検証対象と既存状態 → 更新済みの状態・0/5 または到達点別の 4。全段を rollback する処理はない。 |
 | P0-06（履歴表示） | P1-D1-05 | カルテ receipt・round 原本 → 読取結果と履歴・診断。状態更新なし。 |
-| P0-06（owner 判断） | L1 decide | オーナー判断・対象 finding → owner 印・カルテまたは保存段階に応じた診断。DFD の D0-O／D1-O-01 に対応。 |
+| P0-06（scope 原本修復） | L1 scope 原本の修復 | 原本・修復要求 → 世代付き backup・修復済み原本または拒否。pointer は更新しない。 |\n| P0-06（owner 判断） | L1 decide | オーナー判断・対象 finding → owner 印・カルテまたは保存段階に応じた診断。DFD の D0-O／D1-O-01 に対応。 |
 | P0-06（AC 更新接点） | L1 AC checkbox 更新 | 凍結原本・受理 round・origin・live Issue → 条件付き Issue 更新または拒否・診断。 |
 | P0-07 | L1 通知 hook | tool 呼出・S3 status・S7 既読 → S7 更新と通知または無出力。 |
 | P0-10（申し送り生成接点） | P1-D1-06 | 対象 finding・宛先・確認 token → GitHub コメント（条件付き）・検証記録または部分失敗。 |
