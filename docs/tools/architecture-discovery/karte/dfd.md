@@ -13,6 +13,7 @@ flowchart LR
   M -->|render 照会| D0_D1
   R -->|render 照会| D0_D1
   S[("S3 原本・カルテ・進行状態")] -->|既存状態| D0_D1
+  ACOriginD1["checkout origin"] -->|AC 原本の束縛・照合に使用| D0_D1
   D0_D1 -->|保存状態| S
   D0_D1 -->|診断・結果| M
   D0_D1 -->|診断・結果| R
@@ -70,6 +71,8 @@ flowchart LR
   P2("D1-D1-02 束縛・report 検証")
   P3("D1-D1-03 反映・保存")
   PO("D1-O-01 decide による判断保存")
+  ACOriginL1["checkout origin"] -->|AC 指定時の束縛| P1
+  ACOriginL1 -->|AC 束縛の照合| P2
   M -->|期待値・AC 入力| P1
   C -->|最新 round| P1
   P1 -->|期待値・round| A
@@ -151,11 +154,11 @@ flowchart LR
 
 | 上位／下位 | 入力と出力の対応 | 状態・異常時の差 |
 | --- | --- | --- |
-| D0-D1 → D1-D1-01〜04 | 期待値・原本・既存 S3・照会要求 → 検証結果・更新 S3・表示・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
+| D0-D1 → D1-D1-01〜04 | 期待値・原本・既存 S3・AC 指定時の origin・照会要求 → 検証結果・更新 S3・表示・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
 | D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴 → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
 | D1-D1-02 → L2 | 未分解 | 検証の条件は PFD 表と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
 
-`RR` 保存後、`C` 保存前に失敗すれば原本だけが残り、receipt／digest は永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
+`RR` 保存後、`C` 保存前の失敗では review 原本が残り、到達点によって来歴 pending や scope 申告原本も残り得る。receipt／digest はカルテに永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
 
 `G` の読取は L1 の `G → P3` に対応する。保護 policy は申告履歴と owner 印を読み、owner 印があれば reviewer の異なる申告を記録しつつカルテの scope は owner 決定を保持する（`karte/reviewer_policy.py:32-59`）。
 
@@ -196,6 +199,7 @@ flowchart LR
   M["主文脈"]
   M -->|handoff-recheck 要求・任意の finding 指定| H1("D1-H-01 対象読取・GitHub 観測")
   S3 -->|finding・申し送り| H1
+  OriginRecheck["呼出元 repository origin"] -->|repository| H1
   H1 -->|Issue・コメント・認証の取得要求| GH["GitHub"]
   GH -->|Issue・コメント・認証| H1
   H1 -->|観測結果・元 snapshot| H2("D1-H-02 競合確認・書戻し")
@@ -212,7 +216,7 @@ flowchart LR
 | 上位／下位 | 対応 |
 | --- | --- |
 | D0-N → D1-N-01／02 | tool 呼出・S3・S7 → S7 更新とオーナーへの通知または無出力・診断。 |
-| D0-H（recheck）→ D1-H-01／02 | 要求・S3・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
+| D0-H（recheck）→ D1-H-01／02 | 要求・S3・origin・GitHub → S3 の検証状態または競合／保存失敗、結果・診断。 |
 | D0-O → D1-O-01 | owner 判断・S3・指定された S4 override 参照 → owner 印とカルテまたは保存段階に応じた診断。参照不正は保存前に拒否。 |
 
 ## L1 — D0-H 申し送り preview/post（D1-H-03〜05）
