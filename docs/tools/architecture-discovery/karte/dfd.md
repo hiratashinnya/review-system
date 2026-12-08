@@ -57,7 +57,7 @@ flowchart LR
 ## L1 — データの受理・保存・導出
 
 ```mermaid
-flowchart LR
+flowchart TD
   M["主文脈"]
   R["レビュー担当"]
   X[("X review 原本<br/>_handoff")]
