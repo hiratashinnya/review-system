@@ -156,7 +156,7 @@ flowchart LR
 | --- | --- | --- |
 | D0-D1 → D1-D1-01〜04 | 期待値・原本・既存 S3・AC 指定時の origin・照会要求 → 検証結果・更新 S3・表示・診断。AC は S3 の取込に付随する凍結入力として詳細化。 | 既存上位の S3 に review round 原本・scope 来歴を内包。 |
 | D1-D1-03 → D2-D1-01〜03 | 受理候補・元 report・既存状態・G の owner 印／申告履歴 → G/H/RR/C/A、診断。 | P は G を読んで owner 確定 scope を保持し、reviewer 申告は T が保存する。各段階は個別に保存されるため失敗時の部分状態は異なる。PFD の到達点表を参照。 |
-| D1-D1-02 → L2 | 未分解 | 検証の条件は PFD 表と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
+| D1-D1-02 → L2 | 未分解 | 主な責務は束縛・report の照合で、受理候補と拒否診断は L1 に示し、後段の部分保存は D1-D1-03 の L2 で扱う。拒否時も lock file 等や activate 時に stage 済みの AC 原本は残り得る。[PFD L2 の到達点](pfd.md#l2--p1-d1-0304-の分岐と保存到達点)と `karte/review_summary.py`、`karte/ingest_accept.py`、`karte/handoff_header.py` を参照。 |
 
 `RR` 保存後、`C` 保存前の失敗では review 原本が残り、到達点によって来歴 pending や scope 申告原本も残り得る。receipt／digest はカルテに永続化されない。原本保存後の読み戻し照合が失敗した場合も同様に原本が残り得る。`C` 保存後は receipt があるが、来歴確定・pointer 更新はなお失敗し得る。`tests/unit/test_karte_reviewer_ingest.py:1460-1482` が検証する「原本」は scope 申告原本であり、review round 原本のこの失敗窓の assertion ではない。
 
