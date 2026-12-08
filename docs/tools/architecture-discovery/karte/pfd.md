@@ -44,6 +44,9 @@ flowchart TD
   AU --> ACU["P0-06 接点: AC checkbox 更新"] --> R
   ACU <--> GH
   Fxr["issue-fixer: append / close-attempt"] --> Fix["P0-06 是正記録"]
+  FixCheck["是正担当: check を要求"] --> CheckManual["karte check"]
+  CheckManual --> FixCheckResult["是正担当へ check 結果を返す"]
+  StatusReq["主文脈: status を要求"] --> Status["P0-06 status を導出"] --> StatusResult["主文脈へ status を返す"]
   Stop["P0-05 fixer Stop"] --> Check["karte check"] --> StopResult["Stop 判定へ検査結果を返す"]
   Fix --> R
   HC --> HR
