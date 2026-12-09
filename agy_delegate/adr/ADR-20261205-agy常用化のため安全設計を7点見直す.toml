@@ -4,9 +4,9 @@ topic = "agy常用化のため安全設計を7点見直す"
 decided_at = 2026-12-05
 phase = "solution_planning"
 recorded_by = "Claude Code (AI) change-planner"
-affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/records.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
 supersedes = ""
-owner_decision_refs = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す"]
+owner_decision_refs = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
 
 [[source]]
 issue = 607
@@ -17,12 +17,12 @@ problem = '''
 Issue #628 の直接実行ラッパーは、マシン全体の agy 設定を一時保全 session の間だけ安全な設定に変え、内部の校正 worker が発行した24時間期限の proof（校正コードの hash・単一の workspace・permission_root・アカウント申告を束縛する）を通常の run が照合する設計だった（docs/methods/agy-runtime-cohort-628.md）。この設計では、使う日ごとの校正、コード変更や新しい worktree での証明の無効化、全コマンドの拒否、アカウント申告が要り、Claude Code の主文脈から agy-delegate へ日常的に依頼できない（Issue #607 の目的・背景）。2026-12-04 にオーナーが見直しを決めた。
 '''
 constraints = '''
-安全の下限（正本ノード・是正ループの台帳・依頼元 worktree の外を守り、止まる側に倒す）は保つ。依頼元は Claude Code の主文脈だけで、書込と読み取り専用コマンドの対象は依頼元 worktree の中だけ。別々の worktree からの同時実行は #891 で扱い、本 Issue では同時に来た依頼を安全を崩さずに順番待ちにするまでとする。agy 本体の版が上がって止まることは不合格にしない。review_system と同じく標準ライブラリだけを使う。
+安全の下限（正本ノード・是正ループの台帳・依頼元 worktree の外を守り、止まる側に倒す）は保つ。依頼元は Claude Code の主文脈だけで、書込と読み取り専用コマンドの対象は依頼元 worktree の中だけ。別々の worktree からの同時実行は #891 で扱い、本 Issue では同時に来た依頼が安全を崩さないこと（互いの書き込み範囲が混ざらず、ロックを取れなかった依頼は待たずに失敗し、agy を起動せず理由を返すこと。AC U3）までとする。agy 本体の版が上がって止まることは不合格にしない。review_system と同じく標準ライブラリだけを使う。
 '''
 
 [decision]
 chosen = '''
-校正 proof と一時保全 session を廃止する。ラッパーは run ごとに、マシン全体の settings.json の permissions を依頼元 worktree 向けの管理形へ切り替え、変えたまま残す。切替から agy の終了までを machine-wide の run lock で1件ずつにする。#628 で意図して決めた設計のうち覆す7点と、各点で残したもの・替えたもの・代わりの安全策は次のとおり。
+校正 proof と一時保全 session を廃止する。ラッパーは run ごとに、マシン全体の settings.json の permissions を依頼元 worktree 向けの管理形へ切り替え、変えたまま残す。切替から agy の終了までを machine-wide の run lock で1件ずつにし、run lock と依頼元ごとの workspace lock は取れなければ待たずに失敗させる（後述）。#628 で意図して決めた設計のうち覆す7点と、各点で残したもの・替えたもの・代わりの安全策は次のとおり。
 
 1. 設定を恒久には変えない
    替えた: setup apply で permissions を管理形に置き、以後は run ごとに依頼元向けへ切り替えて、変えたままにする。
@@ -57,16 +57,18 @@ chosen = '''
 
 project/shared 層は #628 と同じく一般の schema を推測せず、setup apply が記録した fingerprint（有無と SHA-256）との一致を毎 run 求める。setup apply は、project/shared に空でない permissions・allow・ask・deny のメンバがあれば記録しない。設計の詳細は CP-607 と CP-607-agy-delegate にある。
 
-1回の呼出しの複数の依頼（1b 審査 round 17 の F-607-49 を受けたオーナー判断 2026-12-08 の案1）: 1回の呼出しで渡された複数の依頼は入力の順に1件ずつ実行し、前の依頼の run が run lock を放してから次の依頼の run を始める。CLI は --workspace を1つだけ受けるので、複数の --prompt の依頼の依頼元はすべて同じで、依頼元が別々の依頼を1回で渡せるのは API だけである（1b 審査 round 18 の参考の (4) で書き方を現物に合わせた）。別の依頼元の依頼をスレッドで並列に実行する仕組み（workspace_batch.run_parallel の ThreadPoolExecutor）はやめ、--max-concurrency は廃止して、指定すると子プロセスを起動する前に引数の誤り（終了コード 2）にする。API は run_parallel(requests, *, max_concurrency) を run_in_order(requests) に置き換える。結果を入力の順に返し、1件の失敗を全体の成功にまとめないことは変えない。別々の呼出しで来た依頼（別の worktree からの同時の依頼）は run lock で順番を待ち、同時実行は #891 で扱う。
-並列のための2つの仕組みも外す（1b 審査 round 18 の F-607-51。オーナー判断 2026-12-08 で (a)〜(c) の決定を change-planner の代行に委ねられ、(c) を選んだ）。依頼元が祖先と子孫の関係にある依頼を混ぜたときに、どれも実行せずに ValueError("parallel_workspace_overlap") を送出する検査は外し、各依頼を依頼元の条件で1件ずつ判定する（条件を満たさない依頼は、依頼を渡す agy を起動せずに依頼元の理由で失敗する）。同じ依頼元の k 件目の依頼の workspace lock の待機の上限に先行の依頼の予算の和を足す計算も外し、各依頼の待機の上限は単独の run と同じ wait_budget(request) にする（式は次の段落）。
-同じ依頼元からの別々の呼出しの workspace lock の待機の上限（オーナー判断 2026-12-08 の案B。F-607-51 の改訂の中で change-planner の代行が見つけた）: lock の取得の順は「workspace lock の後に run lock」のまま変えず、workspace lock の待機の上限に run lock の待機の上限を足す。式は wait_budget(request) ＝ print_timeout＋10秒＋R（print_timeout が int でないときは 130秒＋R）で、R は run lock の待機の上限の定数 3720秒（期限を読めないときの待機の上限と同じ値）を run lock の module の1定数として参照する。単独の run も run_in_order の各依頼も、この式で workspace lock を待つ。
+1回の呼出しの複数の依頼（1b 審査 round 17 の F-607-49 を受けたオーナー判断 2026-12-08 の案1）: 1回の呼出しで渡された複数の依頼は入力の順に1件ずつ実行し、前の依頼の run が run lock を放してから次の依頼の run を始める。CLI は --workspace を1つだけ受けるので、複数の --prompt の依頼の依頼元はすべて同じで、依頼元が別々の依頼を1回で渡せるのは API だけである（1b 審査 round 18 の参考の (4) で書き方を現物に合わせた）。別の依頼元の依頼をスレッドで並列に実行する仕組み（workspace_batch.run_parallel の ThreadPoolExecutor）はやめ、--max-concurrency は廃止して、指定すると子プロセスを起動する前に引数の誤り（終了コード 2）にする。API は run_parallel(requests, *, max_concurrency) を run_in_order(requests) に置き換える。結果を入力の順に返し、1件の失敗を全体の成功にまとめないことは変えない。別々の呼出しで来た依頼（別の worktree からの同時の依頼）は run lock で1件ずつになり、lock を取れない依頼は待たずに失敗する（後述）。同時実行は #891 で扱う。
+並列のための2つの仕組みも外す（1b 審査 round 18 の F-607-51。オーナー判断 2026-12-08 で (a)〜(c) の決定を change-planner の代行に委ねられ、(c) を選んだ）。依頼元が祖先と子孫の関係にある依頼を混ぜたときに、どれも実行せずに ValueError("parallel_workspace_overlap") を送出する検査は外し、各依頼を依頼元の条件で1件ずつ判定する（条件を満たさない依頼は、依頼を渡す agy を起動せずに依頼元の理由で失敗する）。同じ依頼元の k 件目の依頼の workspace lock の待機の上限に先行の依頼の予算の和を足す計算も外す（各依頼は単独の run と同じく lock を待たない。次の段落）。
+ロックを取れない依頼は待たずに失敗させる（オーナー判断 2026-12-09・FBK-20261209-ロックを取れない依頼は待たずに失敗させる。AC U3 もオーナー確認のうえ書き換えられた）: run lock も依頼元ごとの workspace lock も取得を1回だけ試み、取れなければ待たずに失敗し、依頼を渡す agy を起動せず、設定を書かず、理由を返す。理由は run lock が agy_run_lock_busy、workspace lock が workspace_lock_busy（既存の workspace_lock_timeout を改める）。どちらの lock も強制解除も自動削除もしない。取得の順（workspace lock の後に run lock）は変えず、run lock を取れなかった run は取得済みの workspace lock を解放して返る。Windows helper の agy の残存の確認は run lock の取得の後にだけ行い、別の run の実行中に来た依頼が lock の理由で失敗するようにする。1回の呼出しの複数の依頼は、前の依頼の run が両方の lock を解放してから次を始め（run lock の fd は子プロセスへ継承しない）、後の依頼は自分の前の依頼の lock では失敗しない。
+この決定で、これまでの次の決定を覆す。(1) 後の依頼を run lock で待たせる決定（保持者が取得時に記録した期限＋30秒まで、期限を読めないときは3720秒までの有限の待機と、そのための期限の記録。AC U3 の旧文言「後の依頼は失敗ではなく前の依頼の完了を待って実行される」に基づく）。(2) 同じ依頼元の別々の呼出しの workspace lock の待機の上限に run lock の待機の上限を足す決定（オーナー判断 2026-12-08 の案B）。あわせて、workspace lock の待機の上限（print_timeout＋10秒）と再試行も外す。覆した2つの決定は alternatives に置いた。
 
 #628 の経路の廃止に伴う削除の扱い: 廃止する module と、それだけを試験するテストを削除する。削除する module を import していても、新しい設計で残る挙動を試験しているテストは消さず書き直す（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す）。削除するテストだけが通っていた残す module の行と分岐を失わないことは、2a の計測と記録、2a の独立レビュー、2b の照合で確かめ、2a の担当はその結果を理由に止まらない（オーナー判断 2026-12-07 の案A）。工程の担当は追跡 file を削除できないので、削除は主文脈が 2a の独立レビューの後・2b の前に1つの commit で行う。対象・条件・手順は CP-607 の「承認を求める削除」にある。
 '''
 rationale = '''
 オーナー判断（owner_decision_refs のうち 2026-12-04 の4件）:稼働化は #607 の中で行う。設定は変えたままでよく、使い勝手から見直す。5点（期限・コードへの束縛・単一の作業ディレクトリ・全コマンド拒否・アカウント申告）を見直す。書込は依頼元 worktree の中だけでよいが、1件ずつしか依頼できない状態は是正する（大規模改修が要るなら別 Issue）。
 run ごとの切替を選んだ理由: agy の設定はワイルドカードを持たずディレクトリ指定が再帰で効き、worktree は本体の作業ツリーの中にあるため、設定を固定して全 worktree へ書けるようにすると本体の作業ツリーごと許すことになる。依頼元ごとに書込範囲を1つにするには、run の直前に切り替えるしかない。
-順番待ちにした理由: 設定はマシン全体で1つのため、切替と agy の実行を lock で1件ずつにすれば、別の依頼元の範囲が混ざらない。待たせるだけなら lock 1つと runner の順序の変更で済み、大規模改修に当たらない。
+run lock で1件ずつにした理由: 設定はマシン全体で1つのため、切替と agy の実行を lock で1件ずつにすれば、別の依頼元の範囲が混ざらない。lock 1つと runner の順序の変更で済み、大規模改修に当たらない。
+ロックを取れない依頼を待たせずに失敗させた理由（FBK-20261209-ロックを取れない依頼は待たずに失敗させる。2026-12-09 のオーナー判断で、それまでの待たせる決定と 2026-12-08 の案B を覆した）: 1b の審査が clean になった後の計画承認で、オーナーは後の依頼を待たせる設計を承認しなかった。待たせる設計では、依頼側は前の run が終わるまで（print_timeout の上限 3600秒に前後の処理を足した時間まで）待たされ、その間に別の手段へ切り替えられない。オーナーは、依頼側が長く待つより、ロックを取れなければすぐ失敗させ、依頼側が別の手段で行える方がよいと判断し、run lock と依頼元ごとの workspace lock の両方に適用した（逐語は台帳）。待機をやめると、保持者の期限の記録、待機の上限の定数、同じ依頼元の別々の呼出しで後の依頼が前の依頼の run lock の待機の間に失敗する問題（案B が扱っていたもの）、3件以上が同時に待つときの扱いがすべて無くなり、仕組みも単純になる。安全の下限は変わらない: lock を取れなかった依頼は設定を書かず agy を起動しないので、互いの書き込み範囲は混ざらない。理由名を lock ごとに分けたのは回復が違うため（agy_run_lock_busy は別の run が終われば OS が解放する。workspace_lock_busy は同じ依頼元の別の run か、終了したプロセスの残した stale lock で、後者は取り除くまで続く）。既存の workspace_lock_timeout は待機を前提にした名前なので workspace_lock_busy に改める（名前だけで意味が伝わるようにする。共通 guidance のコード構築原則）。
 linked worktree だけを依頼元にした理由: 本体の作業ツリーを許すと、台帳・他の worktree・run の間に作られる worktree・.git を deny の列挙で守る形になり、列挙の漏れが書込範囲の漏れに直結する。
 読み取り専用コマンドの対象を絶対パスにした理由: agy のコマンドの作業ディレクトリが依頼元に固定される根拠が無く、相対パスだけで閉じると作業ディレクトリを変えた実行で依頼元の外を読めるおそれがある。
 期限・コードへの束縛・申告を外しても安全の下限を保てる理由: 校正 proof が守っていたのは「校正時と同じ設定と環境で起動すること」で、本設計はその設定と環境を毎 run 直接照合するため、過去の証拠の鮮度に頼る必要が無い。
@@ -75,9 +77,8 @@ linked worktree だけを依頼元にした理由: 本体の作業ツリーを�
 標準ライブラリと同名の file の経路を #893 に回した理由（FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ）: 管理形は依頼元の root 全体への書込を許すため、agy は実行面の列挙の外である依頼元の直下に json.py などを作れる。ラッパーは依頼元を cwd として python3 -m で起動され、hook の起動口は PYTHONPATH の先頭に作業ツリーの root を置く（.claude/hooks/issue-start-gate.sh:5-7、.claude/hooks/karte-stop-once.sh:3-5）ので、その file が標準ライブラリより先に import される。この穴は agy に固有ではなく、作業ツリーに file を書ける全エージェントに共通する。オーナーは、気づいたのが今回だっただけで、標準ライブラリと同名の Python file を作れないように汎用に防ぐべきと判断した（2026-12-05）。そのため汎用ハーネスの対策として #893 で塞ぎ、#607 はそれを待たずに進め、実行面の列挙はそのまま維持する。同じ種類の sitecustomize.py・usercustomize.py の経路も、オーナー判断（2026-12-06）で #893 の範囲と AC に加えた。
 エージェントへの指示文を deny にした理由（FBK-20261206-agyにエージェントへの指示文を書かせない。1b 審査 round 10 の F-607-32 の是正で主文脈が示した案 C をオーナーが選んだ）: 指示文は次のセッションやサブエージェントが確認なしに読み込み、commit の前でも効くため、実行記録の差分や PR の差分のレビューでは間に合わない。.claude/rules を .claude ごと deny にしているのと扱いをそろえる。指示文の素案を agy に書かせる使い方は、G の外の場所に書かせて採用時にロールが反映する形で残る。
 本体の作業ツリーからの起動を止める理由（オーナーの要望 2026-12-05）: 主文脈が本体の作業ツリーで作業したまま、うっかり依頼しても agy が動かないようにする。
-1回の呼出しの複数の依頼を入力の順に1件ずつにした理由（オーナー判断 2026-12-08 の案1）: run lock で agy の実行はマシン全体で1件ずつになるので、別の依頼元の依頼をスレッドで並列に投入しても agy は並列に動かず、待機が lock の中に移るだけで、並列の上限の値も意味を持たない。仕組みを外せば、run の流れは1件の run の繰り返しだけになる。run_parallel を run_in_order に改めるのは、挙動が並列でなくなり、名前だけで責務が伝わるようにするため（共通 guidance のコード構築原則）。
-祖先と子孫の重なりの検査と待機の上限の和を外した理由（F-607-51。現行のコードで確かめた）: 重なりの検査（agy_delegate/workspace_batch.py:19-23）は、permission_root で依頼元を束ねて別々の workspace をスレッドで同時に走らせる変更（commit fb11ab26）で、重なる2つの木を同時に実行させないために足されたもので、workspace lock は依頼元ごと（agy_delegate/records.py:17-23 の W/tmp/agy、44-60 の execution_lock）なので祖先と子孫の lock は別々だった。1件ずつの実行では、次の依頼の run は前の run の lock の解放の後に始まり、別々の呼出しの run も run lock で1件ずつになるので、検査が防ぐ相手が無い。祖先と子孫を混ぜた依頼は、新しい依頼元の条件（linked worktree の root で、他の登録済み worktree を内側に含まない）で、登録済みの worktree を含む祖先か worktree の root でない子孫が1件ずつ止まり、その理由は一括の ValueError より具体的である。CLI は --workspace を1つだけ受ける（agy_delegate/cli.py:19）ので、この検査には API からしか届かない。待機の上限の和（agy_delegate/workspace_batch.py:32-39）は、同じ workspace の依頼を pool で同時に投入して workspace lock を取り合っていた形から、同じ workspace の依頼を1つのスレッドで順に実行する形へ改めたとき（commit fa5ce923、F-606-04）に足されたが、順に実行する形では k 件目が lock を待ち始める時点で先行の依頼は lock を放し終えており（execution_lock は finally で解放し、_run はその後に返る）、和は自分の先行の依頼を待つためには使われない。和が効くのは別の呼出しが同じ依頼元の lock を持つときだけで、そのとき k 件目だけを単独の run より長く待たせる根拠は無い。
-workspace lock の待機の上限に run lock の待機の上限 R を足した理由（オーナー判断 2026-12-08 の案B）: 取得の順が「workspace lock の後に run lock」なので、同じ依頼元から別々の呼出し X と Y が来ると、X は workspace lock を持ったまま run lock を待つ（期限を読めるときは保持者の期限＋30秒まで、読めないときは 3720秒まで）。Y の待機の上限が print_timeout＋10秒（agy_delegate/workspace_batch.py:8-9）のままだと、その間に Y が workspace_lock_timeout で失敗しうる。run lock の導入前は X が workspace lock を持つのは自分の実行の間だけだったので、これは #607 が新しく生む失敗の仕方である。AC U3 の「後の依頼は失敗せずに待つ」と同じ考え方に揃え、Y の上限に X の run lock の待機の分を足す。足す値を定数 R＝3720秒にした理由: 期限を読めるときの X の待機は、X が待ち始める前に lock を取得した保持者の期限（取得時刻＋print_timeout（上限 3600秒）＋60秒）＋30秒で終わるので、X の待ち始めから 3690秒以内で R を超えない。期限を読めないときは X の待ち始めから 3720秒で R と等しい。R は run lock の file を読まずに決まるので、Y の待機は X が期限を読めるかに関わらず有限で、Y が run lock の状態を読む仕組みを足さずに済む。R を run lock の module の1定数として参照するのは、run lock の待機の上限を変えたときに workspace lock の上限が追随しないことを防ぐため（共通 guidance の SSoT）。
+1回の呼出しの複数の依頼を入力の順に1件ずつにした理由（オーナー判断 2026-12-08 の案1）: run lock で agy の実行はマシン全体で1件ずつになるので、別の依頼元の依頼をスレッドで並列に投入しても agy は並列に動かず（後のスレッドの依頼は run lock を取れず、2026-12-09 の決定の後は待たずに失敗する）、並列の上限の値も意味を持たない。仕組みを外せば、run の流れは1件の run の繰り返しだけになる。run_parallel を run_in_order に改めるのは、挙動が並列でなくなり、名前だけで責務が伝わるようにするため（共通 guidance のコード構築原則）。
+祖先と子孫の重なりの検査と待機の上限の和を外した理由（F-607-51。現行のコードで確かめた）: 重なりの検査（agy_delegate/workspace_batch.py:19-23）は、permission_root で依頼元を束ねて別々の workspace をスレッドで同時に走らせる変更（commit fb11ab26）で、重なる2つの木を同時に実行させないために足されたもので、workspace lock は依頼元ごと（agy_delegate/records.py:17-23 の W/tmp/agy、44-60 の execution_lock）なので祖先と子孫の lock は別々だった。1件ずつの実行では、次の依頼の run は前の run の lock の解放の後に始まり、別々の呼出しの run も run lock で1件ずつになるので、検査が防ぐ相手が無い。祖先と子孫を混ぜた依頼は、新しい依頼元の条件（linked worktree の root で、他の登録済み worktree を内側に含まない）で、登録済みの worktree を含む祖先か worktree の root でない子孫が1件ずつ止まり、その理由は一括の ValueError より具体的である。CLI は --workspace を1つだけ受ける（agy_delegate/cli.py:19）ので、この検査には API からしか届かない。待機の上限の和（agy_delegate/workspace_batch.py:32-39）は、同じ workspace の依頼を pool で同時に投入して workspace lock を取り合っていた形から、同じ workspace の依頼を1つのスレッドで順に実行する形へ改めたとき（commit fa5ce923、F-606-04）に足されたが、順に実行する形では k 件目が lock を待ち始める時点で先行の依頼は lock を放し終えており（execution_lock は finally で解放し、_run はその後に返る）、和は自分の先行の依頼を待つためには使われない。和が効くのは別の呼出しが同じ依頼元の lock を持つときだけで、そのとき k 件目だけを単独の run より長く待たせる根拠は無い（2026-12-09 の決定で lock の待機そのものを外したので、和の計算は前提ごと無くなった）。
 残す挙動を試すテストを消さず書き直し、カバレッジの保存を確かめる理由（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す、オーナー判断 2026-12-07）: 削除する module を import するテストを一律に消すと、残す挙動（本番の verify_runtime が止まらないこと、private_file_bytes の file の検査など）を試験する唯一の試験まで失われる。同じ種類の取りこぼしが審査で3回続いたため、名前での列挙ではなく、削除するテストだけが通る残す行と分岐の計測で取りこぼしを見つける。
 '''
 tracking_status = "filed"
@@ -121,7 +122,7 @@ option = '''
 1回の呼出しの別の依頼元の依頼をスレッドで並列に投入する仕組み（run_parallel・ThreadPoolExecutor・--max-concurrency）を残し、agy の実行だけを run lock で直列にする
 '''
 rejection_reason = '''
-run lock の下では agy は並列に動かず、後のスレッドが lock を待つだけになり、並列の上限の値も意味を持たない。2件の実行期間が重なることを求める既存の試験（test_agy_delegate_parallel_execution.py）は lock を組み込むと通らず、並列を前提にした試験と文書を、実際には起きない並列に合わせて保つことになる。オーナー判断（2026-12-08 の案1。1b 審査 round 17 の F-607-49）で、並列をやめて入力の順に1件ずつ実行する案を選んだ。
+run lock の下では agy は並列に動かず、後のスレッドの依頼は lock を取れない（2026-12-09 の決定の後は待たずに失敗する）ので、並列の上限の値も意味を持たない。2件の実行期間が重なることを求める既存の試験（test_agy_delegate_parallel_execution.py）は lock を組み込むと通らず、並列を前提にした試験と文書を、実際には起きない並列に合わせて保つことになる。オーナー判断（2026-12-08 の案1。1b 審査 round 17 の F-607-49）で、並列をやめて入力の順に1件ずつ実行する案を選んだ。
 '''
 
 [[alternatives]]
@@ -145,7 +146,7 @@ option = '''
 lock の取得の順を逆にし、run lock を先に取ってから workspace lock を取る（同じ依頼元の別々の呼出しの workspace lock の待機についての案C）
 '''
 rejection_reason = '''
-run lock はマシン全体で1つなので、その保持者が依頼元ごとの workspace lock を待つ間（前の依頼の実行の分か、終了したプロセスが残した stale な workspace lock なら待機の上限まで）、他のすべての worktree からの依頼が止まる。また run lock の期限（取得時刻＋print_timeout＋60秒）は保持者が自分の run だけを行う前提で決めており、保持中に workspace lock を待つと期限の記録の決め方から改める必要がある。オーナー判断（2026-12-08）で、取得の順を変えずに待機の上限を足す案B を選んだ。
+2026-12-08 の検討（lock を待たせる設計の下）では、run lock はマシン全体で1つなので、その保持者が依頼元ごとの workspace lock を待つ間、他のすべての worktree からの依頼が止まり、run lock の期限の記録の決め方も改める必要があるとして採らず、案B を選んだ。2026-12-09 のオーナー判断（FBK-20261209-ロックを取れない依頼は待たずに失敗させる）で両方の lock を待たない形にしたので、この案が扱っていた問題（後の依頼が前の依頼の run lock の待機の間に失敗する）は生じず、取得の順を変える理由も無い。取得の順は「workspace lock の後に run lock」のままとする。
 '''
 
 [[alternatives]]
@@ -214,6 +215,14 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
+ロックを取れない後の依頼を、失敗させずに前の依頼の完了まで run lock で待たせる（保持者が取得時に期限（取得時刻＋print_timeout＋60秒。setup apply は取得時刻＋60秒）を記録し、待機側は期限＋30秒、期限を読めないときは3720秒まで待ってから失敗する。2026-12-09 まで採っていた決定で、AC U3 の旧文言「後の依頼は失敗ではなく前の依頼の完了を待って実行される」に基づく）
+'''
+rejection_reason = '''
+1b の審査が clean になった後の計画承認で、オーナーはこの設計を承認しなかった。依頼側が前の run の終わりまで長く待たされ、その間に別の手段へ切り替えられない。オーナー判断（2026-12-09・FBK-20261209-ロックを取れない依頼は待たずに失敗させる）で、ロックを取れない依頼は待たずに失敗させ、依頼側が別の手段を選べる形にし、AC U3 の文言も改めた。待機をやめれば、期限の記録・待機の上限の定数・保持者が入れ替わるときの扱いも要らない。
+'''
+
+[[alternatives]]
+option = '''
 依頼元に本体の作業ツリーも認め、台帳・他の worktree・.claude/worktrees を deny で除く
 '''
 rejection_reason = '''
@@ -246,10 +255,18 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
+同じ依頼元の別々の呼出しの workspace lock の待機の上限に、run lock の待機の上限 R（3720秒）を足す（wait_budget(request) ＝ print_timeout＋10秒＋R。オーナー判断 2026-12-08 の案B で 2026-12-09 まで採っていた決定）
+'''
+rejection_reason = '''
+2026-12-08 に、取得の順が「workspace lock の後に run lock」なので、同じ依頼元の別々の呼出しの前の依頼が workspace lock を持ったまま run lock を待つ間に、後の依頼が workspace lock の待機の上限を超えて失敗しうる（run lock の導入前には無かった失敗の仕方）として採った。R は、期限を読めるときの前の依頼の待機（待ち始めから最大 3690秒）を覆い、期限を読めないときの待機の上限と等しい値で、run lock の file を読まずに決まる定数だった。ただし3件以上が同時に run lock を待つと R で足りず、stale な workspace lock では後の依頼が3720秒余り待ってから失敗する残りがあった。2026-12-09 のオーナー判断（FBK-20261209-ロックを取れない依頼は待たずに失敗させる）で run lock も workspace lock も待たない形にしたので、前の依頼が workspace lock を持ったまま run lock を待つ状態そのものが無くなり（前の依頼は run lock を取れなければすぐ失敗して workspace lock を放す）、この案の前提が無くなった。
+'''
+
+[[alternatives]]
+option = '''
 同じ依頼元の別々の呼出しの後の依頼が、前の依頼の run lock の待機の間に workspace_lock_timeout で失敗しうることを、現状のまま文書に書く（同じ依頼元の別々の呼出しの workspace lock の待機についての案A）
 '''
 rejection_reason = '''
-run lock の導入で #607 が新しく生む失敗の仕方を残し、呼出し側に依頼のやり直しを求めることになる。AC U3 の「後の依頼は失敗せずに待つ」の考え方と食い違う。オーナー判断（2026-12-08）で、待機の上限を足す案B を選んだ。
+2026-12-08 の検討では、run lock の導入で #607 が新しく生む失敗の仕方を残し、当時の AC U3 の「後の依頼は失敗せずに待つ」の考え方と食い違うとして採らず、案B を選んだ。2026-12-09 のオーナー判断（FBK-20261209-ロックを取れない依頼は待たずに失敗させる）で両方の lock を待たない形にしたので、この案が残そうとした失敗の仕方（後の依頼が待った末に上限を超えて失敗する）は生じない。同じ依頼元の後の依頼は、前の依頼が workspace lock を持つ間は待たずに workspace_lock_busy で失敗し、それは新しい AC U3 のとおりの挙動である。
 '''
 
 [[alternatives]]
@@ -302,10 +319,10 @@ rejection_reason = '''
 
 [consequences]
 positive = '''
-主文脈は準備操作なしに、どの linked worktree からでも agy-delegate へ依頼できる。安全の判定が毎 run の実測になり、期限切れや束縛の違いでは止まらない。別の worktree からの依頼は失敗せずに待つ。
+主文脈は準備操作なしに、どの linked worktree からでも agy-delegate へ依頼できる。安全の判定が毎 run の実測になり、期限切れや束縛の違いでは止まらない。lock を取れない依頼は待たずにすぐ失敗して理由を返すので、依頼側は長く待たされず、別の手段を選べる。lock の待機の仕組み（期限の記録・待機の上限）を持たないので、ラッパーが単純になる。
 '''
 negative = '''
-マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、待ち時間が延びる。workspace lock の待機の上限に run lock の待機の上限 R（3720秒）を足したので（オーナー判断 2026-12-08 の案B）、依頼元に終了したプロセスの残した stale な workspace lock があると、後の依頼は print_timeout＋10秒ではなく print_timeout＋10秒＋3720秒まで待ってから workspace_lock_timeout になる。R で足りるのは前の依頼の run lock の待機が待ち始めの保持者1人の分で終わるときで、3件以上の依頼が同時に run lock を待ち保持者が入れ替わると、同じ依頼元の後の依頼はなお workspace_lock_timeout になりうる（そのときも待機は有限で、agy を起動しない）。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import するか子プロセスとして起動すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、既存の file と directory への deny の効き、まだ存在しない file（root の CLAUDE.local.md・AGENTS.override.md）への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST と CP-607 の deny の確認の run（e1〜e3。まだ存在しない file への deny は e3 で、オーナー判断 2026-12-07）で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。依頼元の下位 directory に agy が新しく CLAUDE.md・AGENTS.md を置く経路は G の列挙で閉じない（agy の設定にワイルドカードが無い。オーナー判断 2026-12-06 で残余リスクとして利用者向け文書に書く）。これらと root の CLAUDE.local.md・AGENTS.override.md を Claude Code・Codex が読み込むことは、公式文書でも実機でも未確認である（2a の前に公式文書で確かめる）。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。
+マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、別の run の実行中に来た依頼は、別の worktree からでも同じ worktree からでも待たずに失敗する（agy_run_lock_busy・workspace_lock_busy）。依頼側は、別の run が終わってから依頼し直すか、別の手段で行う必要がある（オーナーは受容。FBK-20261209-ロックを取れない依頼は待たずに失敗させる）。依頼元に終了したプロセスの残した stale な workspace lock があると、その依頼元からの依頼は、主文脈が取り除くまで workspace_lock_busy で失敗し続ける（自動削除しない。回復の手順は文書の troubleshooting に置く）。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import するか子プロセスとして起動すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、既存の file と directory への deny の効き、まだ存在しない file（root の CLAUDE.local.md・AGENTS.override.md）への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST と CP-607 の deny の確認の run（e1〜e3。まだ存在しない file への deny は e3 で、オーナー判断 2026-12-07）で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。依頼元の下位 directory に agy が新しく CLAUDE.md・AGENTS.md を置く経路は G の列挙で閉じない（agy の設定にワイルドカードが無い。オーナー判断 2026-12-06 で残余リスクとして利用者向け文書に書く）。これらと root の CLAUDE.local.md・AGENTS.override.md を Claude Code・Codex が読み込むことは、公式文書でも実機でも未確認である（2a の前に公式文書で確かめる）。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。
 '''
 followups = '''
 別々の worktree からの同時実行は #891 で扱う。標準ライブラリと同名の file と sitecustomize.py・usercustomize.py を hook・ツールが import する経路は #893 で塞ぐ（#607 はそれを待たない）。U2 で headless の既定拒否が成り立たない、実行面か指示文の deny（まだ存在しない file への deny を含む）が効かない、通常の run で permissions 以外か project/shared が変わる、許可の規則が受理されない、のいずれかが分かれば本判断を見直す（CP-607 の failure_behavior）。
