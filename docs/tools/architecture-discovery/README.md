@@ -2,6 +2,8 @@
 
 調査対象は [Issue #835](https://github.com/hiratashinnya/review-system/issues/835) の開発基盤。これは F0 の目録と配置規則で、工程とデータの概観は [Level 0 PFD・DFD](level-0.md)、保守性リファクタリングとの対応は [C06 対応・変更申し送り](refactor-handoff.md) に置く。[Issue #836](https://github.com/hiratashinnya/review-system/issues/836)
 
+D1 [#838](https://github.com/hiratashinnya/review-system/issues/838) の成果物（並行作成中の Draft）：[概要](karte/README.md) · [PFD](karte/pfd.md) · [DFD](karte/dfd.md)。#889 統合後の PlanReview 境界は同資料を参照（D1 差分照合 SHA `1ea7758bd84851c380b750d08fe42d56ec6f8eb1`）。以下の F0 目録は当初の基準における記録。
+
 - 調査基準・実装照合 `main` は [`4866a525c5ce923992a62cab3b6458d31bbda9dc`](https://github.com/hiratashinnya/review-system/commit/4866a525c5ce923992a62cab3b6458d31bbda9dc)。相対リンクは現在のリポジトリを指す。調査当時の内容は `git show <調査基準SHA>:<repo相対path>` で再取得できる。後続は着手時・完了直前に改めて `main` を固定して照合する。
 - `/issue-pipeline` は既知の不具合があるため、契約と実装の静的な調査資料として参照した。本調査は読む作業と文書作成に限定した。[工程規範](../../../.ai/skills/issue-pipeline/SKILL.md) · [障害記録](../../../.ai/troubleshooting/issue-pipeline.md) · [D2](https://github.com/hiratashinnya/review-system/issues/839)
 - `review_system/`・`docs/requirements/`・`docs/process/`・`docs/design/` は review_system 製品側。`doc-system-v2/`・`docs/doc-system/`・`doc-system-v1-archive/` は doc-system 製品・既存資料側。発掘対象外として既存図や判断を参照に留める。[製品側 DFD](../../process/01-dfd-level1.md) · [製品側設計索引](../../design/README.md)
