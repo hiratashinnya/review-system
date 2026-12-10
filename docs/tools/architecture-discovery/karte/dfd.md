@@ -7,18 +7,18 @@
 
 ```mermaid
 flowchart LR
-  M["主文脈"] -->|期待値・AC snapshot・取込要求| D0_D1("D0-D1 レビュー取込")
-  R["レビュー担当"] -->|自己申告原本・2a/2b取込要求| D0_D1
+  M["主文脈"] -->|L01| D0_D1("D0-D1 レビュー取込")
+  R["レビュー担当"] -->|L02| D0_D1
   R -->|1a/1b 原本パス| M
   M -->|render 照会| D0_D1
-  R -->|render 照会| D0_D1
+  R -->|L04| D0_D1
   S[("S3 原本・カルテ・進行状態")] -->|既存状態| D0_D1
-  ACOriginD1["checkout origin"] -->|AC 原本の束縛・照合に使用| D0_D1
-  D0_D1 -->|保存状態| S
+  ACOriginD1["checkout origin"] -->|L03| D0_D1
+  D0_D1 -->|L05| S
   D0_D1 -->|診断・結果| M
   D0_D1 -->|診断・結果| R
   M -->|Issue・round・repository・snapshot source・dry-run| D0_AC("D0-AC AC checkbox 更新")
-  S -->|受理 round・原本・pointer| D0_AC
+  S -->|L07| D0_AC
   ACOrigin["checkout origin"] -->|host・repository| D0_AC
   D0_AC -->|Issue 読取・条件付き PATCH| ACGH["GitHub Issue"]
   ACGH -->|本文・結果| D0_AC
@@ -27,7 +27,7 @@ flowchart LR
   S -->|scope 原本| D0_R
   D0_R -->|修復済み原本・backup| S
   D0_R -->|除外行・結果・診断| M
-  M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
+  M -->|L06| D0_O("D0-O owner 判断の保存")
   S -->|対象 finding| D0_O
   FBDecide["S4 feedback ledger 参照"] -->|指定された override 根拠| D0_O
   D0_O -->|owner 印・判断| S
@@ -51,12 +51,24 @@ flowchart LR
   M -->|status 要求| D0_F
   D0_F -->|verdict・escalate 等| M
   S -->|申し送り・finding| D0_H
-  Origin["呼出元 repository origin"] -->|repository| D0_H
+  Origin["呼出元 repository origin"] -->|L08| D0_H
   GH["GitHub"] -->|Issue・コメント・認証情報| D0_H
   D0_H -->|観測要求・条件付き投稿本文| GH
   D0_H -->|検証状態| S
   D0_H -->|結果・診断| M
 ```
+
+| 記号 | データ（送り手 → 受け手） |
+| --- | --- |
+| L01 | 期待値・AC snapshot・取込要求（主文脈 → D0-D1） |
+| L02 | 自己申告原本・2a/2b取込要求（レビュー担当 → D0-D1） |
+| L03 | AC 原本の束縛・照合に使用（checkout origin → D0-D1） |
+| L04 | render 照会（レビュー担当 → D0-D1） |
+| L05 | 保存状態（D0-D1 → S3） |
+| L06 | owner 判断・decide 要求（主文脈 → D0-O） |
+| L07 | 受理 round・原本・pointer（S3 → D0-AC） |
+| L08 | repository（呼出元 repository origin → D0-H） |
+
 
 ## L1 — データの受理・保存・導出
 
