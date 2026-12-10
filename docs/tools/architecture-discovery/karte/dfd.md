@@ -23,7 +23,11 @@ flowchart LR
   D0_AC -->|Issue 読取・条件付き PATCH| ACGH["GitHub Issue"]
   ACGH -->|本文・結果| D0_AC
   D0_AC -->|対象番号・診断| M
-  M -->|repair 要求| D0_R("D0-R scope 原本の修復")\n  S -->|scope 原本| D0_R\n  D0_R -->|修復済み原本・backup| S\n  D0_R -->|除外行・結果・診断| M\n  M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
+  M -->|repair 要求| D0_R("D0-R scope 原本の修復")
+  S -->|scope 原本| D0_R
+  D0_R -->|修復済み原本・backup| S
+  D0_R -->|除外行・結果・診断| M
+  M -->|owner 判断・decide 要求| D0_O("D0-O owner 判断の保存")
   S -->|対象 finding| D0_O
   FBDecide["S4 feedback ledger 参照"] -->|指定された override 根拠| D0_O
   D0_O -->|owner 印・判断| S
