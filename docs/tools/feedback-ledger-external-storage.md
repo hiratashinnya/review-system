@@ -67,4 +67,10 @@ python3 -m feedback_ledger check --canonical --require-base
 
 ### 工程 dispatch の入力検証
 
-工程 dispatch はコード側の artifact の commit/digest 束縛を維持し、外部台帳は独立した Git 証拠として検証する。非公開 checkout の HEAD は取得済み `origin/main` と一致させる。台帳・改訂案・棚卸しの TOML と allowlist のパス集合・バイトをその OID に照合し、未commit・追加・削除・symlink・未統合commit・検証中の HEAD 変化を拒否する。外部台帳は参照索引には含めるが、コード側の工程入力artifactの候補にはしない。`origin/main` はローカル取得済み参照であり、remote の最新性・承認者認証は別途運用で担保する。
+工程 dispatch はコード側の artifact の commit/digest 束縛を維持し、外部台帳は独立した Git 証拠として検証する。
+非公開 checkout のローカル HEAD を OID に固定し、台帳・改訂案・棚卸しの TOML と allowlist のパス集合・バイトを照合する。
+未commitの変更・追加・削除、symlink、検証中の HEAD 変化を拒否する。外部台帳は参照索引には含めるが、コード側の工程入力artifactの候補にはしない。
+正規 CLI で確定した判断は非公開 checkout に commit すれば工程から参照できる。
+`origin/main` との一致や取得済み追跡参照の存在、push・merge は工程 dispatch の前提にしない。
+未commitの台帳入力がある場合は、正規の記録・検証を終えて非公開 checkout へ commit してから再実行する。
+接続先の検査・非公開側の CI・既存の commit/push/merge の認可は維持する。ローカル OID 照合は remote の最新性・承認者認証を保証しない。
