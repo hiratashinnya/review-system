@@ -7,6 +7,7 @@ import json
 from subprocess import CompletedProcess, run
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from unittest.mock import patch
 
 from defect_metrics.collect import load_issues, load_pulls

@@ -1,6 +1,7 @@
 """IT-TC: 単一対象・中間scopeの全体復元と独立DAG検査。"""
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from issue_envelope.graph import dag_errors, tree_errors
 from issue_envelope.query import index, deps, dependents, orphans

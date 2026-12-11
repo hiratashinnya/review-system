@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from tests.feedback_environment import isolate_feedback_environment
 from unittest.mock import patch
 from codex_worktree_exec.artifact_binding import verify_artifact_binding
 from codex_worktree_exec.errors import CodexExecError
@@ -19,6 +20,7 @@ from tests.unit.phase_artifact_support import write_valid_plan_set
 
 class ArtifactBindingTests(unittest.TestCase):
     def setUp(self):
+        isolate_feedback_environment(self.addCleanup)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         _, self.root = make_repository(Path(self.temp.name))

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_feedback_environment
 from unittest.mock import patch
 from issue_envelope.handoff import BINDINGS
 from issue_envelope.schema import SPECS
@@ -17,6 +18,7 @@ from tests.unit.phase_artifact_support import write_valid_plan_set
 
 class PhaseDispatchBindingTests(unittest.TestCase):
     def setUp(self):
+        isolate_feedback_environment(self.addCleanup)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         _, self.root = make_repository(Path(temporary.name))

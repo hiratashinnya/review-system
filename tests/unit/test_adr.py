@@ -6,6 +6,7 @@ import json
 import subprocess
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 from unittest.mock import patch

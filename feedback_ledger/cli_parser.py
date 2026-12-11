@@ -19,6 +19,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--root", default=None,
         help="repo root（既定＝このパッケージを含むリポジトリ）",
     )
+    parser.add_argument(
+        "--ledger-root", default=None,
+        help="独立した台帳 Git checkout の絶対パス（--root はコード資産の root）",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     register_write_commands(sub)
     register_proposal_decisions(sub)

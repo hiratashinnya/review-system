@@ -5,10 +5,11 @@ L4（``owner_verbatim`` に推測語彙を混ぜない）と L5（``inferred_rea
 記録が原理的に残る——典型は「オーナー自身が『おそらく』と言った」場合で、逐語引用である
 ``owner_verbatim`` は推測語彙を含んだまま記録するのが正しい。
 
-こうした誤検出は本ファイルに **(document_id, rule, term, value) の組 ＋ 理由** で明記して抑制する
+こうした誤検出は選択中の台帳モードの JSON に **(document_id, rule, term, value) の組 ＋ 理由** で明記して抑制する
 （``time_fixture_lint/allowlist.py``・``asset_parity/exceptions.py``・``karte/allowlist.py`` と同じ
 「消さず理由を残す」運用）。**理由（``reason``）の記載は必須**で、空のまま登録すると
-:class:`ValueError` でモジュールの import 自体が失敗する（理由なき例外登録を作れない）。
+例外登録の検証が失敗する。CLI と直接 API は操作前に選択中の JSON の全登録を検証する。
+登録先と不在時の契約は `feedback_ledger/README.md` を参照する。
 
 抑制の粒度を **値の全文一致**にしてあるのは、語彙単位や文書単位で抑制すると「一度例外を認めた
 語はその文書のあいだ書き放題」になり、lint が塞いだはずの経路がそのまま開くため。文面を

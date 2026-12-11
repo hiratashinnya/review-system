@@ -2,16 +2,22 @@
 from dsv2.query import deps
 from harness_trace import adapt_document
 from pathlib import Path
+from feedback_ledger.operational_storage import operational_storage
+from feedback_ledger.paths_guard import FeedbackPathError
+from feedback_ledger.relocated_assets import resolve_asset
 from .index import index
 from .schema import ADR_SPEC
 
 
 def validate_assets(data, repo):
-    directory = Path(repo).resolve()
-    for asset in data["affected_assets"]:
-        target = (directory / asset).resolve()
-        if not target.is_relative_to(directory) or not target.exists():
-            raise ValueError(f"資産がrepo内に存在しない: {asset}")
+    try:
+        with operational_storage(repo) as ledger_root:
+            for asset in data["affected_assets"]:
+                target = resolve_asset(asset, repo, ledger_root)
+                if not target.exists():
+                    raise ValueError(f"資産がrepo内に存在しない: {asset}")
+    except FeedbackPathError as exc:
+        raise ValueError(str(exc)) from exc
 
 
 def validate_references(data, root, repo):

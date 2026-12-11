@@ -33,7 +33,7 @@ audit/<YYYY-MM-DD>-<slug>/
 | 実施日 | 対象 | 記録 |
 |---|---|---|
 | 2026-09-21 | GitHub Issue 全数（274件・open/closed 両方） | [2026-09-21-issue-census](2026-09-21-issue-census/README.md) |
-| 2026-09-21〜 | issue-pipeline 再設計の方針決定ログ（**進行中・追記型**） | [2026-09-21-pipeline-redesign](2026-09-21-pipeline-redesign/README.md) |
+| 2026-09-21〜 | issue-pipeline 再設計の方針決定ログ（**進行中・追記型**） | 非公開台帳へ移動（[運用手順](../docs/tools/feedback-ledger-external-storage.md)） |
 | 2026-11-14 | 台帳・Issue-pipeline成果物・スキーマ横断点検 | [2026-11-14-ledger-artifact-schema-audit](2026-11-14-ledger-artifact-schema-audit/README.md) |
 
 > **`2026-09-21-pipeline-redesign` は例外的に「点検結果」ではなく「決定ログ」である。**

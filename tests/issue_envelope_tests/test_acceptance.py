@@ -1,6 +1,7 @@
 """ST-TC: 永続化から下流照合までの価値経路。"""
 import tempfile
 import unittest
+from tests.feedback_environment import isolate_module as setUpModule
 from pathlib import Path
 from issue_envelope.check import check
 from issue_envelope.handoff import BINDINGS

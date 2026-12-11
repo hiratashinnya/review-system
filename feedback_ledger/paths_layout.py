@@ -10,12 +10,14 @@ from .paths_guard import (
     TRIAGE_SUBDIR,
     FeedbackMissing,
     FeedbackPathError,
-    resolve_within_repo,
+    resolve_within_repo, reject_public_write,
 )
 
 
 def feedback_dir(root, *, create: bool = False) -> Path:
     """台帳ディレクトリを返す（``create`` のときだけ作成する）。"""
+    if create:
+        reject_public_write(root)
     target = resolve_within_repo(FEEDBACK_DIRNAME, root)
     if not target.exists():
         if not create:
@@ -66,6 +68,8 @@ def draft_path(root, given) -> Path:
 
 def draft_dir(root, *, create: bool = False) -> Path:
     """一時 draft ディレクトリを返す（``create`` のときだけ作成する）。"""
+    if create:
+        reject_public_write(root)
     target = resolve_within_repo(DRAFT_DIRNAME, root)
     if not target.exists():
         if not create:

@@ -13,6 +13,7 @@ from typing import Any, TextIO, cast
 from unittest import mock
 
 from karte import cli, model, paths
+from tests.feedback_environment import isolate_feedback_environment
 
 _REPO = Path(__file__).resolve().parent.parent.parent
 HUGE = "9" * 5000  # int の変換上限（4300 桁）を超える
@@ -60,6 +61,7 @@ def report_text(*blocks) -> str:
 
 def make_tmp_repo(case, prefix: str = "karte-", *, with_tmp: bool = True) -> Path:
     """一時 repo-root を作り、テスト終了時に消す。``with_tmp`` で ``tmp/`` も作る。"""
+    isolate_feedback_environment(case.addCleanup)
     root = Path(tempfile.mkdtemp(prefix=prefix)).resolve()
     case.addCleanup(lambda: shutil.rmtree(root, ignore_errors=True))
     if with_tmp:
