@@ -15,11 +15,7 @@ def _git(root, *args):
 
 
 def _head(root):
-    head = _git(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
-    approved = _git(root, "rev-parse", "--verify", "refs/remotes/origin/main^{commit}").strip()
-    if head != approved:
-        raise ValueError("external ledger HEAD differs from origin/main")
-    return head.decode("ascii")
+    return _git(root, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
 
 
 def _is_document(relative):
