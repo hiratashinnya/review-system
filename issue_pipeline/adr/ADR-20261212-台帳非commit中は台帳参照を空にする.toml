@@ -4,7 +4,7 @@ topic = "台帳非commit中は台帳参照を空にする"
 decided_at = 2026-12-12
 phase = "solution_planning"
 recorded_by = "Claude Code (AI)（change-planner 代行・general-purpose）"
-affected_assets = ["docs/tools/issue-pipeline-design/change_plan/CP-895.md", "verification_design/VD-895.toml"]
+affected_assets = ["issue_pipeline/change_plan/CP-895.md", "verification_design/VD-895.toml"]
 supersedes = ""
 owner_decision_refs = []
 
