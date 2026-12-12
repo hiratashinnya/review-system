@@ -1,0 +1,32 @@
+{
+  "abort": {
+    "code": "PROJECT_UNREADABLE",
+    "detail": "API_PERMISSION"
+  },
+  "applied": [],
+  "counts": {
+    "applied": 0,
+    "considered": 0,
+    "out_of_scope": 0,
+    "planned": 0,
+    "skipped": 0,
+    "warnings": 0
+  },
+  "generated_at": "2026-12-12T18:44:08Z",
+  "mode": "apply",
+  "planned": [],
+  "project": {
+    "id": "PVT_kwHOBPTOrM4BezS3",
+    "number": null,
+    "title": null
+  },
+  "repository": "hiratashinnya/review-system",
+  "schema": "project-status-sync-report/v1",
+  "skipped": [],
+  "snapshot": {
+    "errors": [],
+    "generated_at": "2026-12-12T18:34:15Z",
+    "pages_complete": true
+  },
+  "warnings": []
+}
