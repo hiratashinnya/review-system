@@ -8,10 +8,10 @@ issue = 895
 run_id = "issue-895-1b"
 target_key = "issue-895"
 input_refs = ["VD-895"]
-input_digest = "bd88b41ea1e14b44d191cfc4457a42b1a502f3b8dae784785d14f0154da88804"
-snapshot_oid = "eaa6a98cfafb6dbb800f43ec932529f98aa6643f"
+input_digest = "095ef09c5da5340e1634842aa176f251d0200477fe9ecdb1403442be3af7f849"
+snapshot_oid = "d278720d3f0ad891add8a58b35369a446e29dc4f"
 status = "ready"
-verification = ["ChangePlan 本文（正本）: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50（tmp/issue-895/cp-1b.md の是正 r3 後（2026-12-12 オーナー plan 承認版に、同日のオーナー判断による置き場の変更を反映した版）をバイト同一で複製）", "work_units の depends_on は WU 間の実行順だけを表す。オーナー判断の取り次ぎ点 OD-A・OD-B・OD-E と段 P0〜P7 は work unit ではなく、本文 §2・§5 に置く"]
+verification = ["ChangePlan 本文（正本）: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be（tmp/issue-895/cp-1b.md の是正 r4 後（2026-12-12 オーナー plan 承認版に、同日の置き場の変更と VD の移設を反映した版）をバイト同一で複製）", "work_units の depends_on は WU 間の実行順だけを表す。オーナー判断の取り次ぎ点 OD-A・OD-B・OD-E と段 P0〜P7 は work unit ではなく、本文 §2・§5 に置く"]
 unresolved_findings = []
 owner_decisions = []
 unresolved_owner_decisions = []
@@ -22,7 +22,7 @@ parent = ""
 children = ["CP-895-issue-pipeline-design"]
 depends_on = []
 selected_solution = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §1・§2・§5・§9・§10・§11・§12 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §1・§2・§5・§9・§10・§11・§12 の逐語
 
 ## 1. 採用方針の骨格（selected_solution）
 
@@ -145,7 +145,6 @@ VD §5 の申し送り（成果物の置き場）への回答。
 | OD-B で 50 遷移の判断がオーナーの負担になる | 判断の遅れ・質の低下 | グループに区切り、平文で示し、未決だけに選択肢と推奨を添える（VD AC4 の規律） |
 | 2b が作り込みすぎて、子 Issue の設計を先取りする | 周辺 Issue の自由度を奪い、レビューが長引く | 不変条件「本 Issue が決めない範囲」。2bR で範囲外の記述を finding にする |
 | N7（ADR の置き場の契約）の to-be が、§1.2 の置き場と食い違う結論になる | ADR の置き直し | 本 PR の ADR は現行のコードの形に従う。to-be は子 Issue で実装するので、本 PR の ADR は置き直さない |
-| VD の葉と本文が置き場の変更前の `docs/tools/issue-pipeline-design/` に残る（VD の envelope の `scope`・`verification`・`st_tc` がそのパスを持つので、移すには VD の著作者が envelope を直す必要がある） | VD と CP の葉の置き場が食い違い、§1.2 と一致しない | VD の著作者が葉と本文を `issue_pipeline/verification_design/` へ移す。VD のルート envelope のバイト列が変わるので、CP の `input_digest` と `snapshot_oid` もその後に付け直す。2b（WU-A）の着手前に済ませる |
 | 判断台帳の変更が誤って branch に載る | オーナー指示違反 | P1 で branch を `origin/main` から作り、commit 前に差分に `.ai/feedback/`・`audit/2026-09-21-pipeline-redesign/`・`feedback_ledger/migration_allowlist.json` が無いことを確かめる |
 | md から envelope への変換で内容が変わる | レビューを経ない内容が正本になる | P1 の別文脈による同一性の確認 |
 | Phase B の対象が多く（中核12件ほか）、途中で設計が変わる | 操作のやり直し | 2bR の合格後に文面を固定し、手戻りの規則（§5）で影響範囲だけやり直す |
@@ -161,7 +160,7 @@ VD §5 の申し送り（成果物の置き場）への回答。
 - 台帳参照を空にする方針（§1.2、ADR 候補 4）は、2026-12-12 にオーナーへ報告し、補正2点（`source` は整数だけ、ADR は merge 後に参照を足せない）を反映して維持する。新しい判断は要らない。
 '''
 interfaces = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §3 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §3 の逐語
 
 ## 3. work unit 間の受け渡し（interfaces）
 
@@ -174,7 +173,7 @@ interfaces = '''
 - **ADR ↔ 設計文書**：比較・採用・却下の記載が ADR にある場合、設計文書から ADR の ID で引く。どちらか一方に置けば足りる（AC3-1「ADR または設計文書」）。
 '''
 invariants = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §4 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §4 の逐語
 
 ## 4. 不変条件（invariants）
 
@@ -191,7 +190,7 @@ invariants = '''
 - レビューは著作・是正と別の文脈で行い、指摘を出すときと直すときは類似箇所を全文で点検し、是正の前に副作用を列挙して検証する（owner-directives 規則4〜6）。
 '''
 failure_behavior = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §6 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §6 の逐語
 
 ## 6. 失敗時の挙動（failure_behavior）
 
@@ -210,7 +209,7 @@ failure_behavior = '''
 | 入力（VD・本文・凍結版）の sha256 が §0 と違う | STOP し、主文脈が差分を確かめる |
 '''
 oos = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §7 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §7 の逐語
 
 ## 7. 範囲外（oos）
 
@@ -223,7 +222,7 @@ oos = '''
 - 周辺の関連 Issue の細部の設計。
 '''
 operational_verification = '''
-正本: issue_pipeline/change_plan/CP-895.md sha256 d36f5c6cc3394e11132d98ed7a90c03899febd91f28d4fcf5e713a5c75979d50 の §8 の逐語
+正本: issue_pipeline/change_plan/CP-895.md sha256 f4d2e1f396200a74f72725f2ae9c7d17dc9b8f5be97223f121c734c1507358be の §8 の逐語
 
 ## 8. 運用での確かめ（operational_verification）
 
