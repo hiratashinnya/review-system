@@ -1,0 +1,61 @@
+schema = "harness-adr/v1.0"
+id = "ADR-20261212-台帳非commit中は台帳参照を空にする"
+topic = "台帳非commit中は台帳参照を空にする"
+decided_at = 2026-12-12
+phase = "solution_planning"
+recorded_by = "Claude Code (AI)（change-planner 代行・general-purpose）"
+affected_assets = ["docs/tools/issue-pipeline-design/change_plan/CP-895.md", "verification_design/VD-895.toml"]
+supersedes = ""
+owner_decision_refs = []
+
+[[source]]
+issue = 895
+pr = 0
+
+[context]
+problem = '''
+2026-12-11 のオーナー指示により、判断台帳（.ai/feedback/ledger/）の #895 関連の記録はこのリポジトリに commit しない（台帳の置き場の変更は PR #886 で扱う）。一方、ADR の owner_decision_refs と工程 artifact の owner_decisions は台帳 ID の実在を検査されるので、repo に無い ID を書くと adr check と issue_envelope check が失敗する。
+'''
+constraints = '''
+オーナー決定の中身を ADR に複製しない（.ai/agents/creation-stage-contract.md「成果物と保存」）。ADR の source は Issue・PR の番号（整数）だけを持つ。ADR は merge 後に書き換えられない（adr/README.md）。
+'''
+
+[decision]
+chosen = '''
+#895 の設計 PR の ADR の owner_decision_refs と、VD-895・CP-895 の owner_decisions を空にする。source には #895 の番号を入れる。オーナー判断の反映先（#895 の本文・コメント、関連 Issue の本文）の URL と関係する FBK の ID は、検査されない文字列として ADR の本文欄と設計文書に書く。
+'''
+rationale = '''
+オーナーの指示を守ったまま、adr check と issue_envelope check を通せる。AC のオーナー判断は、判断の結果が設計文書または GitHub に反映されていることで確かめる（VD-895 §1【OWN】）ので、判定に影響しない。台帳を参照せず何も複製しない側への逸脱で、逐語の複製や独自台帳の作成には当たらない。
+'''
+tracking_status = "not_needed"
+tracking_issue = 0
+no_tracking_reason = '''
+台帳を repo の外へ移すことと台帳参照の契約の食い違いは、#895 の対応表の入力（独立レビュー開始までに判明した不具合）として #895 の中で扱う。別の追跡 Issue は要らない。
+'''
+
+[[alternatives]]
+option = '''
+PR #886 の merge を待ち、外部の台帳 root を参照する。
+'''
+rejection_reason = '''
+設計 PR が #886 に依存し、多数の Issue の前提である #895 の着手が遅れる。
+'''
+
+[[alternatives]]
+option = '''
+main に commit 済みの FBK だけを参照欄に入れ、未 commit の分は空にする。
+'''
+rejection_reason = '''
+#886 の移行後に公開 repo の CI で参照が解決できるかが未確認で、ADR は merge 後に直せない。
+'''
+
+[consequences]
+positive = '''
+オーナーの指示と既存の検査の両方を満たす。
+'''
+negative = '''
+本 PR の ADR・envelope には後から台帳参照を足せない（足すなら supersedes を持つ新しい ADR）。台帳との参照の結び付きを機械検査で守れない。
+'''
+followups = '''
+食い違いは CP-895 §2 の注 (b) として 2b の対応表へ渡す。
+'''

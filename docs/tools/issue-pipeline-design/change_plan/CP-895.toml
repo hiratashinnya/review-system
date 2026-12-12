@@ -1,0 +1,258 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "CP-895-issue-pipeline-design"
+producer = "change-planner"
+phase = "solution_planning"
+artifact_type = "ChangePlan"
+issue = 895
+run_id = "issue-895-1b"
+target_key = "issue-895"
+input_refs = ["VD-895"]
+input_digest = "bd88b41ea1e14b44d191cfc4457a42b1a502f3b8dae784785d14f0154da88804"
+snapshot_oid = "eaa6a98cfafb6dbb800f43ec932529f98aa6643f"
+status = "ready"
+verification = ["ChangePlan 本文（正本）: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb（tmp/issue-895/cp-1b.md の是正 r2 後・1b 整合レビュー r2 の後、2026-12-12 オーナー plan 承認版をバイト同一で複製）", "work_units の depends_on は WU 間の実行順だけを表す。オーナー判断の取り次ぎ点 OD-A・OD-B・OD-E と段 P0〜P7 は work unit ではなく、本文 §2・§5 に置く"]
+unresolved_findings = []
+owner_decisions = []
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+scope = ["docs/tools/issue-pipeline-design"]
+parent = "CP-895"
+children = []
+depends_on = []
+selected_solution = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §1・§2・§5・§9・§10・§11・§12 の逐語
+
+## 1. 採用方針の骨格（selected_solution）
+
+### 1.1 全体の形
+
+- 成果は **設計 PR 1本** と、その **merge 前の GitHub 操作（Phase B）** で満たす（#895 本文 AC 節末尾）。修正の実装は含めない。
+- 工程：1b 整合レビュー → オーナーの plan 承認 → #895 作業 branch の作成 → VD・CP の永続化 → 2b（WU-A〜WU-D。2a は行わない：§12）→ 2bR → Phase B（WU-E）→ PRE → オーナーの手動 merge。詳細は §5。
+- 壊れた gate の工程は general-purpose が元 role の契約で代行する（Scope 1・FBK-20261208）。品質は著作・レビュー・是正の文脈分離で担保する。binding・karte activate・署名はしない。レビューの記録は手元の記録でよい（VD §1【2bR】）。
+
+### 1.2 成果物と置き場
+
+VD §5 の申し送り（成果物の置き場）への回答。
+
+| 成果物 | 置き場 | 理由 |
+|---|---|---|
+| 設計文書（対応表・to-be・経路トレース・適合チェックリスト・#898 の検証設計・実装順を含む） | `docs/tools/issue-pipeline-design/`（入口は `README.md`。分冊の切り方は 2b）。入口に「issue-pipeline（汎用開発ハーネス）の設計文書であり、review_system の正本ではない」と明記する | 設計は `issue_start/`・`gitgate/`・`karte/`・契約文書にまたがり、単一ツールの下に置けない。ツール横断の harness 設計文書は実際に `docs/tools/`（`gitgate-base-integration.md`、`issue-start-and-branch-source.md` ほか）と `docs/methods/codex-workspace-binding.md` に置かれている。`.claude/rules/07-project-structure.md` は `docs/`（`docs/doc-system/` を除く）を review_system の文書・正本の所在とし、この実在の配置と食い違う。`.ai/guidance/common.md`「ドキュメントと既存のコードが食い違うときはコードの書き方に従い」により実在の配置に従い、食い違いは ADR 候補 1 と報告に挙げる（規約の修正は本 Issue の範囲外） |
+| 永続化した as-is 分析 | `docs/tools/issue-pipeline-design/as-is-pfd-gap.md` | 凍結版と **バイト同一** で置く（§1.3） |
+| ADR | `python3 -m adr new-entry` で、判断を所有するツールの `<tool>/adr/` に置く。複数ツールにまたがる判断は `issue_start/adr/`。新しい root を作るかは 2b。作る時点と担当は §5 | 共有 CLI `adr` の既存の形（`adr/README.md`）。契約文書の `<tool>/adr/<issue>-<slug>.toml`（N7）とコードの ID 形式 `ADR-YYYYMMDD-<slug>` が食い違うので、コードの形に従う（同じ common.md の規定）。N7 の to-be は 2b が対応表で決める |
+| VD・CP | `verification_design/VD-895.toml`、`change_plan/CP-895.toml`（ルート）と、対象の葉 `docs/tools/issue-pipeline-design/verification_design/VD-895.toml`・`docs/tools/issue-pipeline-design/change_plan/CP-895.toml` | `.ai/agents/creation-stage-contract.md`「成果物と保存」（単一対象でもルートと葉を持つ）。変換の担当と確認は §5 P1 |
+| 2bR のレビューの記録 | 手元（`tmp/issue-895/` 配下）。PRE で所在を並べる | VD §1【2bR】【PRE】 |
+| Phase B の文面固定版・実行記録 | 手元（`tmp/issue-895/` 配下）。結果は #895 のコメントと PR 本文に記録 | Phase A と同じ形。AC13 の記録先は PR 本文の closure 宣言または #895 のコメント |
+
+- **判断台帳は commit しない**（2026-12-11 のオーナー指示）。このため ADR の `owner_decision_refs` と envelope の `owner_decisions` は空にする（`adr check`・`issue_envelope check` が台帳 ID の実在を検査し、台帳が repo に無いと失敗する）。2026-12-12 にオーナーへ報告し、この方針で維持する。
+  - ADR の `source` 欄は Issue 番号・PR 番号の整数だけを持つ（`adr/schema.py`）。`source` には #895 の番号を入れる。オーナー判断の反映先の URL と関係する FBK の ID は、検査されない文字列として ADR の本文欄（`context`・`decision.rationale` 等）と設計文書に書く。オーナーの判断の中身は ADR に複製しない。
+  - ADR は merge 後に書き換えられない（`adr/README.md`「merge baseからの不変性」）。本 PR の ADR・envelope に台帳参照を後から足すことはできず、足すなら `supersedes` を持つ新しい ADR になる。
+  - AC の【OWN】は「判断の結果が設計文書、または GitHub の本文かコメントに反映されている」ことで確かめる（VD §1）ので、判定に影響しない。
+- 設計文書の版の識別（AC7-4）は、設計文書に識別手段を定めることを 2b に求める（方式は 2b）。
+
+### 1.3 as-is 分析の永続化（AC4-5）
+
+- 凍結版 `tmp/issue-895/pfd-gap.md` を **見出し・参照も含めて変更せず** 複製する。永続化版の sha256 が凍結版の `1946e344…b834d` と一致すれば、AC4-5 の「凍結版のまま」と「比較に使った凍結版を照合の時点で参照できる」を、永続化版そのもので満たす（差分が無いので別の比較用の写しは置かない）。
+- 凍結版が参照する `tmp/` 配下の資料（review・fix・triage・investigation-report の各ファイル。repo には入らない）は、設計文書の「読み替えの記録」に一覧として残す。2b で見つけた凍結版の誤りも同じ記録に置く（凍結版は直さない。AC4-5）。
+- もし 2b が見出し・参照の調整を要すると判断した場合は、調整前のバイト同一版を同じディレクトリに残し、差分と理由を記録する（AC4-5）。既定は「調整しない」。
+
+### 1.4 AC の PR 割り当て表（`.ai/skills/issue-pipeline/SKILL.md`「AC の PR 割り当てと closure 宣言」）
+
+全 AC を1本の設計 PR（以下「設計 PR」）に割り当てる。分割は不要（全 AC が VD の 1 PR 判定で Yes）。子 Issue 案は無い（ここで言う子 Issue は本 Issue の AC を移す分割先のこと。AC11 の「新しい子」は修正の実行単位で、別物）。
+
+| AC | 割り当て先 work unit（PR） | 設計 PR で満たすか | 既達成分と根拠 | 分割案 |
+|---|---|---|---|---|
+| AC1 作業手順のオーナー判断 | WU-A（設計 PR） | Yes | 判断の結果は #895 本文 Scope 1 と §2「着手順」に反映済み（VD AC1 参考）。WU-A は反映先を設計文書から参照するだけ | 不要 |
+| AC2 対応表 | WU-A（母集合）→ WU-C（行の完成）（設計 PR） | Yes | なし | 不要 |
+| AC3 比較・採用・却下と決定箇所 | WU-A（3-2・3-3 の母集合）→ OD-A（目的の確認）→ WU-B（比較・ADR）→ WU-C（対応表からの引き当て）（設計 PR） | Yes | なし | 不要 |
+| AC4 全遷移の to-be・経路トレース・永続化 | WU-A（4-5 永続化）→ WU-B（4-1〜4-3）→ WU-C（4-4 の行）（設計 PR） | Yes | なし | 不要 |
+| AC5 §3・安全境界との関係 | WU-A（5-1・5-2 の列挙）→ WU-B（関係・照合）（設計 PR） | Yes | なし | 不要 |
+| AC6 設計の制約 | WU-A（列挙）→ WU-B（明記と各部分の確認材料）（設計 PR） | Yes | なし | 不要 |
+| AC7 適合チェックリスト | WU-D（設計 PR） | Yes | なし | 不要 |
+| AC8 全行の割り当て・実装順・自己修復 | WU-C（設計 PR） | Yes | なし | 不要 |
+| AC9 #898 の検証の設計 | WU-B（対象外 ID にテストを置かない理由）→ WU-D（定める）→ WU-C（割り当てる）（設計 PR） | Yes | なし | 不要 |
+| AC10 統廃合 | WU-C（再検索で増えた Issue の統廃合案）→ WU-E（実行・読み戻し）（設計 PR の merge 前の GitHub 操作） | Yes | Phase A の148操作で、§2 の Issue 分の 10-1〜10-4 は満たした（VD AC10「既達成分」、#895 コメント 7603382013）。残りは再検索で増えた Issue と設計後の処置 | 不要 |
+| AC11 設計後の書き直し・起票 | WU-C（案）→ WU-E（文面・ACR・実行）（同上） | Yes | なし（2bR の後に行う） | 不要 |
+| AC12 #898 の完了条件と紐づけ | WU-E（同上） | Yes | #898 起票と、Phase A 時点の子の紐づけは済み（Phase A 記録 A2・A3）。AC11 で起票する子を含めた集合の一致の確認が残る | 不要 |
+| AC13 merge 前の完了と記録 | WU-E（7要素の操作）→ PRE（同上） | Yes | なし | 不要 |
+
+- **closure 宣言**：設計 PR は既定で `Refs #895` とし、「close 承認待ち（全 AC を本 PR と merge 前の GitHub 操作で満たす予定。分割不要）」と明記する。PRE の時点でオーナーの close 承認を得た場合だけ `Closes #895` に替える（#895 本文 AC 節末尾、SKILL ②-d）。宣言の変更で close 承認を代替しない。2026-12-11 にチャットで示した割り当て表は「Closes #895」としていたので、P0 でこの差分を平文で示す。
+- Yes/No は担当範囲の予定であり、AC の合格判定ではない。
+
+## 2. 作業単位（work_units）
+
+包含木（どの成果物の部分か）と実行順 DAG（何の後に行うか）を分ける。包含木はルート CP-895 の下に WU-A〜WU-E が並ぶ1階層で、実行順は下の `depends_on` だけで表す。
+
+| id | 内容（上流の範囲だけ） | 担当（代行） | depends_on | scope | ac_refs |
+|---|---|---|---|---|---|
+| WU-A 母集合の固定と as-is の永続化 | (1) as-is のバイト同一複製と読み替えの記録（§1.3）。(2) 判定の母集合を設計文書に列挙として固定する：N1〜N9、**設計 PR の独立レビュー開始までに判明した不具合（出典と判明日つき。入力は下の注）**、G1〜G22、D（D-1〜D-7・D-9、§10 の D 表候補 1・2）、L-1〜L-3、関連 Issue の再検索（検索条件・対象状態・件数・日付）、§2-4 の対象外の隣接 Issue、§3 の全項目、関連 Issue でオーナーが決めた安全・信頼境界の事項、設計の制約、中核注記の「#895 の設計で決める箇所」と #694 から移した判断、関連 Issue の AC がオーナーの判断を求める文。(3) 「#895 が決めるか関連 Issue が決めるか」を決める時点でオーナーに確かめる項目（Scope 3「関連 Issue との分担」の迷うもの、§2-3 の「決める時点で目的を確認する」もの）の列挙と、各項目の選択肢・推奨（OD-A の材料）。(4) Codex 実行者の経路（`codex_worktree_exec`）が台帳・作業面に及ぶ範囲の確認（根拠の所在つき。確認できなければ STOP）。(5) AC1 の判断の反映先の参照。(6) ADR 候補 1・2 の ADR 化 | issue-implementer 代行（general-purpose） | （なし。P1 の後） | 設計文書の母集合の節、as-is 永続化版、ADR 候補 1・2 | AC1、AC2、AC3、AC4、AC5、AC6、AC10 |
+| WU-B 設計本体 | Scope 3 の各対象（工程ゲートの配置と異常時の方針を含む）の原案・比較・理由付き推奨・採用・却下理由（ADR または設計文書）。対象の範囲は OD-A の結果に従う。全50遷移の to-be 案、「対象外」とする遷移にテストを置かない理由（AC9 の判断を AC4-1 と一緒に受けるため）、「通す」遷移の経路トレース。§3・安全境界の各項目と設計の関係、扱いを変える項目と #426 の根拠照合、覆す項目の新根拠。設計の制約の明記。OD-B の結果の反映 | issue-implementer 代行 | WU-A、OD-A | 設計文書の設計の節、ADR | AC3、AC4、AC5、AC6、AC9 |
+| WU-D 適合チェックリストと #898 の検証設計 | 適合チェックリスト（AC6 の全制約と AC5-1 の全項目を含む。版の識別手段）。#898 の完了判定に使う検証（代表経路、全遷移の回帰テスト、負例。AC4 の全 ID と AC6 の全制約を覆う。対象外 ID は WU-B の理由を引く） | issue-implementer 代行 | WU-B、OD-B | 設計文書のチェックリストと検証の節 | AC7、AC9 |
+| WU-C 対応表の完成と実行単位 | 対応表の全行（WU-A の母集合の和集合と、通さない遷移の行）の根本原因・解消先・割り当て。OD-A で「関連 Issue が決める」となった項目はその Issue を行に記す。設計文書での決定箇所の引き当て。実行単位（中核・新しい子・方針を実装する関連 Issue）と子 Issue 案、実装順（自己修復の手順、代行をやめる時点・確かめ方・戻す条件、#858 の木の順序との照合）。WU-D の検証単位の割り当て。再検索で増えた Issue の統廃合案と、§2-4 の Issue の改訂・close 案 | issue-implementer 代行 | WU-B、OD-B、WU-D | 設計文書の対応表と実装順の節 | AC2、AC3、AC4、AC8、AC9、AC10、AC11 |
+| WU-E Phase B（merge 前の GitHub 操作） | (1) 文面固定版の著作。対象は AC13 の7要素と1対1：中核12件の書き直し（AC11-1）、処置を割り当てた周辺 Issue の改訂（AC11-5）、§2-2 の5件の改訂（AC11-3）、§2-4 の6件（#652・#802・#848・#838・#839・#840）の案の提示の記録と、承認された改訂・close（AC11-4）、新しい子の起票（AC11-2）、#898 の完了条件・紐づけ（AC12）、承認された統廃合の追加分（AC10）。(2) ACR（別文脈）。(3) オーナーの事前確認。(4) 実行・読み戻し・記録 | (1) general-purpose、(2) Explore 等の別文脈、(4) 主文脈または実行担当の general-purpose | 2bR の合格、OD-E | GitHub 上の Issue 群、#895 のコメント | AC10、AC11、AC12、AC13 |
+
+- **WU-A (2) の「独立レビュー開始までに判明した不具合」の入力**：1a・1b と 2b の作業中に見つかった工程契約と実体の食い違いを WU-A へ渡す。1b の時点で分かっているのは次の2件（1b で判明した不具合）。行の中身（根本原因・解消先）は 2b が書く。
+  - (a) 設計だけの Issue（コードの TC が無い）が現行の工程の型に合わない：2a の成果物 TestDesign は `red_evidence`（Red の証拠）を最低1件、`ut_tc` を必須とし（`issue_envelope/schema.py`）、2b の issue-implementer の入力契約は 2a の TestDesign と独立レビュー結果を要する（`.ai/agents/issue-implementer.md:8`）。一方、工程契約は 2a を省略しないとする（`.ai/agents/creation-stage-contract.md`「工程順と著作境界」）。本 Issue はオーナー判断で 2a を行わない（§12）。
+  - (b) 判断台帳を repo の外へ移すと、ADR・envelope の台帳参照の契約（`creation-stage-contract.md`「owner逐語を伴う決定はfeedback ledgerを参照する」）を守れない（§1.2）。
+- OD-A・OD-B・OD-E はオーナー判断の取り次ぎ点（§5）で、work unit ではない。
+- OD-A を WU-B の前に置くのは、目的の確認で比較を書く範囲（AC3-3 の母集合）が決まるため。OD-B を WU-B と WU-D・WU-C の間に置くのは、AC4 の to-be と AC3-3 の判断が変わると、対応表の割り当て・実装順・検証の覆う範囲が作り直しになるため（手戻りの最小化）。
+- WU-A〜WU-D は同じ branch・同じ設計 PR に載る。担当は同じ代行者を順に再開しても、別の代行者でもよい（いずれも著作の文脈で、レビュー・是正の文脈とは分ける）。
+- 1 work unit が大きくなりすぎて一人で確かめられない場合の分け方（例：WU-B を Scope 3 の対象ごとに分ける）は 2b の着手時に決めてよい。その場合も ac_refs の和と DAG の向きは本表を保つ。
+
+## 5. 実行順と確認の段取り（selected_solution の続き）
+
+| 段 | 内容 | 確認・レビュー | 対応する VD の工程 |
+|---|---|---|---|
+| P0 | 1b 整合レビュー（plan-reviewer 代行、別文脈）→ 是正 → オーナーの plan 承認（§1.4 の割り当て表と closure 宣言の差分、§1.2 の台帳参照の帰結を提示） | 整合レビュー clean | — |
+| P1 | (1) 主文脈が `origin/main` から #895 の作業 branch を作る（台帳の変更を載せない）。(2) 著作の文脈が、VD（ac-designer 代行）・CP（change-planner 代行）をそれぞれ envelope 形式へ変換する。変換元の md の sha256 を envelope から引けるようにする（方法は後工程）。CP の担当は同じ段で ADR 候補 3・4 を ADR にし、CP の `adr_refs` に入れる。(3) 変換した担当が commit・push し、`python3 -m issue_envelope check --repo .` と `python3 -m adr check` を通す | 別の文脈が md と envelope の内容の同一性を確かめる（要約・脱落・言い換えが無いこと）。check の成功 | VD §1「本書の永続化」 |
+| P3 | WU-A → OD-A → WU-B（ADR 候補 1・2 は WU-A で作る） | 中間の独立レビュー（2bR の round。WU-A・WU-B が対象。**この round の開始時刻を「設計 PR の独立レビュー開始」として記録する**） | 【2b】【2bR】（AC2 の時点の区切り） |
+| OD-A | 主文脈が、WU-A (3) の「#895 が決めるか関連 Issue が決めるか」の各項目を、選択肢と推奨を添えてオーナーへ取り次ぐ | 結果を WU-A の列挙と対応表の「決める Issue」に反映（WU-A の担当） | 【OWN】（AC3-3 の母集合） |
+| OD-B | 主文脈が AC3-3 の各判断と、AC4-1 の to-be（対象外の遷移にテストを置かない理由を含む。AC9）をオーナーへ取り次ぐ。AC4 は遷移をグループに区切り、平文の to-be と、未決の遷移には選択肢と理由付き推奨を添える（VD AC4 の規律）。グループの区切りは WU-B の to-be 表の構成に従う | 判断の結果を設計文書に反映（WU-B の担当） | 【OWN】 |
+| P4 | WU-D → WU-C（OD-B の結果を反映） | — | 【2b】 |
+| P5 | 2bR：AC1〜AC9 の全体の独立レビュー（P3 の round で確かめた箇所のうち、**P3 の round の後に変わっていない箇所**は再審査しない。OD-A・OD-B の反映と P4 で変わった箇所は再審査する）→ 是正（別文脈）→ 変わった箇所の再レビュー。clean まで | レビュー記録に、AC4-3 の ID ごとの確認結果、AC6 の制約ごとの確認結果、各 AC の母集合と入力の差分を残す | 【2bR】 |
+| OD-E | 主文脈が AC10（追加分）・AC11-4 の案をオーナーへ取り次ぐ | 判断の結果を GitHub に反映 | 【OWN】 |
+| P6 | WU-E：文面固定版 → ACR（別文脈）→ 文面をオーナーへ事前確認 → 実行 → 読み戻し → 記録。新しい子は番号を得てから #898 の紐づけと中核の書き直しの参照を埋める | 【GH】の一致、【ACR】の記録 | 【GH】【ACR】 |
+| P7 | PRE：主文脈が全 AC の証跡の所在を PR 本文または #895 のコメントに並べる。AC13 の7要素の記録の時刻が merge 前であることと、対象集合の一致を確かめる。close 承認を確認し closure 宣言を確定する | オーナーが確認して手動 merge | 【PRE】 |
+
+- **手戻り**（VD §3 と同じ）：P6 の後に対応表・実装順が変わったら、変わった行に関わる AC11・AC12 の操作と読み戻しをやり直し、AC13 の記録を更新する。2bR の後に設計文書を変えたら、変えた箇所の AC を再レビューする。OD-A の結果で範囲が変わったら WU-A の列挙を改めてから WU-B に進む。OD-B の後に to-be が変わったら、P4 の該当部分と P5 をやり直す。
+- **draft PR の作成時機**：P3 の中間レビューの前に、WU-A・WU-B を載せた draft PR を作る（レビューの対象を PR で固定するため）。本文の closure 宣言は §1.4 の既定（Refs）で始める。
+- **ADR の作成時点**：候補 3・4 は P1（影響資産の CP・VD がその時点で在る）、候補 1・2 は WU-A（影響資産の設計文書・as-is 永続化版を作る段）。いずれも著作の文脈が作り、`affected_assets` と `adr_refs` の参照先が在る順に commit する。2b の ADR は WU-A・WU-B の担当が作る。
+
+## 9. 凍結セットの確認
+
+本 PR はコードを変えないので、module・interface・protocol・persistence・orchestration・prompt・log/version の各項目に本 PR の変更は無い。これらは 2b の設計文書が Scope 3 の対象ごとに扱う面であり、子 Issue の実装設計の入力になる（どの項目をどこまで決めるかは 2b）。test strategy は VD §1「テストのレベル」（ST-TD＝VD、ST-TC＝確認工程の手順、IT 該当なし）による。UT は該当なしで、2a は行わない（§12）。ST-TC は VD §1 と各 AC の確認方法のまま 2bR・PRE で使う。
+
+## 10. ADR に置く判断（adr_refs）
+
+1b の判断で ADR にするもの（`issue_start/adr/`）。作る時点と担当は §5「ADR の作成時点」。オーナー決定は複製しない。CP の `adr_refs` には P1 で作る候補 3・4 を入れる。
+
+- **ADR 候補 1：設計文書の置き場を `docs/tools/issue-pipeline-design/` にする**。代替案：(a) `issue_start/` の下（設計が gitgate・karte・契約文書にまたがり、所有ツールが一つに決まらない）、(b) `audit/2026-09-21-pipeline-redesign/`（台帳の導出ビューの置き場で、性質が違う）、(c) `.ai/rationale/`（経緯の置き場で、現行の設計の正本に向かない）。推奨と採用：`docs/tools/`（ツール横断の harness 設計の実在の配置）。文脈：`.claude/rules/07-project-structure.md` は `docs/`（`docs/doc-system/` を除く）を review_system の正本の所在とし、`docs/tools/`・`docs/methods/` に harness 文書が実在する配置と食い違う。帰結：実在の配置に従い、設計文書の入口に「review_system の正本ではない」と明記して誤読を防ぐ。規約の修正は本 Issue の範囲外。
+- **ADR 候補 2：as-is をバイト同一で永続化する**。代替案：見出し・参照を調整した版にし、比較用の凍結版を別に置く。採用しない理由：照合が二重になり、凍結を崩す余地が増える。手元資料への参照の切れは読み替えの記録で補える。
+- **ADR 候補 3：オーナー判断の取り次ぎ点（OD-A・OD-B）を 2bR の前に置く**。代替案：2bR の後にまとめて取り次ぐ（VD §3 の順序だけに従う）。採用しない理由：目的の確認・to-be・AC3-3 の判断が変わると、比較の範囲・対応表・実装順・検証の範囲を作り直す手戻りが大きい。VD §3 は「比較が揃ってから取り次ぐ」とするので、この置き方は VD と両立する。
+- **ADR 候補 4：台帳を commit しない間、ADR・envelope の台帳参照を空にし、GitHub の反映先と FBK の ID を本文欄に書く**。代替案：(a) #886 の merge を待って外部の台帳 root を参照する（設計 PR が #886 に依存し、着手が遅れる）、(b) main に commit 済みの FBK だけ参照欄に入れる（#886 の移行後に CI で解決できるかが未確認で、ADR は後から直せない）。帰結：本 PR の ADR・envelope には後から台帳参照を足せない（足すなら `supersedes` の新 ADR）。
+
+## 11. リスク
+
+| リスク | 影響 | 手当て |
+|---|---|---|
+| 対応表の行数が多く（N 9、G 22、D 9、L 3 に、関連 Issue の再検索結果、§2-4 の隣接 Issue、通さない遷移の行、独立レビュー開始までに判明した不具合が加わる）、2bR が全件の突き合わせで収束しない | 1 PR の期間が延びる | WU-A で母集合を先に固定し、P3 の中間 round で母集合と設計本体を先に通す。2bR は母集合と表の差分を機械的に数える（手作業の判断を減らす） |
+| OD-B で 50 遷移の判断がオーナーの負担になる | 判断の遅れ・質の低下 | グループに区切り、平文で示し、未決だけに選択肢と推奨を添える（VD AC4 の規律） |
+| 2b が作り込みすぎて、子 Issue の設計を先取りする | 周辺 Issue の自由度を奪い、レビューが長引く | 不変条件「本 Issue が決めない範囲」。2bR で範囲外の記述を finding にする |
+| N7（ADR の置き場の契約）の to-be が、§1.2 の置き場と食い違う結論になる | ADR の置き直し | 本 PR の ADR は現行のコードの形に従う。to-be は子 Issue で実装するので、本 PR の ADR は置き直さない |
+| 判断台帳の変更が誤って branch に載る | オーナー指示違反 | P1 で branch を `origin/main` から作り、commit 前に差分に `.ai/feedback/`・`audit/2026-09-21-pipeline-redesign/`・`feedback_ledger/migration_allowlist.json` が無いことを確かめる |
+| md から envelope への変換で内容が変わる | レビューを経ない内容が正本になる | P1 の別文脈による同一性の確認 |
+| Phase B の対象が多く（中核12件ほか）、途中で設計が変わる | 操作のやり直し | 2bR の合格後に文面を固定し、手戻りの規則（§5）で影響範囲だけやり直す |
+
+## 12. 要オーナー判断（unresolved_owner_decisions）
+
+**なし。** 是正前の1件は 2026-12-12 のオーナー判断で解消した。
+
+- **旧 OJ-1（本 Issue の 2a で何を作るか）＝「#895 では 2a を行わない」**（2026-12-12 のオーナー判断。同日の先の判断 D＝「UT 該当なしの記録だけを作る」を置き換えた）。理由：コードの TC の無い設計 Issue だから。1b は計画にとどめ、設計文書を書く段（2b）は残す。
+  - 契約からの逸脱の記録：工程契約「1a/1b/2a と各レビューは省略せず、対象範囲だけを縮小する」（`.ai/agents/creation-stage-contract.md`「工程順と著作境界」、`.ai/skills/issue-pipeline/SKILL.md`「作成工程」）から外れる。これは本 CP に記録したオーナー判断の結果であり（判断の結果の反映先。台帳には載せない：§1.2）、AI の判断ではない。2b の代行者は、issue-implementer の入力契約のうち「2a の TestDesign と独立レビュー結果」を欠いたまま、オーナー承認済みの VD・CP を入力に着手する。
+  - 反映箇所：§1.1・§5（P2 を削除）・§2 WU-A の depends_on・§9。ST-TC は VD §1 のまま 2bR・PRE で使う。
+  - 事実の整理（是正前の取り違えの訂正）：TestDesign を作れない理由は gate の故障ではなく、設計だけの Issue と工程の型の食い違いである。FBK-20261208（壊れた gate の儀式の迂回）を根拠にしない。この食い違いは 1b で判明した不具合として、WU-A の「独立レビュー開始までに判明した不具合」の入力 (a)（§2 の注）に送る。
+- 台帳参照を空にする方針（§1.2、ADR 候補 4）は、2026-12-12 にオーナーへ報告し、補正2点（`source` は整数だけ、ADR は merge 後に参照を足せない）を反映して維持する。新しい判断は要らない。
+'''
+interfaces = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §3 の逐語
+
+## 3. work unit 間の受け渡し（interfaces）
+
+上流の境界だけを定める。形式は 2b。
+
+- **母集合の列挙（WU-A → 全 WU、2bR）**：各列挙は ID と出典（本文の節、凍結版の節、再検索の条件、不具合の判明日）を持つ。後続はこの ID で参照し、列挙に無い ID を足すときは WU-A の列挙を改めてから使う。2bR は「列挙と入力の差分 0」（VD §1「数え方の母集合を固定する」）をこの列挙で確かめる。
+- **目的の確認の結果（OD-A → WU-A の列挙、WU-B、WU-C）**：結果は AC3-3 の母集合（#895 が決める項目）と、対応表の「決める Issue」に反映する。
+- **対応表の行 ID（WU-C → WU-E、#898）**：GitHub 上の書き直し・起票・紐づけは、対応表の行 ID を根拠として文面に引く。「処置を割り当てた Issue」の集合は対応表から導き、AC12-2 の照合に使う。
+- **設計文書の版（WU-D → 周辺 Issue）**：適合チェックリストの参照は、設計文書が定める版の識別手段による（AC7-4）。
+- **ADR ↔ 設計文書**：比較・採用・却下の記載が ADR にある場合、設計文書から ADR の ID で引く。どちらか一方に置けば足りる（AC3-1「ADR または設計文書」）。
+'''
+invariants = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §4 の逐語
+
+## 4. 不変条件（invariants）
+
+- VD の判定基準を変えない。2b の都合で基準を読み替える必要が出たら、STOP して 1a に戻す。
+- 凍結版 as-is 分析の本文・図・§10 を変えない（sha256 照合。AC4-5、Q4-A）。
+- 判断台帳（`.ai/feedback/ledger/` の新規 toml、`audit/2026-09-21-pipeline-redesign/README.md` と `feedback_ledger/migration_allowlist.json` の作業ツリー上の変更）を #895 の branch に載せない。
+- レビュー済みの md と、commit する envelope（TOML）の内容を一致させる（§5 P1 の確認）。
+- 設計の制約（profile pin（D1）、D5、project trust、read-only profile、merge 禁止、独立レビューと owner 承認の省略禁止、使用中 worktree の奪取禁止、既存の collect／release の迂回禁止）を、2b の作業そのものでも守る。代行は元 role の契約に従う。
+  - 例外は1つだけ：2a とその単独レビューは、オーナー判断で行わない（§12）。それ以外の独立レビュー（1b 整合、P1 の同一性の確認、P3 の中間 round、2bR、ACR）と owner 承認（plan 承認、OD-A・OD-B・OD-E、Phase B の事前確認、手動 merge）は省略しない。2b の代行者が元 role（issue-implementer）の契約に従うとき、2a の TestDesign と独立レビュー結果を入力に求める部分だけは、この例外により適用しない。
+- 2b は修正の実装（コード・テスト・既存の契約文書の変更）を含めない（Out of scope）。既存ファイルの変更は無く、追加は設計文書・as-is 永続化版・ADR・VD・CP に限る。
+- 本 Issue が決めない範囲（#893 の起動の方式、#694 の項目6・8、汎用の安全検査、ロールの許可表の個々の行、#858 の木を AC2 の経路なしに変えること）に設計文書が踏み込まない。
+- GitHub 上の AC の文言の変更と close は、文面を示したオーナーの事前確認の後に行い、AC の変更は ACR を先に行う（`.ai/guidance/common.md`、`.ai/guidance/issue-ac-review.md`）。
+- AI は merge しない。PR の閉じ方は §1.4。
+- レビューは著作・是正と別の文脈で行い、指摘を出すときと直すときは類似箇所を全文で点検し、是正の前に副作用を列挙して検証する（owner-directives 規則4〜6）。
+'''
+failure_behavior = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §6 の逐語
+
+## 6. 失敗時の挙動（failure_behavior）
+
+| 事象 | 挙動 |
+|---|---|
+| Codex 実行者の経路の範囲を確認しきれない（WU-A(4)） | 確認した範囲とできない理由を書いて STOP し、主文脈がオーナーへ取り次ぐ（VD AC2）。「未確認」のまま先へ進めない |
+| #426 の根拠の記録が見つからない | 「見つからない」と記録し、照合済みとして扱わない（VD AC5-3）。STOP はしない |
+| §3 の項目を覆す必要が出た | 覆す根拠を否定する新たな根拠を記録し、OD-B でオーナーへ示す。根拠が無ければ覆さない（`.claude/rules/01-principles.md`「意図的設計の尊重」） |
+| 中核の Issue が 1 PR に収まらない、#858 の木の構成を変える必要がある | #858 AC2「変更前後の記録と実反映」の経路で行う案を WU-C に書き、OD-E で判断を受ける |
+| 2bR の開始より前に新しい不具合が判明（1a〜2b の作業中） | WU-A の列挙を改めてから対応表の行にする（§3 の受け渡し規則。出典と判明日を記す） |
+| 2bR の開始より後に新しい不具合が判明 | 対応表の行にせず「子 Issue へ送る」と記録する（AC2・AC4-5） |
+| P1 の同一性の確認で md と envelope が食い違う | 変換した担当が直し、別の文脈が確かめ直す。食い違いが基準の変化に当たる場合は STOP して 1a・1b に戻す |
+| Phase B の操作が途中で止まった・読み戻しが一致しない | Phase A と同じく、記録と GitHub を照合して再開し、全操作の後の読み戻しで文面と事実を揃える（`FBK-20261210-過去形の先行投稿はレビュー指摘対象から外す` の要求の範囲） |
+| `issue_envelope check`・`adr check` が失敗する | 台帳参照は空にしてある（§1.2）。参照先の実在で失敗するなら、§5 の ADR の作成時点の順序を確かめる。それ以外は STOP して報告する |
+| レートリミット・セッション上限 | 同じ構成で再開する。降格・主文脈による代行はしない（`.claude/rules/03-operational.md`） |
+| 入力（VD・本文・凍結版）の sha256 が §0 と違う | STOP し、主文脈が差分を確かめる |
+'''
+oos = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §7 の逐語
+
+## 7. 範囲外（oos）
+
+- 修正の実装（コード・テスト・既存の契約文書の書換え）。分割した子 Issue で行う。
+- 設計案の比較・選定の中身、設計文書の章立て、データ構造・関数単位の内容（2b）。
+- 判断台帳の commit と、#886（台帳の非公開 checkout への移行）の作業。
+- `tmp/issue-895/investigation-report.md` など、凍結版が参照する手元資料の永続化（AC が求めない。設計文書の読み替えの記録に一覧だけ置く）。
+- `.claude/rules/07-project-structure.md` の記述の修正（§1.2 の食い違い。起票するかは主文脈の判断）。
+- #368 の完了条件、#893 の起動の方式、#694 の項目6・8、汎用の安全検査、ロールの許可表の個々の行。
+- 周辺の関連 Issue の細部の設計。
+'''
+operational_verification = '''
+正本: docs/tools/issue-pipeline-design/change_plan/CP-895.md sha256 8e5a95a163a1af7ae3f29755322ebd484788db86fe3f9ea4d531ab2edded2fdb の §8 の逐語
+
+## 8. 運用での確かめ（operational_verification）
+
+- 本 Issue の成果は設計文書と GitHub 操作で、常設の監視は要らない。
+- 一度限りの live 確認（代表経路の通し確認、全遷移の回帰、負例）は、既存の検証単位 #897 と tracking #898 が受け持つ（AC9・AC12）。新しい verification Issue の案は出さない。
+- 代行をやめる各時点で通すと決めた経路を確かめる方法（AC8-4）は、修正側の Issue の成果として実施する。
+'''
+adr_refs = ["ADR-20261212-オーナー判断の取り次ぎを2brの前に置く", "ADR-20261212-台帳非commit中は台帳参照を空にする"]
+
+[[work_units]]
+id = "WU-A"
+depends_on = []
+scope = ["docs/tools/issue-pipeline-design", "issue_start/adr"]
+ac_refs = ["AC1", "AC10", "AC2", "AC3", "AC4", "AC5", "AC6"]
+
+[[work_units]]
+id = "WU-B"
+depends_on = ["WU-A"]
+scope = ["docs/tools/issue-pipeline-design", "issue_start/adr"]
+ac_refs = ["AC3", "AC4", "AC5", "AC6", "AC9"]
+
+[[work_units]]
+id = "WU-C"
+depends_on = ["WU-B", "WU-D"]
+scope = ["docs/tools/issue-pipeline-design"]
+ac_refs = ["AC10", "AC11", "AC2", "AC3", "AC4", "AC8", "AC9"]
+
+[[work_units]]
+id = "WU-D"
+depends_on = ["WU-B"]
+scope = ["docs/tools/issue-pipeline-design"]
+ac_refs = ["AC7", "AC9"]
+
+[[work_units]]
+id = "WU-E"
+depends_on = ["WU-C"]
+scope = ["GitHub 上の Issue 群と #895 のコメント（merge 前の GitHub 操作）"]
+ac_refs = ["AC10", "AC11", "AC12", "AC13"]

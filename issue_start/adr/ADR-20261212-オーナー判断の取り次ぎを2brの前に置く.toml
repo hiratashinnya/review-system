@@ -1,0 +1,53 @@
+schema = "harness-adr/v1.0"
+id = "ADR-20261212-オーナー判断の取り次ぎを2brの前に置く"
+topic = "オーナー判断の取り次ぎを2bRの前に置く"
+decided_at = 2026-12-12
+phase = "solution_planning"
+recorded_by = "Claude Code (AI)（change-planner 代行・general-purpose）"
+affected_assets = ["docs/tools/issue-pipeline-design/change_plan/CP-895.md"]
+supersedes = ""
+owner_decision_refs = []
+
+[[source]]
+issue = 895
+pr = 0
+
+[context]
+problem = '''
+#895 の 2b では、関連 Issue との分担の目的の確認（AC3-3 の母集合）、全遷移の to-be（AC4-1）と対象外の遷移にテストを置かない理由（AC9）について、オーナーの判断を受ける。これらの判断が変わると、比較を書く範囲、対応表の割り当て、実装順、検証の覆う範囲を作り直すことになる。
+'''
+constraints = '''
+VD-895（docs/tools/issue-pipeline-design/verification_design/VD-895.md）§3 は、オーナーの判断を「該当箇所の比較が揃ってから」取り次ぐとする。VD の判定基準は変えない。
+'''
+
+[decision]
+chosen = '''
+取り次ぎ点を2つ、2bR（設計 PR の全体の独立レビュー）より前に置く。OD-A は WU-A（母集合の固定）と WU-B（設計本体）の間で、#895 が決めるか関連 Issue が決めるかの目的の確認を扱う。OD-B は WU-B と WU-D・WU-C の間で、AC3-3 の各判断と AC4-1 の to-be（AC9 の対象外の理由を含む）を扱う。詳細は CP-895（docs/tools/issue-pipeline-design/change_plan/CP-895.md）§2・§5。
+'''
+rationale = '''
+判断の結果に依存する後段（比較の範囲、対応表、実装順、検証）を判断の後に置くことで、手戻りを最小にする。各取り次ぎ点は該当する比較・材料が揃った後にあるので、VD §3 と両立する。
+'''
+tracking_status = "not_needed"
+tracking_issue = 0
+no_tracking_reason = '''
+#895 自身の工程の段取りの判断であり、実施は #895 の工程（2b・2bR）で追う。別の追跡 Issue は要らない。
+'''
+
+[[alternatives]]
+option = '''
+2bR の後にオーナーの判断をまとめて取り次ぐ（VD §3 の確認の順序だけに従う）。
+'''
+rejection_reason = '''
+目的の確認・to-be・AC3-3 の判断が変わると、2bR を通った比較の範囲・対応表・実装順・検証の範囲を作り直す手戻りが大きい。
+'''
+
+[consequences]
+positive = '''
+判断の変化による手戻りが、判断の後の段に限られる。
+'''
+negative = '''
+オーナーへの取り次ぎの回数が増える（OD-A・OD-B・OD-E）。
+'''
+followups = '''
+判断の結果は設計文書と GitHub の反映先に記録する（VD-895 §1【OWN】）。
+'''
