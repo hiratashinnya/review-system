@@ -45,7 +45,7 @@ FR-17／傘 SPEC-61／PROMPT-8〜20）。**`.claude/` 全体をハーネス＝�
 - **どちらのシステムにも含有されない汎用開発ハーネス**（そのシステムの仕様グラフが記述する対象ではない）→
   **ノード起票もダッシュボード更新も行わない**。**`/gh-create-issue` で Issue を切って処置する**
   （`area:harness` ラベル）：
-  - Issue 運用パイプライン：`issue-pipeline`/`issue-implementer`/`issue-fixer`/`pr-reviewer`/`gitgate`
+  - Issue 運用パイプライン：`issue-pipeline`/`issue-implementer`/`issue-fixer`/`pr-reviewer`/`gitgate`。設計文書・ADR・工程 artifact の置き場：`issue_pipeline/`
   - 実行環境の面倒を見るフック：`on-rate-limit.sh`/`resume-watcher.sh`/`install_pkgs`/
     `inject-governance.sh`/`check-governance-drift.sh`/`orchestrator-context.sh`/`agent-command-gate.sh`/
     `codex-hook-trust-check.sh`/`karte-stop-once.sh`（`karte_stop_once` の起動口）/`issue-start-gate.sh`/`phase-tool-gate.sh`（後2者は列挙済みの
