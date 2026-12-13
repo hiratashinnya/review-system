@@ -26,7 +26,6 @@ PostToolUse の `adr.hook` は Bash / context-mode 実行のnew-entry/file-issue
 ## 記録境界
 
 ADR はアーキテクチャ・設計判断（文脈・代替案・理由・帰結）だけを記録する。
-工程・運用の判断、オーナーの承認、plan の修正は ADR にしない。
 逐語を伴わない設計理由（why・代替案・帰結）は道具別 ADR が正本で、`recorded_by` はロールでもよい。
 逐語を伴うオーナー決定の正本は [台帳の境界規則](../feedback_ledger/README.md#台帳と-adr540の境界) に従う。
 ADR に逐語を転載せず `owner_decision_refs` で台帳 ID を参照する。
