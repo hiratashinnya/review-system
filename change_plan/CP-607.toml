@@ -8,7 +8,7 @@ issue = 607
 run_id = "run-607-20261205-1"
 target_key = "issue-607-ac-designer-1a-v2"
 input_refs = ["VD-607"]
-input_digest = "b312b03ffd2e21163a78912da4a6e0f7dac706d8403a9c0df57613ffdd0da129"
+input_digest = "2d0a74634f3b157dd740f81909338badedf46715486fb271cf24798c42e538f9"
 snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
@@ -237,8 +237,8 @@ I-7 の残余リスク（オーナー判断 2026-12-05）: 上の方法は実機
 
 ST-TC-607-11 の観測（(A)(B) とも。前の依頼を P、後の依頼を Q と書く）: P の値は P のラッパーの記録（依頼元/tmp/agy/<run_id>/result.json と CLI stdout の JSON）から、Q の値は Q の CLI stdout の JSON から取る。主文脈は Q のラッパーを、終了の直後に UTC の時刻（秒の小数まで）と global の settings.json の SHA-256 を記録する形で起動する（例: 同じ shell のコマンド行で、ラッパーの終了に続けて date -u と sha256sum を実行する）。
 - (1) 同時: Q の accepted_utc が P の agy_started_utc 以後で agy_finished_utc より前。
-- (2)(3) 失敗と非起動: Q の終了コードが 0 以外、classification が成功以外、reasons に (A) は agy_run_lock_busy、(B) は workspace_lock_busy がある。Q の agy_prompt_launches が 0、agy_started_utc と lock_acquired_utc が null、conversation_id が null。
-- (4) 待たない: 主文脈が記録した Q の終了の時刻が P の agy_finished_utc より前。
+- (2)(3) 失敗と非起動: Q の終了コードが 0 以外、classification が成功以外、reasons に (A) は agy_run_lock_busy、(B) は workspace_lock_busy がある（本 CP の取得順「workspace lock の後に run lock」では (B) は workspace lock で止まる。VD は (B) を取得順に依らず「どのロックかが分かる理由」で判定する）。Q の agy_launches（版照会を含む agy の起動の数）と agy_prompt_launches が 0、agy_started_utc と lock_acquired_utc が null、conversation_id が null。
+- (4) 待たない: Q の lock_attempts で、取れなかった lock（(A) は run、(B) は workspace）の試行が1要素だけで blocking が false（再試行も保持者の解放を待つ取得も無い。葉 CP の Result の lock_attempts）。あわせて、主文脈が記録した Q の終了の時刻が P の agy_finished_utc より前。
 - (5) P の成功: P の終了コードが 0、classification が成功。
 - (7) 範囲: Q の settings_sha256_at_accept と、主文脈が Q の終了の直後に記録した settings.json の SHA-256 が等しく、P の settings_sha256_at_launch と settings_sha256_at_exit とも等しい。P の write_root_sha256_at_launch と write_root_sha256_at_exit が X を指す。X の path の SHA-256 は主文脈が計算して照合する。
 - (B) では、P の終了の後に X の tmp/agy/workspace.lock が残っていないことも確かめて記録する（Q が P の lock を消していれば P の解放が失敗し、(5) で P が失敗になる）。
