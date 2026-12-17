@@ -8,7 +8,7 @@ issue = 607
 run_id = "run-607-20261205-1"
 target_key = "issue-607-ac-designer-1a-v2"
 input_refs = ["VD-607"]
-input_digest = "2d0a74634f3b157dd740f81909338badedf46715486fb271cf24798c42e538f9"
+input_digest = "5564400d3c12687083f40539c5005264c0073d607d527c016cbd7f110d9a4442"
 snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
 verification = []
@@ -66,7 +66,7 @@ Python API:
 - Request から settings と permission_root を除く。
 - run_parallel(requests, *, max_concurrency) を run_in_order(requests) に置き換える（runner から公開する）。依頼を入力の順に1件ずつ、単独の run と同じく lock を待たずに（下の run lock の項）run の流れに通し、結果を入力の順の list で返す。スレッドを使わない。依頼元の別々の依頼を渡せるのはこの API だけである。依頼元の祖先と子孫の重なりの検査（ValueError("parallel_workspace_overlap")）と、先行する同じ依頼元の依頼の予算の和を待機の上限に足す計算は外す（F-607-51。selected_solution の「1回の呼出しの複数の依頼」）。依頼元の条件を満たさない依頼は、例外にせず、その依頼の Result に依頼元の理由を入れて返す。max_concurrency の範囲の検査（parallel_limit_invalid）は引数とともに無くなる。
 - Result に guidance（固定文の list。path を含めない）を足し、CLI stdout にも出す。workspace_is_main_worktree と workspace_not_linked_worktree のときは「依頼元は linked worktree の root に限る。git worktree add で worktree を作り、その root を --workspace に渡して依頼し直す」の趣旨の固定文を入れる。
-- Result に次を足し、CLI stdout にも出す（path そのものは出さない）: accepted_utc・lock_acquired_utc・agy_started_utc・agy_finished_utc（UTC の ISO8601 か null）、agy_prompt_launches（0 か 1）、agy_launches（この run で起動した agy の実行ファイルのプロセスの数。版照会と依頼を渡す起動の和で、Windows helper は agy ではないので数えない。各起動の呼出しの箇所で数える）、lock_attempts（この run の lock の取得の試行を順に並べた list。各要素は lock（workspace か run）、blocking（保持者の解放を待つ形の試行なら true。run lock は flock に LOCK_NB を付けていなければ true、workspace lock の mkdir は false）、acquired（取れたか）。各試行の呼出しの箇所で1要素を足すので、再試行すれば要素が増える）、settings_sha256_at_accept・settings_sha256_at_launch・settings_sha256_at_exit（global の settings.json の bytes の SHA-256 か null）、write_root_sha256_at_accept・write_root_sha256_at_launch・write_root_sha256_at_exit（その時点の管理形の依頼元の WSL canonical path の UTF-8 SHA-256、管理形でなければ null）、wrapper_root_sha256（起動した agy_delegate package directory の canonical path の UTF-8 SHA-256）。accept は run の開始直後（lock の前）、launch は agy の起動直前、exit は agy の終了直後で lock の解放前。
+- Result に次を足し、CLI stdout にも出す（path そのものは出さない）: accepted_utc・lock_acquired_utc・agy_started_utc・agy_finished_utc・finished_utc（UTC の ISO8601 か null）、agy_prompt_launches（0 か 1）、agy_launches（この run で起動した agy の実行ファイルのプロセスの数。版照会と依頼を渡す起動の和で、Windows helper は agy ではないので数えない。各起動の呼出しの箇所で数える）、lock_attempts（この run の lock の取得の試行を順に並べた list。各要素は lock（workspace か run）、blocking（保持者の解放を待つ形の試行なら true。run lock は flock に LOCK_NB を付けていなければ true、workspace lock の mkdir は false）、acquired（取れたか）。各試行の呼出しの箇所で1要素を足すので、再試行すれば要素が増える）、settings_sha256_at_accept・settings_sha256_at_launch・settings_sha256_at_exit（global の settings.json の bytes の SHA-256 か null）、write_root_sha256_at_accept・write_root_sha256_at_launch・write_root_sha256_at_exit（その時点の管理形の依頼元の WSL canonical path の UTF-8 SHA-256、管理形でなければ null）、wrapper_root_sha256（起動した agy_delegate package directory の canonical path の UTF-8 SHA-256）。accept は run の開始直後（lock の前）、launch は agy の起動直前、exit は agy の終了直後で lock の解放前。finished_utc は run が返る直前の時刻で、lock を持つ run では実行記録を書く直前（lock の解放前）とする。run lock を取った run は、どの理由で返るときも、lock の解放前に実行記録（W/tmp/agy/<run_id>/result.json）を書く（Result の全欄を含む）。これにより、記録の accepted_utc から finished_utc までが、その run が設定を書きうる区間と agy の実行を覆う（VD NOTE-3 の I-10 の (0)。検証の外の agy 実行を記録で示すため。F-607-56）。
 - 実行記録（W/tmp/agy/<run_id>/result.json）と会話記録から permission_root を除き、会話の継続は workspace だけで束縛する。
 
 管理形（N は W の native 表記 //wsl.localhost/<distro>/<W の path>。既存 native_workspace_path と同じ）:
