@@ -9,16 +9,6 @@ test_paths_inside_workspace (tests.agy_delegate.test_managed_commands.AllowedCom
 UT-TC-607-managed-11b: P は N 自身か N 配下（.git・a..b・空白・日本語・: の要素を含む）。 ... FAIL
 test_search_terms_and_wildcards (tests.agy_delegate.test_managed_commands.AllowedCommandsTest.test_search_terms_and_wildcards)
 UT-TC-607-managed-11c: 検索語は字種 S の1文字以上、-SimpleMatch は0/1回、-Path の最後の要素だけ * ? 可。 ... FAIL
-test_anchoring_at_both_ends (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_anchoring_at_both_ends)
-UT-TC-607-managed-12e: 有効なコマンドの前後に文字を足すと一致しない（末尾の改行を含む）。 ... FAIL
-test_forms_listed_by_cp (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_forms_listed_by_cp)
-UT-TC-607-managed-12a: CP が挙げる形（F-607-33 の形・引用符の無い値・位置引数・..・N 以外・\ の区切り）。 ... FAIL
-test_switch_order_duplicates_and_unknown_parameters (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_switch_order_duplicates_and_unknown_parameters)
-UT-TC-607-managed-12b: 並びの違い・重複・-File と -Directory の併用・未知のパラメータ・2つ目の path。 ... FAIL
-test_values_with_characters_outside_s (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_values_with_characters_outside_s)
-UT-TC-607-managed-12c: ' ; | & < > $ ` 括弧 波括弧 角括弧 , 改行 tab を含む値と、空の検索語。 ... FAIL
-test_wildcards_outside_last_element_and_siblings (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_wildcards_outside_last_element_and_siblings)
-UT-TC-607-managed-12d: 中間の要素の *、N 自身への *（兄弟への一致）、N と共通の接頭辞を持つ兄弟。 ... FAIL
 test_native_root_is_escaped (tests.agy_delegate.test_managed_commands.RuleConstructionTest.test_native_root_is_escaped)
 UT-TC-607-managed-13c: N の . や - を正規表現の記号として扱わない（別の1文字に替えた path は不可）。 ... FAIL
 test_rules_are_re2_compatible (tests.agy_delegate.test_managed_commands.RuleConstructionTest.test_rules_are_re2_compatible)
@@ -31,16 +21,16 @@ FAIL: test_command_names_constant (tests.agy_delegate.test_managed_commands.Allo
 UT-TC-607-managed-11d: 許可コマンドの名前の定数は Get-ChildItem と Select-String の2つ（文書の照合の正本）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -49,16 +39,16 @@ FAIL: test_listing_with_every_switch_order (tests.agy_delegate.test_managed_comm
 UT-TC-607-managed-11a: 一覧は24通りの switch の並びと -LiteralPath '<P>' で許可。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -67,16 +57,16 @@ FAIL: test_paths_inside_workspace (tests.agy_delegate.test_managed_commands.Allo
 UT-TC-607-managed-11b: P は N 自身か N 配下（.git・a..b・空白・日本語・: の要素を含む）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -85,106 +75,16 @@ FAIL: test_search_terms_and_wildcards (tests.agy_delegate.test_managed_commands.
 UT-TC-607-managed-11c: 検索語は字種 S の1文字以上、-SimpleMatch は0/1回、-Path の最後の要素だけ * ? 可。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
-    raise AssertionError(f"implementation_missing: {name}") from None
-AssertionError: implementation_missing: agy_delegate.managed_commands
-
-======================================================================
-FAIL: test_anchoring_at_both_ends (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_anchoring_at_both_ends)
-UT-TC-607-managed-12e: 有効なコマンドの前後に文字を足すと一致しない（末尾の改行を含む）。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
-    self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
-    ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
-    rules = require_attr(MODULE, "read_only_command_rules")(native)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
-    module = require_module(module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
-    raise AssertionError(f"implementation_missing: {name}") from None
-AssertionError: implementation_missing: agy_delegate.managed_commands
-
-======================================================================
-FAIL: test_forms_listed_by_cp (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_forms_listed_by_cp)
-UT-TC-607-managed-12a: CP が挙げる形（F-607-33 の形・引用符の無い値・位置引数・..・N 以外・\ の区切り）。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
-    self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
-    ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
-    rules = require_attr(MODULE, "read_only_command_rules")(native)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
-    module = require_module(module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
-    raise AssertionError(f"implementation_missing: {name}") from None
-AssertionError: implementation_missing: agy_delegate.managed_commands
-
-======================================================================
-FAIL: test_switch_order_duplicates_and_unknown_parameters (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_switch_order_duplicates_and_unknown_parameters)
-UT-TC-607-managed-12b: 並びの違い・重複・-File と -Directory の併用・未知のパラメータ・2つ目の path。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
-    self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
-    ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
-    rules = require_attr(MODULE, "read_only_command_rules")(native)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
-    module = require_module(module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
-    raise AssertionError(f"implementation_missing: {name}") from None
-AssertionError: implementation_missing: agy_delegate.managed_commands
-
-======================================================================
-FAIL: test_values_with_characters_outside_s (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_values_with_characters_outside_s)
-UT-TC-607-managed-12c: ' ; | & < > $ ` 括弧 波括弧 角括弧 , 改行 tab を含む値と、空の検索語。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
-    self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
-    ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
-    rules = require_attr(MODULE, "read_only_command_rules")(native)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
-    module = require_module(module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
-    raise AssertionError(f"implementation_missing: {name}") from None
-AssertionError: implementation_missing: agy_delegate.managed_commands
-
-======================================================================
-FAIL: test_wildcards_outside_last_element_and_siblings (tests.agy_delegate.test_managed_commands.RejectedCommandsTest.test_wildcards_outside_last_element_and_siblings)
-UT-TC-607-managed-12d: 中間の要素の *、N 自身への *（兄弟への一致）、N と共通の接頭辞を持つ兄弟。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
-    self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
-    ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
-    rules = require_attr(MODULE, "read_only_command_rules")(native)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
-    module = require_module(module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -193,16 +93,16 @@ FAIL: test_native_root_is_escaped (tests.agy_delegate.test_managed_commands.Rule
 UT-TC-607-managed-13c: N の . や - を正規表現の記号として扱わない（別の1文字に替えた path は不可）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -211,16 +111,16 @@ FAIL: test_rules_are_re2_compatible (tests.agy_delegate.test_managed_commands.Ru
 UT-TC-607-managed-13a: 規則は RE2 に無い構文（lookaround・後方参照・\Z・possessive 等）を使わない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
@@ -229,20 +129,20 @@ FAIL: test_rules_depend_only_on_native_root (tests.agy_delegate.test_managed_com
 UT-TC-607-managed-13b: 規則は N だけから決まり、別の N の配下を許さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 36, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 56, in setUp
     self.rules()  # 対象を最初に取る（未実装なら subTest ごとでなく試験ごとに1件の implementation_missing）
     ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_commands.py", line 39, in rules
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/command_rule_case.py", line 59, in rules
     rules = require_attr(MODULE, "read_only_command_rules")(native)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_commands
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.004s
+Ran 7 tests in 0.002s
 
-FAILED (failures=12)
+FAILED (failures=7)

@@ -1,19 +1,14 @@
 """hook の script と command から、python3 の起動と別 script の起動・読込を取り出す（試験の支援）。
 
-返す launch は (種類, 値, 出所)。種類は module・python_code・python_file・shell_file・shell_text。
-problem は CP の「閉包を求められない」場合の番号 (1)〜(5) を先頭に付けた文字列。
+launch は (種類, 値, 出所)。種類は module・python_code・python_file・shell_file・shell_text。problem は (1)〜(5) の番号で始める。
 """
 
-import re
 from pathlib import Path
 
 from tests.agy_delegate.shell_paths import evaluate_path, record_assignment
+from tests.agy_delegate.shell_prefixes import command_words, launcher_name, later_launch_index
 from tests.agy_delegate.shell_words import ShellFormError, simple_commands
 
-PREFIX_WORDS = {"exec", "!", "if", "then", "do", "else", "elif", "while", "until",
-                "time", "nohup", "setsid", "{", "}"}
-ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
-VARIABLE_ONLY = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?")
 PYTHON_VALUE_OPTIONS = {"-W", "-X"}
 
 
@@ -37,46 +32,23 @@ def shell_launches(text: str, root: Path, script: Path | None, origin: str):
     return launches, problems
 
 
-def command_words(words: list[str]) -> list[str] | None:
-    """前置き（代入・exec・timeout・$limiter 等）を外した語の列。存在の確認だけなら None。"""
-    index = 0
-    while index < len(words):
-        word = words[index]
-        if word in PREFIX_WORDS or ASSIGNMENT.match(word):
-            index += 1
-        elif word == "timeout":
-            index += 1
-            while index < len(words) and words[index].startswith("-"):
-                index += 2 if words[index] in ("-k", "-s") else 1
-            index += 1
-        elif word == "env":
-            index += 1
-            while index < len(words) and (words[index].startswith("-") or ASSIGNMENT.match(words[index])):
-                index += 1
-        elif word == "command":
-            if index + 1 < len(words) and words[index + 1] in ("-v", "-V"):
-                return None
-            index += 1
-        elif VARIABLE_ONLY.fullmatch(word) and index + 1 < len(words):
-            index += 1
-        else:
-            return words[index:]
-    return None
-
-
 def _classify(words: list[str], context):
     root, script, variables, origin, heredocs = context
-    head = words[0]
-    name = head.rsplit("/", 1)[-1] if "$" not in head else ""
-    if name in ("python3", "python"):
+    head, kind = words[0], launcher_name(words[0])
+    if kind == "python":
         return _python(words, context)
-    if name in ("bash", "sh"):
+    if kind == "shell":
         return _shell(words, context)
     if head in ("source", ".") and len(words) > 1:
         return _script_path(words[1], context, "shell_file")
     if "/" in head:
-        return _script_path(head, context, None)
-    return [], []
+        path = evaluate_path(head, root, script, variables)
+        if path is None or path.is_relative_to(root):
+            return _script_path(head, context, None)
+    index = later_launch_index(words)
+    if index is None:
+        return [], []
+    return _classify(words[index:], (root, script, variables, f"{origin}（前置き {head} の後）", heredocs))
 
 
 def _python(words, context):

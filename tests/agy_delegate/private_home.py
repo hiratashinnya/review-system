@@ -2,6 +2,7 @@
 
 既存の fixture（tests/unit/test_agy_delegate_cohort_fixtures.py）と同じく、passwd の home を一時 directory に
 差し替え、祖先（root の所有を要する一時 home より上の directory）の検査だけを外す。HOME は別の囮にする。
+書く試験は assert_private_destination で書き先を確かめてから書く（差替えが届かない実装で実 home を書かない）。
 """
 
 import os
@@ -44,6 +45,13 @@ class PrivateHomeCase(unittest.TestCase):
     def _check(self, info, policy):
         if policy != "ancestor":
             REAL_CHECK_DIRECTORY(info, policy)
+
+    def assert_private_destination(self, module) -> None:
+        """書く前に、書き先（baseline_path()）が一時 home の下で、実 passwd を import 時に束縛していないことを確かめる。"""
+        bound = [key for key, value in vars(module).items() if value is REAL_GETPWUID]
+        self.assertEqual(bound, [], "pwd.getpwuid を import 時に束縛している（一時 home の差替えが届かない）")
+        destination = Path(module.baseline_path())
+        self.assertTrue(destination.is_relative_to(self.home), f"baseline の書き先が一時 home の外: {destination}")
 
     def make_state_dir(self) -> Path:
         """managed/v1 までを 0700 で作る（.local と state は 0755）。"""

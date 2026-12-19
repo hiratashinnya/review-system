@@ -1,0 +1,57 @@
+# command: python3 -B -m unittest tests.agy_delegate.test_managed_switch_write -v
+# cwd: repo root（branch issue-607-agy-daily-use）
+# exit_code: 1
+test_write_does_not_touch_broken_json (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_does_not_touch_broken_json)
+UT-TC-607-managed-19c: JSON でない global には書かない（理由を返すか ValueError。bytes は不変）。 ... FAIL
+test_write_replaces_only_permissions (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_replaces_only_permissions)
+UT-TC-607-managed-19a: 管理形でない元の設定からでも W の管理形を書き、permissions 以外の値を変えない。 ... FAIL
+test_write_without_permissions_member (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_without_permissions_member)
+UT-TC-607-managed-19b: permissions の無い global にも書ける（他のメンバは変えない）。 ... FAIL
+
+======================================================================
+FAIL: test_write_does_not_touch_broken_json (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_does_not_touch_broken_json)
+UT-TC-607-managed-19c: JSON でない global には書かない（理由を返すか ValueError。bytes は不変）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/test_managed_switch_write.py", line 34, in test_write_does_not_touch_broken_json
+    write = require_attr(MODULE, "write_managed_permissions")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_switch
+
+======================================================================
+FAIL: test_write_replaces_only_permissions (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_replaces_only_permissions)
+UT-TC-607-managed-19a: 管理形でない元の設定からでも W の管理形を書き、permissions 以外の値を変えない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/test_managed_switch_write.py", line 16, in test_write_replaces_only_permissions
+    require_attr(MODULE, "write_managed_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_switch
+
+======================================================================
+FAIL: test_write_without_permissions_member (tests.agy_delegate.test_managed_switch_write.WriteTest.test_write_without_permissions_member)
+UT-TC-607-managed-19b: permissions の無い global にも書ける（他のメンバは変えない）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/test_managed_switch_write.py", line 25, in test_write_without_permissions_member
+    require_attr(MODULE, "write_managed_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a53fd6aff700fb081/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_switch
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.014s
+
+FAILED (failures=3)

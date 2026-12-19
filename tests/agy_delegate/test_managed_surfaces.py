@@ -1,14 +1,12 @@
-"""UT-TC-607-managed（実行面 E と指示文 G）: UT-TD-607-managed-07〜10。対象は agy_delegate.managed_surfaces。
+"""UT-TC-607-managed（実行面 E と指示文 G）: UT-TD-607-managed-07〜09。対象は agy_delegate.managed_surfaces。
 
 E の Python package の部分は、hook・gate の起動口から求めた import 閉包と集合として比べる（19件を期待値に書かない）。
-閉包の計算の支援（tests/agy_delegate/hook_import_closure.py）の自己検査も同じ file に置く（2a の時点で通る）。
+閉包の計算の支援（tests/agy_delegate/hook_import_closure.py）の自己検査は test_support_hook_closure.py。
 """
 
-import tempfile
 import unittest
 from pathlib import Path, PurePosixPath
 
-from tests.agy_delegate.closure_repo_builder import BASE_CLOSURE, build_repo
 from tests.agy_delegate.hook_import_closure import hook_import_closure
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.settings_fixtures import CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS
@@ -58,65 +56,6 @@ class HookClosureOnRepositoryTest(unittest.TestCase):
         for name in packages:
             self.assertTrue((REPO_ROOT / name / "__init__.py").is_file(), name)
             self.assertIn(name, routes)
-
-
-class HookClosureSupportTest(unittest.TestCase):
-    """UT-TD-607-managed-10（支援の自己検査）: 合成の W で (a)〜(d) の受理と (1)〜(5) の失敗を確かめる。"""
-
-    def closure(self, **overrides):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        return hook_import_closure(build_repo(Path(temporary.name).resolve(), **overrides))
-
-    def assert_problem(self, number: str, **overrides) -> None:
-        packages, problems, _routes = self.closure(**overrides)
-        self.assertTrue(any(problem.startswith(f"({number})") for problem in problems),
-                        f"({number}) が出ない: {problems}")
-
-    def test_accepted_forms_and_traversal(self):
-        """UT-TC-607-managed-10a: (a)〜(d)・bash/setsid/source の辿り・到達しない script・-m の argv を閉包に入れる。"""
-        packages, problems, routes = self.closure()
-        self.assertEqual(problems, [])
-        self.assertEqual(packages, BASE_CLOSURE)
-        self.assertIn(".codex/hooks/ref.py", routes["theta"])
-        self.assertIn("到達しない script", routes["iota"])
-
-    def test_unknown_python_launch_forms_fail(self):
-        """UT-TC-607-managed-10b: (1) python3 -c、標準入力の本文が不明、W にも標準ライブラリにも無い module。"""
-        for body in ("python3 -c 'import alpha'\n", "printf x | python3 -\n", "python3 -m nosuchmodule\n"):
-            with self.subTest(body=body):
-                self.assert_problem("1", scripts={".claude/hooks/lonely.sh": "#!/bin/sh\n" + body})
-
-    def test_inline_script_outside_b_and_d_fails(self):
-        """UT-TC-607-managed-10c: (2) sys.path を変えずに W を import、先頭への挿入でない変更、構文の誤り。"""
-        bodies = ("import alpha\n", "import sys\nsys.path.append('/x')\nimport alpha\n", "def (:\n")
-        for code in bodies:
-            with self.subTest(code=code):
-                script = f"#!/bin/sh\npython3 - <<'PY'\n{code}PY\n"
-                self.assert_problem("2", scripts={".claude/hooks/lonely.sh": script})
-
-    def test_unresolvable_script_paths_fail(self):
-        """UT-TC-607-managed-10d: (3) 解決できない変数・存在しない script・文字列で渡す shell の本文。"""
-        for body in ('bash "$UNKNOWN_DIR/x.sh"\n', 'source "$(dirname "$0")/missing.sh"\n',
-                     'bash -c "python3 -m alpha"\n', "cat <<'EOF'\nnever closed\n"):
-            with self.subTest(body=body):
-                self.assert_problem("3", scripts={".claude/hooks/lonely.sh": "#!/bin/sh\n" + body})
-
-    def test_python_argv_not_in_m_package_form_fails(self):
-        """UT-TC-607-managed-10e: (4) -m の無い argv、標準ライブラリの -m、展開・変数の -m。"""
-        for argv in ("[sys.executable, 'tool.py']", "[sys.executable, '-m', 'unittest']",
-                     "['python3', '-m', *SUITE]", "(sys.executable, '-m', name)"):
-            with self.subTest(argv=argv):
-                code = f"import subprocess\nimport sys\nSUITE = []\nname = 'x'\nsubprocess.run({argv})\n"
-                self.assert_problem("4", packages={"beta/helper.py": code})
-
-    def test_dynamic_launch_and_import_fail(self):
-        """UT-TC-607-managed-10f: (5) shell=True・os.system・os.exec*・os.spawn*・runpy・importlib.import_module。"""
-        for code in ("import subprocess\nsubprocess.run('x', shell=True)\n", "import os\nos.system('x')\n",
-                     "import os\nos.execv('/bin/x', ['x'])\n", "import os\nos.spawnl(0, '/bin/x')\n",
-                     "import runpy\nrunpy.run_module('x')\n", "import importlib\nimportlib.import_module('x')\n"):
-            with self.subTest(code=code):
-                self.assert_problem("5", packages={"beta/helper.py": code})
 
 
 if __name__ == "__main__":

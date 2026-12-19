@@ -38,12 +38,17 @@ def real_git_layout(base: Path) -> tuple[Path, Path]:
     if shutil.which("git") is None:
         raise unittest.SkipTest("git が無い環境")
     main, linked = base / "real-main", base / "real-linked"
-    environment = {**os.environ, **GIT_ENV}
     for argv in (["git", "init", "-q", "-b", "main", str(main)],
-                 ["git", "-C", str(main), "commit", "-q", "--allow-empty", "-m", "init"],
-                 ["git", "-C", str(main), "worktree", "add", "-q", str(linked), "-b", "side"]):
-        subprocess.run(argv, check=True, env=environment, capture_output=True)
-    return main, linked
+                 ["git", "-C", str(main), "commit", "-q", "--allow-empty", "-m", "init"]):
+        subprocess.run(argv, check=True, env={**os.environ, **GIT_ENV}, capture_output=True)
+    return main, real_git_worktree(main, linked, "side")
+
+
+def real_git_worktree(main: Path, location: Path, branch: str) -> Path:
+    """実 git の本体 main に、location を root とする linked worktree を足す（本体の directory の下でもよい）。"""
+    argv = ["git", "-C", str(main), "worktree", "add", "-q", str(location), "-b", branch]
+    subprocess.run(argv, check=True, env={**os.environ, **GIT_ENV}, capture_output=True)
+    return location
 
 
 def tree_snapshot(root: Path) -> dict[str, bytes | None]:

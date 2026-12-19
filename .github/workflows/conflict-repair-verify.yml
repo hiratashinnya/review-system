@@ -99,6 +99,9 @@ jobs:
       - name: Run Jev hook test suite (Issue #572, no live API)
         run: python3 -m unittest discover -s tests/jev_hooks
 
+      - name: Run agy_delegate test suite (Issue #607)
+        run: python3 -m unittest discover -s tests/agy_delegate
+
       - name: Time-dependent test data check (手当てB, issue #344)
         run: python3 -m time_fixture_lint check
 

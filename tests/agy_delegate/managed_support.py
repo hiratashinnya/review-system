@@ -4,16 +4,22 @@
 対象 module そのものが無いときだけ AssertionError("implementation_missing: ...") にする。
 """
 
+import _posixsubprocess
 import contextlib
 import importlib
 import os
 import re
 import subprocess
+import sys
 from unittest.mock import patch
 
 REASON_NAME = re.compile(r"[a-z0-9_]+")
-CHILD_PROCESS_TARGETS = ("system", "popen", "posix_spawn", "posix_spawnp", "fork",
-                         "execv", "execve", "execvp", "execvpe")
+CHILD_PROCESS_TARGETS = ("system", "popen", "posix_spawn", "posix_spawnp", "fork", "forkpty",
+                         "execv", "execve", "execvp", "execvpe", "execl", "execle", "execlp", "execlpe",
+                         "spawnv", "spawnve", "spawnvp", "spawnvpe", "spawnl", "spawnle", "spawnlp", "spawnlpe")
+REAL_LAUNCHERS = tuple(getattr(os, name) for name in CHILD_PROCESS_TARGETS if hasattr(os, name)) + (
+    _posixsubprocess.fork_exec,)
+LAUNCHER_IDS = {id(launcher) for launcher in REAL_LAUNCHERS}
 
 
 def require_module(name: str):
@@ -36,11 +42,28 @@ def _child_launched(*args, **kwargs):
     raise AssertionError("child_process_launched")
 
 
+def bound_launchers(prefix: str = "agy_delegate") -> list[str]:
+    """prefix の module が import 時に名前で束縛した起動 API（差替えが届かない呼出し）を挙げる。"""
+    found = []
+    for name, module in list(sys.modules.items()):
+        if module is not None and (name == prefix or name.startswith(prefix + ".")):
+            found += [f"{name}.{key}" for key, value in list(vars(module).items()) if id(value) in LAUNCHER_IDS]
+    return found
+
+
 @contextlib.contextmanager
-def no_child_processes():
-    """subprocess と os の起動 API を、呼ばれたら失敗する差替えにする。"""
+def no_child_processes(prefix: str = "agy_delegate"):
+    """子プロセスの起動を、呼ばれたら失敗する差替えにする（捕らえる範囲は UT-TD-607-managed の 2.）。
+
+    subprocess は Popen._execute_child（どの名前で Popen を引いても通る層）で、os の起動 API は module 属性で捕らえる。
+    差替えの届かない import 時の束縛（from os import system 等）は、入る前に失敗にする。
+    """
+    bound = bound_launchers(prefix)
+    if bound:
+        raise AssertionError(f"child_process_api_bound_at_import: {bound}")
     with contextlib.ExitStack() as stack:
-        stack.enter_context(patch.object(subprocess, "Popen", side_effect=_child_launched))
+        stack.enter_context(patch.object(subprocess.Popen, "_execute_child", side_effect=_child_launched))
+        stack.enter_context(patch.object(_posixsubprocess, "fork_exec", side_effect=_child_launched))
         for name in CHILD_PROCESS_TARGETS:
             if hasattr(os, name):
                 stack.enter_context(patch.object(os, name, side_effect=_child_launched))

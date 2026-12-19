@@ -1,7 +1,4 @@
-"""UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。対象は agy_delegate.managed_permissions。
-
-期待は CP の interfaces「管理形」から独立に組み立てる（tests/agy_delegate/settings_fixtures.py）。
-"""
+"""UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。期待は CP の管理形から組み立てる（settings_fixtures.py）。"""
 
 import os
 import tempfile
@@ -87,17 +84,15 @@ class DeterminismTest(ManagedPermissionsCase):
         unsafe = self.base / "a'b"
         unsafe.mkdir()
         for workspace in (Path("wt-a"), self.base / "missing", alias, unsafe):
-            with self.subTest(workspace=str(workspace)):
-                with self.assertRaises(ValueError):
-                    self.generate(workspace)
+            with self.subTest(workspace=str(workspace)), self.assertRaises(ValueError):
+                self.generate(workspace)
 
     def test_unknown_distribution_is_rejected(self):
         """UT-TC-607-managed-15c: WSL_DISTRO_NAME が無いと N を作れないので ValueError。"""
         require_attr(MODULE, "managed_permissions")
-        with patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("WSL_DISTRO_NAME", None)
-            with self.assertRaises(ValueError):
-                self.generate(self.workspace)
+        without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
+        with patch.dict(os.environ, without, clear=True), self.assertRaises(ValueError):
+            self.generate(self.workspace)
 
 
 if __name__ == "__main__":
