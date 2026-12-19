@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.workspace_case import MODULE, WorkspaceCase
-from tests.agy_delegate.worktree_layouts import add_linked, tree_snapshot
+from tests.agy_delegate.worktree_layouts import add_linked, linked_worktrees_outside_s, tree_snapshot
 
 
 class UncheckedInputTest(WorkspaceCase):
@@ -25,9 +25,8 @@ class UncheckedInputTest(WorkspaceCase):
     def test_unsafe_characters_are_not_accepted(self):
         """UT-TC-607-managed-05b: 字種 S の外の文字を含む linked worktree root は受け付けない。"""
         require_attr(MODULE, "workspace_reasons")
-        for index, name in enumerate(("a'b", "a;b", "a$b", "a#b")):
-            workspace = add_linked(self.main, self.base / name, f"unsafe-{index}")
-            with self.subTest(name=name):
+        for char, workspace in linked_worktrees_outside_s(self.main, self.base):
+            with self.subTest(char=char):
                 self.assert_not_accepted(workspace)
 
 

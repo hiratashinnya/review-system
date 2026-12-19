@@ -6,7 +6,8 @@
 import unittest
 
 from tests.agy_delegate.classification_case import (ASK, COMMAND, CORPUS_MISSING, EXECUTION_MISSING,
-                                                    INSTRUCTION_MISSING, MODULE, TOO_BROAD, ClassificationCase)
+                                                    INSTRUCTION_MISSING, INVALID_REQUESTER_REASONS, MODULE,
+                                                    TOO_BROAD, ClassificationCase)
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.settings_fixtures import CORPUS, native_root
 
@@ -28,7 +29,9 @@ class ReasonTest(ClassificationCase):
         cases += [self.form(self.main), self.form(self.base), self.form(self.main / "sub")]
         for index, permissions in enumerate(cases):
             with self.subTest(case=index, allow=permissions["allow"][:2]):
-                self.assertIn(TOO_BROAD, self.reasons_for(permissions))
+                reasons = self.reasons_for(permissions)
+                self.assertIn(TOO_BROAD, reasons)
+                self.assertLessEqual(reasons, INVALID_REQUESTER_REASONS)
 
     def test_command_not_read_only(self):
         """UT-TC-607-managed-17c: command の規則が管理形の2規則と違う（余分・欠落・改変）。"""

@@ -8,7 +8,8 @@ import unittest
 from unittest.mock import patch
 
 from tests.agy_delegate.classification_case import (ASK, CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING,
-                                                    MODULE, ClassificationCase)
+                                                    MISSING_PERMISSIONS_REASONS, MODULE, ClassificationCase,
+                                                    assert_allowed_reasons)
 from tests.agy_delegate.managed_support import reason_set, require_attr
 from tests.agy_delegate.settings_fixtures import CORPUS, global_document, native_root, write_settings
 from tests.agy_delegate.worktree_layouts import add_linked
@@ -42,14 +43,15 @@ class ManagedFormTest(ClassificationCase):
         self.assertEqual(self.classify().write_root, self.workspace)
 
     def test_missing_or_empty_permissions_are_not_managed(self):
-        """UT-TC-607-managed-16d: permissions が無い・空の global は管理形ではない（理由は固定しない）。"""
+        """UT-TC-607-managed-16d: permissions が無い・空の global は管理形ではなく、読めた bytes の SHA-256 を返す。"""
         require_attr(MODULE, "classify_global_permissions")
         for document in (global_document(None), global_document({})):
             with self.subTest(document=sorted(document)):
-                write_settings(self.settings, document)
+                raw = write_settings(self.settings, document)
                 result = self.classify()
-                self.assertTrue(reason_set(self, result.reasons))
+                assert_allowed_reasons(self, reason_set(self, result.reasons), MISSING_PERMISSIONS_REASONS)
                 self.assertIsNone(result.write_root)
+                self.assertEqual(result.settings_sha256, hashlib.sha256(raw).hexdigest())
 
 
 class CombinedAndSideEffectTest(ClassificationCase):

@@ -11,7 +11,8 @@ import unittest
 from datetime import datetime, timedelta
 
 from tests.agy_delegate.baseline_case import KEYS, MODULE, OTHER_CHANGED, BaselineCase
-from tests.agy_delegate.managed_support import require_attr
+from tests.agy_delegate.global_settings_cases import BROKEN_JSON, file_state, invalid_global_cases, stage_global
+from tests.agy_delegate.managed_support import no_child_processes, require_attr
 from tests.agy_delegate.settings_fixtures import write_settings
 
 
@@ -57,7 +58,7 @@ class RerecordTest(BaselineCase):
         self.assertEqual(sorted(path.name for path in self.state_dir.iterdir()), ["baseline.json"])
 
     def test_record_refuses_unsafe_destination_or_invalid_global(self):
-        """UT-TC-607-managed-26b: 祖先が symlink・global が JSON でないときは ValueError で、何も書かない。"""
+        """UT-TC-607-managed-26b: 書き先の祖先が symlink、または global が壊れた・読めない場合は ValueError。"""
         record_baseline = self.guarded_record_baseline()
         moved = self.home / "moved-state"
         (moved / "agy-delegate/managed/v1").mkdir(parents=True)
@@ -67,10 +68,21 @@ class RerecordTest(BaselineCase):
             record_baseline(*self.paths())
         self.assertEqual(list((moved / "agy-delegate/managed/v1").iterdir()), [])
         (self.home / ".local/state").unlink()
-        write_settings(self.global_path, b"{")
+        target = self.global_path.with_name("real.json")
+        valid = write_settings(target, self.global_document)
+        stage_global(self.global_path, BROKEN_JSON, target)
         with self.assertRaises(ValueError):
             record_baseline(*self.paths())
         self.assertFalse(self.baseline_file().exists())
+        stage_global(self.global_path, valid, target)
+        self.record()
+        before = file_state(self.baseline_file())
+        for name, content in invalid_global_cases(self.global_document).items():
+            with self.subTest(case=name):
+                stage_global(self.global_path, content, target)
+                with no_child_processes(), self.assertRaises(ValueError):
+                    record_baseline(*self.paths())
+                self.assertEqual(file_state(self.baseline_file()), before)
 
     def test_record_does_not_change_settings(self):
         """UT-TC-607-managed-26c: baseline の記録は設定 file（global・project・shared）を変えない。"""

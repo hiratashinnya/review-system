@@ -5,6 +5,8 @@
 
 import unittest
 
+from tests.agy_delegate.classification_case import INVALID
+from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
 from tests.agy_delegate.settings_fixtures import global_document, write_settings
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
@@ -30,16 +32,26 @@ class WriteTest(SwitchCase):
         self.assert_other_members(original)
 
     def test_write_does_not_touch_broken_json(self):
-        """UT-TC-607-managed-19c: JSON でない global には書かない（理由を返すか ValueError。bytes は不変）。"""
+        """UT-TC-607-managed-19c: 壊れた・重複キーのある・読めない global に書かない。"""
         write = require_attr(MODULE, "write_managed_permissions")
-        raw = write_settings(self.settings, b'{"permissions": ')
-        try:
-            with no_child_processes():
-                reasons = write(self.settings, self.workspace)
-            self.assertTrue(reason_set(self, reasons))
-        except ValueError:
-            pass
-        self.assertEqual(self.settings.read_bytes(), raw)
+        valid = global_document(self.form(self.workspace))
+        target = self.settings.with_name("real.json")
+        write_settings(target, valid)
+        target_before = file_state(target)
+        for name, content in invalid_global_cases(valid).items():
+            with self.subTest(case=name):
+                stage_global(self.settings, content, target)
+                before, entries = file_state(self.settings), self.listing()
+                try:
+                    with no_child_processes():
+                        reasons = write(self.settings, self.workspace)
+                except ValueError:
+                    pass
+                else:
+                    self.assertEqual(reason_set(self, reasons), {INVALID})
+                self.assertEqual(file_state(self.settings), before)
+                self.assertEqual(self.listing(), entries)
+                self.assertEqual(file_state(target), target_before)
 
 
 if __name__ == "__main__":

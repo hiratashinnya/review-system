@@ -5,10 +5,8 @@
 """
 
 import itertools
-import string
 import unittest
 
-from agy_delegate.permission_rules import SAFE_PATH
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.re2_fullmatch import re2_matches
 
@@ -16,10 +14,6 @@ MODULE = "agy_delegate.managed_commands"
 N = "//wsl.localhost/Test.Distro-1/tmp/w.x-1 y"
 OTHER_N = "//wsl.localhost/Test.Distro-1/tmp/other"
 SWITCHES = ("-Name", "-Recurse", "-File", "-Directory", "-Force")
-NON_ASCII_OUTSIDE_S = (" –—―﻿\U00020000\U00020bb7\U0002a6d6"
-                       + "".join(map(chr, range(0x2018, 0x201F)))
-                       + "".join(map(chr, range(0x3000, 0x3040)))
-                       + "".join(map(chr, range(0xFF01, 0xFF5F))))
 
 
 def listing(path: str, switches=()) -> str:
@@ -36,19 +30,6 @@ def switch_orders():
         selected = tuple(name for name, use in zip(SWITCHES, chosen) if use)
         if not ("-File" in selected and "-Directory" in selected):
             yield selected
-
-
-def outside_s_characters() -> list[str]:
-    """字種 S（CP のとおり SAFE_PATH と同じ集合）の外の文字。ASCII の記号・制御文字と、
-
-    PowerShell が引用符（U+2018〜U+201E）・空白・ダッシュとして扱う文字、全角、CJK の記号、拡張 B を含む。
-    """
-    characters = [c for c in string.punctuation if c not in "/_.:-"] + list("\n\t\r\x0b\x0c")
-    characters += list(NON_ASCII_OUTSIDE_S)
-    inside = [c for c in characters if SAFE_PATH.fullmatch(c)]
-    if inside:
-        raise AssertionError(f"S の中の文字を S の外として選んだ: {inside}")
-    return characters
 
 
 class CommandRuleCase(unittest.TestCase):

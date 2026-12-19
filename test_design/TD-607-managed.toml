@@ -11,7 +11,7 @@ input_refs = ["CP-607-agy-delegate"]
 input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
 snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
-verification = ["CI: python3 -m unittest tests.conflict_repair.test_verification_check は8件 OK。足した step の CI での実行の観測は 2b の独立レビュー（葉 CP の operational_verification）", "E の閉包の差: なし（6fa097dc の作業ツリーで CP の19件と一致。閉包を求められない形は0件）", "Red: TC 16件・81試験。FAIL 80件はすべて対象 module の implementation_missing。ERROR・収集失敗・skip は0。TC の中で通るのは 09b（実リポジトリの閉包の計算）だけ。TC ではない支援の自己検査（test_support_*.py）10試験は通る。discover -s tests/agy_delegate は91試験", "UT-TD: agy_delegate/verify/designs/UT-TD-607-managed.md（TD 27件、試験が固定した判断 J1〜J30、範囲外の表、interface 契約と依存の約束、100物理行の表）", "参照実装（作業ツリーの外の写し。commit しない）で91試験がすべて通り、変異51件をすべて検出。F-607-70 の recheck（一時の passwd home で getpwuid を import 時に束縛した実装を先に import）で baseline の試験は書かずに失敗", "範囲: 葉 CP の WU-607-managed の scope（.github/workflows/conflict-repair-verify.yml・.github/workflows/tests.yml・agy_delegate・tests/agy_delegate）。両 workflow の unittest の job の同じ位置に tests/agy_delegate の専用 step を足した（F-607-65）", "著作: 2a 審査 round 29 の是正は test-writer の代行（Claude 実行者として自分で著作。Codex 実行者の利用上限による切替。Issue #607 コメント 7868491494。代行の理由は継続検査が同じ role の再 dispatch を拒否するため。FBK-20261208-壊れたゲートは儀式なしで迂回する）。前の著作も代行（Claude 実行者。コメント 7860341680 の 2.）"]
+verification = ["CI: python3 -m unittest tests.conflict_repair.test_verification_check は8件 OK。足した step の CI での実行の観測は 2b の独立レビュー（葉 CP の operational_verification）", "E の閉包の差: なし（6fa097dc の作業ツリーで CP の19件と一致。閉包を求められない形は0件）", "Red: 2a 審査 round 34 の是正後も TC 16件・81試験。FAIL 80件はすべて implementation_missing: agy_delegate.managed_*。ERROR・収集失敗・skip は0。09b と支援の自己検査10件が通り、discover -s tests/agy_delegate は91試験（終了コード1）。変更した TC 13件の個別 Red ログを更新した。", "UT-TD: agy_delegate/verify/designs/UT-TD-607-managed.md（TD 27件、試験が固定した判断 J1〜J31、範囲外の表、interface 契約と依存の約束、100物理行の表）", "参照実装（作業ツリー外の一時コピー）で91試験がすべて通り、round 34 の変異 M52〜M61 を10件すべて検出した。旧版の M01〜M51 と F-607-70 の結果は UT-TD の8. に記録。", "範囲: 葉 CP の WU-607-managed の scope（.github/workflows/conflict-repair-verify.yml・.github/workflows/tests.yml・agy_delegate・tests/agy_delegate）。両 workflow の unittest の job の同じ位置に tests/agy_delegate の専用 step を足した（F-607-65）", "著作: 2a 審査 round 34 の是正は test-writer の代行が行った（Claude ロールが Codex 実行者を起動。代行の理由は継続検査が同じ role の再 dispatch を拒否するため。FBK-20261208-壊れたゲートは儀式なしで迂回する）。前回の著作の経緯は UT-TD に記録。"]
 unresolved_findings = []
 owner_decisions = ["FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261208-壊れたゲートは儀式なしで迂回する"]
 unresolved_owner_decisions = []
@@ -23,81 +23,81 @@ ut_tc = ["tests/agy_delegate/test_managed_baseline.py", "tests/agy_delegate/test
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_baseline.py"
-tc_sha256 = "867e6a386a4189194074092e099053828a45390dd76bcb06d0e8055642da0e04"
+tc_sha256 = "6d517238edd750e011e7c5a30c61bec0f1d8e72d6ba22284287ec54b9257b6bc"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_baseline.txt"
-log_sha256 = "40fb55e72c51363891fba90435174db1f317b497dc049e7098f644c2ae28c629"
+log_sha256 = "7d3bb1ae8f3b77492acb5f6245185aab7c1be41bf8bf1177e98ef56990f147a7"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_baseline -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_baseline_record.py"
-tc_sha256 = "586fbbc5d820b36969b3cc512beed1dfe40b6f932f2379f51394fc9b558b0c3c"
+tc_sha256 = "9dab866c778af16443a6f44ad6fd50164773230371b1fa98d3428d349fb74e01"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_baseline_record.txt"
-log_sha256 = "01b6c467d1d1ed737511f1777dbd8608bcc888f41c3e9efd1a3b2b4e128184fc"
+log_sha256 = "80fe5461684291545621636e2aef5ca16d1f4caac5be0175bc79743e360ac6e8"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_baseline_record -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_baseline_unsafe.py"
-tc_sha256 = "cede7c47d3698eefcbacb022829fd58ac08fe4f11a9ea5f1b83b8593ba3bb129"
+tc_sha256 = "c9ef359ef0070d08fc696216363a10effcb030f4490234fd94f854d172d6fda9"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_baseline_unsafe.txt"
-log_sha256 = "4b22de4f22caba743eebb839d933ff87fd1038ece0daded949acf7c4308a4a0b"
+log_sha256 = "4bde5768e4c00baff97e746c0cbd05b15ba2550fd64d93e55c32b8a83812e5c5"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_baseline_unsafe -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_classification.py"
-tc_sha256 = "9a22ab99198951002d86518dcf8c3382ce785cdd4c5831a2827c4282025e026b"
+tc_sha256 = "8803eea3dd102eb628a3f3dea4f2f90f2251918306282070e877b6819d9d6671"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_classification.txt"
-log_sha256 = "16e3e9a9074ccd388fec191b2a3a835a3e8cb5718f4f2391c9bf0c0d13a4e1bf"
+log_sha256 = "aac55dee80d1194a792007ea9671509fe6b561c4b5c00bc290d11dd6d96d9377"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_classification -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_classification_reasons.py"
-tc_sha256 = "68574c7ba47461d3ce8c3e3ec468117db13f55e60b9180d098848750d1d4246a"
+tc_sha256 = "ed5eaf16989f5d591e57db7d60fae9e0171db8ddcea7befd0e99d6e0c5222f92"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_classification_reasons.txt"
-log_sha256 = "6bb8dd634b7e284eae9478ec271ee6b325a0ccad6daa02ae863059b950a15b50"
+log_sha256 = "1a88040fb0358573772755ecb20c41dabeb5d1182fa45af97e37bf6e10067099"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_classification_reasons -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_classification_unrecognized.py"
-tc_sha256 = "82a9a5706c5c3dd2f6e4337784db37206b97fdd4feb0e4558070a49bee279c04"
+tc_sha256 = "3601135347b85580c4d40352911a770c45fe30498e1aabbe0d925fbd95ccf199"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_classification_unrecognized.txt"
-log_sha256 = "fdbccde870a9397b2a57e026463e78c54f952b588a7237094e00d84a2947db52"
+log_sha256 = "7cff621b6cf40f0cae5cae81c4695937c71d9eca17cc852dd95efe0f4d805d4b"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_classification_unrecognized -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_commands.py"
-tc_sha256 = "5625b0b31e8ef4f2594c763bdbe64241fbb567e5c46906e6d5857f8df2bd70bd"
+tc_sha256 = "1c40296bff4caf27d4caa173be24b662f87cfe1b0ae453cadbf6e6c0212c28c7"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_commands.txt"
-log_sha256 = "9632e4569ee4e9c4001ca3423db1b5827df82ababed3fbadcfe254bef85970c4"
+log_sha256 = "c6b31f615cef52a5922cfd59db0a09a9b010a8736a49df9adbdd611ba031d36c"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_commands -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_commands_rejected.py"
-tc_sha256 = "7af826d2ee07399b0d6b30323ab4db91a74ad2c1fc89a9c720ce57dfc9ec6ae3"
+tc_sha256 = "f613ce16ad135f99302af54cf3b832d9051cc689839fd345cfdf8df4f2c0fb4b"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_commands_rejected.txt"
-log_sha256 = "ad6eaaf65824fc36e98b5cb8ff463c10798b3c601d2e10569a56e5ea5bc4ab9a"
+log_sha256 = "246531a4eebc7bf213c234a15c0f920322cc4238b2090f4b9dac453a84aaeb9c"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_commands_rejected -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_permissions.py"
-tc_sha256 = "b153ade11460525505dd0c19625f213ca9df938eb04856c1bb51e78d9bae611e"
+tc_sha256 = "70369bc810aeb5b44d6c52e0d0a1a30bf611e2c005f353bf2c366447dd61379a"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_permissions.txt"
-log_sha256 = "a8ed56bcc280d8a0f54fb8c3458020ff44a20c1963d6ef9a70e8c2202c72db36"
+log_sha256 = "9f4d5ee7d59dde1838dc620a49ebeb9e9ee66f0c0694434e9693f35c23a480a7"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_permissions -v"
 exit_code = 1
 failure_reason = "implementation_missing"
@@ -113,27 +113,27 @@ failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_switch.py"
-tc_sha256 = "f285bb381d886df4be1b6d82432d8faa4fa0828614936e75418c2dcb77adf3e5"
+tc_sha256 = "417003aca84bfabd8571afa3b5f7a410c22de741aac628bbaf26d44a8c628331"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_switch.txt"
-log_sha256 = "1b30437346ed0addf7ebdf65f389d952511fb22c474e5875ba156f87e2155ada"
+log_sha256 = "8d53d2174b22a224564e4a76547a52939f20ae5b2dbdc3b49baa39e3445f126d"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_switch -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_switch_replacement.py"
-tc_sha256 = "cc29db9d97b44c488ca07e04006c3787a08107ff9621c2acaba7e59d5843b27e"
+tc_sha256 = "d2edc2733c40a3b1a03d6aafed235a7be15746644ead33cca7bd751a8032985b"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_switch_replacement.txt"
-log_sha256 = "f44d0f399d15858ee1cf80311923226a5722ae2e3350267ddb9485244f50f31b"
+log_sha256 = "b9e84195e44a9615129ed235ee6376f713e4e90ab48aed082aa52121b15b89f0"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_switch_replacement -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_switch_write.py"
-tc_sha256 = "d2dc7256fbfa03ff45980a98e35f348ddaa9c5adefade3a2b91a9e9f063246b2"
+tc_sha256 = "a44b745220e897d247da0b67b4dda68330f4073ac81fcf239c212fcd3e1941b2"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_switch_write.txt"
-log_sha256 = "66c9a0c71985502a94d56aa2742f70619d67813c2856422d7fba7849babb96c7"
+log_sha256 = "26d004de795a9f62b6a637cb61f5c3ca9d156dba0dfa190d008085344ddd43b9"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_switch_write -v"
 exit_code = 1
 failure_reason = "implementation_missing"
@@ -158,9 +158,9 @@ failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_managed_workspace_preconditions.py"
-tc_sha256 = "101ffbe6c36e0da98453389d8c1c294f5248fe7cf86257cdd2a700123eac0248"
+tc_sha256 = "2b3a867bc5b4031599538cf98d93a7e2d33b09943ab4293cc9269ef06df83fbe"
 log = "agy_delegate/verify/logs/UT-RED-607-managed-test_managed_workspace_preconditions.txt"
-log_sha256 = "089f5a92207b7ffeaef88b6abfa1d55ca66b52816851224f4648b9cb940fcefa"
+log_sha256 = "9d62c85b059b8fc15a50e48ce25c3e566e3ad3b3ec74e0c0af439a270061ac75"
 command = "python3 -B -m unittest tests.agy_delegate.test_managed_workspace_preconditions -v"
 exit_code = 1
 failure_reason = "implementation_missing"

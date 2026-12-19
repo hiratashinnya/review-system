@@ -9,6 +9,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from tests.agy_delegate.outside_s_cases import outside_s_characters
+
 GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
@@ -31,6 +33,12 @@ def add_linked(main: Path, location: Path, name: str) -> Path:
     (admin / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
     (location / ".git").write_text(f"gitdir: {admin}\n", encoding="utf-8")
     return location
+
+
+def linked_worktrees_outside_s(main: Path, parent: Path):
+    """ほかの条件を満たす linked worktree の root 名に、字種 S の外の文字を1つ入れる。"""
+    for index, char in enumerate(outside_s_characters()):
+        yield char, add_linked(main, parent / f"a{char}b", f"outside-s-{index}")
 
 
 def real_git_layout(base: Path) -> tuple[Path, Path]:

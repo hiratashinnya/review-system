@@ -8,6 +8,8 @@ import json
 import unittest
 
 from tests.agy_delegate.baseline_case import OTHER_CHANGED, PROJECT_CHANGED, REMOVE, SHARED_CHANGED, BaselineCase
+from tests.agy_delegate.classification_case import INVALID
+from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.settings_fixtures import write_settings
 
 
@@ -51,12 +53,16 @@ class ComparisonTest(BaselineCase):
         self.assertEqual(self.reasons(), {PROJECT_CHANGED, SHARED_CHANGED})
 
     def test_unreadable_global_is_not_a_match(self):
-        """UT-TC-607-managed-24e: global が壊れている・無いときは一致としない。"""
+        """UT-TC-607-managed-24e: 壊れた・重複キーのある・読めない global は invalid、記録は不変。"""
         self.record()
-        for prepare in (lambda: write_settings(self.global_path, b"{"), self.global_path.unlink):
-            with self.subTest(prepare=prepare):
-                prepare()
-                self.assertTrue(self.reasons())
+        before = file_state(self.baseline_file())
+        target = self.global_path.with_name("real.json")
+        write_settings(target, self.global_document)
+        for name, content in invalid_global_cases(self.global_document).items():
+            with self.subTest(case=name):
+                stage_global(self.global_path, content, target)
+                self.assertEqual(self.reasons(), {INVALID})
+                self.assertEqual(file_state(self.baseline_file()), before)
 
     def test_false_credits_added_after_recording_without_them(self):
         """UT-TC-607-managed-24f: useG1Credits の無い global で記録した後に false を足すと一致、他の値なら変更（両方向）。"""

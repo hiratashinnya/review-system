@@ -9,7 +9,7 @@ from unittest.mock import patch
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
 from tests.agy_delegate.settings_fixtures import (CORPUS, CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS,
                                                   distro_environment, expected_managed_form, native_root)
-from tests.agy_delegate.worktree_layouts import add_linked, make_main
+from tests.agy_delegate.worktree_layouts import add_linked, linked_worktrees_outside_s, make_main
 
 MODULE = "agy_delegate.managed_permissions"
 
@@ -19,9 +19,9 @@ class ManagedPermissionsCase(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name).resolve()
-        main = make_main(self.base / "main")
-        self.workspace = add_linked(main, self.base / "wt-a", "wt-a")
-        self.other = add_linked(main, self.base / "wt-b", "wt-b")
+        self.main = make_main(self.base / "main")
+        self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
+        self.other = add_linked(self.main, self.base / "wt-b", "wt-b")
         environment = distro_environment()
         environment.start()
         self.addCleanup(environment.stop)
@@ -81,10 +81,11 @@ class DeterminismTest(ManagedPermissionsCase):
         require_attr(MODULE, "managed_permissions")
         alias = self.base / "alias"
         alias.symlink_to(self.workspace)
-        unsafe = self.base / "a'b"
-        unsafe.mkdir()
-        for workspace in (Path("wt-a"), self.base / "missing", alias, unsafe):
+        for workspace in (Path("wt-a"), self.base / "missing", alias, self.other / ".." / self.workspace.name):
             with self.subTest(workspace=str(workspace)), self.assertRaises(ValueError):
+                self.generate(workspace)
+        for char, workspace in linked_worktrees_outside_s(self.main, self.base):
+            with self.subTest(char=char), self.assertRaises(ValueError):
                 self.generate(workspace)
 
     def test_unknown_distribution_is_rejected(self):

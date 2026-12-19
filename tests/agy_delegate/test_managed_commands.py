@@ -45,7 +45,7 @@ class AllowedCommandsTest(CommandRuleCase):
 
 class RuleConstructionTest(CommandRuleCase):
     def test_rules_are_re2_compatible(self):
-        """UT-TC-607-managed-13a: 規則は RE2 に無い構文（lookaround・後方参照・\\Z・possessive 等）を使わない。"""
+        """UT-TC-607-managed-13a: 規則は RE2 と意味が違う構文やインライン flag を使わない。"""
         for rule in self.rules():
             with self.subTest(rule=rule):
                 self.assertEqual(re2_incompatibilities(rule), [])

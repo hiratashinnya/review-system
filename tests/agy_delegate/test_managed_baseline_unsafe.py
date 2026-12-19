@@ -13,7 +13,7 @@ from tests.agy_delegate.baseline_case import MISSING, BaselineCase
 class MissingOrUnsafeBaselineTest(BaselineCase):
     def test_missing_baseline(self):
         """UT-TC-607-managed-25a: baseline が無い（setup apply の前）なら settings_baseline_missing。"""
-        self.assertIn(MISSING, self.reasons())
+        self.assertEqual(self.reasons(), {MISSING})
 
     def test_corrupt_baseline_content(self):
         """UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・過大。"""
@@ -29,7 +29,7 @@ class MissingOrUnsafeBaselineTest(BaselineCase):
                 raw = variant if isinstance(variant, bytes) else json.dumps(variant).encode()
                 self.baseline_file().write_bytes(raw)
                 self.baseline_file().chmod(0o600)
-                self.assertIn(MISSING, self.reasons())
+                self.assertEqual(self.reasons(), {MISSING})
 
     def test_unsafe_baseline_file_or_directory(self):
         """UT-TC-607-managed-25c: 0600 でない・hardlink・symlink・v1 が 0700 でない・祖先が symlink は使わない。"""
@@ -61,7 +61,7 @@ class MissingOrUnsafeBaselineTest(BaselineCase):
         for make_unsafe in (mode_0644, hardlink, symlink, directory_mode, ancestor_symlink):
             with self.subTest(case=make_unsafe.__name__):
                 make_unsafe()
-                self.assertIn(MISSING, self.reasons())
+                self.assertEqual(self.reasons(), {MISSING})
                 self.reset_state(valid)
 
     def reset_state(self, valid: bytes) -> None:

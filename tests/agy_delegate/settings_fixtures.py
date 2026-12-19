@@ -31,23 +31,27 @@ def command_rules(native: str) -> list[str]:
     return [f"command(regex:{rule})" for rule in rules]
 
 
-def expected_managed_form(native: str) -> dict[str, list[str]]:
+def expected_managed_form(native: str, *, commands: list[str] | None = None) -> dict[str, list[str]]:
     """CP の管理形: allow は read/write と許可コマンド2規則、ask は空、deny は corpus・E・G。"""
     execution = require_attr("agy_delegate.managed_surfaces", "EXECUTION_SURFACE_PATHS")
     instruction = require_attr("agy_delegate.managed_surfaces", "AGENT_INSTRUCTION_PATHS")
     deny = [f"write_file({native}/{CORPUS})"]
     deny += [f"write_file({native}/{item})" for item in execution]
     deny += [f"write_file({native}/{item})" for item in instruction]
-    allow = [f"read_file({native})", f"write_file({native})", *command_rules(native)]
+    commands = command_rules(native) if commands is None else commands
+    allow = [f"read_file({native})", f"write_file({native})", *commands]
     return {"allow": allow, "ask": [], "deny": deny}
 
 
 def write_settings(path: Path, document) -> bytes:
     """document を JSON で書き、書いた bytes を返す（bytes ならそのまま書く）。"""
-    raw = document if isinstance(document, bytes) else json.dumps(
-        document, ensure_ascii=False, indent=2).encode("utf-8")
+    raw = document if isinstance(document, bytes) else settings_bytes(document)
     path.write_bytes(raw)
     return raw
+
+
+def settings_bytes(document: dict) -> bytes:
+    return json.dumps(document, ensure_ascii=False, indent=2).encode("utf-8")
 
 
 def global_document(permissions, **members) -> dict:

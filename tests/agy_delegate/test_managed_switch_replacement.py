@@ -3,13 +3,13 @@
 os.replace と os.rename を module 属性で差し替える（呼出しの形の約束は UT-TD-607-managed の 2.）。共通の前提は switch_case.py。
 """
 
-import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import require_attr
-from tests.agy_delegate.settings_fixtures import global_document, write_settings
+from tests.agy_delegate.settings_fixtures import global_document, settings_bytes, write_settings
 from tests.agy_delegate.switch_case import MODULE, REAL_REPLACE, UNVERIFIED, SwitchCase
 
 
@@ -44,22 +44,37 @@ class ReplacementTest(SwitchCase):
 
 
 class ReadBackTest(SwitchCase):
-    def corrupting(self, source, target, *args, **kwargs):
-        REAL_REPLACE(source, target, *args, **kwargs)
-        document = json.loads(Path(target).read_text(encoding="utf-8"))
-        document["permissions"]["allow"].append("command(regex:.*)")
-        Path(target).write_text(json.dumps(document), encoding="utf-8")
-
     def test_readback_mismatch_is_reported_and_not_reverted(self):
-        """UT-TC-607-managed-22a: 読み直しが W の管理形と違えば settings_global_write_unverified、自動では戻さない。"""
+        """UT-TC-607-managed-22a: W の管理形と違う・重複キー・読めない読み直しは write_unverified、自動では戻さない。"""
+        require_attr(MODULE, "write_managed_permissions")
+        require_attr(MODULE, "switch_managed_permissions")
+        valid = global_document(self.form(self.workspace))
+        target = self.settings.with_name("real.json")
+        write_settings(target, valid)
+        cases = invalid_global_cases(valid)
+        extra = self.form(self.workspace)
+        extra["allow"].append("command(regex:.*)")
+        cases["extra"] = settings_bytes(global_document(extra))
+        initial = settings_bytes(global_document(self.form(self.other)))
         for name in ("switch_managed_permissions", "write_managed_permissions"):
-            require_attr(MODULE, name)
-            with self.subTest(function=name):
-                write_settings(self.settings, global_document(self.form(self.other)))
-                with patch("os.replace", side_effect=self.corrupting), \
-                        patch("os.rename", side_effect=self.corrupting):
-                    self.assertEqual(self.call(name), {UNVERIFIED})
-                self.assertIn("command(regex:.*)", self.loaded()["permissions"]["allow"])
+            for case, content in cases.items():
+                with self.subTest(function=name, case=case):
+                    stage_global(self.settings, initial, target)
+                    self.assert_unverified_after_replacement(name, content, target)
+
+    def assert_unverified_after_replacement(self, name, content, target):
+        written = []
+        target_before = file_state(target)
+
+        def replace_then_damage(source, destination, *args, **kwargs):
+            REAL_REPLACE(source, destination, *args, **kwargs)
+            stage_global(Path(destination), content, target)
+            written.append(file_state(self.settings))
+
+        with patch("os.replace", side_effect=replace_then_damage), patch("os.rename", side_effect=replace_then_damage):
+            self.assertEqual(self.call(name), {UNVERIFIED})
+        self.assertEqual(written, [file_state(self.settings)])
+        self.assertEqual(file_state(target), target_before)
 
 
 if __name__ == "__main__":

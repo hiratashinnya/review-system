@@ -9,6 +9,7 @@ import re
 UNSUPPORTED_GROUPS = ("(?=", "(?!", "(?<=", "(?<!", "(?>", "(?#", "(?P=", "(?(")
 UNSUPPORTED_ESCAPES = set("ZGuUNpPwWdDsSbB123456789")
 POSSESSIVE = re.compile(r"(?<!\\)[*+?}]\+")
+INLINE_FLAGS = re.compile(r"\(\?(?:[A-Za-z]+(?:-[A-Za-z]+)?|-[A-Za-z]+)[:)]")
 
 
 def re2_incompatibilities(pattern: str) -> list[str]:
@@ -16,13 +17,26 @@ def re2_incompatibilities(pattern: str) -> list[str]:
     found = [group for group in UNSUPPORTED_GROUPS if group in pattern]
     if POSSESSIVE.search(pattern):
         found.append("possessive")
-    index = 0
+    index, in_class = 0, False
     while index < len(pattern):
         if pattern[index] == "\\" and index + 1 < len(pattern):
             if pattern[index + 1] in UNSUPPORTED_ESCAPES or ord(pattern[index + 1]) >= 128:
                 found.append("\\" + pattern[index + 1])
             index += 2
         else:
+            char = pattern[index]
+            if char == "[" and not in_class:
+                in_class = True
+                index += 1
+                if pattern[index:index + 1] == "^":
+                    index += 1
+                if pattern[index:index + 1] == "]":
+                    index += 1
+                continue
+            if char == "]" and in_class:
+                in_class = False
+            if char == "(" and not in_class and (flag := INLINE_FLAGS.match(pattern, index)):
+                found.append(flag.group())
             index += 1
     return found
 

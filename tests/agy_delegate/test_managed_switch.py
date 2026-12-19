@@ -5,9 +5,12 @@
 
 import unittest
 
+from tests.agy_delegate.classification_case import (ASK, COMMAND, EXTRA_ALLOW_REASONS, INVALID, TOO_BROAD,
+                                                    assert_allowed_reasons)
+from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.settings_fixtures import global_document, native_root, write_settings
-from tests.agy_delegate.switch_case import CLASSIFY, MODULE, SwitchCase
+from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
 
 class SwitchTest(SwitchCase):
@@ -33,30 +36,36 @@ class SwitchTest(SwitchCase):
 
     def test_switch_refuses_unmanaged_settings(self):
         """UT-TC-607-managed-20c: 現在が管理形でなければ書かず、分類と同じ理由を返す。"""
-        asking = self.form(self.other) | {"ask": ["read_file(C:/)"]}
+        valid = global_document(self.form(self.other))
+        asking = valid["permissions"] | {"ask": ["read_file(C:/)"]}
         broad = self.form(self.other)
         broad["allow"].append("command(regex:.*)")
-        for document in (global_document(asking), global_document(broad), b"not json"):
-            with self.subTest(document=type(document).__name__):
-                self.assert_refused(document)
+        for permissions, reason in ((asking, ASK), (broad, COMMAND)):
+            with self.subTest(reason=reason):
+                write_settings(self.settings, global_document(permissions))
+                self.assert_refused(frozenset({reason}))
+        target = self.settings.with_name("real.json")
+        write_settings(target, valid)
+        target_before = file_state(target)
+        for name, content in invalid_global_cases(valid).items():
+            with self.subTest(case=name):
+                stage_global(self.settings, content, target)
+                self.assert_refused(frozenset({INVALID}))
+                self.assertEqual(file_state(target), target_before)
 
     def test_switch_refuses_workspace_form_with_extra_allow(self):
         """UT-TC-607-managed-20e: W の管理形に余分な allow（別の操作・W の中の部分 path）を足した設定でも、書かずに理由を返す。"""
         require_attr(MODULE, "switch_managed_permissions")
         native = native_root(self.workspace)
-        for extra in (f"unsandboxed({native})", "read_url(https://example.invalid)", "mcp(example-server)",
-                      f"read_file({native}/x)", f"write_file({native}/x)"):
+        other_operations = (f"unsandboxed({native})", "read_url(https://example.invalid)", "mcp(example-server)")
+        child_paths = (f"read_file({native}/x)", f"write_file({native}/x)")
+        for extra in other_operations + child_paths:
             with self.subTest(extra=extra):
                 form = self.form(self.workspace)
                 form["allow"].append(extra)
-                self.assert_refused(global_document(form))
-
-    def assert_refused(self, document) -> None:
-        raw = write_settings(self.settings, document)
-        expected = set(require_attr(*CLASSIFY)(self.settings).reasons)
-        self.assertTrue(expected, "管理形でない設定を分類が管理形とした")
-        self.assertEqual(self.call("switch_managed_permissions"), expected)
-        self.assertEqual(self.settings.read_bytes(), raw)
+                write_settings(self.settings, global_document(form))
+                allowed = frozenset({TOO_BROAD}) if extra in child_paths else EXTRA_ALLOW_REASONS
+                self.assert_refused(allowed)
 
     def test_second_switch_after_writing_is_noop(self):
         """UT-TC-607-managed-20d: 切り替えた後の2回目の切替は書かない。"""

@@ -1,11 +1,12 @@
 """UT-TC-607-managed（読み取り専用コマンドの不許可）: UT-TD-607-managed-12。対象は agy_delegate.managed_commands。
 
-共通の前提は command_rule_case.py。字種 S の外の文字は outside_s_characters（SAFE_PATH の外と確かめた文字）。
+共通の前提は command_rule_case.py。字種 S の外の文字は outside_s_cases.py。
 """
 
 import unittest
 
-from tests.agy_delegate.command_rule_case import N, CommandRuleCase, listing, outside_s_characters, search
+from tests.agy_delegate.command_rule_case import N, CommandRuleCase, listing, search
+from tests.agy_delegate.outside_s_cases import outside_s_characters
 
 SEPARATORS = ("  ", "\t", " \t", "\u00a0", "\u3000", "")
 
