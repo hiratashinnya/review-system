@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-19T17:39:55.995205Z",
+  "repository": "hiratashinnya/review-system",
+  "branch": "main",
+  "workflows_checked": 9,
+  "collection_errors": 0,
+  "anomalies": [
+    {
+      "workflow": {
+        "id": 348973192,
+        "name": "project-status-sync",
+        "path": ".github/workflows/project-status-sync.yml"
+      },
+      "severity": "error",
+      "summary": "workflow run concluded failure on main",
+      "details_url": "https://github.com/hiratashinnya/review-system/actions/runs/50516796747",
+      "run": {
+        "id": 50516796747,
+        "attempt": 1,
+        "conclusion": "failure",
+        "event": "schedule",
+        "head_sha": "b24c503579fccf556443a256d2cf123fb65338b9",
+        "completed_at": "2026-12-19T17:22:46Z"
+      }
+    }
+  ]
+}
