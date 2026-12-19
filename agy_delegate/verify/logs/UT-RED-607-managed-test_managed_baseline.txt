@@ -1,0 +1,271 @@
+# command: python3 -B -m unittest tests.agy_delegate.test_managed_baseline -v
+# cwd: repo root（branch issue-607-agy-daily-use）
+# exit_code: 1
+test_match_after_record (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_match_after_record)
+UT-TC-607-managed-24a: 記録の直後は理由なし。 ... FAIL
+test_other_member_changes_are_detected (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_other_member_changes_are_detected)
+UT-TC-607-managed-24c: permissions 以外の変更（値・追加・削除・useG1Credits の true/0/"false"/null）。 ... FAIL
+test_permissions_order_and_false_credits_do_not_matter (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_permissions_order_and_false_credits_do_not_matter)
+UT-TC-607-managed-24b: permissions だけの変更・鍵の順や空白・useG1Credits:false の削除は一致。 ... FAIL
+test_project_and_shared_layer_changes (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_project_and_shared_layer_changes)
+UT-TC-607-managed-24d: project・shared の有無か SHA-256 が変われば、それぞれの理由。 ... FAIL
+test_unreadable_global_is_not_a_match (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_unreadable_global_is_not_a_match)
+UT-TC-607-managed-24e: global が壊れている・無いときは一致としない。 ... FAIL
+test_corrupt_baseline_content (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_corrupt_baseline_content)
+UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・過大。 ... FAIL
+test_missing_baseline (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_missing_baseline)
+UT-TC-607-managed-25a: baseline が無い（setup apply の前）なら settings_baseline_missing。 ... FAIL
+test_unsafe_baseline_file_or_directory (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_unsafe_baseline_file_or_directory)
+UT-TC-607-managed-25c: 0600 でない・hardlink・symlink・v1 が 0700 でない・祖先が symlink は使わない。 ... FAIL
+test_path_uses_passwd_home (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_path_uses_passwd_home)
+UT-TC-607-managed-23a: 置き場は passwd の home の .local/state/agy-delegate/managed/v1/baseline.json。 ... FAIL
+test_record_content_shape (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_content_shape)
+UT-TC-607-managed-23c: 内容は protocol 1・recorded_utc（UTC）・global_other_sha256・project/shared の exists と sha256。 ... FAIL
+test_record_creates_private_file (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_creates_private_file)
+UT-TC-607-managed-23b: file は 0600・同 UID、agy-delegate・managed・v1 は 0700。HOME（囮）には書かない。 ... FAIL
+test_record_does_not_change_settings (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_does_not_change_settings)
+UT-TC-607-managed-26c: baseline の記録は設定 file（global・project・shared）を変えない。 ... FAIL
+test_record_refuses_unsafe_destination_or_invalid_global (tests.agy_delegate.test_managed_baseline.RerecordTest.test_record_refuses_unsafe_destination_or_invalid_global)
+UT-TC-607-managed-26b: 祖先が symlink・global が JSON でないときは ValueError で、何も書かない。 ... FAIL
+test_rerecord_replaces_content (tests.agy_delegate.test_managed_baseline.RerecordTest.test_rerecord_replaces_content)
+UT-TC-607-managed-26a: 2回目の記録は置換（内容を更新し、一時 file を残さない）。 ... FAIL
+
+======================================================================
+FAIL: test_match_after_record (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_match_after_record)
+UT-TC-607-managed-24a: 記録の直後は理由なし。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 104, in test_match_after_record
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_other_member_changes_are_detected (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_other_member_changes_are_detected)
+UT-TC-607-managed-24c: permissions 以外の変更（値・追加・削除・useG1Credits の true/0/"false"/null）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 121, in test_other_member_changes_are_detected
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_permissions_order_and_false_credits_do_not_matter (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_permissions_order_and_false_credits_do_not_matter)
+UT-TC-607-managed-24b: permissions だけの変更・鍵の順や空白・useG1Credits:false の削除は一致。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 109, in test_permissions_order_and_false_credits_do_not_matter
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_project_and_shared_layer_changes (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_project_and_shared_layer_changes)
+UT-TC-607-managed-24d: project・shared の有無か SHA-256 が変われば、それぞれの理由。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 130, in test_project_and_shared_layer_changes
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_unreadable_global_is_not_a_match (tests.agy_delegate.test_managed_baseline.ComparisonTest.test_unreadable_global_is_not_a_match)
+UT-TC-607-managed-24e: global が壊れている・無いときは一致としない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 142, in test_unreadable_global_is_not_a_match
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_corrupt_baseline_content (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_corrupt_baseline_content)
+UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・過大。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 156, in test_corrupt_baseline_content
+    content = self.record()
+              ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_missing_baseline (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_missing_baseline)
+UT-TC-607-managed-25a: baseline が無い（setup apply の前）なら settings_baseline_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 152, in test_missing_baseline
+    self.assertIn(MISSING, self.reasons())
+                           ^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 46, in reasons
+    baseline_reasons = require_attr(MODULE, "baseline_reasons")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_unsafe_baseline_file_or_directory (tests.agy_delegate.test_managed_baseline.MissingOrUnsafeBaselineTest.test_unsafe_baseline_file_or_directory)
+UT-TC-607-managed-25c: 0600 でない・hardlink・symlink・v1 が 0700 でない・祖先が symlink は使わない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 172, in test_unsafe_baseline_file_or_directory
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_path_uses_passwd_home (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_path_uses_passwd_home)
+UT-TC-607-managed-23a: 置き場は passwd の home の .local/state/agy-delegate/managed/v1/baseline.json。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 66, in test_path_uses_passwd_home
+    self.assertEqual(require_attr(MODULE, "baseline_path")(), self.baseline_file())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_record_content_shape (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_content_shape)
+UT-TC-607-managed-23c: 内容は protocol 1・recorded_utc（UTC）・global_other_sha256・project/shared の exists と sha256。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 80, in test_record_content_shape
+    content = self.record()
+              ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_record_creates_private_file (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_creates_private_file)
+UT-TC-607-managed-23b: file は 0600・同 UID、agy-delegate・managed・v1 は 0700。HOME（囮）には書かない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 70, in test_record_creates_private_file
+    self.record()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_record_does_not_change_settings (tests.agy_delegate.test_managed_baseline.PlaceAndShapeTest.test_record_does_not_change_settings)
+UT-TC-607-managed-26c: baseline の記録は設定 file（global・project・shared）を変えない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 94, in test_record_does_not_change_settings
+    require_attr(MODULE, "record_baseline")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_record_refuses_unsafe_destination_or_invalid_global (tests.agy_delegate.test_managed_baseline.RerecordTest.test_record_refuses_unsafe_destination_or_invalid_global)
+UT-TC-607-managed-26b: 祖先が symlink・global が JSON でないときは ValueError で、何も書かない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 232, in test_record_refuses_unsafe_destination_or_invalid_global
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+======================================================================
+FAIL: test_rerecord_replaces_content (tests.agy_delegate.test_managed_baseline.RerecordTest.test_rerecord_replaces_content)
+UT-TC-607-managed-26a: 2回目の記録は置換（内容を更新し、一時 file を残さない）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 222, in test_rerecord_replaces_content
+    first = self.record()
+            ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_baseline.py", line 41, in record
+    record_baseline = require_attr(MODULE, "record_baseline")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_baseline
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.023s
+
+FAILED (failures=14)

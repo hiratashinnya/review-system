@@ -1,0 +1,58 @@
+"""管理形の期待を CP の記述から組み立て、global の settings.json を一時 directory に置く（試験の支援）。
+
+規則の文字列のうちコマンドの正規表現だけは実装が決めるので、managed_commands から取る。
+それ以外（allow の read/write、deny の corpus・E・G）は CP の interfaces の形から独立に組み立てる。
+"""
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from tests.agy_delegate.managed_support import require_attr
+
+DISTRO = "Test.Distro-1"
+CORPUS = "doc-system-v2/nodes"
+CP_INSTRUCTION_PATHS = frozenset({"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md",
+                                  ".ai", ".agents", ".github"})
+CP_EXECUTION_NON_PACKAGES = frozenset({".git", ".claude", ".codex", ".githooks"})
+
+
+def distro_environment():
+    """N の distro を固定する（WSL_DISTRO_NAME。実環境の値に依らない）。"""
+    return patch.dict("os.environ", {"WSL_DISTRO_NAME": DISTRO})
+
+
+def native_root(path: Path, distro: str = DISTRO) -> str:
+    return "//wsl.localhost/" + distro + path.as_posix()
+
+
+def command_rules(native: str) -> list[str]:
+    rules = require_attr("agy_delegate.managed_commands", "read_only_command_rules")(native)
+    return [f"command(regex:{rule})" for rule in rules]
+
+
+def expected_managed_form(native: str) -> dict[str, list[str]]:
+    """CP の管理形: allow は read/write と許可コマンド2規則、ask は空、deny は corpus・E・G。"""
+    execution = require_attr("agy_delegate.managed_surfaces", "EXECUTION_SURFACE_PATHS")
+    instruction = require_attr("agy_delegate.managed_surfaces", "AGENT_INSTRUCTION_PATHS")
+    deny = [f"write_file({native}/{CORPUS})"]
+    deny += [f"write_file({native}/{item})" for item in execution]
+    deny += [f"write_file({native}/{item})" for item in instruction]
+    allow = [f"read_file({native})", f"write_file({native})", *command_rules(native)]
+    return {"allow": allow, "ask": [], "deny": deny}
+
+
+def write_settings(path: Path, document) -> bytes:
+    """document を JSON で書き、書いた bytes を返す（bytes ならそのまま書く）。"""
+    raw = document if isinstance(document, bytes) else json.dumps(
+        document, ensure_ascii=False, indent=2).encode("utf-8")
+    path.write_bytes(raw)
+    return raw
+
+
+def global_document(permissions, **members) -> dict:
+    """permissions 以外のメンバ（入れ子・useG1Credits・非 ASCII を含む）を持つ global。"""
+    other = {"model": "モデル-1", "nested": {"list": [1, 2.5, None, True], "text": "a\"b"},
+             "useG1Credits": False}
+    other.update(members)
+    return {**other, "permissions": permissions} if permissions is not None else other

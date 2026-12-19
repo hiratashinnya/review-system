@@ -1,0 +1,120 @@
+# command: python3 -B -m unittest tests.agy_delegate.test_managed_permissions -v
+# cwd: repo root（branch issue-607-agy-daily-use）
+# exit_code: 1
+test_generation_depends_only_on_workspace (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_generation_depends_only_on_workspace)
+UT-TC-607-managed-15a: 同じ W から同じ規則。別の W の規則は別の N だけを指す。 ... FAIL
+test_unchecked_workspace_is_rejected (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_unchecked_workspace_is_rejected)
+UT-TC-607-managed-15b: 相対・存在しない・symlink の別名・字種 S の外の W は ValueError。 ... FAIL
+test_unknown_distribution_is_rejected (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_unknown_distribution_is_rejected)
+UT-TC-607-managed-15c: WSL_DISTRO_NAME が無いと N を作れないので ValueError。 ... FAIL
+test_deny_contains_cp_literals (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_deny_contains_cp_literals)
+UT-TC-607-managed-14b: deny に CP が名指しする corpus・G の7件・E の package 以外の4件がある。 ... FAIL
+test_groups_and_rules_follow_cp (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_groups_and_rules_follow_cp)
+UT-TC-607-managed-14a: allow は read/write と許可コマンド2規則、ask は空、deny は corpus・E・G。 ... FAIL
+test_native_root_is_wsl_localhost_form (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_native_root_is_wsl_localhost_form)
+UT-TC-607-managed-14c: N は //wsl.localhost/<WSL_DISTRO_NAME>/<W の path>。 ... FAIL
+
+======================================================================
+FAIL: test_generation_depends_only_on_workspace (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_generation_depends_only_on_workspace)
+UT-TC-607-managed-15a: 同じ W から同じ規則。別の W の規則は別の N だけを指す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 71, in test_generation_depends_only_on_workspace
+    first = self.generate(self.workspace)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 33, in generate
+    managed_permissions = require_attr(MODULE, "managed_permissions")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_unchecked_workspace_is_rejected (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_unchecked_workspace_is_rejected)
+UT-TC-607-managed-15b: 相対・存在しない・symlink の別名・字種 S の外の W は ValueError。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 84, in test_unchecked_workspace_is_rejected
+    require_attr(MODULE, "managed_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_unknown_distribution_is_rejected (tests.agy_delegate.test_managed_permissions.DeterminismTest.test_unknown_distribution_is_rejected)
+UT-TC-607-managed-15c: WSL_DISTRO_NAME が無いと N を作れないので ValueError。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 96, in test_unknown_distribution_is_rejected
+    require_attr(MODULE, "managed_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_deny_contains_cp_literals (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_deny_contains_cp_literals)
+UT-TC-607-managed-14b: deny に CP が名指しする corpus・G の7件・E の package 以外の4件がある。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 55, in test_deny_contains_cp_literals
+    deny = set(self.generate(self.workspace)["deny"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 33, in generate
+    managed_permissions = require_attr(MODULE, "managed_permissions")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_groups_and_rules_follow_cp (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_groups_and_rules_follow_cp)
+UT-TC-607-managed-14a: allow は read/write と許可コマンド2規則、ask は空、deny は corpus・E・G。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 41, in test_groups_and_rules_follow_cp
+    form = self.generate(self.workspace)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 33, in generate
+    managed_permissions = require_attr(MODULE, "managed_permissions")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_native_root_is_wsl_localhost_form (tests.agy_delegate.test_managed_permissions.ManagedFormTest.test_native_root_is_wsl_localhost_form)
+UT-TC-607-managed-14c: N は //wsl.localhost/<WSL_DISTRO_NAME>/<W の path>。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 63, in test_native_root_is_wsl_localhost_form
+    allow = self.generate(self.workspace)["allow"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/test_managed_permissions.py", line 33, in generate
+    managed_permissions = require_attr(MODULE, "managed_permissions")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 29, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad5633538785459bb/tests/agy_delegate/managed_support.py", line 24, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.014s
+
+FAILED (failures=6)

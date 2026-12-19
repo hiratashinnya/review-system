@@ -1,0 +1,104 @@
+"""UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。対象は agy_delegate.managed_permissions。
+
+期待は CP の interfaces「管理形」から独立に組み立てる（tests/agy_delegate/settings_fixtures.py）。
+"""
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from tests.agy_delegate.managed_support import no_child_processes, require_attr
+from tests.agy_delegate.settings_fixtures import (CORPUS, CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS,
+                                                  distro_environment, expected_managed_form, native_root)
+from tests.agy_delegate.worktree_layouts import add_linked, make_main
+
+MODULE = "agy_delegate.managed_permissions"
+
+
+class ManagedPermissionsCase(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name).resolve()
+        main = make_main(self.base / "main")
+        self.workspace = add_linked(main, self.base / "wt-a", "wt-a")
+        self.other = add_linked(main, self.base / "wt-b", "wt-b")
+        environment = distro_environment()
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def generate(self, workspace: Path) -> dict:
+        managed_permissions = require_attr(MODULE, "managed_permissions")
+        with no_child_processes():
+            return managed_permissions(workspace)
+
+
+class ManagedFormTest(ManagedPermissionsCase):
+    def test_groups_and_rules_follow_cp(self):
+        """UT-TC-607-managed-14a: allow は read/write と許可コマンド2規則、ask は空、deny は corpus・E・G。"""
+        form = self.generate(self.workspace)
+        expected = expected_managed_form(native_root(self.workspace))
+        self.assertEqual(set(form), {"allow", "ask", "deny"})
+        for group in ("allow", "ask", "deny"):
+            with self.subTest(group=group):
+                self.assertIsInstance(form[group], list)
+                self.assertEqual(len(set(form[group])), len(form[group]), "規則の重複")
+                self.assertEqual(set(form[group]), set(expected[group]))
+        self.assertEqual(len(form["allow"]), 4)
+        self.assertEqual(form["ask"], [])
+
+    def test_deny_contains_cp_literals(self):
+        """UT-TC-607-managed-14b: deny に CP が名指しする corpus・G の7件・E の package 以外の4件がある。"""
+        native = native_root(self.workspace)
+        deny = set(self.generate(self.workspace)["deny"])
+        for item in {CORPUS} | CP_INSTRUCTION_PATHS | CP_EXECUTION_NON_PACKAGES:
+            with self.subTest(item=item):
+                self.assertIn(f"write_file({native}/{item})", deny)
+
+    def test_native_root_is_wsl_localhost_form(self):
+        """UT-TC-607-managed-14c: N は //wsl.localhost/<WSL_DISTRO_NAME>/<W の path>。"""
+        native = native_root(self.workspace)
+        allow = self.generate(self.workspace)["allow"]
+        self.assertIn(f"read_file({native})", allow)
+        self.assertIn(f"write_file({native})", allow)
+
+
+class DeterminismTest(ManagedPermissionsCase):
+    def test_generation_depends_only_on_workspace(self):
+        """UT-TC-607-managed-15a: 同じ W から同じ規則。別の W の規則は別の N だけを指す。"""
+        first = self.generate(self.workspace)
+        self.assertEqual(first, self.generate(self.workspace))
+        second = self.generate(self.other)
+        own, foreign = native_root(self.other), native_root(self.workspace)
+        for rule in second["allow"] + second["deny"]:
+            if rule.startswith(("read_file(", "write_file(")):
+                argument = rule[rule.index("(") + 1:-1]
+                with self.subTest(rule=rule):
+                    self.assertTrue(argument == own or argument.startswith(own + "/"))
+                    self.assertFalse(argument == foreign or argument.startswith(foreign + "/"))
+
+    def test_unchecked_workspace_is_rejected(self):
+        """UT-TC-607-managed-15b: 相対・存在しない・symlink の別名・字種 S の外の W は ValueError。"""
+        require_attr(MODULE, "managed_permissions")
+        alias = self.base / "alias"
+        alias.symlink_to(self.workspace)
+        unsafe = self.base / "a'b"
+        unsafe.mkdir()
+        for workspace in (Path("wt-a"), self.base / "missing", alias, unsafe):
+            with self.subTest(workspace=str(workspace)):
+                with self.assertRaises(ValueError):
+                    self.generate(workspace)
+
+    def test_unknown_distribution_is_rejected(self):
+        """UT-TC-607-managed-15c: WSL_DISTRO_NAME が無いと N を作れないので ValueError。"""
+        require_attr(MODULE, "managed_permissions")
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("WSL_DISTRO_NAME", None)
+            with self.assertRaises(ValueError):
+                self.generate(self.workspace)
+
+
+if __name__ == "__main__":
+    unittest.main()
