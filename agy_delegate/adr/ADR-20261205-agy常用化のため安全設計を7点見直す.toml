@@ -4,7 +4,7 @@ topic = "agy常用化のため安全設計を7点見直す"
 decided_at = 2026-12-05
 phase = "solution_planning"
 recorded_by = "Claude Code (AI) change-planner"
-affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/records.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
+affected_assets = [".ai/agents/agy-delegate.md", ".github/workflows/tests.yml", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/records.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
 supersedes = ""
 owner_decision_refs = ["FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
 
@@ -34,7 +34,7 @@ chosen = '''
    代わりの安全策: 過去の校正の証拠を再利用せず、上の照合と設定・層の照合を毎 run 実測する。
 3. コードへの束縛
    替えた: 校正 source の hash による束縛を廃止し、agy_delegate のコード変更では止めない。
-   残した: コードの変更は PR のレビューと CI を通す。
+   残した: コードの変更は PR のレビューと CI を通す。tests/agy_delegate の試験は __init__.py を置かないので discover tests に入らない。そのため .github/workflows/tests.yml の専用の step で PR の CI に実行させる（F-607-65）。
    代わりの安全策: 安全の条件をコードの同一性ではなく毎 run の設定・層・環境の実測で確かめる。どのコードから起動したかは実行記録（wrapper_root_sha256）に残す。実測するコードを agy が書き換えられないよう、管理形は依頼元の中の実行面 E への書込を deny にし、その deny が欠けた設定では起動しない。E は、.git・.claude・.codex・.githooks と、hook・gate の起動口（.claude/settings.json と .codex/hooks.json の hook、repo 管理の git hook .githooks/pre-commit）から import で到達する Python package の閉包（ラッパー本体 agy_delegate、command gate と dispatch gate の判定コード agent_command_gate・issue_start・codex_worktree_exec・blocker_gate を含む19件）である。閉包は実装の定数に置き、起動口から AST で求めた閉包と集合として一致することを UT で照合して、hook の追加や import の変更による漏れを機械で検出する（1b 審査 round 10 の F-607-32 を受けたオーナー判断 2026-12-06）。照合では、起動口の script が起動か読込する別の script（resume-watcher.sh など）も辿り、閉包のコードが子プロセスとして起動する python の module（python3 -m・sys.executable -m）も閉包に加え、W の package を import しない標準ライブラリだけの inline script を別の形として分類する。分類できない起動の形は UT を失敗にする（1b 審査 round 11 の F-607-41 を受けたオーナー判断 2026-12-07。子プロセスの起動を残余リスクにせず検出する）。一覧と根拠、および起動口ではないと確かめた依頼元の直下の file（.mcp.json・.gitattributes 等）は CP-607-agy-delegate の interfaces にある。この列挙で閉じない残り経路（依頼元の直下などに置かれた標準ライブラリと同名の file を、ラッパー・gitgate・hook の gate が標準ライブラリより先に import する経路）は、全エージェント共通の穴として Issue #893 で塞ぐ。#607 は #893 を待たない。同じ種類の sitecustomize.py・usercustomize.py の経路も E では閉じず、#893 で塞ぐ（オーナー判断 2026-12-06 で #893 の範囲と AC に追加）。
 4. 単一 workspace
    替えた: proof で束縛した1つの workspace ではなく、任意の linked worktree の root を依頼元として受け付ける。
@@ -155,6 +155,22 @@ private_file_bytes の file の検査を試験する storage 試験のケース�
 '''
 rejection_reason = '''
 審査担当はこの案を推奨したが、オーナーが覆し、storage 試験を消さず read_cohort を通さずに private_file_bytes を直接試す形に書き直す案を選んだ（FBK-20261207-安全検査を試すstorageテストも消さず書き直す）。
+'''
+
+[[alternatives]]
+option = '''
+tests/agy_delegate の試験を実行する CI の step が tests.yml にあることを確かめる自動テストを、discover tests が必ず実行する tests/unit に置く（step を消すと失敗する）（F-607-65）
+'''
+rejection_reason = '''
+harness のテストは tests/<tool>/ に置き、CI がそこを直接探索するという決定（FBK-20261006-harnessの全テストをtests-tool-へ移す）に反し、#578 で移す対象を増やす。tests/agy_delegate に置くと、step を消したときにその試験も CI で走らなくなるので、確かめる意味が無い。片方の workflow だけから step を消す変更は、既存の tests/conflict_repair/test_verification_check.py（discover tests が実行する）が tests.yml と conflict-repair-verify.yml の step の不一致として検出する。先例の tests/jev_hooks の step も、構成を確かめる自動テストを持たない。step が試験の成否を PR に出すことは、WU-607-managed の 2b の独立レビューの1回の観測と、PR の最終の状態での unittest check の確認で確かめる（CP-607-agy-delegate の operational_verification）。
+'''
+
+[[alternatives]]
+option = '''
+tests/agy_delegate の試験を実行する CI の step を、WU-607-docs か新しい work unit で足す（F-607-65）
+'''
+rejection_reason = '''
+tests/agy_delegate の試験は WU-607-managed の 2a から置かれる。WU-607-docs まで待つと、それまでの 2b の Green と退行を PR の CI で確かめられない。新しい work unit を足すと、承認済みの6 work unit の構成が変わる。step の追加は試験を CI へつなぐ作業なので、試験を置く WU-607-managed の 2a の担当（test-writer）が、同じ directory の試験とあわせて確かめられる。
 '''
 
 [[alternatives]]
