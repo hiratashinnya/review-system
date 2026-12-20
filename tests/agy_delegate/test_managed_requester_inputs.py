@@ -6,7 +6,6 @@ write_managed_permissions・switch_managed_permissions。不正な W と N を�
 """
 
 import unittest
-from contextlib import chdir
 from pathlib import Path
 
 from tests.agy_delegate.global_settings_cases import file_state
@@ -15,6 +14,7 @@ from tests.agy_delegate.permission_reason_cases import unsafe_distributions
 from tests.agy_delegate.settings_fixtures import (distro_environment, global_document, without_distro_environment,
                                                  write_settings)
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
+from tests.agy_delegate.working_directory import working_directory
 from tests.agy_delegate.worktree_layouts import (WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s,
                                                 tree_snapshot)
 
@@ -54,7 +54,7 @@ class RequesterInputTest(SwitchCase):
             inside = tree_snapshot(directory) if directory.is_dir() else None
             for name, call in calls.items():
                 with self.subTest(function=name, case=case):
-                    with chdir(self.base), no_child_processes(), self.assertRaises(ValueError):
+                    with working_directory(self.base), no_child_processes(), self.assertRaises(ValueError):
                         call(workspace)
                     self.assertEqual(file_state(self.settings), before)
                     self.assertEqual(self.listing(), ["settings.json"])

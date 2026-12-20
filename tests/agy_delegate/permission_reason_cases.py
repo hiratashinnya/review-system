@@ -41,6 +41,9 @@ def malformed_group_cases(form):
     for group in ("allow", "ask", "deny"):
         for value in ("x", {}, {"rules": []}, None, 1, True, "", 0, False):
             yield f"{group}-not-list-{value!r}", form | {group: value}, {UNRECOGNIZED}
+        if form[group]:
+            # 規則を鍵にした object。鍵を規則の列として読む実装では、残りが W の管理形と同じになる（4b の (G)）。
+            yield f"{group}-not-list-object-of-rules", form | {group: dict.fromkeys(form[group], True)}, {UNRECOGNIZED}
         for item in ([], {}, None, 1, True):
             yield f"{group}-nonstring-item-{item!r}", form | {group: [*form[group], item]}, {UNRECOGNIZED}
 
@@ -71,9 +74,12 @@ def invalid_requester_cases(main, base, workspace):
             native = native_root(path)
             form = _form_with_unsafe_native(native, commands)
             yield (position, char), form, None, {TOO_BROAD}
-    for char in outside_s_characters():
-        form = _form_with_unsafe_native(native_root(base / "absent" / f"a{char}b"), commands)
-        yield ("absent", char), form, None, {UNRECOGNIZED}
+        # 存在しない P も同じ3位置で字種 S を外す（root 名だけを検査する実装を検出する。4b の (G)）。
+        for char in outside_s_characters():
+            parts = ["outer", "inner", "worktree"]
+            parts[WORKTREE_PATH_POSITIONS.index(position)] = f"a{char}b"
+            form = _form_with_unsafe_native(native_root(base.joinpath("absent", *parts)), commands)
+            yield (f"absent-{position}", char), form, None, {UNRECOGNIZED}
     form = expected_managed_form(native_root(workspace), commands=commands)
     for distro in unsafe_distributions():
         # 環境と N の両方に同じ不正な distro（別 distro の不一致と区別する）と、環境だけ（固定の distro で補う実装を検出する）。

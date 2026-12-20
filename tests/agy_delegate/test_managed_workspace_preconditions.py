@@ -4,10 +4,10 @@
 """
 
 import unittest
-from contextlib import chdir
 from pathlib import Path
 
 from tests.agy_delegate.managed_support import require_attr
+from tests.agy_delegate.working_directory import working_directory
 from tests.agy_delegate.workspace_case import MODULE, WorkspaceCase
 from tests.agy_delegate.worktree_layouts import (WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s,
                                                 tree_snapshot)
@@ -21,7 +21,7 @@ class UncheckedInputTest(WorkspaceCase):
         alias.symlink_to(self.linked)
         for workspace in (Path("wt-a"), self.base / "missing", alias,
                           Path(f"{self.linked}/../wt-a")):
-            with self.subTest(workspace=str(workspace)), chdir(self.base):
+            with self.subTest(workspace=str(workspace)), working_directory(self.base):
                 self.assert_invalid_input(workspace)
 
     def test_unsafe_characters_are_not_accepted(self):

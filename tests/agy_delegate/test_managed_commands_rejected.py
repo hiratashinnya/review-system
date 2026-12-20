@@ -51,9 +51,10 @@ class RejectedCommandsTest(CommandRuleCase):
 
     def test_wildcards_outside_last_element_and_siblings(self):
         """UT-TC-607-managed-12d: 中間の要素の *、N 自身への *（兄弟への一致）、N と共通の接頭辞を持つ兄弟、
-        N の distro より下の要素を1つだけ字種 S の中の別名にした path。"""
+        N の distro より下の要素を1つだけ字種 S の中の別名にした path、最後の1文字だけが違う同じ長さの兄弟、N の親。"""
         parts = N.split("/")
         others = ["/".join([*parts[:index], "z", *parts[index + 1:]]) for index in range(4, len(parts))]
+        others += [N[:-1] + "z", N.rsplit("/", 1)[0]]
         self.assert_rejected([
             search("a", N + "/*/a.py"), search("a", N + "*"), search("a", N + "?"), listing(N + "/*"),
             listing(N + "2"), listing(N + "-sibling/a"), search("a", N + "z/a"), search("a", N[:-1]),
