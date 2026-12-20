@@ -10,15 +10,13 @@ target_key = "issue-607-ac-designer-1a-v2"
 input_refs = ["CP-607-agy-delegate"]
 input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
 snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
-status = "stop"
-verification = ["E の Python package は参照実装で葉 CP の19件と閉包が一致。CI 自体の観測は葉 CP の operational_verification に従い、2b の独立レビューで行う。", "Round 35 の F-607-85〜88 を是正。UT-TD 4b に理由、字種 S、RE2 と Python の差、成果物への波及の全体確認を記録。", "TC 16件・81試験。個別 Red ログをすべて再採取し、TC とログの SHA-256 を照合。専用 discover は95試験、FAIL 80件は implementation_missing: agy_delegate.managed_*、ERROR・収集失敗・skip は0件。09b と支援の自己検査14件が通過。", "作業ツリー外の参照実装で95試験がすべて通過。追加の変異 M62〜M94 は33件すべて検出した。指定の recheck は UT-TD 8.。", "既存 agy_delegate 251件と CI step の検査8件は通過。全体 discover は編集前後とも3694試験、同じ既存5件が読み取り専用の環境で ERROR。一時コピーでその5件は通過した。issue_envelope は未コミット参照と未決判断を報告し、maintainability_lint の違反は0件。詳しくは UT-TD 7.。新規・変更した Python module は100物理行以内。", "未決判断は UT-TD J3・J11・J13・J23。試験は暫定の読みを持ち、オーナー判断は未決のまま記録。"]
+status = "ready"
+verification = ["E の Python package は参照実装で葉 CP の19件と閉包が一致。CI 自体の観測は葉 CP の operational_verification に従い、2b の独立レビューで行う。", "Round 35 の F-607-85〜88 を是正。UT-TD 4b に理由、字種 S、RE2 と Python の差、成果物への波及の全体確認を記録。", "TC 16件・81試験。個別 Red ログをすべて再採取し、TC とログの SHA-256 を照合。専用 discover は95試験、FAIL 80件は implementation_missing: agy_delegate.managed_*、ERROR・収集失敗・skip は0件。09b と支援の自己検査14件が通過。", "作業ツリー外の参照実装で95試験がすべて通過。追加の変異 M62〜M94 は33件すべて検出した。指定の recheck は UT-TD 8.。", "既存 agy_delegate 251件と CI step の検査8件は通過。全体 discover は編集前後とも3694試験、同じ既存5件が読み取り専用の環境で ERROR。一時コピーでその5件は通過した。issue_envelope check は未決判断の解消後、commit 済みの状態で確かめる（UT-TD 7.）。maintainability_lint の違反は0件。新規・変更した Python module は100物理行以内。", "未決判断6点（UT-TD J3・J11 の2点・J13・J23 の2点）は FBK-20261208-ロック待ちの細部は実装で決める の当てはめで試験の作り手の判断とし、前の担当の推奨の読みを UT-TD 4. に記録した。どれも CP の理由の語彙の中で不正な入力をどの理由か例外で断るかの細部で、どの読みでも断る・書かない挙動は変わらない。試験・支援 module・Red ログは変えていない（discover -s tests/agy_delegate は95試験・FAIL 80件・ERROR 0件のまま）。", "著作: 未決判断の解消は test-writer の代行（Claude 実行者。Codex を起動していない）が行った。代行の理由は継続検査が同じ role の再 dispatch を拒否するため（FBK-20261208-壊れたゲートは儀式なしで迂回する）。Codex 実行者は起動前の codex_worktree_exec の repository artifact 検査が status stop の TD-607-managed で必ず拒否するため、主文脈が Claude での著作を認めた。詳しくは UT-TD 冒頭。"]
 unresolved_findings = []
-owner_decisions = ["FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261208-壊れたゲートは儀式なしで迂回する"]
-unresolved_owner_decisions = ["UT-TD-607-managed J11: permissions キー欠落の理由", "UT-TD-607-managed J11: 対象が無いか複数の場合の command・deny 比較先", "UT-TD-607-managed J13: OS の置換失敗の返し方", "UT-TD-607-managed J23: list でない群の理由と ask の空の扱い", "UT-TD-607-managed J23: 非正規な native 表記が指す対象と理由", "UT-TD-607-managed J3: workspace 前提違反の返し方"]
+owner_decisions = ["FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する"]
+unresolved_owner_decisions = []
 next_expected_artifact = ""
-stop_reason = '''
-暫定の試験と Red 証拠は作成済み。葉 CP の文言で一意に決まらない理由と返却形式についてオーナー判断を待つ（UT-TD J3・J11・J13・J23）。
-'''
+stop_reason = ''
 work_unit = "WU-607-managed"
 ut_td = ["agy_delegate/verify/designs/UT-TD-607-managed.md"]
 ut_tc = ["tests/agy_delegate/test_managed_baseline.py", "tests/agy_delegate/test_managed_baseline_record.py", "tests/agy_delegate/test_managed_baseline_unsafe.py", "tests/agy_delegate/test_managed_classification.py", "tests/agy_delegate/test_managed_classification_reasons.py", "tests/agy_delegate/test_managed_classification_unrecognized.py", "tests/agy_delegate/test_managed_commands.py", "tests/agy_delegate/test_managed_commands_rejected.py", "tests/agy_delegate/test_managed_permissions.py", "tests/agy_delegate/test_managed_surfaces.py", "tests/agy_delegate/test_managed_switch.py", "tests/agy_delegate/test_managed_switch_replacement.py", "tests/agy_delegate/test_managed_switch_write.py", "tests/agy_delegate/test_managed_workspace.py", "tests/agy_delegate/test_managed_workspace_not_root.py", "tests/agy_delegate/test_managed_workspace_preconditions.py"]
