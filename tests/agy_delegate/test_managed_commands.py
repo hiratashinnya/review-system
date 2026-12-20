@@ -1,6 +1,7 @@
 """UT-TC-607-managed（読み取り専用コマンドの許可と規則の作り）: UT-TD-607-managed-11・13。対象は agy_delegate.managed_commands。
 
-不許可の形は test_managed_commands_rejected.py（UT-TD-607-managed-12）。共通の前提は command_rule_case.py。
+不許可の形は test_managed_commands_rejected.py（UT-TD-607-managed-12）。N として正しくない native は 13d（J34）。
+共通の前提は command_rule_case.py。
 """
 
 import unittest
@@ -8,6 +9,7 @@ import unittest
 from tests.agy_delegate.command_rule_case import (MODULE, N, OTHER_N, CommandRuleCase, listing, search,
                                                   switch_orders)
 from tests.agy_delegate.managed_support import require_attr
+from tests.agy_delegate.outside_s_cases import outside_s_characters
 from tests.agy_delegate.re2_fullmatch import re2_incompatibilities
 
 
@@ -64,6 +66,19 @@ class RuleConstructionTest(CommandRuleCase):
             with self.subTest(variant=variant):
                 self.assertFalse(self.allowed(listing(variant)))
                 self.assertFalse(self.allowed(search("a", variant + "/a")))
+
+    def test_invalid_native_root_is_rejected(self):
+        """UT-TC-607-managed-13d: N として正しくない native（字種 S の外・. と ..・空の distro・path の無い N・別の接頭辞・相対）
+        からは規則を作らない（ValueError。J34）。"""
+        rules = require_attr(MODULE, "read_only_command_rules")
+        prefix = "//wsl.localhost/Test.Distro-1"
+        natives = [f"{prefix}/tmp/../x", f"{prefix}/tmp/./x", f"{prefix}/..", prefix, "//wsl.localhost//tmp/x",
+                   "C:/Users/x", "tmp/x"]
+        for char in outside_s_characters():
+            natives += [f"{prefix}/tmp/a{char}b", f"//wsl.localhost/a{char}b/tmp/x"]
+        for native in natives:
+            with self.subTest(native=native), self.assertRaises(ValueError):
+                rules(native)
 
 
 if __name__ == "__main__":

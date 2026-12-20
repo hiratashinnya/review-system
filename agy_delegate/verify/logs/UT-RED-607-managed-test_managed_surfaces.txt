@@ -12,13 +12,13 @@ FAIL: test_execution_packages_equal_hook_import_closure (tests.agy_delegate.test
 UT-TC-607-managed-09a: E の Python package の部分が起動口からの import 閉包と一致（不足も余分も失敗）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_surfaces.py", line 41, in test_execution_packages_equal_hook_import_closure
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_surfaces.py", line 41, in test_execution_packages_equal_hook_import_closure
     execution = set(require_attr(MODULE, "EXECUTION_SURFACE_PATHS"))
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_surfaces
 
@@ -27,13 +27,13 @@ FAIL: test_execution_surface_shape (tests.agy_delegate.test_managed_surfaces.Sur
 UT-TC-607-managed-08a: E は W の root からの相対名で、重複・絶対・..・末尾 / が無く、4件を含み G と交わらない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_surfaces.py", line 27, in test_execution_surface_shape
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_surfaces.py", line 27, in test_execution_surface_shape
     execution = list(require_attr(MODULE, "EXECUTION_SURFACE_PATHS"))
                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_surfaces
 
@@ -42,17 +42,17 @@ FAIL: test_instruction_paths_are_the_seven_of_cp (tests.agy_delegate.test_manage
 UT-TC-607-managed-07a: 指示文 G は CP の7件と集合として一致し、重複が無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_surfaces.py", line 21, in test_instruction_paths_are_the_seven_of_cp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_surfaces.py", line 21, in test_instruction_paths_are_the_seven_of_cp
     instruction = list(require_attr(MODULE, "AGENT_INSTRUCTION_PATHS"))
                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_surfaces
 
 ----------------------------------------------------------------------
-Ran 4 tests in 1.280s
+Ran 4 tests in 1.774s
 
 FAILED (failures=3)

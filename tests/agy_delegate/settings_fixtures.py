@@ -60,3 +60,10 @@ def global_document(permissions, **members) -> dict:
              "useG1Credits": False}
     other.update(members)
     return {**other, "permissions": permissions} if permissions is not None else other
+
+
+def credit_variants(document: dict):
+    """useG1Credits を欠落と false・true・0・"false"・null にした document（permissions 以外を変えない確認に使う）。"""
+    yield "absent", {key: value for key, value in document.items() if key != "useG1Credits"}
+    for value in (False, True, 0, "false", None):
+        yield repr(value), document | {"useG1Credits": value}

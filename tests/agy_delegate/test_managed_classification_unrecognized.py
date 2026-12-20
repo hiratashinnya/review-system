@@ -9,25 +9,15 @@ import unittest
 from tests.agy_delegate.classification_case import MODULE, ClassificationCase
 from tests.agy_delegate.global_settings_cases import invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import reason_set, require_attr
-from tests.agy_delegate.permission_reason_cases import (INVALID, UNRECOGNIZED, invalid_requester_cases,
-                                                        malformed_group_cases, nonobject_permissions_documents,
-                                                        other_allow_operations)
+from tests.agy_delegate.permission_reason_cases import (INVALID, invalid_requester_cases, malformed_group_cases,
+                                                        nonobject_permissions_documents, other_allow_operations)
 from tests.agy_delegate.settings_fixtures import DISTRO, distro_environment, global_document, native_root, write_settings
 
 
 class UnrecognizedTest(ClassificationCase):
     def test_unrecognized_differences(self):
         """UT-TC-607-managed-17f: 余分な deny（未知の構文・外・..・//・/**・W の中の別 path）と未知の群・規則。"""
-        require_attr(MODULE, "classify_global_permissions")
-        native = native_root(self.workspace)
-        extras = [f"write_file({native}/../x)", f"write_file({native}//x)", f"write_file({native}/x/**)",
-                  "write_file(/outside)", f"write_file({native}/extra)", "fetch(https://example.invalid)",
-                  f"read_file({native}/x)"]
-        for extra in extras:
-            with self.subTest(extra=extra):
-                self.assertEqual(self.reasons_for(self.changed("deny", add=[extra])), {UNRECOGNIZED})
-        with_group = self.form(self.workspace) | {"defaultMode": ["x"]}
-        self.assertEqual(self.reasons_for(with_group), {UNRECOGNIZED})
+        self.assert_reason_inputs("17f")
 
     def test_unreadable_or_invalid(self):
         """UT-TC-607-managed-17g: 無い・directory・symlink・JSON でない・重複 key・object でない → unreadable_or_invalid。"""
@@ -64,10 +54,10 @@ class UnrecognizedTest(ClassificationCase):
                 self.assertEqual(self.reasons_for(form), expected)
 
     def test_requester_in_other_distro_or_with_dot_dot(self):
-        """UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P は管理形でない。理由は J23 の範囲に限る。"""
+        """UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P（既存・不在）、空や不正な distro は管理形でない（J23）。"""
         require_attr(MODULE, "classify_global_permissions")
         for case, form, distro, expected in invalid_requester_cases(self.main, self.base, self.workspace):
-            with self.subTest(case=case), distro_environment(distro or DISTRO):
+            with self.subTest(case=case), distro_environment(DISTRO if distro is None else distro):
                 self.assertEqual(self.reasons_for(form), expected)
 
 

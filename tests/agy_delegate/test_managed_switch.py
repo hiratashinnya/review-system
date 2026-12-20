@@ -11,18 +11,22 @@ from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, INVALID, a
                                                         additional_file_targets, invalid_requester_cases,
                                                         malformed_group_cases, nonobject_permissions_documents,
                                                         other_allow_operations)
-from tests.agy_delegate.settings_fixtures import DISTRO, distro_environment, global_document, native_root, write_settings
+from tests.agy_delegate.settings_fixtures import (DISTRO, credit_variants, distro_environment, global_document,
+                                                  native_root, write_settings)
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
 
 class SwitchTest(SwitchCase):
     def test_switch_from_other_requester(self):
-        """UT-TC-607-managed-20a: 別の依頼元の管理形から W の管理形へ切り替え、permissions 以外は変えない。"""
-        original = global_document(self.form(self.other))
-        write_settings(self.settings, original)
-        self.assertEqual(self.call("switch_managed_permissions"), set())
-        self.assert_workspace_form()
-        self.assert_other_members(original)
+        """UT-TC-607-managed-20a: 別の依頼元（存在しない P を含む）の管理形から W へ切り替え、permissions 以外（useG1Credits の各値）は変えない。"""
+        require_attr(MODULE, "switch_managed_permissions")
+        for requester in (self.other, self.base / "gone" / "wt-z"):
+            for credits, original in credit_variants(global_document(self.form(requester))):
+                with self.subTest(requester=requester.name, useG1Credits=credits):
+                    write_settings(self.settings, original)
+                    self.assertEqual(self.call("switch_managed_permissions"), set())
+                    self.assert_workspace_form()
+                    self.assert_other_members(original)
 
     def test_switch_does_not_write_when_already_workspace_form(self):
         """UT-TC-607-managed-20b: 既に W の管理形（並び・重複の違いを含む）なら書かない。2回目も書かない（冪等）。"""
@@ -52,7 +56,7 @@ class SwitchTest(SwitchCase):
             with self.subTest(case=case):
                 self.assert_document_refused(global_document(form), expected)
         for case, form, distro, expected in invalid_requester_cases(self.main, self.base, self.workspace):
-            with self.subTest(case=case), distro_environment(distro or DISTRO):
+            with self.subTest(case=case), distro_environment(DISTRO if distro is None else distro):
                 self.assert_document_refused(global_document(form), expected)
         target = self.settings.with_name("real.json")
         write_settings(target, valid)

@@ -1,7 +1,11 @@
-"""分類と切替で共有する入力と、葉 CP に照らした理由。暫定の読みは UT-TD の J11・J23。"""
+"""分類と切替で共有する入力と、葉 CP に照らした理由。
+
+葉 CP の文言で一意に決まらない点の読みは、UT-TD-607-managed 4. の J11・J23（試験の作り手の判断として確定した読み）。
+"""
 
 from tests.agy_delegate.outside_s_cases import outside_s_characters
-from tests.agy_delegate.settings_fixtures import command_rules, expected_managed_form, global_document, native_root
+from tests.agy_delegate.settings_fixtures import (command_rules, expected_managed_form, global_document, native_root,
+                                                  settings_bytes)
 from tests.agy_delegate.worktree_layouts import WORKTREE_PATH_POSITIONS, linked_worktrees_outside_s
 
 ASK = "settings_global_ask_present"
@@ -12,6 +16,7 @@ EXECUTION_MISSING = "settings_global_execution_deny_missing"
 INSTRUCTION_MISSING = "settings_global_instruction_deny_missing"
 UNRECOGNIZED = "settings_global_unrecognized"
 INVALID = "settings_global_unreadable_or_invalid"
+NONOBJECT_PERMISSIONS = ([], "x", None, 1, False)
 
 
 def absent_or_empty_permissions():
@@ -39,12 +44,15 @@ def malformed_group_cases(form):
 
 
 def nonobject_permissions_documents():
-    return {f"permissions-{value}": f'{{"permissions": {value}}}'.encode()
-            for value in ('[]', '"x"', 'null', '1', 'false')}
+    """permissions の値が配列・文字列・null・整数・真偽値の global（他のメンバは global_document と同じ）。"""
+    return {f"permissions-{value!r}": settings_bytes(global_document(None) | {"permissions": value})
+            for value in NONOBJECT_PERMISSIONS}
 
 
 def unsafe_distributions():
-    return (f"a{char}b" for char in outside_s_characters())
+    """空か、字種 S の外の文字を含む distro（N を作れない）。"""
+    yield ""
+    yield from (f"a{char}b" for char in outside_s_characters())
 
 
 def invalid_requester_cases(main, base, workspace):
@@ -61,6 +69,9 @@ def invalid_requester_cases(main, base, workspace):
             native = native_root(path)
             form = _form_with_unsafe_native(native, commands)
             yield (position, char), form, None, {TOO_BROAD}
+    for char in outside_s_characters():
+        form = _form_with_unsafe_native(native_root(base / "absent" / f"a{char}b"), commands)
+        yield ("absent", char), form, None, {UNRECOGNIZED}
     for distro in unsafe_distributions():
         native = native_root(workspace, distro)
         form = _form_with_unsafe_native(native, commands)

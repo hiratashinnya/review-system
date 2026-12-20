@@ -9,10 +9,9 @@ from unittest.mock import patch
 
 from tests.agy_delegate.classification_case import MODULE, ClassificationCase
 from tests.agy_delegate.managed_support import reason_set, require_attr
-from tests.agy_delegate.permission_reason_cases import (ASK, CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING,
-                                                        absent_or_empty_permissions)
-from tests.agy_delegate.settings_fixtures import CORPUS, global_document, native_root, write_settings
-from tests.agy_delegate.worktree_layouts import add_linked
+from tests.agy_delegate.permission_reason_cases import absent_or_empty_permissions
+from tests.agy_delegate.settings_fixtures import global_document, write_settings
+from tests.agy_delegate.worktree_layouts import add_linked, tree_snapshot
 
 
 class ManagedFormTest(ClassificationCase):
@@ -56,28 +55,21 @@ class ManagedFormTest(ClassificationCase):
 
 class CombinedAndSideEffectTest(ClassificationCase):
     def test_all_reasons_are_returned(self):
-        """UT-TC-607-managed-18a: 複数に当たれば全部を返す。"""
-        native = native_root(self.workspace)
-        form = self.form(self.workspace)
-        form["ask"] = [f"read_file({native})"]
-        form["deny"] = [rule for rule in form["deny"]
-                        if rule not in (f"write_file({native}/{CORPUS})", f"write_file({native}/.git)",
-                                        f"write_file({native}/AGENTS.md)")]
-        self.assertEqual(self.reasons_for(form),
-                         {ASK, CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING})
+        """UT-TC-607-managed-18a: 複数に当たれば全部を返す（ask と corpus・E・G の deny の欠落の4理由）。"""
+        self.assert_reason_inputs("18a")
 
     def test_classification_reads_only(self):
-        """UT-TC-607-managed-18b: 分類は書かない（bytes・mtime・inode・directory の中身が不変）。子プロセスなし。"""
+        """UT-TC-607-managed-18b: 分類は書かない（bytes・mtime・inode が不変、依頼元 P と W を含む配置の木が不変）。子プロセスなし。"""
         require_attr(MODULE, "classify_global_permissions")
         for document in (global_document(self.form(self.workspace)), b"not json"):
             with self.subTest(kind=type(document).__name__):
                 raw = write_settings(self.settings, document)
-                before = self.settings.stat()
+                before, tree = self.settings.stat(), tree_snapshot(self.base)
                 self.classify()
                 after = self.settings.stat()
                 self.assertEqual(self.settings.read_bytes(), raw)
                 self.assertEqual((before.st_ino, before.st_mtime_ns), (after.st_ino, after.st_mtime_ns))
-                self.assertEqual(sorted(p.name for p in self.settings.parent.iterdir()), ["settings.json"])
+                self.assertEqual(tree_snapshot(self.base), tree)
 
     def test_time_and_new_worktrees_do_not_change_result(self):
         """UT-TC-607-managed-18c: 時刻の経過と worktree の追加だけでは結果が変わらない（I7）。"""

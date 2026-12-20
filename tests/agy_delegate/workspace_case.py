@@ -3,10 +3,10 @@
 対象は agy_delegate.managed_workspace。全試験は最初に require_attr で対象を取る。
 """
 
-import tempfile
 import unittest
 from pathlib import Path
 
+from tests.agy_delegate.environment_preconditions import checked_temporary_directory
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
 from tests.agy_delegate.worktree_layouts import add_linked, make_main
 
@@ -18,9 +18,7 @@ CONTAINS = "workspace_contains_other_worktree"
 
 class WorkspaceCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.base = Path(temporary.name).resolve()
+        self.base = checked_temporary_directory(self)
         self.main = make_main(self.base / "main")
         self.linked = add_linked(self.main, self.base / "wt-a", "wt-a")
 

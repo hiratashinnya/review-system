@@ -4,10 +4,11 @@
 結果の属性 reasons・write_root・settings_sha256 を見る。
 """
 
-import tempfile
 import unittest
 from pathlib import Path
 
+from tests.agy_delegate.classification_reason_inputs import reason_inputs
+from tests.agy_delegate.environment_preconditions import checked_temporary_directory
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
 from tests.agy_delegate.settings_fixtures import (distro_environment, expected_managed_form, global_document,
                                                   native_root, write_settings)
@@ -18,9 +19,7 @@ MODULE = "agy_delegate.managed_classification"
 
 class ClassificationCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.base = Path(temporary.name).resolve()
+        self.base = checked_temporary_directory(self)
         self.main = make_main(self.base / "main")
         self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
         self.other = add_linked(self.main, self.base / "wt-b", "wt-b")
@@ -53,3 +52,10 @@ class ClassificationCase(unittest.TestCase):
         if reasons:
             self.assertIsNone(result.write_root, "管理形でないのに write_root がある")
         return reasons
+
+    def assert_reason_inputs(self, branch: str) -> None:
+        """classification_reason_inputs.py の枝番 branch の各入力で、理由が認める集合と一致する（切替の 20f と同じ入力）。"""
+        require_attr(MODULE, "classify_global_permissions")
+        for name, permissions, expected in reason_inputs(self.main, self.base, self.workspace, self.other)[branch]:
+            with self.subTest(case=name):
+                self.assertEqual(self.reasons_for(permissions), expected)

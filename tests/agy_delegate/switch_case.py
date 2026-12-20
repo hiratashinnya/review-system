@@ -6,10 +6,10 @@ W の管理形を書く（setup apply 用）。switch_managed_permissions は現
 
 import json
 import os
-import tempfile
 import unittest
 from pathlib import Path
 
+from tests.agy_delegate.environment_preconditions import checked_temporary_directory
 from tests.agy_delegate.global_settings_cases import file_state
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
 from tests.agy_delegate.settings_fixtures import distro_environment, expected_managed_form, native_root, write_settings
@@ -23,9 +23,7 @@ REAL_REPLACE, REAL_RENAME = os.replace, os.rename
 
 class SwitchCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.base = Path(temporary.name).resolve()
+        self.base = checked_temporary_directory(self)
         self.main = make_main(self.base / "main")
         self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
         self.other = add_linked(self.main, self.base / "wt-b", "wt-b")

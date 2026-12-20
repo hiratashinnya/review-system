@@ -1,11 +1,11 @@
 """UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。期待は CP の管理形から組み立てる（settings_fixtures.py）。"""
 
 import os
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from tests.agy_delegate.environment_preconditions import checked_temporary_directory
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
 from tests.agy_delegate.permission_reason_cases import unsafe_distributions
 from tests.agy_delegate.settings_fixtures import (CORPUS, CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS,
@@ -17,9 +17,7 @@ MODULE = "agy_delegate.managed_permissions"
 
 class ManagedPermissionsCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.base = Path(temporary.name).resolve()
+        self.base = checked_temporary_directory(self)
         self.main = make_main(self.base / "main")
         self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
         self.other = add_linked(self.main, self.base / "wt-b", "wt-b")
@@ -73,7 +71,7 @@ class DeterminismTest(ManagedPermissionsCase):
                     self.assertFalse(argument == foreign or argument.startswith(foreign + "/"))
 
     def test_unchecked_workspace_is_rejected(self):
-        """UT-TC-607-managed-15b: 相対・存在しない・symlink の別名・字種 S の外の W は ValueError。"""
+        """UT-TC-607-managed-15b: 相対・存在しない・symlink の別名・..・字種 S の外の W は ValueError（他の不正な W は 29a）。"""
         require_attr(MODULE, "managed_permissions")
         alias = self.base / "alias"
         alias.symlink_to(self.workspace)
@@ -86,7 +84,7 @@ class DeterminismTest(ManagedPermissionsCase):
                     self.generate(workspace)
 
     def test_unknown_distribution_is_rejected(self):
-        """UT-TC-607-managed-15c: distro が無いか字種 S の外の文字を含むと N を作れない。"""
+        """UT-TC-607-managed-15c: distro が無い・空・字種 S の外の文字を含むと N を作れない。"""
         require_attr(MODULE, "managed_permissions")
         without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
         with patch.dict(os.environ, without, clear=True), self.assertRaises(ValueError):
