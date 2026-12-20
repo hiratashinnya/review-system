@@ -5,15 +5,14 @@ write_managed_permissions・switch_managed_permissions。不正な W と N を�
 共通の前提は switch_case.py。
 """
 
-import os
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from tests.agy_delegate.global_settings_cases import file_state
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
 from tests.agy_delegate.permission_reason_cases import unsafe_distributions
-from tests.agy_delegate.settings_fixtures import distro_environment, global_document, write_settings
+from tests.agy_delegate.settings_fixtures import (distro_environment, global_document, without_distro_environment,
+                                                 write_settings)
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 from tests.agy_delegate.worktree_layouts import (WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s,
                                                 tree_snapshot)
@@ -65,8 +64,7 @@ class RequesterInputTest(SwitchCase):
         write = require_attr(MODULE, "write_managed_permissions")
         write_settings(self.settings, global_document(self.form(self.other)))
         before = file_state(self.settings)
-        without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
-        environments = [("absent", patch.dict(os.environ, without, clear=True))]
+        environments = [("absent", without_distro_environment())]
         environments += [(distro, distro_environment(distro)) for distro in unsafe_distributions()]
         for name, environment in environments:
             with self.subTest(distro=name):

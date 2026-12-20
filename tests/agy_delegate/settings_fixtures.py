@@ -5,6 +5,7 @@
 """
 
 import json
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -20,6 +21,17 @@ CP_EXECUTION_NON_PACKAGES = frozenset({".git", ".claude", ".codex", ".githooks"}
 def distro_environment(distro: str = DISTRO):
     """実環境に依らず N の distro を指定する。"""
     return patch.dict("os.environ", {"WSL_DISTRO_NAME": distro})
+
+
+def without_distro_environment():
+    """WSL_DISTRO_NAME だけが無い環境を作る。"""
+    without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
+    return patch.dict(os.environ, without, clear=True)
+
+
+def normalized_managed_form(form):
+    """空の ask を省き、allow と deny の並びと重複だけを変える。"""
+    return {group: list(reversed(form[group])) + form[group][:1] for group in ("allow", "deny")}
 
 
 def native_root(path: Path, distro: str = DISTRO) -> str:

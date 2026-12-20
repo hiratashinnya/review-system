@@ -10,7 +10,7 @@ from unittest.mock import patch
 from tests.agy_delegate.classification_case import MODULE, ClassificationCase
 from tests.agy_delegate.managed_support import reason_set, require_attr
 from tests.agy_delegate.permission_reason_cases import absent_or_empty_permissions
-from tests.agy_delegate.settings_fixtures import global_document, write_settings
+from tests.agy_delegate.settings_fixtures import global_document, normalized_managed_form, write_settings
 from tests.agy_delegate.worktree_layouts import add_linked, tree_snapshot
 
 
@@ -35,9 +35,7 @@ class ManagedFormTest(ClassificationCase):
 
     def test_groups_compare_as_sets(self):
         """UT-TC-607-managed-16c: 規則の重複・並びの違い・ask の省略は同じ管理形として扱う。"""
-        form = self.form(self.workspace)
-        variant = {"allow": list(reversed(form["allow"])) + form["allow"][:1],
-                   "deny": list(reversed(form["deny"])) + form["deny"][-1:]}
+        variant = normalized_managed_form(self.form(self.workspace))
         self.assertEqual(self.reasons_for(variant), set())
         self.assertEqual(self.classify().write_root, self.workspace)
 

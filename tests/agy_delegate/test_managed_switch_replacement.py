@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
+from tests.agy_delegate.global_settings_cases import file_state, stage_global
 from tests.agy_delegate.managed_support import require_attr
-from tests.agy_delegate.permission_shape_cases import permissions_shape_documents
-from tests.agy_delegate.settings_fixtures import global_document, native_root, settings_bytes, write_settings
+from tests.agy_delegate.readback_cases import mismatched_readback_documents
+from tests.agy_delegate.settings_fixtures import global_document, normalized_managed_form, settings_bytes, write_settings
 from tests.agy_delegate.switch_case import MODULE, REAL_REPLACE, UNVERIFIED, SwitchCase
 
 FUNCTIONS = ("switch_managed_permissions", "write_managed_permissions")
@@ -55,26 +55,31 @@ class ReplacementTest(SwitchCase):
 
 class ReadBackTest(SwitchCase):
     def test_readback_mismatch_is_reported_and_not_reverted(self):
-        """UT-TC-607-managed-22a: W の管理形と違う（permissions の形の違い・余分な規則）・重複キー・読めない読み直しは
-        write_unverified、自動では戻さない。"""
+        """UT-TC-607-managed-22a: W の管理形と違う（別の P の完全形・規則や群の差）か読めない読み直しは
+        書込・切替とも write_unverified、観測した状態を保つ。"""
         for name in FUNCTIONS:
             require_attr(MODULE, name)
         valid = global_document(self.form(self.workspace))
         target = self.settings.with_name("real.json")
         write_settings(target, valid)
-        cases = invalid_global_cases(valid)
-        cases |= permissions_shape_documents(self.form(self.workspace), native_root(self.workspace))
-        extra = self.form(self.workspace)
-        extra["allow"].append("command(regex:.*)")
-        cases["extra"] = settings_bytes(global_document(extra))
+        cases = list(mismatched_readback_documents(self.main, self.base, self.workspace, self.other, valid))
         initial = settings_bytes(global_document(self.form(self.other)))
         for name in FUNCTIONS:
-            for case, content in cases.items():
+            for case, content in cases:
                 with self.subTest(function=name, case=case):
                     stage_global(self.settings, initial, target)
-                    self.assert_unverified_after_replacement(name, content, target)
+                    self.assert_readback_after_replacement(name, content, target, {UNVERIFIED})
 
-    def assert_unverified_after_replacement(self, name, content, target):
+    def test_readback_accepts_equivalent_permission_sets(self):
+        """UT-TC-607-managed-22b: W の群の集合が同じなら、並び・重複と空の ask の省略があっても成功。"""
+        content = settings_bytes(global_document(normalized_managed_form(self.form(self.workspace))))
+        target = self.settings.with_name("real.json")
+        for name in FUNCTIONS:
+            with self.subTest(function=name):
+                write_settings(self.settings, global_document(self.form(self.other)))
+                self.assert_readback_after_replacement(name, content, target, set())
+
+    def assert_readback_after_replacement(self, name, content, target, expected):
         written = []
         target_before = file_state(target)
 
@@ -84,9 +89,10 @@ class ReadBackTest(SwitchCase):
             written.append(file_state(self.settings))
 
         with patch("os.replace", side_effect=replace_then_damage), patch("os.rename", side_effect=replace_then_damage):
-            self.assertEqual(self.call(name), {UNVERIFIED})
+            reasons = self.call(name)
         self.assertEqual(written, [file_state(self.settings)])
         self.assertEqual(file_state(target), target_before)
+        self.assertEqual(reasons, expected)
 
 
 if __name__ == "__main__":

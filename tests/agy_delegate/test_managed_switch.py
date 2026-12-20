@@ -7,12 +7,13 @@ import unittest
 
 from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import require_attr
-from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, INVALID, absent_or_empty_permissions,
+from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, INVALID, UNRECOGNIZED, absent_or_empty_permissions,
                                                         additional_file_targets, invalid_requester_cases,
                                                         malformed_group_cases, nonobject_permissions_documents,
                                                         other_allow_operations)
 from tests.agy_delegate.settings_fixtures import (DISTRO, credit_variants, distro_environment, global_document,
-                                                  native_root, write_settings)
+                                                  native_root, normalized_managed_form, without_distro_environment,
+                                                  write_settings)
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
 
@@ -29,9 +30,8 @@ class SwitchTest(SwitchCase):
                     self.assert_other_members(original)
 
     def test_switch_does_not_write_when_already_workspace_form(self):
-        """UT-TC-607-managed-20b: 既に W の管理形（並び・重複の違いを含む）なら書かない。2回目も書かない（冪等）。"""
-        form = self.form(self.workspace)
-        form["allow"] = list(reversed(form["allow"])) + form["allow"][:1]
+        """UT-TC-607-managed-20b: 既に W の管理形（allow・deny の並び・重複、ask の省略を含む）なら2回とも書かない。"""
+        form = normalized_managed_form(self.form(self.workspace))
         raw = write_settings(self.settings, global_document(form))
         before = self.settings.stat()
         for _ in range(2):
@@ -41,7 +41,7 @@ class SwitchTest(SwitchCase):
         self.assertEqual((before.st_ino, before.st_mtime_ns), (after.st_ino, after.st_mtime_ns))
 
     def test_switch_refuses_unmanaged_settings(self):
-        """UT-TC-607-managed-20c: 現在が管理形でなければ書かず、分類と同じ理由を返す。"""
+        """UT-TC-607-managed-20c: 現在が管理形でなければ書かず、distro の不在（J37）も分類と同じ理由を返す。"""
         valid = global_document(self.form(self.other))
         asking = valid["permissions"] | {"ask": ["read_file(C:/)"]}
         broad = self.form(self.other)
@@ -58,6 +58,8 @@ class SwitchTest(SwitchCase):
         for case, form, distro, expected in invalid_requester_cases(self.main, self.base, self.workspace):
             with self.subTest(case=case), distro_environment(DISTRO if distro is None else distro):
                 self.assert_document_refused(global_document(form), expected)
+        with self.subTest(case="missing-distro"), without_distro_environment():
+            self.assert_document_refused(valid, {UNRECOGNIZED})
         target = self.settings.with_name("real.json")
         write_settings(target, valid)
         target_before = file_state(target)

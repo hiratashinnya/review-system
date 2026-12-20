@@ -1,15 +1,14 @@
 """UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。期待は CP の管理形から組み立てる（settings_fixtures.py）。"""
 
-import os
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from tests.agy_delegate.environment_preconditions import checked_temporary_directory
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
 from tests.agy_delegate.permission_reason_cases import unsafe_distributions
 from tests.agy_delegate.settings_fixtures import (CORPUS, CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS,
-                                                  distro_environment, expected_managed_form, native_root)
+                                                  distro_environment, expected_managed_form, native_root,
+                                                  without_distro_environment)
 from tests.agy_delegate.worktree_layouts import WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s, make_main
 
 MODULE = "agy_delegate.managed_permissions"
@@ -86,8 +85,7 @@ class DeterminismTest(ManagedPermissionsCase):
     def test_unknown_distribution_is_rejected(self):
         """UT-TC-607-managed-15c: distro が無い・空・字種 S の外の文字を含むと N を作れない。"""
         require_attr(MODULE, "managed_permissions")
-        without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
-        with patch.dict(os.environ, without, clear=True), self.assertRaises(ValueError):
+        with without_distro_environment(), self.assertRaises(ValueError):
             self.generate(self.workspace)
         for distro in unsafe_distributions():
             with self.subTest(distro=distro), distro_environment(distro), self.assertRaises(ValueError):

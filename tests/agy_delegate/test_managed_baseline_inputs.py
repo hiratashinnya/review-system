@@ -58,21 +58,24 @@ class LayerTest(BaselineCase):
                 content = self.record()
                 self.assertEqual((content["project"], content["shared"]), (expected, expected))
                 self.assertEqual(self.reasons(), set())
-        write_settings(self.shared_path, b'{"shared": true}\n')
-        self.record()
-        write_settings(self.shared_path, b'{"shared":true}')
-        self.assertEqual(self.reasons(), {SHARED_CHANGED})
+        for path, reason in ((self.project_path, PROJECT_CHANGED), (self.shared_path, SHARED_CHANGED)):
+            with self.subTest(layer=path.stem):
+                write_settings(path, b'{"value": true}\n')
+                self.record()
+                write_settings(path, b'{"value":true}')
+                self.assertEqual(self.reasons(), {reason})
 
     def test_unreadable_layers(self):
         """UT-TC-607-managed-24j・26d: project・shared が directory か symlink なら、照合はその層の理由だけ（J35）、
         記録は ValueError で既存の記録を保つ。symlink の先は記録と同じ bytes の通常 file。"""
         record_baseline = self.guarded_record_baseline()
+        write_settings(self.project_path, b'{"project": true}\n')
         self.record()
         before = file_state(self.baseline_file())
         target = self.settings_dir / "layer-target.json"
-        target.write_bytes(self.shared_path.read_bytes())
         for path, reason in ((self.project_path, PROJECT_CHANGED), (self.shared_path, SHARED_CHANGED)):
-            original = path.read_bytes() if path.exists() else "missing"
+            original = path.read_bytes()
+            target.write_bytes(original)
             for case in ("directory", "symlink"):
                 with self.subTest(layer=path.stem, case=case):
                     stage_global(path, case, target)

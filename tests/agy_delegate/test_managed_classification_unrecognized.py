@@ -9,14 +9,15 @@ import unittest
 from tests.agy_delegate.classification_case import MODULE, ClassificationCase
 from tests.agy_delegate.global_settings_cases import invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import reason_set, require_attr
-from tests.agy_delegate.permission_reason_cases import (INVALID, invalid_requester_cases, malformed_group_cases,
+from tests.agy_delegate.permission_reason_cases import (INVALID, UNRECOGNIZED, invalid_requester_cases, malformed_group_cases,
                                                         nonobject_permissions_documents, other_allow_operations)
-from tests.agy_delegate.settings_fixtures import DISTRO, distro_environment, global_document, native_root, write_settings
+from tests.agy_delegate.settings_fixtures import (DISTRO, distro_environment, global_document, native_root,
+                                                 without_distro_environment, write_settings)
 
 
 class UnrecognizedTest(ClassificationCase):
     def test_unrecognized_differences(self):
-        """UT-TC-607-managed-17f: 余分な deny（未知の構文・外・..・//・/**・W の中の別 path）と未知の群・規則。"""
+        """UT-TC-607-managed-17f: 余分な deny、未知の群、allow の省略や read_file・write_file の片方の欠落。"""
         self.assert_reason_inputs("17f")
 
     def test_unreadable_or_invalid(self):
@@ -54,11 +55,14 @@ class UnrecognizedTest(ClassificationCase):
                 self.assertEqual(self.reasons_for(form), expected)
 
     def test_requester_in_other_distro_or_with_dot_dot(self):
-        """UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P（既存・不在）、空や不正な distro は管理形でない（J23）。"""
+        """UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P（既存・不在）、distro の不在・空・S の外を拒否（J23・J37）。"""
         require_attr(MODULE, "classify_global_permissions")
         for case, form, distro, expected in invalid_requester_cases(self.main, self.base, self.workspace):
             with self.subTest(case=case), distro_environment(DISTRO if distro is None else distro):
                 self.assertEqual(self.reasons_for(form), expected)
+        form = self.form(self.workspace)
+        with self.subTest(case="missing-distro"), without_distro_environment():
+            self.assertEqual(self.reasons_for(form), {UNRECOGNIZED})
 
 
 if __name__ == "__main__":

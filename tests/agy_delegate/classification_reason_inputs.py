@@ -8,12 +8,13 @@ from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, CORPUS_MIS
                                                         INSTRUCTION_MISSING, TOO_BROAD, UNRECOGNIZED,
                                                         additional_file_targets)
 from tests.agy_delegate.settings_fixtures import CORPUS, expected_managed_form, native_root
+from tests.agy_delegate.worktree_layouts import add_linked
 
 ALL_DENY_MISSING = {CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING}
 
 
 def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
-    """TD の枝番 → [(名前, permissions, 認める理由の集合)]。17b のために本体の中に root でない directory を作る。"""
+    """TD の枝番 → [(名前, permissions, 認める理由の集合)]。17b 用に依頼元の条件を満たさない P を作る。"""
     native, other_native = native_root(workspace), native_root(other)
     form = expected_managed_form(native)
 
@@ -22,6 +23,8 @@ def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
     commands = [rule for rule in form["allow"] if rule.startswith("command(")]
     corpus = f"write_file({native}/{CORPUS})"
     (main / "sub").mkdir(exist_ok=True)
+    holder = add_linked(main, base / "holder", "holder")
+    add_linked(main, holder / "inner", "holder-inner")
     return {
         "17a": [("ask", changed("ask", add=[f"read_file({native})"]), {ASK})],
         "17b": [("two-roots", changed("allow", add=[f"read_file({other_native})", f"write_file({other_native})"]),
@@ -29,7 +32,8 @@ def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
                 ("split-roots", changed("allow", remove=[f"write_file({native})"], add=[f"write_file({other_native})"]),
                  {TOO_BROAD}),
                 *[(extra, changed("allow", add=[extra]), expected) for extra, expected in additional_file_targets(native)],
-                *[(path.name, expected_managed_form(native_root(path)), {TOO_BROAD}) for path in (main, base, main / "sub")]],
+                *[(path.name, expected_managed_form(native_root(path)), {TOO_BROAD})
+                  for path in (main, base, main / "sub", holder)]],
         "17c": [(name, changed("allow", remove=remove, add=add), {COMMAND}) for name, remove, add in (
             ("extra", (), ["command(regex:.*)"]), ("missing", commands[:1], ()),
             ("replaced", commands[:1], ["command(regex:^Get-ChildItem.*$)"]))],
@@ -37,7 +41,10 @@ def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
                 ("no-deny-group", {key: value for key, value in form.items() if key != "deny"}, ALL_DENY_MISSING)],
         "17e": _surface_inputs(native, changed),
         "17f": [*[(extra, changed("deny", add=[extra]), {UNRECOGNIZED}) for extra in _extra_deny(native)],
-                ("unknown-group", form | {"defaultMode": ["x"]}, {UNRECOGNIZED})],
+                ("unknown-group", form | {"defaultMode": ["x"]}, {UNRECOGNIZED}),
+                ("no-allow-group", {key: value for key, value in form.items() if key != "allow"}, {UNRECOGNIZED}),
+                *[(f"no-{op}", changed("allow", remove=[f"{op}({native})"]), {UNRECOGNIZED})
+                  for op in ("read_file", "write_file")]],
         "18a": [("combined", changed("deny", remove=[corpus, f"write_file({native}/.git)", f"write_file({native}/AGENTS.md)"])
                  | {"ask": [f"read_file({native})"]}, {ASK} | ALL_DENY_MISSING)],
     }

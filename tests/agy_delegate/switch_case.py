@@ -56,11 +56,11 @@ class SwitchCase(unittest.TestCase):
 
     def assert_refused(self, expected: set[str]) -> None:
         before, entries = file_state(self.settings), self.listing()
+        switched = self.call("switch_managed_permissions")
         classify = require_attr(*CLASSIFY)
         with no_child_processes():
             result = classify(self.settings)
         reasons = reason_set(self, result.reasons)
-        switched = self.call("switch_managed_permissions")
         self.assertEqual(file_state(self.settings), before)
         self.assertEqual(self.listing(), entries)
         self.assertEqual(switched, expected)

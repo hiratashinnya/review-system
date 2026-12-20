@@ -10,7 +10,7 @@ from tests.agy_delegate.command_rule_case import (MODULE, N, OTHER_N, CommandRul
                                                   switch_orders)
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.outside_s_cases import outside_s_characters
-from tests.agy_delegate.re2_fullmatch import re2_incompatibilities
+from tests.agy_delegate.re2_fullmatch import re2_incompatibilities, re2_matches
 
 
 class AllowedCommandsTest(CommandRuleCase):
@@ -53,11 +53,19 @@ class RuleConstructionTest(CommandRuleCase):
                 self.assertEqual(re2_incompatibilities(rule), [])
 
     def test_rules_depend_only_on_native_root(self):
-        """UT-TC-607-managed-13b: 規則は N だけから決まり、別の N の配下を許さない。"""
+        """UT-TC-607-managed-13b: 一覧・検索の各規則を N に束縛し、別の N の対象を許さない。"""
         self.assertEqual(self.rules(), self.rules())
         self.assertNotEqual(self.rules(), self.rules(OTHER_N))
-        self.assertFalse(self.allowed(listing(OTHER_N)))
-        self.assertFalse(self.allowed(listing(N), OTHER_N))
+        for root, other in ((N, OTHER_N), (OTHER_N, N)):
+            with self.subTest(root=root):
+                own = (listing(root), search("a", root + "/a"))
+                matches = {tuple(re2_matches(rule, command) for command in own) for rule in self.rules(root)}
+                self.assertEqual(matches, {(True, False), (False, True)})
+                self.assert_rejected_for_root(other, root)
+
+    def assert_rejected_for_root(self, other, root):
+        for command in (listing(other), search("a", other + "/a")):
+            self.assertFalse(self.allowed(command, root), command)
 
     def test_native_root_is_escaped(self):
         """UT-TC-607-managed-13c: N の . や - を正規表現の記号として扱わない（別の1文字に替えた path は不可）。"""

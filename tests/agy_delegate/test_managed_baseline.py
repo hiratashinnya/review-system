@@ -36,25 +36,38 @@ class ComparisonTest(BaselineCase):
                 self.assertEqual(self.reasons(), set())
 
     def test_other_member_changes_are_detected(self):
-        """UT-TC-607-managed-24c: permissions 以外の変更（値・追加・削除・useG1Credits の true/0/"false"/null）。"""
+        """UT-TC-607-managed-24c: permissions 以外の変更（値・入れ子・追加・削除・useG1Credits の true/0/"false"/null）。"""
         self.record()
-        for change in ({"model": "別"}, {"added": 1}, {"nested": REMOVE}, {"useG1Credits": True},
+        nested = self.global_document["nested"]
+        for change in ({"model": "別"}, {"nested": nested | {"list": [1, 2.5, None, False]}},
+                       {"added": 1}, {"nested": REMOVE}, {"useG1Credits": True},
                        {"useG1Credits": 0}, {"useG1Credits": "false"}, {"useG1Credits": None}):
             with self.subTest(change=change):
                 self.rewrite_global(**change)
                 self.assertEqual(self.reasons(), {OTHER_CHANGED})
 
     def test_project_and_shared_layer_changes(self):
-        """UT-TC-607-managed-24d: project・shared の有無か SHA-256 が変われば、それぞれの理由。"""
+        """UT-TC-607-managed-24d: project・shared の追加・削除・同じ長さの内容変更を照合する。"""
+        self.guarded_record_baseline()
+        original, changed = b'{"value":1}', b'{"value":2}'
+        for path, reason in ((self.project_path, PROJECT_CHANGED), (self.shared_path, SHARED_CHANGED)):
+            for before, after in ((None, original), (original, None), (original, changed)):
+                with self.subTest(layer=path.stem, before=before, after=after):
+                    self.set_layer_bytes(path, before)
+                    self.record()
+                    self.set_layer_bytes(path, after)
+                    self.assertEqual(self.reasons(), {reason})
         self.record()
-        write_settings(self.project_path, b"{}")
-        self.assertEqual(self.reasons(), {PROJECT_CHANGED})
-        self.project_path.unlink()
-        write_settings(self.shared_path, b'{"shared": false}\n')
-        self.assertEqual(self.reasons(), {SHARED_CHANGED})
-        self.shared_path.unlink()
-        write_settings(self.project_path, b"{}")
-        self.assertEqual(self.reasons(), {PROJECT_CHANGED, SHARED_CHANGED})
+        self.rewrite_global(model="別")
+        for path in (self.project_path, self.shared_path):
+            self.set_layer_bytes(path, original)
+        self.assertEqual(self.reasons(), {OTHER_CHANGED, PROJECT_CHANGED, SHARED_CHANGED})
+
+    def set_layer_bytes(self, path, content):
+        if content is None:
+            path.unlink(missing_ok=True)
+        else:
+            write_settings(path, content)
 
     def test_unreadable_global_is_not_a_match(self):
         """UT-TC-607-managed-24e: 壊れた・重複キーのある・読めない global は invalid、記録は不変。"""

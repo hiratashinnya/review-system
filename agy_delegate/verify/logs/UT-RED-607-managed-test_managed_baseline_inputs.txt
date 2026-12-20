@@ -12,19 +12,19 @@ FAIL: test_elapsed_time_alone_is_not_a_reason (tests.agy_delegate.test_managed_b
 UT-TC-607-managed-24h: 記録の時刻を過去へ戻し、時計を未来へ進めても一致（I7）。照合は baseline・設定・home を書かない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_baseline_inputs.py", line 40, in test_elapsed_time_alone_is_not_a_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_baseline_inputs.py", line 40, in test_elapsed_time_alone_is_not_a_reason
     content = self.record()
               ^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/baseline_case.py", line 40, in record
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/baseline_case.py", line 40, in record
     record_baseline = self.guarded_record_baseline()
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
     record_baseline = require_attr(MODULE, "record_baseline")
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_baseline
 
@@ -33,15 +33,15 @@ FAIL: test_permissions_shape_is_outside_the_fingerprint (tests.agy_delegate.test
 UT-TC-607-managed-24g: permissions の欠落・object でない・群が list でない global も記録でき、照合はどちらの向きでも一致。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_baseline_inputs.py", line 26, in test_permissions_shape_is_outside_the_fingerprint
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_baseline_inputs.py", line 26, in test_permissions_shape_is_outside_the_fingerprint
     self.guarded_record_baseline()
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
     record_baseline = require_attr(MODULE, "record_baseline")
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_baseline
 
@@ -50,15 +50,15 @@ FAIL: test_layers_are_hashed_without_parsing (tests.agy_delegate.test_managed_ba
 UT-TC-607-managed-24i: project・shared の bytes は JSON として解釈せず、その SHA-256 を記録して照合する（空白の違いも変更）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_baseline_inputs.py", line 52, in test_layers_are_hashed_without_parsing
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_baseline_inputs.py", line 52, in test_layers_are_hashed_without_parsing
     self.guarded_record_baseline()
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
     record_baseline = require_attr(MODULE, "record_baseline")
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_baseline
 
@@ -67,20 +67,20 @@ FAIL: test_unreadable_layers (tests.agy_delegate.test_managed_baseline_inputs.La
 UT-TC-607-managed-24j・26d: project・shared が directory か symlink なら、照合はその層の理由だけ（J35）、
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_baseline_inputs.py", line 69, in test_unreadable_layers
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_baseline_inputs.py", line 71, in test_unreadable_layers
     record_baseline = self.guarded_record_baseline()
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/baseline_case.py", line 35, in guarded_record_baseline
     record_baseline = require_attr(MODULE, "record_baseline")
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_baseline
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.011s
+Ran 4 tests in 0.056s
 
 FAILED (failures=4)

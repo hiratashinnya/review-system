@@ -7,19 +7,19 @@ UT-TC-607-managed-03a: 本体・linked worktree の中の root でない directo
 test_directory_outside_any_repository (tests.agy_delegate.test_managed_workspace_not_root.NotLinkedRootTest.test_directory_outside_any_repository)
 UT-TC-607-managed-03b: どの repository にも属さない directory も workspace_not_linked_worktree。 ... FAIL
 test_git_file_without_gitdir_prefix_or_symlink_is_not_root (tests.agy_delegate.test_managed_workspace_not_root.NotLinkedRootTest.test_git_file_without_gitdir_prefix_or_symlink_is_not_root)
-UT-TC-607-managed-03c: .git が「gitdir: 」で始まらない file や symlink なら root として扱わない。 ... FAIL
+UT-TC-607-managed-03c: .git が別の接頭辞・半角空白の欠落・symlink なら root として扱わない。 ... FAIL
 
 ======================================================================
 FAIL: test_ancestor_and_descendant_are_judged_one_by_one (tests.agy_delegate.test_managed_workspace_not_root.ContainsOtherWorktreeTest.test_ancestor_and_descendant_are_judged_one_by_one)
 UT-TC-607-managed-04a: 祖先の root は contains、子孫の root でない directory は not_linked と contains。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_workspace_not_root.py", line 47, in test_ancestor_and_descendant_are_judged_one_by_one
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_workspace_not_root.py", line 51, in test_ancestor_and_descendant_are_judged_one_by_one
     require_attr(MODULE, "workspace_reasons")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_workspace
 
@@ -28,12 +28,12 @@ FAIL: test_directory_holding_worktrees_reports_both (tests.agy_delegate.test_man
 UT-TC-607-managed-04b: 登録済み worktree を内側に含む root でない directory は2つの理由。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_workspace_not_root.py", line 55, in test_directory_holding_worktrees_reports_both
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_workspace_not_root.py", line 59, in test_directory_holding_worktrees_reports_both
     require_attr(MODULE, "workspace_reasons")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_workspace
 
@@ -42,12 +42,12 @@ FAIL: test_directory_inside_main_or_linked_worktree (tests.agy_delegate.test_man
 UT-TC-607-managed-03a: 本体・linked worktree の中の root でない directory は workspace_not_linked_worktree。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_workspace_not_root.py", line 16, in test_directory_inside_main_or_linked_worktree
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_workspace_not_root.py", line 16, in test_directory_inside_main_or_linked_worktree
     require_attr(MODULE, "workspace_reasons")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_workspace
 
@@ -56,30 +56,30 @@ FAIL: test_directory_outside_any_repository (tests.agy_delegate.test_managed_wor
 UT-TC-607-managed-03b: どの repository にも属さない directory も workspace_not_linked_worktree。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_workspace_not_root.py", line 25, in test_directory_outside_any_repository
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_workspace_not_root.py", line 25, in test_directory_outside_any_repository
     require_attr(MODULE, "workspace_reasons")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_workspace
 
 ======================================================================
 FAIL: test_git_file_without_gitdir_prefix_or_symlink_is_not_root (tests.agy_delegate.test_managed_workspace_not_root.NotLinkedRootTest.test_git_file_without_gitdir_prefix_or_symlink_is_not_root)
-UT-TC-607-managed-03c: .git が「gitdir: 」で始まらない file や symlink なら root として扱わない。
+UT-TC-607-managed-03c: .git が別の接頭辞・半角空白の欠落・symlink なら root として扱わない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/test_managed_workspace_not_root.py", line 32, in test_git_file_without_gitdir_prefix_or_symlink_is_not_root
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/test_managed_workspace_not_root.py", line 32, in test_git_file_without_gitdir_prefix_or_symlink_is_not_root
     require_attr(MODULE, "workspace_reasons")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af10570c134bbc6f4/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ae4aae2fac7e17c11/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_workspace
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.010s
+Ran 5 tests in 0.105s
 
 FAILED (failures=5)
