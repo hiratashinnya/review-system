@@ -16,13 +16,16 @@ class MissingOrUnsafeBaselineTest(BaselineCase):
         self.assertEqual(self.reasons(), {MISSING})
 
     def test_corrupt_baseline_content(self):
-        """UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・過大。"""
+        """UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・
+        exists と sha256 の食い違い（有るのに null・無いのに SHA-256）・過大。"""
         content = self.record()
         variants = [b"not json", {**content, "protocol": 2}, {**content, "protocol": True},
                     {k: v for k, v in content.items() if k != "shared"}, {**content, "extra": 1},
                     {**content, "global_other_sha256": "A" * 64}, {**content, "global_other_sha256": "a" * 63},
                     {**content, "project": {"exists": 0, "sha256": None}},
                     {**content, "shared": {"exists": True}},
+                    {**content, "project": {"exists": True, "sha256": None}},
+                    {**content, "shared": {"exists": False, "sha256": content["shared"]["sha256"]}},
                     json.dumps(content).encode() + b" " * (2 * 1024 * 1024)]
         for variant in variants:
             with self.subTest(variant=str(variant)[:60]):

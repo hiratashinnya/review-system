@@ -20,11 +20,13 @@ class ComparisonTest(BaselineCase):
         self.assertEqual(self.reasons(), set())
 
     def test_permissions_order_and_false_credits_do_not_matter(self):
-        """UT-TC-607-managed-24b: permissions だけの変更・鍵の順や空白・useG1Credits:false の削除は一致。"""
+        """UT-TC-607-managed-24b: permissions だけの変更・鍵の順（入れ子の object を含む）や空白・useG1Credits:false の削除は一致。"""
         self.record()
+        nested = dict(reversed(list(self.global_document["nested"].items())))
         variants = [lambda: self.rewrite_global(permissions={"allow": [], "deny": ["x"]}),
                     lambda: write_settings(self.global_path, json.dumps(
                         dict(reversed(list(self.global_document.items()))), separators=(",", ":")).encode()),
+                    lambda: self.rewrite_global(nested=nested),
                     lambda: self.rewrite_global(useG1Credits=REMOVE)]
         for change in variants:
             with self.subTest(change=change):

@@ -19,15 +19,16 @@ class ReasonTest(ClassificationCase):
         self.assert_reason_inputs("17b")
 
     def test_command_not_read_only(self):
-        """UT-TC-607-managed-17c: command の規則が管理形の2規則と違う（余分・欠落・改変）。"""
+        """UT-TC-607-managed-17c: command の規則が管理形の2規則と違う（余分・欠落・改変・別の依頼元の N の2規則）。"""
         self.assert_reason_inputs("17c")
 
     def test_corpus_deny_missing(self):
-        """UT-TC-607-managed-17d: 依頼元の doc-system-v2/nodes の deny が無ければ corpus_deny_missing。deny 群の省略は3種類とも無い。"""
+        """UT-TC-607-managed-17d: 依頼元の doc-system-v2/nodes の deny が無ければ（別の N の deny に替えても）corpus_deny_missing。
+        deny 群の省略は3種類とも無い。"""
         self.assert_reason_inputs("17d")
 
     def test_each_execution_and_instruction_deny_missing(self):
-        """UT-TC-607-managed-17e: E の各要素・G の各要素の deny を1つずつ外すと、それぞれの理由。"""
+        """UT-TC-607-managed-17e: E・G の各要素の deny を1つずつ外すか別の依頼元の N の同じ要素に替えると、それぞれの理由。"""
         self.assert_reason_inputs("17e")
 
 

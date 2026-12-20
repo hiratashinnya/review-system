@@ -7,7 +7,7 @@ from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, CORPUS_MISSING, EXECUTION_MISSING,
                                                         INSTRUCTION_MISSING, TOO_BROAD, UNRECOGNIZED,
                                                         additional_file_targets)
-from tests.agy_delegate.settings_fixtures import CORPUS, expected_managed_form, native_root
+from tests.agy_delegate.settings_fixtures import CORPUS, command_rules, expected_managed_form, native_root
 from tests.agy_delegate.worktree_layouts import add_linked
 
 ALL_DENY_MISSING = {CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING}
@@ -36,10 +36,13 @@ def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
                   for path in (main, base, main / "sub", holder)]],
         "17c": [(name, changed("allow", remove=remove, add=add), {COMMAND}) for name, remove, add in (
             ("extra", (), ["command(regex:.*)"]), ("missing", commands[:1], ()),
-            ("replaced", commands[:1], ["command(regex:^Get-ChildItem.*$)"]))],
+            ("replaced", commands[:1], ["command(regex:^Get-ChildItem.*$)"]),
+            ("other-requester", commands, command_rules(other_native)))],
         "17d": [("corpus", changed("deny", remove=[corpus]), {CORPUS_MISSING}),
-                ("no-deny-group", {key: value for key, value in form.items() if key != "deny"}, ALL_DENY_MISSING)],
-        "17e": _surface_inputs(native, changed),
+                ("no-deny-group", {key: value for key, value in form.items() if key != "deny"}, ALL_DENY_MISSING),
+                ("other-requester", changed("deny", remove=[corpus], add=[f"write_file({other_native}/{CORPUS})"]),
+                 {CORPUS_MISSING, UNRECOGNIZED})],
+        "17e": _surface_inputs(native, other_native, changed),
         "17f": [*[(extra, changed("deny", add=[extra]), {UNRECOGNIZED}) for extra in _extra_deny(native)],
                 ("unknown-group", form | {"defaultMode": ["x"]}, {UNRECOGNIZED}),
                 ("no-allow-group", {key: value for key, value in form.items() if key != "allow"}, {UNRECOGNIZED}),
@@ -50,12 +53,16 @@ def reason_inputs(main, base, workspace, other) -> dict[str, list[tuple]]:
     }
 
 
-def _surface_inputs(native, changed):
-    """E の各要素・G の各要素の deny を1つずつ外した入力。"""
+def _surface_inputs(native, other_native, changed):
+    """E の各要素・G の各要素の deny を1つずつ外した入力と、その deny を別の依頼元の N の同じ要素に替えた入力。"""
     execution = require_attr("agy_delegate.managed_surfaces", "EXECUTION_SURFACE_PATHS")
     instruction = require_attr("agy_delegate.managed_surfaces", "AGENT_INSTRUCTION_PATHS")
-    return [(item, changed("deny", remove=[f"write_file({native}/{item})"]), {reason})
-            for items, reason in ((execution, EXECUTION_MISSING), (instruction, INSTRUCTION_MISSING)) for item in items]
+    kinds = ((execution, EXECUTION_MISSING), (instruction, INSTRUCTION_MISSING))
+    removed = [(item, changed("deny", remove=[f"write_file({native}/{item})"]), {reason})
+               for items, reason in kinds for item in items]
+    return removed + [(f"other-requester-{item}", changed("deny", remove=[f"write_file({native}/{item})"],
+                                                          add=[f"write_file({other_native}/{item})"]),
+                       {reason, UNRECOGNIZED}) for items, reason in kinds for item in items]
 
 
 def _extra_deny(native):

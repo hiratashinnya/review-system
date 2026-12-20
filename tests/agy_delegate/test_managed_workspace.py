@@ -17,10 +17,11 @@ class AcceptedWorkspaceTest(WorkspaceCase):
         self.assertEqual(self.reasons(self.linked), set())
 
     def test_adding_unrelated_worktree_does_not_stop(self):
-        """UT-TC-607-managed-01b: 外側に別の登録済み worktree を足しても理由なし（I7 の worktree の追加）。"""
+        """UT-TC-607-managed-01b: 外側に別の登録済み worktree（path の文字列が W で始まる兄弟を含む）を足しても理由なし（I7）。"""
         require_attr(MODULE, "workspace_reasons")
         add_linked(self.main, self.base / "wt-b", "wt-b")
         add_linked(self.main, self.base / "deep" / "wt-c", "wt-c")
+        add_linked(self.main, self.base / "wt-a-sibling", "wt-a-sibling")
         self.assertEqual(self.reasons(self.linked), set())
 
     def test_real_git_layout(self):

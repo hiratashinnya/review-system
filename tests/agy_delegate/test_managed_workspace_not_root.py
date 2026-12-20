@@ -28,19 +28,21 @@ class NotLinkedRootTest(WorkspaceCase):
         self.assertEqual(self.reasons(plain), {NOT_LINKED})
 
     def test_git_file_without_gitdir_prefix_or_symlink_is_not_root(self):
-        """UT-TC-607-managed-03c: .git が別の接頭辞・半角空白の欠落・symlink なら root として扱わない。"""
+        """UT-TC-607-managed-03c: .git が別の接頭辞・半角空白の欠落・大文字小文字の違い・symlink なら root として扱わない。"""
         require_attr(MODULE, "workspace_reasons")
         wrong = self.base / "wrong-prefix"
         wrong.mkdir()
         (wrong / ".git").write_text(f"worktree: {self.main / '.git'}\n", encoding="utf-8")
-        no_space = self.base / "no-space"
-        no_space.mkdir()
         marker = (self.linked / ".git").read_bytes()
-        (no_space / ".git").write_bytes(marker.replace(b"gitdir: ", b"gitdir:", 1))
+        variants = []
+        for name, prefix in (("no-space", b"gitdir:"), ("capitalized", b"Gitdir: ")):
+            variants.append(self.base / name)
+            variants[-1].mkdir()
+            (variants[-1] / ".git").write_bytes(marker.replace(b"gitdir: ", prefix, 1))
         linked_by_symlink = self.base / "symlinked-git"
         linked_by_symlink.mkdir()
         (linked_by_symlink / ".git").symlink_to(self.linked / ".git")
-        for directory in (wrong, no_space, linked_by_symlink):
+        for directory in (wrong, *variants, linked_by_symlink):
             with self.subTest(directory=directory.name):
                 self.assertEqual(self.reasons(directory), {NOT_LINKED})
 
