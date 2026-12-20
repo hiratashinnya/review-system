@@ -8,7 +8,8 @@ from pathlib import Path
 
 from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.workspace_case import MODULE, WorkspaceCase
-from tests.agy_delegate.worktree_layouts import add_linked, linked_worktrees_outside_s, tree_snapshot
+from tests.agy_delegate.worktree_layouts import (WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s,
+                                                tree_snapshot)
 
 
 class UncheckedInputTest(WorkspaceCase):
@@ -20,14 +21,15 @@ class UncheckedInputTest(WorkspaceCase):
         for workspace in (Path("wt-a"), self.base / "missing", alias,
                           Path(f"{self.linked}/../wt-a")):
             with self.subTest(workspace=str(workspace)):
-                self.assert_not_accepted(workspace)
+                self.assert_invalid_input(workspace)
 
     def test_unsafe_characters_are_not_accepted(self):
-        """UT-TC-607-managed-05b: 字種 S の外の文字を含む linked worktree root は受け付けない。"""
+        """UT-TC-607-managed-05b: 祖先・中間・root に字種 S の外の文字を含む W を拒否する。"""
         require_attr(MODULE, "workspace_reasons")
-        for char, workspace in linked_worktrees_outside_s(self.main, self.base):
-            with self.subTest(char=char):
-                self.assert_not_accepted(workspace)
+        for position in WORKTREE_PATH_POSITIONS:
+            for char, workspace in linked_worktrees_outside_s(self.main, self.base, position):
+                with self.subTest(position=position, char=char):
+                    self.assert_invalid_input(workspace)
 
 
 class NoSideEffectTest(WorkspaceCase):

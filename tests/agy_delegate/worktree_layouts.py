@@ -11,6 +11,7 @@ from pathlib import Path
 
 from tests.agy_delegate.outside_s_cases import outside_s_characters
 
+WORKTREE_PATH_POSITIONS = ("ancestor", "middle", "root")
 GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
@@ -35,10 +36,14 @@ def add_linked(main: Path, location: Path, name: str) -> Path:
     return location
 
 
-def linked_worktrees_outside_s(main: Path, parent: Path):
-    """ほかの条件を満たす linked worktree の root 名に、字種 S の外の文字を1つ入れる。"""
+def linked_worktrees_outside_s(main: Path, parent: Path, position: str):
+    """ほかの条件を満たす linked worktree の、指定した path 要素で字種 S を外す。"""
+    element = WORKTREE_PATH_POSITIONS.index(position)
     for index, char in enumerate(outside_s_characters()):
-        yield char, add_linked(main, parent / f"a{char}b", f"outside-s-{index}")
+        parts = ["outer", "inner", "worktree"]
+        parts[element] = f"a{char}b"
+        location = parent.joinpath(f"outside-{position}", *parts)
+        yield char, add_linked(main, location, f"outside-{position}-{index}")
 
 
 def real_git_layout(base: Path) -> tuple[Path, Path]:

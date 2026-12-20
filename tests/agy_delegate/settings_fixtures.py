@@ -17,9 +17,9 @@ CP_INSTRUCTION_PATHS = frozenset({"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "
 CP_EXECUTION_NON_PACKAGES = frozenset({".git", ".claude", ".codex", ".githooks"})
 
 
-def distro_environment():
-    """N の distro を固定する（WSL_DISTRO_NAME。実環境の値に依らない）。"""
-    return patch.dict("os.environ", {"WSL_DISTRO_NAME": DISTRO})
+def distro_environment(distro: str = DISTRO):
+    """実環境に依らず N の distro を指定する。"""
+    return patch.dict("os.environ", {"WSL_DISTRO_NAME": distro})
 
 
 def native_root(path: Path, distro: str = DISTRO) -> str:

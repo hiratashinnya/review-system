@@ -1,6 +1,3 @@
-# command: python3 -B -m unittest tests.agy_delegate.test_managed_classification -v
-# cwd: repo root（branch issue-607-agy-daily-use）
-# exit_code: 1
 test_all_reasons_are_returned (tests.agy_delegate.test_managed_classification.CombinedAndSideEffectTest.test_all_reasons_are_returned)
 UT-TC-607-managed-18a: 複数に当たれば全部を返す。 ... FAIL
 test_classification_reads_only (tests.agy_delegate.test_managed_classification.CombinedAndSideEffectTest.test_classification_reads_only)
@@ -21,15 +18,15 @@ FAIL: test_all_reasons_are_returned (tests.agy_delegate.test_managed_classificat
 UT-TC-607-managed-18a: 複数に当たれば全部を返す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 61, in test_all_reasons_are_returned
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 61, in test_all_reasons_are_returned
     form = self.form(self.workspace)
            ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/classification_case.py", line 61, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/classification_case.py", line 39, in form
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -38,12 +35,12 @@ FAIL: test_classification_reads_only (tests.agy_delegate.test_managed_classifica
 UT-TC-607-managed-18b: 分類は書かない（bytes・mtime・inode・directory の中身が不変）。子プロセスなし。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 71, in test_classification_reads_only
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 71, in test_classification_reads_only
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -52,15 +49,15 @@ FAIL: test_time_and_new_worktrees_do_not_change_result (tests.agy_delegate.test_
 UT-TC-607-managed-18c: 時刻の経過と worktree の追加だけでは結果が変わらない（I7）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 84, in test_time_and_new_worktrees_do_not_change_result
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 84, in test_time_and_new_worktrees_do_not_change_result
     write_settings(self.settings, global_document(self.form(self.workspace)))
                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/classification_case.py", line 61, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/classification_case.py", line 39, in form
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -69,15 +66,15 @@ FAIL: test_groups_compare_as_sets (tests.agy_delegate.test_managed_classificatio
 UT-TC-607-managed-16c: 規則の重複・並びの違い・ask の省略は同じ管理形として扱う。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 39, in test_groups_compare_as_sets
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 39, in test_groups_compare_as_sets
     form = self.form(self.workspace)
            ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/classification_case.py", line 61, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/classification_case.py", line 39, in form
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -86,12 +83,12 @@ FAIL: test_missing_or_empty_permissions_are_not_managed (tests.agy_delegate.test
 UT-TC-607-managed-16d: permissions が無い・空の global は管理形ではなく、読めた bytes の SHA-256 を返す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 47, in test_missing_or_empty_permissions_are_not_managed
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 47, in test_missing_or_empty_permissions_are_not_managed
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -100,12 +97,12 @@ FAIL: test_other_or_missing_requester_form_is_managed (tests.agy_delegate.test_m
 UT-TC-607-managed-16b: 別の依頼元 P の管理形も管理形（P は条件を満たす root か、存在しない directory）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 29, in test_other_or_missing_requester_form_is_managed
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 29, in test_other_or_missing_requester_form_is_managed
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
@@ -114,19 +111,19 @@ FAIL: test_workspace_form_is_managed (tests.agy_delegate.test_managed_classifica
 UT-TC-607-managed-16a: W の管理形は理由なし、write_root は W、settings_sha256 は bytes の SHA-256。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_classification.py", line 21, in test_workspace_form_is_managed
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_classification.py", line 21, in test_workspace_form_is_managed
     raw = write_settings(self.settings, global_document(self.form(self.workspace)))
                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/classification_case.py", line 61, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/classification_case.py", line 39, in form
     require_attr(MODULE, "classify_global_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_classification
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.016s
+Ran 7 tests in 0.038s
 
 FAILED (failures=7)

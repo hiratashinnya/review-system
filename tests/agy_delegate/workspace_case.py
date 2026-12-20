@@ -37,11 +37,7 @@ class WorkspaceCase(unittest.TestCase):
             self.assertIsInstance(line, str)
         return "\n".join(guidance)
 
-    def assert_not_accepted(self, workspace) -> None:
+    def assert_invalid_input(self, workspace) -> None:
         workspace_reasons = require_attr(MODULE, "workspace_reasons")
-        try:
-            with no_child_processes():
-                reasons = workspace_reasons(workspace)
-        except ValueError:
-            return
-        self.assertTrue(reason_set(self, reasons), f"前提を満たさない依頼元を受け付けた: {workspace}")
+        with no_child_processes(), self.assertRaises(ValueError):
+            workspace_reasons(workspace)

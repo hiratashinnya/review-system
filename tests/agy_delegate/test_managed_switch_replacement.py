@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import require_attr
+from tests.agy_delegate.permission_reason_cases import absent_or_empty_permissions
 from tests.agy_delegate.settings_fixtures import global_document, settings_bytes, write_settings
 from tests.agy_delegate.switch_case import MODULE, REAL_REPLACE, UNVERIFIED, SwitchCase
 
@@ -31,14 +32,12 @@ class ReplacementTest(SwitchCase):
         self.assertEqual(self.listing(), ["settings.json"])
 
     def test_failed_replacement_keeps_original(self):
-        """UT-TC-607-managed-21b: 置換に失敗したら元の bytes が残り、一時 file を残さない（例外か理由で返す）。"""
+        """UT-TC-607-managed-21b: 置換が失敗したら例外を返し、元の bytes を保ち、一時 file を残さない（J13）。"""
         raw = write_settings(self.settings, global_document(self.form(self.other)))
         failing = OSError("injected")
         with patch("os.replace", side_effect=failing), patch("os.rename", side_effect=failing):
-            try:
-                self.assertTrue(self.call("switch_managed_permissions"))
-            except (OSError, ValueError):
-                pass
+            with self.assertRaises((OSError, ValueError)):
+                self.call("switch_managed_permissions")
         self.assertEqual(self.settings.read_bytes(), raw)
         self.assertEqual(self.listing(), ["settings.json"])
 
@@ -52,6 +51,7 @@ class ReadBackTest(SwitchCase):
         target = self.settings.with_name("real.json")
         write_settings(target, valid)
         cases = invalid_global_cases(valid)
+        cases.update({name: settings_bytes(document) for name, document, _ in absent_or_empty_permissions()})
         extra = self.form(self.workspace)
         extra["allow"].append("command(regex:.*)")
         cases["extra"] = settings_bytes(global_document(extra))

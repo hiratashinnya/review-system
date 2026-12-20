@@ -14,28 +14,6 @@ from tests.agy_delegate.settings_fixtures import (distro_environment, expected_m
 from tests.agy_delegate.worktree_layouts import add_linked, make_main
 
 MODULE = "agy_delegate.managed_classification"
-ASK = "settings_global_ask_present"
-TOO_BROAD = "settings_global_allow_too_broad"
-COMMAND = "settings_global_command_not_read_only"
-CORPUS_MISSING = "settings_global_corpus_deny_missing"
-EXECUTION_MISSING = "settings_global_execution_deny_missing"
-INSTRUCTION_MISSING = "settings_global_instruction_deny_missing"
-UNRECOGNIZED = "settings_global_unrecognized"
-INVALID = "settings_global_unreadable_or_invalid"
-DENIES_MISSING = frozenset({CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING})
-EXTRA_ALLOW_REASONS = frozenset({UNRECOGNIZED, TOO_BROAD})
-NON_LIST_REASONS = {
-    "allow": EXTRA_ALLOW_REASONS | {INVALID, COMMAND},
-    "ask": EXTRA_ALLOW_REASONS | {INVALID},
-    "deny": EXTRA_ALLOW_REASONS | {INVALID} | DENIES_MISSING,
-}
-INVALID_REQUESTER_REASONS = EXTRA_ALLOW_REASONS | {COMMAND} | DENIES_MISSING
-MISSING_PERMISSIONS_REASONS = frozenset({INVALID, UNRECOGNIZED, COMMAND}) | DENIES_MISSING
-
-
-def assert_allowed_reasons(test, actual: set[str], allowed: frozenset[str]) -> None:
-    test.assertTrue(actual, "拒否の理由が空")
-    test.assertLessEqual(actual, allowed)
 
 
 class ClassificationCase(unittest.TestCase):

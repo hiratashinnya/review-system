@@ -38,7 +38,7 @@ class NotLinkedRootTest(WorkspaceCase):
         (linked_by_symlink / ".git").symlink_to(self.linked / ".git")
         for directory in (wrong, linked_by_symlink):
             with self.subTest(directory=directory.name):
-                self.assertIn(NOT_LINKED, self.reasons(directory))
+                self.assertEqual(self.reasons(directory), {NOT_LINKED})
 
 
 class ContainsOtherWorktreeTest(WorkspaceCase):

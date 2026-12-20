@@ -20,7 +20,7 @@ class RejectedCommandsTest(CommandRuleCase):
             f"Get-ChildItem -LiteralPath {N}/a b", f"Get-ChildItem -LiteralPath {N}",
             f"Get-ChildItem '{N}' -LiteralPath '{N}'", f"Get-ChildItem -LiteralPath '{N}' '{N}/a'",
             listing(N + "/.."), listing(N + "/a/../b"), listing(N + "/./a"), search("a", N + "/../x"),
-            listing("C:/Users/x"), listing("//wsl.localhost/Other/tmp/w.x-1 y"), listing(N + "\\a"),
+            listing("C:/Users/x"), listing(N.replace("Test.Distro-1", "Other")), listing(N + "\\a"),
             listing(N + "/a\\b")])
 
     def test_switch_order_duplicates_and_unknown_parameters(self):
@@ -35,13 +35,20 @@ class RejectedCommandsTest(CommandRuleCase):
             f"Select-String -Pattern 'a' -Path '{N}/a' -Encoding 'utf8'", f"Get-Content -LiteralPath '{N}/a'"])
 
     def test_values_with_characters_outside_s(self):
-        """UT-TC-607-managed-12c: S の外の文字（二重引用符・PowerShell が引用符とみなす U+2018〜U+201E・全角・拡張 B 等）を含む値と、空の検索語。"""
+        """UT-TC-607-managed-12c: N の各要素・P の中間と末尾・検索語で字種 S を検査する。"""
         commands = [search("", N + "/a")]
+        native_parts = N.split("/")
         for char in outside_s_characters():
-            commands.append(search(f"a{char}b", N + "/a"))
-            if char not in "*?":
-                commands.append(search("a", f"{N}/a{char}b"))
-            commands.append(listing(f"{N}/a{char}b"))
+            part = f"a{char}b"
+            commands.append(search(part, N + "/a"))
+            for index in range(3, len(native_parts)):
+                path = "/".join([*native_parts[:index], part, *native_parts[index + 1:]])
+                commands.extend((listing(path), search("a", path)))
+            for prefix in (N, N + "/z"):
+                middle, last = f"{prefix}/{part}/z", f"{prefix}/{part}"
+                commands.extend((listing(middle), search("a", middle), listing(last)))
+                if char not in "*?":
+                    commands.append(search("a", last))
         self.assert_rejected(commands)
 
     def test_wildcards_outside_last_element_and_siblings(self):

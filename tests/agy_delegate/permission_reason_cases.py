@@ -1,0 +1,75 @@
+"""分類と切替で共有する入力と、葉 CP に照らした理由。暫定の読みは UT-TD の J11・J23。"""
+
+from tests.agy_delegate.outside_s_cases import outside_s_characters
+from tests.agy_delegate.settings_fixtures import command_rules, expected_managed_form, global_document, native_root
+from tests.agy_delegate.worktree_layouts import WORKTREE_PATH_POSITIONS, linked_worktrees_outside_s
+
+ASK = "settings_global_ask_present"
+TOO_BROAD = "settings_global_allow_too_broad"
+COMMAND = "settings_global_command_not_read_only"
+CORPUS_MISSING = "settings_global_corpus_deny_missing"
+EXECUTION_MISSING = "settings_global_execution_deny_missing"
+INSTRUCTION_MISSING = "settings_global_instruction_deny_missing"
+UNRECOGNIZED = "settings_global_unrecognized"
+INVALID = "settings_global_unreadable_or_invalid"
+
+
+def absent_or_empty_permissions():
+    yield "absent", global_document(None), {INVALID}
+    yield "empty", global_document({}), {UNRECOGNIZED}
+    empty_groups = dict.fromkeys(("allow", "ask", "deny"), [])
+    yield "explicit-empty-groups", global_document(empty_groups), {UNRECOGNIZED}
+
+
+def other_allow_operations(native):
+    for rule in ("read_url(https://example.invalid)", f"read_url({native})", "execute_url(https://example.invalid)",
+                 "mcp(example-server)", f"unsandboxed({native})", "unsandboxed(*)"):
+        yield rule, {UNRECOGNIZED}
+
+
+def additional_file_targets(native):
+    for operation in ("read_file", "write_file"):
+        yield f"{operation}({native}/x)", {TOO_BROAD}
+
+
+def malformed_group_cases(form):
+    for group in ("allow", "ask", "deny"):
+        for value in ("x", {}, {"rules": []}, None, 1, True, "", 0, False):
+            yield (group, value), form | {group: value}, {UNRECOGNIZED}
+
+
+def nonobject_permissions_documents():
+    return {f"permissions-{value}": f'{{"permissions": {value}}}'.encode()
+            for value in ('[]', '"x"', 'null', '1', 'false')}
+
+
+def unsafe_distributions():
+    return (f"a{char}b" for char in outside_s_characters())
+
+
+def invalid_requester_cases(main, base, workspace):
+    commands = command_rules(native_root(workspace))
+    for distro in ("Other.Distro", "Test.Distro-2"):
+        form = _form_with_unsafe_native(native_root(workspace, distro), commands)
+        yield ("foreign", distro), form, None, {UNRECOGNIZED}
+    for path in (base / "wt-b" / ".." / "wt-a", workspace / ".."):
+        form = _form_with_unsafe_native(native_root(path), commands)
+        yield ("dot-dot", path), form, None, {UNRECOGNIZED}
+
+    for position in WORKTREE_PATH_POSITIONS:
+        for char, path in linked_worktrees_outside_s(main, base, position):
+            native = native_root(path)
+            form = _form_with_unsafe_native(native, commands)
+            yield (position, char), form, None, {TOO_BROAD}
+    for distro in unsafe_distributions():
+        native = native_root(workspace, distro)
+        form = _form_with_unsafe_native(native, commands)
+        yield ("distro", distro), form, distro, {UNRECOGNIZED}
+
+
+def _form_with_unsafe_native(native, fallback_commands):
+    try:
+        commands = command_rules(native)
+    except ValueError:
+        commands = fallback_commands
+    return expected_managed_form(native, commands=commands)

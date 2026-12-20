@@ -10,10 +10,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.agy_delegate.classification_case import assert_allowed_reasons
 from tests.agy_delegate.global_settings_cases import file_state
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
-from tests.agy_delegate.settings_fixtures import distro_environment, expected_managed_form, native_root
+from tests.agy_delegate.settings_fixtures import distro_environment, expected_managed_form, native_root, write_settings
 from tests.agy_delegate.worktree_layouts import add_linked, make_main
 
 MODULE = "agy_delegate.managed_switch"
@@ -27,9 +26,9 @@ class SwitchCase(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name).resolve()
-        main = make_main(self.base / "main")
-        self.workspace = add_linked(main, self.base / "wt-a", "wt-a")
-        self.other = add_linked(main, self.base / "wt-b", "wt-b")
+        self.main = make_main(self.base / "main")
+        self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
+        self.other = add_linked(self.main, self.base / "wt-b", "wt-b")
         (self.base / "cfg").mkdir()
         self.settings = self.base / "cfg" / "settings.json"
         environment = distro_environment()
@@ -53,17 +52,22 @@ class SwitchCase(unittest.TestCase):
         self.assertEqual(tuple(result.reasons), ())
         self.assertEqual(result.write_root, self.workspace)
 
-    def assert_refused(self, allowed: frozenset[str]) -> None:
+    def assert_document_refused(self, document, expected: set[str]) -> None:
+        write_settings(self.settings, document)
+        self.assert_refused(expected)
+
+    def assert_refused(self, expected: set[str]) -> None:
         before, entries = file_state(self.settings), self.listing()
         classify = require_attr(*CLASSIFY)
         with no_child_processes():
             result = classify(self.settings)
         reasons = reason_set(self, result.reasons)
-        assert_allowed_reasons(self, reasons, allowed)
-        self.assertIsNone(result.write_root)
-        self.assertEqual(self.call("switch_managed_permissions"), reasons)
+        switched = self.call("switch_managed_permissions")
         self.assertEqual(file_state(self.settings), before)
         self.assertEqual(self.listing(), entries)
+        self.assertEqual(switched, expected)
+        self.assertEqual(reasons, expected)
+        self.assertIsNone(result.write_root)
 
     def assert_other_members(self, original: dict) -> None:
         current = self.loaded()

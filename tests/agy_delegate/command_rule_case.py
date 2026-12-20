@@ -11,7 +11,7 @@ from tests.agy_delegate.managed_support import require_attr
 from tests.agy_delegate.re2_fullmatch import re2_matches
 
 MODULE = "agy_delegate.managed_commands"
-N = "//wsl.localhost/Test.Distro-1/tmp/w.x-1 y"
+N = "//wsl.localhost/Test.Distro-1/tmp/scope/w.x-1 y"
 OTHER_N = "//wsl.localhost/Test.Distro-1/tmp/other"
 SWITCHES = ("-Name", "-Recurse", "-File", "-Directory", "-Force")
 

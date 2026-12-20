@@ -7,9 +7,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
+from tests.agy_delegate.permission_reason_cases import unsafe_distributions
 from tests.agy_delegate.settings_fixtures import (CORPUS, CP_EXECUTION_NON_PACKAGES, CP_INSTRUCTION_PATHS,
                                                   distro_environment, expected_managed_form, native_root)
-from tests.agy_delegate.worktree_layouts import add_linked, linked_worktrees_outside_s, make_main
+from tests.agy_delegate.worktree_layouts import WORKTREE_PATH_POSITIONS, add_linked, linked_worktrees_outside_s, make_main
 
 MODULE = "agy_delegate.managed_permissions"
 
@@ -22,9 +23,7 @@ class ManagedPermissionsCase(unittest.TestCase):
         self.main = make_main(self.base / "main")
         self.workspace = add_linked(self.main, self.base / "wt-a", "wt-a")
         self.other = add_linked(self.main, self.base / "wt-b", "wt-b")
-        environment = distro_environment()
-        environment.start()
-        self.addCleanup(environment.stop)
+        self.enterContext(distro_environment())
 
     def generate(self, workspace: Path) -> dict:
         managed_permissions = require_attr(MODULE, "managed_permissions")
@@ -43,13 +42,10 @@ class ManagedFormTest(ManagedPermissionsCase):
                 self.assertIsInstance(form[group], list)
                 self.assertEqual(len(set(form[group])), len(form[group]), "規則の重複")
                 self.assertEqual(set(form[group]), set(expected[group]))
-        self.assertEqual(len(form["allow"]), 4)
-        self.assertEqual(form["ask"], [])
 
     def test_deny_contains_cp_literals(self):
         """UT-TC-607-managed-14b: deny に CP が名指しする corpus・G の7件・E の package 以外の4件がある。"""
-        native = native_root(self.workspace)
-        deny = set(self.generate(self.workspace)["deny"])
+        native, deny = native_root(self.workspace), set(self.generate(self.workspace)["deny"])
         for item in {CORPUS} | CP_INSTRUCTION_PATHS | CP_EXECUTION_NON_PACKAGES:
             with self.subTest(item=item):
                 self.assertIn(f"write_file({native}/{item})", deny)
@@ -84,16 +80,20 @@ class DeterminismTest(ManagedPermissionsCase):
         for workspace in (Path("wt-a"), self.base / "missing", alias, self.other / ".." / self.workspace.name):
             with self.subTest(workspace=str(workspace)), self.assertRaises(ValueError):
                 self.generate(workspace)
-        for char, workspace in linked_worktrees_outside_s(self.main, self.base):
-            with self.subTest(char=char), self.assertRaises(ValueError):
-                self.generate(workspace)
+        for position in WORKTREE_PATH_POSITIONS:
+            for char, workspace in linked_worktrees_outside_s(self.main, self.base, position):
+                with self.subTest(position=position, char=char), self.assertRaises(ValueError):
+                    self.generate(workspace)
 
     def test_unknown_distribution_is_rejected(self):
-        """UT-TC-607-managed-15c: WSL_DISTRO_NAME が無いと N を作れないので ValueError。"""
+        """UT-TC-607-managed-15c: distro が無いか字種 S の外の文字を含むと N を作れない。"""
         require_attr(MODULE, "managed_permissions")
         without = {key: value for key, value in os.environ.items() if key != "WSL_DISTRO_NAME"}
         with patch.dict(os.environ, without, clear=True), self.assertRaises(ValueError):
             self.generate(self.workspace)
+        for distro in unsafe_distributions():
+            with self.subTest(distro=distro), distro_environment(distro), self.assertRaises(ValueError):
+                self.generate(self.workspace)
 
 
 if __name__ == "__main__":

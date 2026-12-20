@@ -22,7 +22,8 @@ def duplicate_permissions_documents(document: dict) -> dict[str, bytes]:
 
 
 def invalid_global_cases(valid_document: dict) -> dict[str, bytes | str]:
-    return {"syntax": BROKEN_JSON, **duplicate_permissions_documents(valid_document),
+    return {"syntax": BROKEN_JSON, "top-level": b"[]", "encoding": b"\xff",
+            **duplicate_permissions_documents(valid_document),
             **{case: case for case in UNREADABLE_CASES}}
 
 

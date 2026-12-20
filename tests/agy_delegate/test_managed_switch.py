@@ -5,11 +5,13 @@
 
 import unittest
 
-from tests.agy_delegate.classification_case import (ASK, COMMAND, EXTRA_ALLOW_REASONS, INVALID, TOO_BROAD,
-                                                    assert_allowed_reasons)
 from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import require_attr
-from tests.agy_delegate.settings_fixtures import global_document, native_root, write_settings
+from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, INVALID, absent_or_empty_permissions,
+                                                        additional_file_targets, invalid_requester_cases,
+                                                        malformed_group_cases, nonobject_permissions_documents,
+                                                        other_allow_operations)
+from tests.agy_delegate.settings_fixtures import DISTRO, distro_environment, global_document, native_root, write_settings
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
 
@@ -42,30 +44,36 @@ class SwitchTest(SwitchCase):
         broad["allow"].append("command(regex:.*)")
         for permissions, reason in ((asking, ASK), (broad, COMMAND)):
             with self.subTest(reason=reason):
-                write_settings(self.settings, global_document(permissions))
-                self.assert_refused(frozenset({reason}))
+                self.assert_document_refused(global_document(permissions), {reason})
+        for case, document, expected in absent_or_empty_permissions():
+            with self.subTest(case=case):
+                self.assert_document_refused(document, expected)
+        for case, form, expected in malformed_group_cases(self.form(self.workspace)):
+            with self.subTest(case=case):
+                self.assert_document_refused(global_document(form), expected)
+        for case, form, distro, expected in invalid_requester_cases(self.main, self.base, self.workspace):
+            with self.subTest(case=case), distro_environment(distro or DISTRO):
+                self.assert_document_refused(global_document(form), expected)
         target = self.settings.with_name("real.json")
         write_settings(target, valid)
         target_before = file_state(target)
-        for name, content in invalid_global_cases(valid).items():
+        invalid = invalid_global_cases(valid) | nonobject_permissions_documents()
+        for name, content in invalid.items():
             with self.subTest(case=name):
                 stage_global(self.settings, content, target)
-                self.assert_refused(frozenset({INVALID}))
+                self.assert_refused({INVALID})
                 self.assertEqual(file_state(target), target_before)
 
     def test_switch_refuses_workspace_form_with_extra_allow(self):
         """UT-TC-607-managed-20e: W の管理形に余分な allow（別の操作・W の中の部分 path）を足した設定でも、書かずに理由を返す。"""
         require_attr(MODULE, "switch_managed_permissions")
         native = native_root(self.workspace)
-        other_operations = (f"unsandboxed({native})", "read_url(https://example.invalid)", "mcp(example-server)")
-        child_paths = (f"read_file({native}/x)", f"write_file({native}/x)")
-        for extra in other_operations + child_paths:
+        cases = [*other_allow_operations(native), *additional_file_targets(native)]
+        for extra, expected in cases:
             with self.subTest(extra=extra):
                 form = self.form(self.workspace)
                 form["allow"].append(extra)
-                write_settings(self.settings, global_document(form))
-                allowed = frozenset({TOO_BROAD}) if extra in child_paths else EXTRA_ALLOW_REASONS
-                self.assert_refused(allowed)
+                self.assert_document_refused(global_document(form), expected)
 
     def test_second_switch_after_writing_is_noop(self):
         """UT-TC-607-managed-20d: 切り替えた後の2回目の切替は書かない。"""

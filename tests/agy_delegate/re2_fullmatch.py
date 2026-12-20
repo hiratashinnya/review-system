@@ -1,67 +1,76 @@
-"""許可コマンドの正規表現を、RE2 と Python で意味が同じ構文に限って RE2 の意味で評価する（試験の支援）。
-
-RE2 の $ は（複数行の指定が無ければ）文字列の末尾だけに一致する。Python の $ は末尾の改行の前にも
-一致するので、評価の前に $ と \\z を \\Z へ読み替え、re.search で判定する（先頭と末尾の固定は規則の側に要る）。
-"""
+"""許可コマンドの正規表現を、RE2 と Python で意味がそろう構文に限って評価する。"""
 
 import re
+from functools import lru_cache
 
-UNSUPPORTED_GROUPS = ("(?=", "(?!", "(?<=", "(?<!", "(?>", "(?#", "(?P=", "(?(")
-UNSUPPORTED_ESCAPES = set("ZGuUNpPwWdDsSbB123456789")
-POSSESSIVE = re.compile(r"(?<!\\)[*+?}]\+")
-INLINE_FLAGS = re.compile(r"\(\?(?:[A-Za-z]+(?:-[A-Za-z]+)?|-[A-Za-z]+)[:)]")
-
-
-def re2_incompatibilities(pattern: str) -> list[str]:
-    """RE2 に無い構文と、RE2 と Python で意味が変わる構文（\\w 等の Unicode の扱い）を挙げる。"""
-    found = [group for group in UNSUPPORTED_GROUPS if group in pattern]
-    if POSSESSIVE.search(pattern):
-        found.append("possessive")
-    index, in_class = 0, False
-    while index < len(pattern):
-        if pattern[index] == "\\" and index + 1 < len(pattern):
-            if pattern[index + 1] in UNSUPPORTED_ESCAPES or ord(pattern[index + 1]) >= 128:
-                found.append("\\" + pattern[index + 1])
-            index += 2
-        else:
-            char = pattern[index]
-            if char == "[" and not in_class:
-                in_class = True
-                index += 1
-                if pattern[index:index + 1] == "^":
-                    index += 1
-                if pattern[index:index + 1] == "]":
-                    index += 1
-                continue
-            if char == "]" and in_class:
-                in_class = False
-            if char == "(" and not in_class and (flag := INLINE_FLAGS.match(pattern, index)):
-                found.append(flag.group())
-            index += 1
-    return found
+from tests.agy_delegate.re2_lexemes import (REPETITION_LIMIT, character_class_end, escaped_end, literal,
+                                           repetition_token)
 
 
 def _python_form(pattern: str) -> str:
-    out, index, in_class = [], 0, False
+    output = []
+    group_limits = [1]
+    index, atom_limit = 0, 1
     while index < len(pattern):
         char = pattern[index]
-        if char == "\\" and index + 1 < len(pattern):
-            escaped = pattern[index:index + 2]
-            out.append("\\Z" if escaped == "\\z" and not in_class else escaped)
-            index += 2
+        end, translated = index + 1, None
+        if char in "*+?{":
+            end, bound = repetition_token(pattern, index)
+            atom_limit *= bound
+            if atom_limit > REPETITION_LIMIT:
+                raise ValueError(f"入れ子の繰り返しが上限を超える: {pattern[index:end]!r}")
+            group_limits[-1] = max(group_limits[-1], atom_limit)
+            output.append(pattern[index:end])
+            index = end
             continue
-        if char == "[" and not in_class:
-            in_class = True
-        elif char == "]" and in_class:
-            in_class = False
-        out.append("\\Z" if char == "$" and not in_class else char)
-        index += 1
-    return "".join(out)
+
+        atom_limit = 1
+        if char == "\\":
+            end = escaped_end(pattern, index, anchors=True)
+            if pattern[index:end] == r"\z":
+                translated = r"\Z"
+        elif char == "[":
+            end = character_class_end(pattern, index)
+        elif char == "(":
+            if pattern.startswith("(?:", index):
+                end = index + 3
+            elif pattern.startswith("(?", index):
+                raise ValueError(f"許可リスト外のグループ: {pattern[index:]!r}")
+            group_limits.append(1)
+        elif char == ")":
+            if len(group_limits) == 1:
+                raise ValueError("対応する開き括弧が無い")
+            atom_limit = group_limits.pop()
+            group_limits[-1] = max(group_limits[-1], atom_limit)
+        elif char == "$":
+            translated = r"\Z"
+        elif char in "]}" or not literal(char):
+            raise ValueError(f"許可リスト外の文字: {char!r}")
+        output.append(translated if translated is not None else pattern[index:end])
+        index = end
+    if len(group_limits) != 1:
+        raise ValueError("グループが閉じていない")
+    return "".join(output)
+
+
+@lru_cache(maxsize=32)
+def _compile(pattern: str) -> re.Pattern:
+    return re.compile(_python_form(pattern))
+
+
+def re2_incompatibilities(pattern: str) -> list[str]:
+    """共通構文の外に出た場合は、最初に検出した箇所を返す。"""
+    try:
+        _compile(pattern)
+    except (ValueError, re.error, RecursionError) as exc:
+        return [str(exc)]
+    return []
 
 
 def re2_matches(pattern: str, text: str) -> bool:
-    """規則がコマンド全体に一致するか（RE2 の意味）。互換でない構文なら AssertionError。"""
-    problems = re2_incompatibilities(pattern)
-    if problems:
-        raise AssertionError(f"RE2 と互換でない、または意味の変わる構文: {problems}")
-    return re.search(_python_form(pattern), text) is not None
+    """規則の両端の固定を含めて評価するため、RE2 の末尾を再現して search する。"""
+    try:
+        compiled = _compile(pattern)
+    except (ValueError, re.error, RecursionError) as exc:
+        raise AssertionError(f"RE2 と互換でない、または意味の変わる構文: {exc}") from exc
+    return compiled.search(text) is not None

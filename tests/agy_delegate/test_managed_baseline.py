@@ -8,8 +8,8 @@ import json
 import unittest
 
 from tests.agy_delegate.baseline_case import OTHER_CHANGED, PROJECT_CHANGED, REMOVE, SHARED_CHANGED, BaselineCase
-from tests.agy_delegate.classification_case import INVALID
 from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
+from tests.agy_delegate.permission_reason_cases import INVALID, absent_or_empty_permissions
 from tests.agy_delegate.settings_fixtures import write_settings
 
 
@@ -29,6 +29,10 @@ class ComparisonTest(BaselineCase):
         for change in variants:
             with self.subTest(change=change):
                 change()
+                self.assertEqual(self.reasons(), set())
+        for case, document, _ in absent_or_empty_permissions():
+            with self.subTest(case=case):
+                write_settings(self.global_path, document)
                 self.assertEqual(self.reasons(), set())
 
     def test_other_member_changes_are_detected(self):

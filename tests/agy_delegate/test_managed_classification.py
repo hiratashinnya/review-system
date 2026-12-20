@@ -7,10 +7,10 @@ import hashlib
 import unittest
 from unittest.mock import patch
 
-from tests.agy_delegate.classification_case import (ASK, CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING,
-                                                    MISSING_PERMISSIONS_REASONS, MODULE, ClassificationCase,
-                                                    assert_allowed_reasons)
+from tests.agy_delegate.classification_case import MODULE, ClassificationCase
 from tests.agy_delegate.managed_support import reason_set, require_attr
+from tests.agy_delegate.permission_reason_cases import (ASK, CORPUS_MISSING, EXECUTION_MISSING, INSTRUCTION_MISSING,
+                                                        absent_or_empty_permissions)
 from tests.agy_delegate.settings_fixtures import CORPUS, global_document, native_root, write_settings
 from tests.agy_delegate.worktree_layouts import add_linked
 
@@ -45,11 +45,11 @@ class ManagedFormTest(ClassificationCase):
     def test_missing_or_empty_permissions_are_not_managed(self):
         """UT-TC-607-managed-16d: permissions が無い・空の global は管理形ではなく、読めた bytes の SHA-256 を返す。"""
         require_attr(MODULE, "classify_global_permissions")
-        for document in (global_document(None), global_document({})):
-            with self.subTest(document=sorted(document)):
+        for name, document, expected in absent_or_empty_permissions():
+            with self.subTest(case=name):
                 raw = write_settings(self.settings, document)
                 result = self.classify()
-                assert_allowed_reasons(self, reason_set(self, result.reasons), MISSING_PERMISSIONS_REASONS)
+                self.assertEqual(reason_set(self, result.reasons), expected)
                 self.assertIsNone(result.write_root)
                 self.assertEqual(result.settings_sha256, hashlib.sha256(raw).hexdigest())
 

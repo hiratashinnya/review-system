@@ -1,10 +1,7 @@
-# command: python3 -B -m unittest tests.agy_delegate.test_managed_switch_replacement -v
-# cwd: repo root（branch issue-607-agy-daily-use）
-# exit_code: 1
 test_readback_mismatch_is_reported_and_not_reverted (tests.agy_delegate.test_managed_switch_replacement.ReadBackTest.test_readback_mismatch_is_reported_and_not_reverted)
 UT-TC-607-managed-22a: W の管理形と違う・重複キー・読めない読み直しは write_unverified、自動では戻さない。 ... FAIL
 test_failed_replacement_keeps_original (tests.agy_delegate.test_managed_switch_replacement.ReplacementTest.test_failed_replacement_keeps_original)
-UT-TC-607-managed-21b: 置換に失敗したら元の bytes が残り、一時 file を残さない（例外か理由で返す）。 ... FAIL
+UT-TC-607-managed-21b: 置換が失敗したら例外を返し、元の bytes を保ち、一時 file を残さない（J13）。 ... FAIL
 test_replacement_from_same_directory (tests.agy_delegate.test_managed_switch_replacement.ReplacementTest.test_replacement_from_same_directory)
 UT-TC-607-managed-21a: 同じ directory の一時 file から置換し（inode が変わる）、一時 file を残さない。 ... FAIL
 
@@ -13,29 +10,29 @@ FAIL: test_readback_mismatch_is_reported_and_not_reverted (tests.agy_delegate.te
 UT-TC-607-managed-22a: W の管理形と違う・重複キー・読めない読み直しは write_unverified、自動では戻さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_switch_replacement.py", line 49, in test_readback_mismatch_is_reported_and_not_reverted
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_switch_replacement.py", line 48, in test_readback_mismatch_is_reported_and_not_reverted
     require_attr(MODULE, "write_managed_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_switch
 
 ======================================================================
 FAIL: test_failed_replacement_keeps_original (tests.agy_delegate.test_managed_switch_replacement.ReplacementTest.test_failed_replacement_keeps_original)
-UT-TC-607-managed-21b: 置換に失敗したら元の bytes が残り、一時 file を残さない（例外か理由で返す）。
+UT-TC-607-managed-21b: 置換が失敗したら例外を返し、元の bytes を保ち、一時 file を残さない（J13）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_switch_replacement.py", line 35, in test_failed_replacement_keeps_original
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_switch_replacement.py", line 36, in test_failed_replacement_keeps_original
     raw = write_settings(self.settings, global_document(self.form(self.other)))
                                                         ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/switch_case.py", line 45, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/switch_case.py", line 44, in form
     require_attr(MODULE, "switch_managed_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_switch
 
@@ -44,19 +41,19 @@ FAIL: test_replacement_from_same_directory (tests.agy_delegate.test_managed_swit
 UT-TC-607-managed-21a: 同じ directory の一時 file から置換し（inode が変わる）、一時 file を残さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/test_managed_switch_replacement.py", line 19, in test_replacement_from_same_directory
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/test_managed_switch_replacement.py", line 20, in test_replacement_from_same_directory
     write_settings(self.settings, global_document(self.form(self.other)))
                                                   ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/switch_case.py", line 45, in form
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/switch_case.py", line 44, in form
     require_attr(MODULE, "switch_managed_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a3c7bcf7efa7c84d0/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-af256e7208bcc2fe4/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_switch
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.008s
+Ran 3 tests in 0.018s
 
 FAILED (failures=3)

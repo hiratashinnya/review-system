@@ -5,9 +5,9 @@
 
 import unittest
 
-from tests.agy_delegate.classification_case import INVALID
 from tests.agy_delegate.global_settings_cases import file_state, invalid_global_cases, stage_global
 from tests.agy_delegate.managed_support import no_child_processes, reason_set, require_attr
+from tests.agy_delegate.permission_reason_cases import INVALID, absent_or_empty_permissions
 from tests.agy_delegate.settings_fixtures import global_document, write_settings
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
@@ -25,11 +25,12 @@ class WriteTest(SwitchCase):
     def test_write_without_permissions_member(self):
         """UT-TC-607-managed-19b: permissions の無い global にも書ける（他のメンバは変えない）。"""
         require_attr(MODULE, "write_managed_permissions")
-        original = global_document(None)
-        write_settings(self.settings, original)
-        self.assertEqual(self.call("write_managed_permissions"), set())
-        self.assert_workspace_form()
-        self.assert_other_members(original)
+        for case, original, _ in absent_or_empty_permissions():
+            with self.subTest(case=case):
+                write_settings(self.settings, original)
+                self.assertEqual(self.call("write_managed_permissions"), set())
+                self.assert_workspace_form()
+                self.assert_other_members(original)
 
     def test_write_does_not_touch_broken_json(self):
         """UT-TC-607-managed-19c: 壊れた・重複キーのある・読めない global に書かない。"""

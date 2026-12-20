@@ -24,13 +24,13 @@ class AcceptedWorkspaceTest(WorkspaceCase):
         self.assertEqual(self.reasons(self.linked), set())
 
     def test_real_git_layout(self):
-        """UT-TC-607-managed-01c: 実 git の linked worktree（本体の directory の下を含む）は理由なし、本体は workspace_is_main_worktree。"""
+        """UT-TC-607-managed-01c: 実 git の linked worktree は理由なし。本体は本体と内包の両方の理由。"""
         require_attr(MODULE, "workspace_reasons")
         main, linked = real_git_layout(self.base)
         nested = real_git_worktree(main, main / ".claude" / "worktrees" / "agent-r", "agent-r")
         self.assertEqual(self.reasons(linked), set())
         self.assertEqual(self.reasons(nested), set())
-        self.assertIn(MAIN, self.reasons(main))
+        self.assertEqual(self.reasons(main), {MAIN, CONTAINS})
 
     def test_linked_worktree_under_main_directory_is_accepted(self):
         """UT-TC-607-managed-01d: 本体の作業ツリーの directory の下（.claude/worktrees/<name>）の linked worktree root も理由なし。"""
