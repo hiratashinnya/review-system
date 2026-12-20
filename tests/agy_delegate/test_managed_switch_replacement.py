@@ -55,7 +55,7 @@ class ReplacementTest(SwitchCase):
 
 class ReadBackTest(SwitchCase):
     def test_readback_mismatch_is_reported_and_not_reverted(self):
-        """UT-TC-607-managed-22a: W の管理形と違う（別の P の完全形・規則や群の差）か読めない読み直しは
+        """UT-TC-607-managed-22a: permissions だけが違う（別の P の完全形・規則や群の差）か読めない読み直しは
         書込・切替とも write_unverified、観測した状態を保つ。"""
         for name in FUNCTIONS:
             require_attr(MODULE, name)

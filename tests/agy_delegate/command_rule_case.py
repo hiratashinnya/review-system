@@ -45,8 +45,8 @@ class CommandRuleCase(unittest.TestCase):
     def allowed(self, command: str, native: str = N) -> bool:
         return any(re2_matches(rule, command) for rule in self.rules(native))
 
-    def assert_rejected(self, commands) -> None:
-        rules = self.rules()
+    def assert_rejected(self, commands, native: str = N) -> None:
+        rules = self.rules(native)
         for command in commands:
             with self.subTest(command=command):
                 self.assertFalse(any(re2_matches(rule, command) for rule in rules))

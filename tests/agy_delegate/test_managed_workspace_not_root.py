@@ -30,21 +30,18 @@ class NotLinkedRootTest(WorkspaceCase):
     def test_git_file_without_gitdir_prefix_or_symlink_is_not_root(self):
         """UT-TC-607-managed-03c: .git が別の接頭辞・半角空白の欠落・大文字小文字の違い・symlink なら root として扱わない。"""
         require_attr(MODULE, "workspace_reasons")
-        wrong = self.base / "wrong-prefix"
-        wrong.mkdir()
-        (wrong / ".git").write_text(f"worktree: {self.main / '.git'}\n", encoding="utf-8")
-        marker = (self.linked / ".git").read_bytes()
-        variants = []
-        for name, prefix in (("no-space", b"gitdir:"), ("capitalized", b"Gitdir: ")):
-            variants.append(self.base / name)
-            variants[-1].mkdir()
-            (variants[-1] / ".git").write_bytes(marker.replace(b"gitdir: ", prefix, 1))
-        linked_by_symlink = self.base / "symlinked-git"
-        linked_by_symlink.mkdir()
-        (linked_by_symlink / ".git").symlink_to(self.linked / ".git")
-        for directory in (wrong, *variants, linked_by_symlink):
-            with self.subTest(directory=directory.name):
-                self.assertEqual(self.reasons(directory), {NOT_LINKED})
+        marker = self.linked / ".git"
+        valid = marker.read_bytes()
+        for name, prefix in (("wrong-prefix", b"worktree: "), ("no-space", b"gitdir:"), ("capitalized", b"Gitdir: ")):
+            with self.subTest(case=name):
+                marker.write_bytes(valid.replace(b"gitdir: ", prefix, 1))
+                self.assertEqual(self.reasons(self.linked), {NOT_LINKED})
+        with self.subTest(case="git-marker-symlink"):
+            target = marker.with_name("git-marker")
+            target.write_bytes(valid)
+            marker.unlink()
+            marker.symlink_to(target)
+            self.assertEqual(self.reasons(self.linked), {NOT_LINKED})
 
 
 class ContainsOtherWorktreeTest(WorkspaceCase):

@@ -1,6 +1,7 @@
 """UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。期待は CP の管理形から組み立てる（settings_fixtures.py）。"""
 
 import unittest
+from contextlib import chdir
 from pathlib import Path
 
 from tests.agy_delegate.environment_preconditions import checked_temporary_directory
@@ -75,8 +76,9 @@ class DeterminismTest(ManagedPermissionsCase):
         alias = self.base / "alias"
         alias.symlink_to(self.workspace)
         for workspace in (Path("wt-a"), self.base / "missing", alias, self.other / ".." / self.workspace.name):
-            with self.subTest(workspace=str(workspace)), self.assertRaises(ValueError):
-                self.generate(workspace)
+            with self.subTest(workspace=str(workspace)), chdir(self.base):
+                with self.assertRaises(ValueError):
+                    self.generate(workspace)
         for position in WORKTREE_PATH_POSITIONS:
             for char, workspace in linked_worktrees_outside_s(self.main, self.base, position):
                 with self.subTest(position=position, char=char), self.assertRaises(ValueError):

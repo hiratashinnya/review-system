@@ -52,8 +52,8 @@ class PrivateDestinationGuardTest(PrivateHomeCase):
         outside = types.SimpleNamespace(baseline_path=lambda: self.decoy_home / "baseline.json")
         bound = types.SimpleNamespace(baseline_path=inside.baseline_path, getpwuid=REAL_GETPWUID)
         self.assert_private_destination(inside)
-        for module in (outside, bound):
-            with self.subTest(module=sorted(vars(module))), self.assertRaises(AssertionError):
+        for case, module in (("outside-temporary-home", outside), ("bound-getpwuid", bound)):
+            with self.subTest(case=case), self.assertRaises(AssertionError):
                 self.assert_private_destination(module)
 
 

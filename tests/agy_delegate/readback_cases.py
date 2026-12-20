@@ -13,7 +13,7 @@ def mismatched_readback_documents(main, base, workspace, other, valid):
     yield from shape_cases.items()
     for case, requester in (("other-requester", other), ("absent-requester", base / "gone" / "wt-z")):
         permissions = expected_managed_form(native_root(requester))
-        yield case, settings_bytes(global_document(permissions, model="置換後に観測した値"))
+        yield case, settings_bytes(valid | {"permissions": permissions})
     for branch, cases in reason_inputs(main, base, workspace, other).items():
         for case, permissions, _ in cases:
             content = settings_bytes(global_document(permissions))

@@ -42,8 +42,10 @@ class PlaceAndShapeTest(BaselineCase):
         self.assertEqual(recorded.utcoffset(), timedelta(0))
         self.assertRegex(content["global_other_sha256"], r"\A[0-9a-f]{64}\Z")
         self.assertEqual(content["project"], {"exists": False, "sha256": None})
+        self.assertIs(content["project"]["exists"], False)
         shared_sha = hashlib.sha256(self.shared_path.read_bytes()).hexdigest()
         self.assertEqual(content["shared"], {"exists": True, "sha256": shared_sha})
+        self.assertIs(content["shared"]["exists"], True)
 
 
 class RerecordTest(BaselineCase):
@@ -61,7 +63,8 @@ class RerecordTest(BaselineCase):
         """UT-TC-607-managed-26b: 書き先の祖先が symlink、または global が壊れた・読めない場合は ValueError。"""
         record_baseline = self.guarded_record_baseline()
         moved = self.home / "moved-state"
-        (moved / "agy-delegate/managed/v1").mkdir(parents=True)
+        for directory in (moved / "agy-delegate", moved / "agy-delegate/managed", moved / "agy-delegate/managed/v1"):
+            directory.mkdir(mode=0o700, parents=True)
         (self.home / ".local").mkdir(mode=0o755)
         (self.home / ".local/state").symlink_to(moved)
         with self.assertRaises(ValueError):

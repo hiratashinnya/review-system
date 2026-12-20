@@ -82,8 +82,11 @@ class RuleConstructionTest(CommandRuleCase):
         prefix = "//wsl.localhost/Test.Distro-1"
         natives = [f"{prefix}/tmp/../x", f"{prefix}/tmp/./x", f"{prefix}/..", prefix, "//wsl.localhost//tmp/x",
                    "C:/Users/x", "tmp/x"]
+        parts = N.split("/")
         for char in outside_s_characters():
-            natives += [f"{prefix}/tmp/a{char}b", f"//wsl.localhost/a{char}b/tmp/x"]
+            for index in range(3, len(parts)):
+                natives.append("/".join([*parts[:index], f"a{char}b", *parts[index + 1:]]))
+            natives.append(f"//wsl.localhost/a{char}b/tmp/x")
         for native in natives:
             with self.subTest(native=native), self.assertRaises(ValueError):
                 rules(native)

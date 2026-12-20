@@ -15,8 +15,7 @@ def permissions_shape_documents(form: dict, native: str) -> dict[str, bytes]:
     """form は群の揃った permissions、native は余分な allow の引数に使う native 表記。"""
     documents = {name: settings_bytes(document) for name, document, _ in absent_or_empty_permissions()}
     documents |= nonobject_permissions_documents()
-    documents |= {f"{group}-{value!r}": settings_bytes(global_document(changed))
-                  for (group, value), changed, _ in malformed_group_cases(form)}
+    documents |= {name: settings_bytes(global_document(changed)) for name, changed, _ in malformed_group_cases(form)}
     for extra, _ in [*other_allow_operations(native), *additional_file_targets(native)]:
         documents[extra] = settings_bytes(global_document(form | {"allow": [*form["allow"], extra]}))
     return documents

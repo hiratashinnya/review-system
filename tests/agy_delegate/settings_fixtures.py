@@ -74,6 +74,16 @@ def global_document(permissions, **members) -> dict:
     return {**other, "permissions": permissions} if permissions is not None else other
 
 
+def equivalent_permission_forms(form):
+    """20b の書かない入力。1つの正規化だけがある形と、3つともある形。"""
+    yield "canonical", form
+    yield "ask-omitted", {key: value for key, value in form.items() if key != "ask"}
+    for group in ("allow", "deny"):
+        yield f"{group}-reordered", form | {group: list(reversed(form[group]))}
+        yield f"{group}-duplicated", form | {group: [*form[group], form[group][0]]}
+    yield "combined-normalization", normalized_managed_form(form)
+
+
 def credit_variants(document: dict):
     """useG1Credits を欠落と false・true・0・"false"・null にした document（permissions 以外を変えない確認に使う）。"""
     yield "absent", {key: value for key, value in document.items() if key != "useG1Credits"}

@@ -11,8 +11,8 @@ from tests.agy_delegate.permission_reason_cases import (ASK, COMMAND, INVALID, U
                                                         additional_file_targets, invalid_requester_cases,
                                                         malformed_group_cases, nonobject_permissions_documents,
                                                         other_allow_operations)
-from tests.agy_delegate.settings_fixtures import (DISTRO, credit_variants, distro_environment, global_document,
-                                                  native_root, normalized_managed_form, without_distro_environment,
+from tests.agy_delegate.settings_fixtures import (DISTRO, credit_variants, distro_environment, equivalent_permission_forms,
+                                                  global_document, native_root, without_distro_environment,
                                                   write_settings)
 from tests.agy_delegate.switch_case import MODULE, SwitchCase
 
@@ -31,14 +31,13 @@ class SwitchTest(SwitchCase):
 
     def test_switch_does_not_write_when_already_workspace_form(self):
         """UT-TC-607-managed-20b: 既に W の管理形（allow・deny の並び・重複、ask の省略を含む）なら2回とも書かない。"""
-        form = normalized_managed_form(self.form(self.workspace))
-        raw = write_settings(self.settings, global_document(form))
-        before = self.settings.stat()
-        for _ in range(2):
-            self.assertEqual(self.call("switch_managed_permissions"), set())
-        after = self.settings.stat()
-        self.assertEqual(self.settings.read_bytes(), raw)
-        self.assertEqual((before.st_ino, before.st_mtime_ns), (after.st_ino, after.st_mtime_ns))
+        for case, form in equivalent_permission_forms(self.form(self.workspace)):
+            with self.subTest(case=case):
+                write_settings(self.settings, global_document(form))
+                before = file_state(self.settings)
+                for _ in range(2):
+                    self.assertEqual(self.call("switch_managed_permissions"), set())
+                    self.assertEqual(file_state(self.settings), before)
 
     def test_switch_refuses_unmanaged_settings(self):
         """UT-TC-607-managed-20c: 現在が管理形でなければ書かず、distro の不在（J37）も分類と同じ理由を返す。"""

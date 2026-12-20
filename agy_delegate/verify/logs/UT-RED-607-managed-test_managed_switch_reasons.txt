@@ -6,16 +6,16 @@ FAIL: test_switch_returns_each_classification_reason (tests.agy_delegate.test_ma
 UT-TC-607-managed-20f: 分類の各理由（ask・allow・command・corpus・E・G・未知の差・複数）でも書かず、分類と同じ理由を返す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a774c891560483f63/tests/agy_delegate/test_managed_switch_reasons.py", line 17, in test_switch_returns_each_classification_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ac13bcf1508252df1/tests/agy_delegate/test_managed_switch_reasons.py", line 17, in test_switch_returns_each_classification_reason
     require_attr(MODULE, "switch_managed_permissions")
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a774c891560483f63/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ac13bcf1508252df1/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a774c891560483f63/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ac13bcf1508252df1/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.managed_switch
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.006s
+Ran 1 test in 0.003s
 
 FAILED (failures=1)

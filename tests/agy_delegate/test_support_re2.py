@@ -55,12 +55,15 @@ class Re2SupportTest(unittest.TestCase):
             (r"^[a\&\&b]$", "&", True), (r"^\(\?m\)$", "(?m)", True),
             ("^[a(?x)]+$", "(?x)", True), ("^.$", "\n", False), ("^.$", "\r", True),
             (r"^a*?b+?c??d{0}e{2}?f{1,}?g{1,2}?$", "abceeffgg", True),
-            ("^(?:a{100}){10}$", "a" * 1000, True),
-            ("^(?:a{100}){0,10}$", "a" * 900, True), ("^a{1000,}$", "a" * 1001, True),
-            ("^a{1000}$", "a" * 999, False), ("^a{1,1000}$", "a" * 1001, False),
             ("a", "xab", True),
         )
         for pattern, value, expected in examples:
-            with self.subTest(pattern=pattern, value=value[:40]):
+            with self.subTest(pattern=pattern, value=value):
                 self.assertEqual(re2_incompatibilities(pattern), [])
                 self.assertEqual(re2_matches(pattern, value), expected)
+        limits = (("^(?:a{100}){10}$", 1000, True), ("^(?:a{100}){0,10}$", 900, True),
+                  ("^a{1000,}$", 1001, True), ("^a{1000}$", 999, False), ("^a{1,1000}$", 1001, False))
+        for pattern, count, expected in limits:
+            with self.subTest(pattern=pattern, repetitions_of_a=count):
+                self.assertEqual(re2_incompatibilities(pattern), [])
+                self.assertEqual(re2_matches(pattern, "a" * count), expected)

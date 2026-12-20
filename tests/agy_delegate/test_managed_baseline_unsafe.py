@@ -3,11 +3,13 @@
 private state は一時 home に置く（tests/agy_delegate/private_home.py）。実 home・実 HOME に触れない。
 """
 
-import json
 import os
 import unittest
 
 from tests.agy_delegate.baseline_case import MISSING, BaselineCase
+from tests.agy_delegate.baseline_corruptions import absent_layer_cases, corrupt_baseline_cases
+from tests.agy_delegate.global_settings_cases import file_state
+from tests.agy_delegate.settings_fixtures import write_settings
 
 
 class MissingOrUnsafeBaselineTest(BaselineCase):
@@ -16,23 +18,25 @@ class MissingOrUnsafeBaselineTest(BaselineCase):
         self.assertEqual(self.reasons(), {MISSING})
 
     def test_corrupt_baseline_content(self):
-        """UT-TC-607-managed-25b: JSON でない・protocol 違い・鍵の欠落と余分・SHA-256 の形でない・exists が bool でない・
-        exists と sha256 の食い違い（有るのに null・無いのに SHA-256）・過大。"""
-        content = self.record()
-        variants = [b"not json", {**content, "protocol": 2}, {**content, "protocol": True},
-                    {k: v for k, v in content.items() if k != "shared"}, {**content, "extra": 1},
-                    {**content, "global_other_sha256": "A" * 64}, {**content, "global_other_sha256": "a" * 63},
-                    {**content, "project": {"exists": 0, "sha256": None}},
-                    {**content, "shared": {"exists": True}},
-                    {**content, "project": {"exists": True, "sha256": None}},
-                    {**content, "shared": {"exists": False, "sha256": content["shared"]["sha256"]}},
-                    json.dumps(content).encode() + b" " * (2 * 1024 * 1024)]
-        for variant in variants:
-            with self.subTest(variant=str(variant)[:60]):
-                raw = variant if isinstance(variant, bytes) else json.dumps(variant).encode()
-                self.baseline_file().write_bytes(raw)
+        """UT-TC-607-managed-25b: 鍵の欠落・余分・重複、型や値の形、exists と sha256 の食い違い、読めない内容は missing のみ。"""
+        write_settings(self.project_path, b'{"project": true}\n')
+        present = self.record()
+        self.assert_corrupt_cases(corrupt_baseline_cases(present))
+        self.project_path.unlink()
+        self.shared_path.unlink()
+        self.assert_corrupt_cases(absent_layer_cases(self.record(), present))
+
+    def assert_corrupt_cases(self, cases):
+        self.assertEqual(self.reasons(), set())
+        settings = tuple(map(file_state, self.paths()))
+        for name, variant in cases:
+            with self.subTest(case=name):
+                write_settings(self.baseline_file(), variant)
                 self.baseline_file().chmod(0o600)
+                before = file_state(self.baseline_file())
                 self.assertEqual(self.reasons(), {MISSING})
+                self.assertEqual(file_state(self.baseline_file()), before)
+                self.assertEqual(tuple(map(file_state, self.paths())), settings)
 
     def test_unsafe_baseline_file_or_directory(self):
         """UT-TC-607-managed-25c: 0600 でない・hardlink・symlink・v1 が 0700 でない・祖先が symlink は使わない。"""
@@ -65,7 +69,7 @@ class MissingOrUnsafeBaselineTest(BaselineCase):
             with self.subTest(case=make_unsafe.__name__):
                 make_unsafe()
                 self.assertEqual(self.reasons(), {MISSING})
-                self.reset_state(valid)
+            self.reset_state(valid)
 
     def reset_state(self, valid: bytes) -> None:
         state = self.home / ".local/state"

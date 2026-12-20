@@ -5,7 +5,7 @@
 
 import unittest
 
-from tests.agy_delegate.command_rule_case import N, CommandRuleCase, listing, search
+from tests.agy_delegate.command_rule_case import N, OTHER_N, CommandRuleCase, listing, search
 from tests.agy_delegate.outside_s_cases import outside_s_characters
 
 SEPARATORS = ("  ", "\t", " \t", "\u00a0", "\u3000", "")
@@ -16,12 +16,14 @@ class RejectedCommandsTest(CommandRuleCase):
         """UT-TC-607-managed-12a: CP が挙げる形（F-607-33 の形・引用符の無い値・位置引数・..・N 以外・\\ の区切り）。"""
         self.assert_rejected([
             f"Select-String -Pattern a C:/Users/x/secret.txt # -Path '{N}/a'",
+            f"Select-String -Pattern a -Path '{N}/a'",
             f"Select-String -Pattern a b -Path '{N}/a'", f"Select-String -Pattern a#b -Path '{N}/a'",
             f"Get-ChildItem -LiteralPath {N}/a b", f"Get-ChildItem -LiteralPath {N}",
             f"Get-ChildItem '{N}' -LiteralPath '{N}'", f"Get-ChildItem -LiteralPath '{N}' '{N}/a'",
             listing(N + "/.."), listing(N + "/a/../b"), listing(N + "/./a"), search("a", N + "/../x"),
             listing("C:/Users/x"), listing(N.replace("Test.Distro-1", "Other")), listing(N + "\\a"),
             listing(N + "/a\\b")])
+        self.assert_rejected([f"Get-ChildItem -LiteralPath {OTHER_N}/a"], OTHER_N)
 
     def test_switch_order_duplicates_and_unknown_parameters(self):
         """UT-TC-607-managed-12b: 並びの違い・重複・-File と -Directory の併用・未知のパラメータ・2つ目の path。"""
@@ -35,15 +37,11 @@ class RejectedCommandsTest(CommandRuleCase):
             f"Select-String -Pattern 'a' -Path '{N}/a' -Encoding 'utf8'", f"Get-Content -LiteralPath '{N}/a'"])
 
     def test_values_with_characters_outside_s(self):
-        """UT-TC-607-managed-12c: N の各要素・P の中間と末尾・検索語で字種 S を検査する。"""
+        """UT-TC-607-managed-12c: P の N より下の中間と末尾、検索語で字種 S を検査する。N 自体の検査は 13d。"""
         commands = [search("", N + "/a")]
-        native_parts = N.split("/")
         for char in outside_s_characters():
             part = f"a{char}b"
             commands.append(search(part, N + "/a"))
-            for index in range(3, len(native_parts)):
-                path = "/".join([*native_parts[:index], part, *native_parts[index + 1:]])
-                commands.extend((listing(path), search("a", path)))
             for prefix in (N, N + "/z"):
                 middle, last = f"{prefix}/{part}/z", f"{prefix}/{part}"
                 commands.extend((listing(middle), search("a", middle), listing(last)))
@@ -52,10 +50,14 @@ class RejectedCommandsTest(CommandRuleCase):
         self.assert_rejected(commands)
 
     def test_wildcards_outside_last_element_and_siblings(self):
-        """UT-TC-607-managed-12d: 中間の要素の *、N 自身への *（兄弟への一致）、N と共通の接頭辞を持つ兄弟。"""
+        """UT-TC-607-managed-12d: 中間の要素の *、N 自身への *（兄弟への一致）、N と共通の接頭辞を持つ兄弟、
+        N の distro より下の要素を1つだけ字種 S の中の別名にした path。"""
+        parts = N.split("/")
+        others = ["/".join([*parts[:index], "z", *parts[index + 1:]]) for index in range(4, len(parts))]
         self.assert_rejected([
             search("a", N + "/*/a.py"), search("a", N + "*"), search("a", N + "?"), listing(N + "/*"),
-            listing(N + "2"), listing(N + "-sibling/a"), search("a", N + "z/a"), search("a", N[:-1])])
+            listing(N + "2"), listing(N + "-sibling/a"), search("a", N + "z/a"), search("a", N[:-1]),
+            *map(listing, others), *(search("a", other + "/a") for other in others)])
 
     def test_anchoring_at_both_ends(self):
         """UT-TC-607-managed-12e: 有効なコマンドの前後に文字を足すと一致しない（末尾の改行を含む）。"""

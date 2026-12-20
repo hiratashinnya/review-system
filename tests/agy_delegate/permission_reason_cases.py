@@ -40,7 +40,9 @@ def additional_file_targets(native):
 def malformed_group_cases(form):
     for group in ("allow", "ask", "deny"):
         for value in ("x", {}, {"rules": []}, None, 1, True, "", 0, False):
-            yield (group, value), form | {group: value}, {UNRECOGNIZED}
+            yield f"{group}-not-list-{value!r}", form | {group: value}, {UNRECOGNIZED}
+        for item in ([], {}, None, 1, True):
+            yield f"{group}-nonstring-item-{item!r}", form | {group: [*form[group], item]}, {UNRECOGNIZED}
 
 
 def nonobject_permissions_documents():
@@ -72,13 +74,16 @@ def invalid_requester_cases(main, base, workspace):
     for char in outside_s_characters():
         form = _form_with_unsafe_native(native_root(base / "absent" / f"a{char}b"), commands)
         yield ("absent", char), form, None, {UNRECOGNIZED}
+    form = expected_managed_form(native_root(workspace), commands=commands)
     for distro in unsafe_distributions():
-        native = native_root(workspace, distro)
-        form = _form_with_unsafe_native(native, commands)
-        yield ("distro", distro), form, distro, {UNRECOGNIZED}
+        # 環境と N の両方に同じ不正な distro（別 distro の不一致と区別する）と、環境だけ（固定の distro で補う実装を検出する）。
+        native_form = _form_with_unsafe_native(native_root(workspace, distro), commands)
+        yield ("distro-in-environment-and-n", distro), native_form, distro, {UNRECOGNIZED}
+        yield ("distro-in-environment-only", distro), form, distro, {UNRECOGNIZED}
 
 
 def _form_with_unsafe_native(native, fallback_commands):
+    """J34 で規則を作れない N では正常な規則を残し、規則の比較前に N を断る理由を見る。"""
     try:
         commands = command_rules(native)
     except ValueError:

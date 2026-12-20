@@ -23,28 +23,27 @@ class ComparisonTest(BaselineCase):
         """UT-TC-607-managed-24b: permissions だけの変更・鍵の順（入れ子の object を含む）や空白・useG1Credits:false の削除は一致。"""
         self.record()
         nested = dict(reversed(list(self.global_document["nested"].items())))
-        variants = [lambda: self.rewrite_global(permissions={"allow": [], "deny": ["x"]}),
-                    lambda: write_settings(self.global_path, json.dumps(
-                        dict(reversed(list(self.global_document.items()))), separators=(",", ":")).encode()),
-                    lambda: self.rewrite_global(nested=nested),
-                    lambda: self.rewrite_global(useG1Credits=REMOVE)]
-        for change in variants:
-            with self.subTest(change=change):
-                change()
-                self.assertEqual(self.reasons(), set())
-        for case, document, _ in absent_or_empty_permissions():
+        document = self.global_document
+        variants = {"permissions-only": document | {"permissions": {"allow": [], "ask": [], "deny": ["x"]}},
+                    "top-level-key-order": dict(reversed(list(document.items()))),
+                    "nested-key-order": document | {"nested": nested},
+                    "json-whitespace": json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode(),
+                    "false-credits-removed": {key: value for key, value in document.items() if key != "useG1Credits"}}
+        variants.update((case, value) for case, value, _ in absent_or_empty_permissions())
+        for case, variant in variants.items():
             with self.subTest(case=case):
-                write_settings(self.global_path, document)
+                write_settings(self.global_path, variant)
                 self.assertEqual(self.reasons(), set())
 
     def test_other_member_changes_are_detected(self):
         """UT-TC-607-managed-24c: permissions 以外の変更（値・入れ子・追加・削除・useG1Credits の true/0/"false"/null）。"""
         self.record()
         nested = self.global_document["nested"]
-        for change in ({"model": "別"}, {"nested": nested | {"list": [1, 2.5, None, False]}},
-                       {"added": 1}, {"nested": REMOVE}, {"useG1Credits": True},
-                       {"useG1Credits": 0}, {"useG1Credits": "false"}, {"useG1Credits": None}):
-            with self.subTest(change=change):
+        variants = {"model-value": {"model": "別"}, "nested-list-item": {"nested": nested | {"list": [1, 2.5, None, False]}},
+                    "member-added": {"added": 1}, "nested-member-removed": {"nested": REMOVE}}
+        variants.update((f"useG1Credits={value!r}", {"useG1Credits": value}) for value in (True, 0, "false", None))
+        for case, change in variants.items():
+            with self.subTest(case=case):
                 self.rewrite_global(**change)
                 self.assertEqual(self.reasons(), {OTHER_CHANGED})
 

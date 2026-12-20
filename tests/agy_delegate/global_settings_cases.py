@@ -9,21 +9,36 @@ BROKEN_JSON = b'{"permissions": '
 
 
 def duplicate_permissions_documents(document: dict) -> dict[str, bytes]:
-    """後の値を取る実装には、元の document と同じに見える重複キー。"""
+    """後の値が正常な重複と、前後とも正常で重複だけがある入力。"""
     other = {key: value for key, value in document.items() if key != "permissions"}
     form = document["permissions"]
     base = json.dumps(other, ensure_ascii=False)[:-1] + ', "permissions": '
-    duplicates = {"permissions": base + '{"allow": ["read_file(C:/)"]}, "permissions": ' + json.dumps(form)}
+    form_json = json.dumps(form)
+    duplicates = {"permissions": base + '{"allow": ["read_file(C:/)"]}, "permissions": ' + form_json,
+                  "identical-permissions": base + form_json + ', "permissions": ' + form_json}
     other_deny = [] if form["deny"] else ["write_file(C:/example)"]
-    for group, first in (("allow", ["read_file(C:/)"]), ("deny", other_deny)):
-        prefix = json.dumps(group) + ": " + json.dumps(first)
-        duplicates[group] = base + "{" + prefix + ", " + json.dumps(form)[1:]
-    return {key: (value + "}").encode("utf-8") for key, value in duplicates.items()}
+    for group, first in (("allow", ["read_file(C:/)"]), ("ask", ["read_file(C:/)"]), ("deny", other_deny)):
+        for name, first_value in ((group, first), (f"identical-{group}", form[group])):
+            prefix = json.dumps(group) + ": " + json.dumps(first_value)
+            duplicates[name] = base + "{" + prefix + ", " + form_json[1:]
+    return {f"duplicate-{key}": (value + "}").encode("utf-8") for key, value in duplicates.items()}
+
+
+def duplicate_other_members(document: dict) -> dict[str, bytes]:
+    """両方の値が同じでも、permissions の外の重複を拒む。"""
+    raw = json.dumps(document, ensure_ascii=False)
+    model = f'{{"model": {json.dumps(document["model"], ensure_ascii=False)}, ' + raw[1:]
+    nested = raw.replace('"nested": {', f'"nested": {{"text": {json.dumps(document["nested"]["text"])}, ', 1)
+    return {"duplicate-model": model.encode(), "duplicate-nested-text": nested.encode()}
 
 
 def invalid_global_cases(valid_document: dict) -> dict[str, bytes | str]:
-    return {"syntax": BROKEN_JSON, "top-level": b"[]", "encoding": b"\xff",
+    raw = json.dumps(valid_document, ensure_ascii=False).encode("utf-8")
+    return {"syntax": raw[:-1], "encoding": raw.replace(b'"model": "', b'"model": "\xff', 1),
+            "top-level-array": b"[]", "top-level-string": b'"x"', "top-level-null": b"null",
+            "top-level-number": b"1", "top-level-boolean": b"false",
             **duplicate_permissions_documents(valid_document),
+            **duplicate_other_members(valid_document),
             **{case: case for case in UNREADABLE_CASES}}
 
 

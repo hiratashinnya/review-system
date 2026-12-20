@@ -6,6 +6,7 @@ write_managed_permissions・switch_managed_permissions。不正な W と N を�
 """
 
 import unittest
+from contextlib import chdir
 from pathlib import Path
 
 from tests.agy_delegate.global_settings_cases import file_state
@@ -49,15 +50,16 @@ class RequesterInputTest(SwitchCase):
         write_settings(self.settings, global_document(self.form(self.other)))
         before = file_state(self.settings)
         for case, workspace in list(self.invalid_workspaces()):
-            inside = tree_snapshot(workspace) if workspace.is_absolute() and workspace.is_dir() else None
+            directory = self.base / workspace
+            inside = tree_snapshot(directory) if directory.is_dir() else None
             for name, call in calls.items():
                 with self.subTest(function=name, case=case):
-                    with no_child_processes(), self.assertRaises(ValueError):
+                    with chdir(self.base), no_child_processes(), self.assertRaises(ValueError):
                         call(workspace)
                     self.assertEqual(file_state(self.settings), before)
                     self.assertEqual(self.listing(), ["settings.json"])
                     if inside is not None:
-                        self.assertEqual(tree_snapshot(workspace), inside)
+                        self.assertEqual(tree_snapshot(directory), inside)
 
     def test_unknown_distribution_is_refused_without_writing(self):
         """UT-TC-607-managed-29b: distro が無い・空・字種 S の外なら write_managed_permissions は ValueError で書かない（15c と同じ入力）。"""
