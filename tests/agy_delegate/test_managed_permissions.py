@@ -1,4 +1,4 @@
-"""UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。期待は CP の管理形から組み立てる（settings_fixtures.py）。"""
+"""UT-TC-607-managed（管理形の生成）: UT-TD-607-managed-14〜15。14a の期待は settings_fixtures.py（実装の正規表現・E・G を利用）、14b の deny の期待は CP の固定値。"""
 
 import unittest
 from pathlib import Path

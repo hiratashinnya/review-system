@@ -21,7 +21,7 @@ class UnrecognizedTest(ClassificationCase):
         self.assert_reason_inputs("17f")
 
     def test_unreadable_or_invalid(self):
-        """UT-TC-607-managed-17g: 無い・directory・symlink・JSON でない・重複 key・object でない → unreadable_or_invalid。"""
+        """UT-TC-607-managed-17g: 不在・directory・symlink、JSON・UTF-8・重複 key、最上位または permissions の非 object は unreadable_or_invalid。"""
         require_attr(MODULE, "classify_global_permissions")
         target = self.base / "cfg" / "real.json"
         valid = global_document(self.form(self.workspace))
@@ -48,7 +48,7 @@ class UnrecognizedTest(ClassificationCase):
                 self.assertEqual(self.reasons_for(self.changed("allow", add=[extra])), expected)
 
     def test_groups_that_are_not_lists(self):
-        """UT-TC-607-managed-17i: 群が list でない JSON は管理形でない。理由は群と値ごとに J23 の範囲に限る。"""
+        """UT-TC-607-managed-17i: 非 list の群と文字列でない群の要素は unrecognized（J23・J39）。"""
         require_attr(MODULE, "classify_global_permissions")
         for case, form, expected in malformed_group_cases(self.form(self.workspace)):
             with self.subTest(case=case):

@@ -22,7 +22,7 @@ FAR_FUTURE = 4102444800
 
 class GlobalShapeTest(BaselineCase):
     def test_permissions_shape_is_outside_the_fingerprint(self):
-        """UT-TC-607-managed-24g: permissions の欠落・object でない・群が list でない global も記録でき、照合はどちらの向きでも一致。"""
+        """UT-TC-607-managed-24g: 欠落・空（全群が空を含む）・非 object・非 list の群・文字列でない要素・余分な allow も記録でき、照合は両方向で一致。"""
         self.guarded_record_baseline()
         valid = self.global_path.read_bytes()
         for case, raw in permissions_shape_documents(self.global_document["permissions"], "C:/x").items():

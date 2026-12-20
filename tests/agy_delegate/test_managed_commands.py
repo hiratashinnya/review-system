@@ -68,7 +68,7 @@ class RuleConstructionTest(CommandRuleCase):
             self.assertFalse(self.allowed(command, root), command)
 
     def test_native_root_is_escaped(self):
-        """UT-TC-607-managed-13c: N の . や - を正規表現の記号として扱わない（別の1文字に替えた path は不可）。"""
+        """UT-TC-607-managed-13c: wsl.localhost・distro・path 要素の . をそれぞれ別の1文字に替えると一覧にも検索にも一致しない。"""
         for variant in (N.replace("wsl.localhost", "wslXlocalhost"), N.replace("w.x-1", "wYx-1"),
                         N.replace("Test.Distro", "TestZDistro")):
             with self.subTest(variant=variant):

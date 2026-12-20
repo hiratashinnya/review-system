@@ -1,4 +1,4 @@
-"""読めない global と値の異なる重複キーを持つ global の fixture。"""
+"""読めない global と解釈できない global（JSON・UTF-8・同値または異値の重複 key・最上位の型の違反）の fixture。"""
 
 import json
 import stat
@@ -25,7 +25,7 @@ def duplicate_permissions_documents(document: dict) -> dict[str, bytes]:
 
 
 def duplicate_other_members(document: dict) -> dict[str, bytes]:
-    """両方の値が同じでも、permissions の外の重複を拒む。"""
+    """permissions 外のトップレベルと入れ子に、それぞれ両方の値が同じ重複 key を作る。"""
     raw = json.dumps(document, ensure_ascii=False)
     model = f'{{"model": {json.dumps(document["model"], ensure_ascii=False)}, ' + raw[1:]
     nested = raw.replace('"nested": {', f'"nested": {{"text": {json.dumps(document["nested"]["text"])}, ', 1)

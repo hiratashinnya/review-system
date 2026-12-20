@@ -40,6 +40,8 @@ Issue #607 の work unit **WU-607-managed** の単体テスト設計（工程2a�
   `.claude/rules/03-operational.md` の切替に従う。
 - round 40 の是正（F-607-101・102）と 4b の (J)・(K)・(I) は、test-writer の代行が Codex 実行者（gpt-6.2-sol・推論予算 xhigh）を起動して著作させた
   （着手時 HEAD `d600b8f4`）。
+- round 41 の是正（F-607-103〜106）と 4b(11) は、test-writer の代行が Codex 実行者（gpt-6.2-sol・推論予算 xhigh）を起動して著作させた
+  （着手時 HEAD `26ac08afd2a01163ffce45bc3bbcd741d86c7b25`）。
 - TC: `tests/agy_delegate/test_managed_*.py` の19件（7.）。支援の自己検査は `test_support_hook_closure.py`・`test_support_isolation.py`・`test_support_re2.py`（J29）。
   支援 module（TC ではない）は同じ directory の他の `.py`。共通の前提は `*_case.py`（workspace・command_rule・classification・switch・baseline）。
   共有の入力は `permission_reason_cases.py`（分類と切替の理由）・`classification_reason_inputs.py`（17a〜17f・18a と 20f・22a）・`permission_shape_cases.py`（permissions の形の違い）。
@@ -70,15 +72,15 @@ CP は module と関数の名前を決めていない（「新しい module に�
 | 同上 | `workspace_guidance(reasons)` | `workspace_is_main_worktree` か `workspace_not_linked_worktree` を含むとき、固定文の列（`git worktree add`・`--workspace`・`linked worktree` を含み、絶対 path を含まない。2つの理由で同じ文） |
 | `agy_delegate.managed_surfaces` | `EXECUTION_SURFACE_PATHS` | 実行面 E（W の root からの相対名。Python package と `.git`・`.claude`・`.codex`・`.githooks`） |
 | 同上 | `AGENT_INSTRUCTION_PATHS` | 指示文 G の7件 |
-| `agy_delegate.managed_commands` | `read_only_command_rules(native_root: str)` | (一覧の規則, 検索の規則) の2つの正規表現本体（`command(regex:` と `)` を除く）。並びは固定しない。互換構文の評価は J7。N として正しくない native（字種 S の外の文字・`.` か `..` の要素・空の distro・path の無い N・`//wsl.localhost/` で始まらない値）からは規則を作らず `ValueError`（J34） |
+| `agy_delegate.managed_commands` | `read_only_command_rules(native_root: str)` | (一覧の規則, 検索の規則) の2つの正規表現本体（`command(regex:` と `)` を除く）。並びは固定しない。互換構文の評価は J7。N として正しくない native（字種 S の外の文字・`.` か `..` の要素・空の distro・path の無い N・別の接頭辞・相対）からは規則を作らず `ValueError`（J34） |
 | 同上 | `READ_ONLY_COMMAND_NAMES` | `Get-ChildItem` と `Select-String`（WU-607-docs が README の許可コマンド一覧と照合する正本の定数） |
 | `agy_delegate.managed_permissions` | `managed_permissions(workspace: Path)` | `{"allow": [...], "ask": [], "deny": [...]}`。N は `//wsl.localhost/<WSL_DISTRO_NAME>/<W の path>`。不正な W（依頼元の条件を満たさない W と、`workspace_reasons` の前提の外の W）・distro の不在と空・S の外の文字を含む distro は `ValueError`（J32） |
-| `agy_delegate.managed_classification` | `classify_global_permissions(settings_path: Path)` | 属性 `reasons`（管理形なら空）・`write_root`（管理形のときの依頼元 P の WSL path。そうでなければ `None`）・`settings_sha256`（読めた bytes の SHA-256。不正な JSON や重複 key でも返す。無い・directory・symlink で読めなければ `None`）。管理形の候補を分類するときに `WSL_DISTRO_NAME` が欠落または空なら `settings_global_unrecognized` で `write_root` は `None`（J37）。書かず、子プロセスを起動しない |
-| `agy_delegate.managed_switch` | `write_managed_permissions(settings_path, workspace)` | 現在の分類に依らず permissions だけを W の管理形にして書き、読み直す（setup apply 用）。permissions の欠落・空 object・object でない値・list でない群・文字列でない群の要素からも書ける（J13・J39）。global の JSON object が得られない場合は J13。不正な W と N を作れない distro は書かずに `ValueError`（J32）。成功は空、読み直しの不一致は `settings_global_write_unverified` |
+| `agy_delegate.managed_classification` | `classify_global_permissions(settings_path: Path)` | 属性 `reasons`（管理形なら空）・`write_root`（管理形のときの依頼元 P の WSL path。そうでなければ `None`）・`settings_sha256`（読めた bytes の SHA-256。不正な JSON や重複 key でも返す。無い・directory・symlink で読めなければ `None`）。permissions が欠落または object でなければ `settings_global_unreadable_or_invalid`、空 object・全群が空・list でない群・文字列でない群の要素は `settings_global_unrecognized`（J11・J23・J39）。管理形の候補を分類するときに `WSL_DISTRO_NAME` が欠落または空なら `settings_global_unrecognized` で `write_root` は `None`（J37）。書かず、子プロセスを起動しない |
+| `agy_delegate.managed_switch` | `write_managed_permissions(settings_path, workspace)` | 現在の分類に依らず permissions だけを W の管理形にして書き、読み直す（setup apply 用）。permissions の各形（欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な規則）からも書ける（J13・J39）。global の JSON object が得られない場合は J13。不正な W と N を作れない distro は書かずに `ValueError`（J32）。成功は空、読み直しの不一致は `settings_global_write_unverified` |
 | 同上 | `switch_managed_permissions(settings_path, workspace)` | 現在がある依頼元の管理形でなければ書かずに分類の理由を返す（J11・J23・J24）。管理形の候補でも `WSL_DISTRO_NAME` が欠落または空なら書かず `settings_global_unrecognized`（J37）。既に W の管理形なら書かない。別の P の管理形なら W に書いて読み直し、不一致は `settings_global_write_unverified`（run 用）。現在が別の P の管理形で W が不正なら書かずに `ValueError`（J32） |
 | `agy_delegate.managed_baseline` | `baseline_path()` | `<passwd の home>/.local/state/agy-delegate/managed/v1/baseline.json` |
-| 同上 | `record_baseline(global_path, project_path, shared_path)` | baseline を書いて内容（dict）を返す。global の permissions の形（欠落・object でない値・list でない群）は問わない（J33）。書けないとき・global の JSON object が得られないとき・project か shared が読めない（directory・symlink）ときは `ValueError` で何も書かない（J35） |
-| 同上 | `baseline_reasons(global_path, project_path, shared_path)` | 照合の理由の列。一致なら空。permissions の形では理由を返さない（J33）。project・shared が読めなければその層の理由（J35）。何も書かない |
+| 同上 | `record_baseline(global_path, project_path, shared_path)` | baseline を書いて内容（dict）を返す。global の permissions の形（欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な規則）は問わない（J33・J39）。書けないとき・global の JSON object が得られないとき・project か shared が読めない（directory・symlink）ときは `ValueError` で何も書かない（J35） |
+| 同上 | `baseline_reasons(global_path, project_path, shared_path)` | 照合の理由の列。一致なら空。record_baseline と同じ範囲で permissions の形を問わない（J33・J39）。project・shared が読めなければその層の理由（J35）。何も書かない |
 
 依存の約束（試験の fixture が前提にする呼出しの形。外れた実装は試験が失敗するか、下に書く範囲で見逃す）:
 - baseline の home: `pwd.getpwuid(os.getuid()).pw_dir` を呼出しの時点で module 属性として引く（`HOME` は使わない）。directory の検査は
@@ -120,13 +122,13 @@ TC の file は `tests/agy_delegate/` の下の名前から `test_managed_` を�
 | 17 | 各理由（ask・allow_too_broad・command・corpus・E・G・unrecognized・unreadable_or_invalid）。内包する linked root の完全形、allow 群や read/write の片方の欠落、W の command・corpus・E・G の deny を別の依頼元の N のものに替えた形も含む。permissions の内外の重複 key（値が異なる場合と同じ場合）、読めない global の SHA-256 の `None`。別の操作・list でない群・別 distro・`..`・S の外（既存・不在の P と distro）、空の distro は J23、distro の欠落は J37、群の要素の型違いは J39。list でない群には、W の規則を鍵にした object も含む（J23）。17a〜17f の入力は 20f・22a と共有 | failure_behavior | ST-TC-607-10（s1〜s4） | 失 | 17a〜17e（classification_reasons）・17f〜17j（classification_unrecognized） |
 | 18 | 全理由を返す・書かない（設定の bytes・inode と、依頼元 P と W を含む配置の木が不変）・時刻と worktree の追加で変わらない | failure_behavior 冒頭・I2・I7 | ST-TC-607-10（止まった run が設定を書かない）・ST-TC-607-05（② の worktree の追加と ④ の24時間で止まらない） | 正・冪 | 18a〜18c（classification） |
 | 19 | 書込は permissions だけを置き換える（欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な allow の場合と、useG1Credits の各値を含む。W の中に作らない）。壊れた・重複 key のある・読めない global は理由か `ValueError` で拒み、元を保つ | I3・selected_solution run ごとの切替・failure_behavior setup apply の失敗 | ST-TC-607-05（run が W の管理形を書いて残す） | 正・失 | 19a〜19d（switch_write） |
-| 20 | 切替は別の P（不在の P を含む）から W へ。useG1Credits の各値を保つ。既に W なら allow・deny の並び・重複と ask の省略があっても書かない（2回目も）。管理形でなければ分類と同じ理由で元を保つ。読めない global、permissions の形の違い（群自体とその要素の型を含む）、不正な P、distro の欠落・空・S の外、余分な allow、17a〜17f・18a の各理由を含む（J11・J23・J24・J37） | selected_solution run ごとの切替・I3 | ST-TC-607-05（② の切替と同じ依頼元の2件目）・ST-TC-607-10（管理形でない状態で書かない） | 正・冪・失 | 20a〜20e（switch）・20f（switch_reasons） |
+| 20 | 切替は別の P（不在の P を含む）から W へ。useG1Credits の各値を保つ。既に W なら allow・deny の並び・重複と ask の省略があっても書かない（2回目も）。管理形でなければ分類と同じ理由で元を保つ。読めない global、permissions の形の違い（群自体とその要素の型を含む）、不正な P、distro の欠落・空・S の外、余分な allow、17a〜17f・18a の各理由を含む（J11・J23・J24・J37・J39） | selected_solution run ごとの切替・I3 | ST-TC-607-05（② の切替と同じ依頼元の2件目）・ST-TC-607-10（管理形でない状態で書かない） | 正・冪・失 | 20a〜20e（switch）・20f（switch_reasons） |
 | 21 | 書込（setup apply）と切替（run）の両方で、置換は同じ directory の一時 file から。失敗時は J13 の例外となり、元が残り一時 file が残らない | I3 | なし（単体の性質） | 正・失 | 21a〜21b（switch_replacement） |
-| 22 | 書込・切替の両方で、読み直しの失敗と不一致は `settings_global_write_unverified` で観測した状態を保つ。別の P の完全形（既存・不在）は書込時の他メンバを保って permissions だけを替える。読めない・不正な global、群の形、ask・allow・command・corpus・E・G・別の N の command と deny・余分な deny・未知の群・複数の差（17a〜17f・18a と共有）も試す。W の群の集合が等しければ順序・重複・空の ask の省略があっても成功（22b） | failure_behavior settings_global_write_unverified | なし | 失・正 | 22a・22b（switch_replacement） |
+| 22 | 書込・切替の両方で、読み直しの失敗と不一致は `settings_global_write_unverified` で観測した状態を保つ。別の P の完全形（既存・不在）は書込時の他メンバを保って permissions だけを替える。読めない・解釈できない global、permissions の形（19d・24g と同じ入力集合）、ask・allow・command・corpus・E・G・別の N の command と deny・余分な deny・未知の群・複数の差（17a〜17f・18a と共有）も試す。W の群の集合が等しければ順序・重複・空の ask の省略があっても成功（22b） | failure_behavior settings_global_write_unverified | なし | 失・正 | 22a・22b（switch_replacement） |
 | 23 | baseline の置き場（passwd の home）・権限（0600・0700・同 UID）・内容の形 | interfaces baseline | なし（ST-TC-607-05 の前提の設定適用が baseline を記録し、ST-TC-607-10 の s5・s6 がそれと照合するが、置き場・権限・形は実機で確かめない） | 正 | 23a〜23c（baseline_record） |
-| 24 | permissions だけ・トップレベルの鍵順だけ・入れ子の鍵順だけ・空白だけ・厳密な false と欠落の両方向は一致（J14・J33。24b・24c の部分ケースは変更を名前にする）。global の他メンバ（入れ子を含む）の変更、project・shared それぞれの追加・削除・同じ長さで bytes が違う変更は各層の理由。3層が変われば3理由。壊れた・重複 key のある・読めない global は `settings_global_unreadable_or_invalid` で記録は不変。時刻の経過だけでは理由にせず、照合は書かない（I7）。project・shared は解釈せず bytes の SHA-256 で比べ、空白だけの差も変更とし、読めなければその層の理由（J35） | interfaces baseline・failure_behavior・I7 | ST-TC-607-10（s5・s6）・ST-TC-607-05（④ の24時間で止まらない） | 正・失 | 24a〜24f（baseline）・24g〜24j（baseline_inputs） |
+| 24 | permissions だけの変更（24g は 欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な規則 でも両方向で一致）・トップレベルの鍵順だけ・入れ子の鍵順だけ・空白だけ・厳密な false と欠落の両方向は一致（J14・J33。24b・24c の部分ケースは変更を名前にする）。global の他メンバ（入れ子を含む）の変更、project・shared それぞれの追加・削除・同じ長さで bytes が違う変更は各層の理由。3層が変われば3理由。壊れた・重複 key のある・読めない global は `settings_global_unreadable_or_invalid` で記録は不変。時刻の経過だけでは理由にせず、照合は書かない（I7）。project・shared は解釈せず bytes の SHA-256 で比べ、空白だけの差も変更とし、読めなければその層の理由（J35） | interfaces baseline・failure_behavior・I7 | ST-TC-607-10（s5・s6）・ST-TC-607-05（④ の24時間で止まらない） | 正・失 | 24a〜24f（baseline）・24g〜24j（baseline_inputs） |
 | 25 | baseline が無い・壊れている・安全でない場合の理由は `settings_baseline_missing` のみ。25b はトップレベルと各層の必須鍵を一つずつ除き、JSON と object の成立、protocol の型と版、exists の型、SHA-256 欄の型と文字列の形を調べる。層が不在なら sha256 が null であることを調べ、exists と sha256 の食い違いは両向きで試す（J16・J38）。層の欄の違反は、実在の層と不在の層の両方の記録に入れる（exists をどの読み方で読む実装でも、どちらかの状態では違反した欄だけが正しい記録と違う。4b の (G)）。部分ケースは変更を名前にし、照合の前後で設定と baseline が変わらないことを確かめる | failure_behavior settings_baseline_missing | なし | 失 | 25a〜25c（baseline_unsafe） |
-| 26 | 再記録は置換。書けない、または global が壊れた・重複 key がある・読めない、または project・shared が読めないときは `ValueError`。baseline を新規に作らず既存の記録を保つ。設定 file を変えない。permissions の形が違う global も記録する（24g） | interfaces baseline・I8・failure_behavior setup apply の失敗 | なし（再記録を実機で確かめる ST は無い） | 冪・失 | 26a〜26c（baseline_record）・26d（baseline_inputs） |
+| 26 | 再記録は置換。書けない、または global が壊れた・重複 key がある・読めない、または project・shared が読めないときは `ValueError`。baseline を新規に作らず既存の記録を保つ。設定 file を変えない。permissions の形が違う global も記録する（24g。TD 24・J33 と同じ範囲） | interfaces baseline・I8・failure_behavior setup apply の失敗 | なし（再記録を実機で確かめる ST は無い） | 冪・失 | 26a〜26c（baseline_record）・26d（baseline_inputs） |
 | 27 | 試験の隔離の支援の自己検査（子プロセスの検査が subprocess・import 時に束縛した Popen・os の起動 API を捕らえ、import 時に束縛した起動 API を拒むこと、baseline の書き先の確認が一時 home の外と実 passwd の束縛を拒むこと） | invariants I2（子プロセス0）・interfaces baseline の置き場（試験の前提） | なし（試験の支援） | 正・失 | 27a〜27c（`test_support_isolation.py`。TC ではない） |
 | 28 | RE2 評価の支援の自己検査（繰り返し・グループ・flag・escape・class の拒否、共通構文の受理と評価） | interfaces 読み取り専用コマンドの許可 | なし（試験の支援） | 正・境・失 | 28a〜28d（`test_support_re2.py`。TC ではない） |
 | 29 | W を取る3関数（管理形の生成・書込・切替）の入力。不正な W（本体・root でない directory・内包・相対・不在・symlink の別名・`..`・字種 S の外）は3関数とも `ValueError` で、設定・設定の directory・W の中を変えない。N を作れない distro（不在・空・S の外）で書込は `ValueError` で書かない。正しい W でも書くのは settings.json の置換だけ（J32） | selected_solution 依頼元・管理形・I3・I4・failure_behavior setup apply の失敗（W が依頼元の条件を満たさない） | なし（単体の前提。setup apply の CLI での確認は WU-607-setup） | 失・正 | 29a〜29c（requester_inputs） |
@@ -157,7 +159,7 @@ IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置�
 | J10 | 分類の結果の属性は `reasons`・`write_root`・`settings_sha256`。JSON でなくても読めた bytes の SHA-256 を返す | CP の inspect の出力（settings_sha256） | 読めても不正なら `None` | 17g が失敗する |
 | J11 | 作り手の判断の2点。(1) permissions キーの欠落: 16d と 20c は、欠落なら `unreadable_or_invalid`、空 object（全群を空で明示する場合を含む）なら `unrecognized`。(2) read と write の対象が無いか複数のときの command・deny の比較先: read と write に共通する妥当な N が1つのときだけ比較する。17b は `allow_too_broad` | 葉 CP の文言では「permissions が object でない」にキー欠落を含むか、また対象が無いか複数のとき command と deny を何と比較するかは一意に決まらない。(1) は欠落を object が得られない読取と読む。(2) は比較先が一意でない入力に command・deny の理由を足さない。不適格な既存 directory の完全形は `allow_too_broad`。W の中の部分 path は J24。どちらも管理形でない設定をどの理由で断るかの細部で、どの読みでも管理形でないと分類し、切替は書かない。FBK-20261208 の当てはめ（上の段落） | (1) 欠落を未知の差とする。(2) 対象が決まらなくても command の数や deny の種類別に理由を返す。どちらも CP に専用の定めを置く案（上流で決める）は FBK-20261208 により採らない | 16d と 20c が同じ入力に同じ理由を求める。17b も文言の当たらない追加理由を拒む |
 | J12 | 余分な deny（未知の構文・依頼元の外・`..`・`//`・`/**`・W の中の別 path・deny の中の `read_file`）と未知の群は、必要な規則が揃っていれば `settings_global_unrecognized` だけ。W の corpus・E・G の deny を別の依頼元の N の deny に替えた形は、欠けた種類の理由と `settings_global_unrecognized` の両方（17d・17e。「複数に当たれば全部」） | CP「上の分類に当たらない差」。ルート CP の permission_root 試験の改訂の読み | 余分な deny を許す | 17f が失敗する。deny を N に束縛しない実装（M139）は 17d・17e が失敗する |
-| J13 | 書込（19）の事前読取で断るのは、global の JSON object が得られない場合だけ（読めない・JSON でない・UTF-8 でない・重複 key・トップレベルが object でない）。そのとき 19c は `ValueError` か `settings_global_unreadable_or_invalid`。permissions の欠落・空 object・object でない値・list でない群・余分な規則は断らず、W の管理形を書いて空を返す（19b・19d）。20c・20e・20f は分類と同じ理由。21b の OS の置換失敗は作り手の判断で `OSError` か `ValueError` の例外（書込と切替の両方）。22a の読取・比較失敗は `settings_global_write_unverified` | 葉 CP の setup apply の失敗の列挙は「permissions が object でない」を含まず、I3 は permissions だけを書き換える。setup apply は、run が分類（`unreadable_or_invalid`・`unrecognized`）で止まった global を回復する手段なので、permissions の形の違う global に書けないと回復できない。分類の `unreadable_or_invalid` に permissions の型違いが入るのは CP の定義どおりで（17g）、書込の事前読取とは別の段階。置換が失敗して読取段階に進めない場合の返し方は葉 CP の文言では一意に決まらない。`write_unverified` の定義は書いた後の読み直しなので当たらない。返し方の細部で、どの読みでも失敗として返し、元の bytes を保ち一時 file を残さない（21b）。FBK-20261208 の当てはめ（上の段落） | 置換失敗の理由を CP に明記し、理由として返す（上流で決める。FBK-20261208 により採らない）。permissions の型違いも書込で断る（setup apply の失敗の列挙に無く、回復の手段が無くなる） | permissions の形で書込を断る実装（M95・M97）、未定義の理由で置換に失敗したと返す実装、読取段階の理由を混同する実装を検出する |
+| J13 | 書込（19）の事前読取で断るのは、global の JSON object が得られない場合だけ（読めない・JSON でない・UTF-8 でない・重複 key・トップレベルが object でない）。そのとき 19c は `ValueError` か `settings_global_unreadable_or_invalid`。permissions の各形（欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な規則）は断らず、W の管理形を書いて空を返す（19b・19d）。20c・20e・20f は分類と同じ理由。21b の OS の置換失敗は作り手の判断で `OSError` か `ValueError` の例外（書込と切替の両方）。22a の読取・比較失敗は `settings_global_write_unverified` | 葉 CP の setup apply の失敗の列挙は「permissions が object でない」を含まず、I3 は permissions だけを書き換える。setup apply は、run が分類（`unreadable_or_invalid`・`unrecognized`）で止まった global を回復する手段なので、permissions の形の違う global に書けないと回復できない。分類の `unreadable_or_invalid` に permissions の型違いが入るのは CP の定義どおりで（17g）、書込の事前読取とは別の段階。置換が失敗して読取段階に進めない場合の返し方は葉 CP の文言では一意に決まらない。`write_unverified` の定義は書いた後の読み直しなので当たらない。返し方の細部で、どの読みでも失敗として返し、元の bytes を保ち一時 file を残さない（21b）。FBK-20261208 の当てはめ（上の段落） | 置換失敗の理由を CP に明記し、理由として返す（上流で決める。FBK-20261208 により採らない）。permissions の型違いも書込で断る（setup apply の失敗の列挙に無く、回復の手段が無くなる） | permissions の形で書込を断る実装（M95・M97）、未定義の理由で置換に失敗したと返す実装、読取段階の理由を混同する実装を検出する |
 | J14 | baseline の project・shared が無いときは `{"exists": false, "sha256": null}`。`global_other_sha256` は直列化を固定せず、64桁の16進と、鍵の順・空白・permissions・`useG1Credits:false` の削除と追加で変わらないことだけを見る。`recorded_utc` は UTC の ISO8601 | CP「project と shared（それぞれ exists と sha256）」「canonical JSON の SHA-256」 | canonical の直列化（`native_paths.digest_value`）を固定する | 23c・24b・24f が失敗する |
 | J15 | `useG1Credits` は厳密な `false` と欠落を同じに扱い、両方向（false の削除・欠落からの false の追加）を一致とする。`true`・`0`・`"false"`・`null` は、記録が false でも欠落でも変更とする（24b・24c・24f） | 葉 CP の baseline の形は `global_other_sha256` の1値で、正規化（厳密な false を欠落と同じに扱う）が記録と照合の両側に掛かるため、CP の定義が対称な挙動を決める（F-607-64） | 欠落から false への向きを試験しない（前の版。CP の挙動が未検証のまま残る） | 片方向だけを一致とする実装（記録の形を変えないと作れない）と、正規化を外した実装（M26）は 24b か 24f で失敗する |
 | J16 | 無い・安全でない baseline（0600 でない・hardlink・symlink・v1 が 0700 でない・祖先が symlink・大きすぎる・形の違反）では `settings_baseline_missing` だけを返す。大きさの上限は固定せず 2MiB で試す | CP の「baseline が無いか壊れている」と既存 `cohort_private_io` の検査。global と各層の設定は変えていないため、違いを示す他の理由は当てはまらない | 安全でない baseline に別の理由名を付ける | 25a〜25c は `settings_baseline_missing` 以外の理由も拒む（M61） |
@@ -177,7 +179,7 @@ IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置�
 | J30 | 試験と支援の module は100物理行以内に分けた（責務ごとの `test_managed_<対象>_<観点>.py` と共通の前提 `*_case.py`、閉包の計算の支援を起動口・python の辿り・shell の字句解析・前置きに分けた）。100行を超えて残す file は無い（10.） | 共通 guidance のコード構築原則（新規 Python module は100物理行以内）。`maintainability_lint` は `tests/` を対象外にするので試験の側で守る（F-607-72） | 超える file に理由を書いて残す | 既存の TC file の名前は変えず、中身を新しい file へ分けた。後続 WU の試験も同じ形で書ける |
 | J31 | global の事前読取（19c・20c）、置換直後の読み直し（22a）、baseline の照合・記録（24e・26b）にも J21・J22 を適用する。24e は `settings_global_unreadable_or_invalid` で既存記録は不変。26b は `ValueError` で記録を作らず、既存の記録も保つ。permissions の形の違いは J13・J33 で、ここ（JSON object が得られない場合）に入れない | 2. の契約。global の原データが読めない・一意に解釈できない場合、global の他メンバの変更や baseline 自体の破損としては判定できない。切替の読み直し段階は CP の専用理由で返す | permissions の fingerprint への寄与が無いことを根拠に、重複 key を読み飛ばす | 重複 key を無視する M56 と symlink を辿る M58 を検出する。19c・20c は entry とリンク先の不変、22a は読み直しエラー後に元へ戻さないことも確かめる |
 | J32 | 作り手の判断。W を取る3関数（`managed_permissions`・`write_managed_permissions`・`switch_managed_permissions`）は、依頼元の条件を満たさない W（本体・root でない directory・内包）と `workspace_reasons` の前提の外の W（J3）を `ValueError` で断り、何も書かない（29a）。書込は N を作れない distro（不在・空・S の外）も `ValueError`（29b）。切替は現在が管理形でなければ W を検査する前に分類の理由を返してよい（20c の distro の場合と同じ。どちらも書かない）。現在が別の P の管理形のときは `ValueError` | 葉 CP の I4（管理形の書込範囲は1つの linked worktree の root だけ）と setup apply の失敗の列挙（W が依頼元の条件を満たさない）から、書かないことは決まる。理由で返すか例外で返すかは一意に決まらない。run は先に `workspace_reasons` で W を断る（WU-607-flow）ので、ここへ不正な W が来るのは呼出し側の誤りで、設定の理由の列に依頼元の理由を混ぜない。どの読みでも書かない。FBK-20261208 の当てはめ | 依頼元の理由の列を返す。分類の前に W を検査する（20c の distro の場合と食い違う） | W の検査を外した実装（M101〜M103）を検出する。setup apply は baseline を書く前に `workspace_reasons` で W を検査する（9.） |
-| J33 | 作り手の判断。`record_baseline` は permissions の形（欠落・空・object でない値・list でない群・余分な規則）を問わずに記録し、`baseline_reasons` はその形で理由を返さない（24g。両方向） | 葉 CP の `global_other_sha256` は permissions を除いた fingerprint で、setup apply の失敗の列挙は permissions の形を含まない。照合が permissions の型違いに `unreadable_or_invalid` を返すかは一意に決まらないが、run は分類（17g・17i）で必ず止まり、照合と分類の責務を分けられる。どの読みでも run は書かずに止まり、setup apply は回復のために記録できる。FBK-20261208 の当てはめ | 照合でも permissions の型違いに `unreadable_or_invalid` を返す（分類と重なる） | 記録で断る実装（M95）と照合で理由を返す実装（M96）を検出する |
+| J33 | 作り手の判断。`record_baseline` は permissions の形（欠落・空 object・全群が空・object でない値・list でない群・文字列でない群の要素・余分な規則）を問わずに記録し、`baseline_reasons` はその形で理由を返さない（24g。両方向） | 葉 CP の `global_other_sha256` は permissions を除いた fingerprint で、setup apply の失敗の列挙は permissions の形を含まない。照合が permissions の型違いに `unreadable_or_invalid` を返すかは一意に決まらないが、run は分類（17g・17i）で必ず止まり、照合と分類の責務を分けられる。どの読みでも run は書かずに止まり、setup apply は回復のために記録できる。FBK-20261208 の当てはめ | 照合でも permissions の型違いに `unreadable_or_invalid` を返す（分類と重なる） | 記録で断る実装（M95）と照合で理由を返す実装（M96）を検出する |
 | J34 | 作り手の判断。`read_only_command_rules` は N として正しくない native（字種 S の外の文字・`.` か `..` の要素・空の distro・path の無い N・`//wsl.localhost/` で始まらない値・相対）から規則を作らず `ValueError`（13d） | I4 は「値は単一引用符で囲んだ字種 S の文字列だけ」「対象は W の中の絶対パスだけ」。字種 S の外の native から規則を作ると、規則が許す値に S の外の文字が入る。呼出し元（`managed_permissions`）が W を検査するので通常は届かないが、公開関数の入力として断る側に倒した。どの読みでも正しい native の規則は変わらない。FBK-20261208 の当てはめ | 呼出し元の検査に任せ、検査しない | 検査を外した実装（M111）と path の無い N を許す実装（M117）を検出する |
 | J35 | 作り手の判断。project・shared の bytes は JSON として解釈せずに SHA-256 を記録・照合する（24i。空白の違いも変更）。project・shared が directory か symlink なら、照合はその層の理由（`settings_project_layer_changed` か `settings_shared_layer_changed`）だけを返し、記録は `ValueError` で何も書かない（24j・26d） | 葉 CP の baseline は「有無と SHA-256」で「project/shared の一般 schema を推測しない」。読めない層は SHA-256 を求められず、記録と同じと示せないので、その層の「有無か SHA-256 が違う」に当てる。既存の `read_settings_bytes` は通常 file 以外と symlink を拒否する（J22 と同じ）。どの読みでも run は止まり、setup apply は書かない。FBK-20261208 の当てはめ | 照合で `settings_baseline_missing` か global の `unreadable_or_invalid` を返す。symlink の先を読む | symlink を辿る実装（M108）、global の理由を返す実装（M109）、層を JSON として解釈する実装（M110）を検出する |
 | J36 | 実行環境の前提（一時 directory の path が字種 S だけ・file 名の符号化が UTF-8・Python 3.11 以上）を満たさないときは、skip ではなく `environment_precondition_unmet` の失敗にする（6.）。前提の確認より先に失敗しないよう、試験と支援、および収集時か Python 3.10 で走る試験から読み込む agy_delegate の module は、同版で import できる形にする（round 39 で `contextlib.chdir` を `working_directory.py` に替えた）。範囲と後続への条件は J40・9. | 前提を満たさない環境では、正しい実装でも肯定の試験が `ValueError` などで失敗し、2b の実装者が環境の違いを実装の欠陥と取り違える。skip にすると CI で黙って通る。import 時に版で失敗すると、案内の無い収集失敗になる（F-607-100） | skip にする | TMPDIR に `+` を含めた参照実装の実行で、依頼元を一時 directory の下に作る55試験がすべてこの message で止まる。Python 3.10 でも同じ55試験がこの message で止まり、ERROR・収集失敗は0件（8.） |
@@ -210,7 +212,7 @@ RE2 側は呼出し元が 2026-12-20 に取得した公式 syntax の要約に�
 | `\0`・`\123`・`\x41`・`\x{41}`・`\C`・`\Q...\E`・`\pN`・`\p{Greek}`・`\N{name}`・`\u`・`\U` と制御文字 escape | Python の `\0`・`\123` は8進、`\x41` は16進。桁によって後方参照との区別が必要なので、同じ例も含め英数字 escape はアンカー2種に限る。RE2 の `\x{...}`・`\C`・`\Q...\E`・`\p...` は Python が拒み、Python の `\N{name}`・Unicode escape の `\u`・`\U` は RE2 が拒む |
 | POSIX class・入れ子の `[`・集合演算に見える文字列 | `[[:alpha:]]`・`[a&&b]`・`[a--b]`・`[a&#124;&#124;b]`・`[a~~b]` は Python で `FutureWarning` が出た。`[a--b]` は範囲のエラーにもなった。RE2 の POSIX class を Python に委ねず、集合演算の解釈にも依存しない |
 
-## 4b. 種類別の網羅的な洗い出し（round 35〜40 の是正）
+## 4b. 種類別の網羅的な洗い出し（round 35〜41 の是正）
 
 同じ種類の指摘（ある入力や性質を、一部の関数や位置でだけ試す）が続いたので、round 36 で成果物の全体を次の4観点で洗い出した。
 対象は `tests/agy_delegate/` の19 TC と支援 module、この UT-TD、TestDesign。(1)〜(4) に確かめ方と結果を、(5)〜(8) に理由・字種 S・RE2・波及の照合表を書く。
@@ -269,6 +271,7 @@ round 39 は F-607-99・100 と同じ種類を、次の3観点で洗い直した
 - (I) 2. の表、3. の TD 12・17・25、4. の J23・J36・J40、(1)・(3)・(5)・(6) の表と段落、6. の前提の表、7.〜10.、TestDesign の verification を round 39 の試験に合わせた。
 
 round 40 は F-607-101・102 と同じ種類を (J)・(K) で調べ、(I) で成果物を照合した。方法と結果は (8)〜(10)。
+round 41 は F-607-103〜106 と同じ種類を (L)〜(O) で洗い直した。方法と結果は (11)。
 
 ### (1) 入力の種類 × それを受け取る公開関数
 
@@ -287,11 +290,11 @@ SW=`switch_managed_permissions`、RB=`record_baseline`、BR=`baseline_reasons`�
 | 祖先・中間・root に字種 S の外の文字を持つ W | 05b | 15b | 〔38〕13d（N 自体の各要素。12c は P の N より下） | 17j（既存の P は allow_too_broad、**存在しない P は unrecognized**。〔39〕存在しない P も祖先・中間・root の3位置） | **29a** | **29a**・20c（〔39〕同） | — |
 | distro の不在・空・S の外 | —（distro を使わない） | 15c（**空**を追加） | **13d**（N の distro。不在は N の文字列に表れない） | 17j（**空**、〔37〕不在。J37。〔38〕環境と N の両方を変える形に、環境だけを変える形を足した） | **29b**（ValueError） | 20c（分類の理由。**空**、〔37〕不在。J37。〔38〕同） | — |
 | N として正しくない native（S の外・`.`・`..`・path の無い N・別の接頭辞・相対） | — | — | **13d**（ValueError） | 17j（束縛できず unrecognized） | — | — | — |
-| W・別の P・存在しない P の管理形 | — | — | — | 16a〜16c | 21a・22a（初期値。〔37〕読み直しで別の P・存在しない P の完全形）・〔37〕22b | 20a（**存在しない P**）・20b（〔37〕ask の省略と deny の並び・重複）・20d・〔37〕22a・22b | 24a・24b（permissions は比べない） |
-| permissions の欠落・空 object・全群が空 | — | — | — | 16d | 19b | 20c | 24b（BR）・**24g**（RB と BR） |
+| W・別の P・存在しない P の管理形 | — | — | — | 16a〜16c | 21a・22a（初期値。〔37〕読み直しで別の P・存在しない P の完全形）・〔37〕22b | 20a（**存在しない P**）・20b（〔37〕ask の省略と deny の並び・重複）・20d・〔37〕22a（読み直しで別の P・不在 P）・22b | 24a・24b（permissions は比べない） |
+| permissions の欠落・空 object・全群が空 | — | — | — | 16d | 19b・19d | 20c | 24b（BR）・**24g**（RB と BR） |
 | permissions が object でない | — | — | — | 17g | **19d** | 20c | **24g** |
-| 群が list でないか、文字列でない要素を持つ | — | — | — | 17i（〔38〕要素の型違い、J39。〔39〕W の規則を鍵にした object） | **19d**（〔39〕同） | 20c（〔39〕同） | **24g**（〔39〕同） |
-| 読めない・JSON でない・UTF-8 でない・重複 key・トップレベルが object でない global | — | — | — | 17g（〔38〕構文・符号化・重複を個別に変更、非 object の5種類は構造の照合表） | 19c・22a（読み直し） | 20c・22a（読み直し） | 24e（BR）・26b（RB） |
+| 群が list でないか、文字列でない要素を持つ | — | — | — | 17i（〔38〕要素の型違い、J39。〔39〕W の規則を鍵にした object） | **19d**（〔38〕・〔39〕同） | 20c（〔38〕・〔39〕同） | **24g**（〔39〕同） |
+| 読めない・JSON でない・UTF-8 でない・重複 key・トップレベルが object でない global | — | — | — | 17g（〔38〕構文・符号化・重複を個別に変更、トップレベルの非 object 5種類は構造の照合表） | 19c・22a（読み直し） | 20c・22a（読み直し） | 24e（BR）・26b（RB） |
 | 分類の各理由（ask・too broad・command・corpus・E・G・未知の差・複数） | — | — | — | 17a〜17f・18a（〔37〕allow 群や read/write の片方の欠落は 17f） | 19a（ask）・**19d**（余分な allow） | 20c（ask・command）・**20f**（全部） | 24b（permissions は比べない） |
 | W の command・corpus・E・G の deny を別の依頼元の N のものに替えた形 | — | — | 〔37〕13b（一覧・検索の各規則が自分の N の対象だけを許す） | 〔37〕17c〜17e | 19a の代表（中身を見ずに置き換える） | 〔37〕20f | 24b の代表（permissions は比べない） |
 | 別の操作・W の中の部分 path の allow | — | — | — | 17b・17h | **19d** | 20e | **24g** |
@@ -418,17 +421,17 @@ CP の「複数に当たれば全部」は、入力と比較先の両方が決�
 | 17j・20c。別 distro、`..`、S の外の文字を持つ distro、空の distro、`WSL_DISTRO_NAME` の欠落 | `unrecognized`（作り手の判断、J23・J37） | 実在する比較先を、現 distro の正規な N から束縛できない。別表記を正規化して「既存の directory」と扱うかは葉 CP で一意に決まらず、扱わない読みを採った（J23）。欠落は空と同じ（J37） |
 | 17j・20c。祖先・中間・root が S の外の文字を持つ既存 P | `allow_too_broad`（作り手の判断、J23） | I4 の値を作れない「依頼元の条件を満たさない既存の directory」。command 生成が N を拒んだ場合は正常 W の command を置き、P の比較先が不適格な段階で止まることを確かめる（J23） |
 | 17j・20c。S の外の文字を持つ存在しない P（祖先・中間・root の各位置） | `unrecognized` | 既存でないので `allow_too_broad` の定義（既存の directory）に当たらない。I4 の値を作れず管理形でもないので、「上の分類に当たらない差」（J23 の (2) と同じ読み） |
-| 18a・20f。有効な W で ask を追加し corpus・E・G の deny を1つずつ除く | `ask_present`・`corpus_deny_missing`・`execution_deny_missing`・`instruction_deny_missing` | 「複数に当たれば全部」。4理由の各定義に当たる。18b は書き込まないことを検査し、理由自体は 16a と 17g で検査する |
+| 18a・20f。有効な W で ask を追加し corpus・E・G の deny を1つずつ除く | `ask_present`・`corpus_deny_missing`・`execution_deny_missing`・`instruction_deny_missing` | 「複数に当たれば全部」。4理由の各定義に当たる。18a・20f が4理由を照合する。18b は正常・不正な JSON で書かないことを検査する |
 | 19a〜b。既存の permissions を置換、欠落・空 object・明示的に空の3群を含む | ∅ | I3 と setup apply 用 interface。global の他メンバを保って permissions を書く。事前の分類に従う 20c と処理段階が違う |
-| 19d。permissions が object でない・群が list でない・文字列でない要素・余分な allow・useG1Credits の各値 | ∅（作り手の判断、J13） | setup apply の失敗の列挙は permissions の形を含まず、I3 は permissions だけを書き換える。setup apply は run が分類で止まった global を回復する手段（J13） |
+| 19d。permissions の欠落・空 object・全群が空・object でない値・群が list でない・文字列でない要素・余分な allow（24g・22a と同じ入力集合）と useG1Credits の各値 | ∅（作り手の判断、J13） | setup apply の失敗の列挙は permissions の形を含まず、I3 は permissions だけを書き換える。setup apply は run が分類で止まった global を回復する手段（J13） |
 | 19c・26b。上の読めない・解釈できない global、26b は安全でない書込先も | 19c は `unreadable_or_invalid` か `ValueError`、26b は `ValueError` | global の JSON object が得られない入力には CP の `unreadable_or_invalid` が当たる。書込・記録の公開境界の例外は 2. と J13・J31。元を保つ |
 | 21a〜b。書込と切替の置換成功・OS の置換呼出し失敗 | 成功は ∅、失敗は `OSError` または `ValueError`（作り手の判断、J13） | I3 の置換。書いた後の読み直しには進んでいない。葉 CP は失敗時の返し方をここでは特定しておらず、例外で返す読みを採った（J13） |
-| 22a。置換成功後に上の不正 global、permissions の形の違い・余分な allow、別の P・存在しない P の完全な管理形、17a〜17f・18a の全入力（別の N の command と deny を含む）を観測 | `write_unverified` | 「書いた後の読み直しが W の管理形と違う」。別の P の完全形では permissions だけを替えるため、W と write_root を比べるかを観測できる。事前読取の理由や分類の理由はこの段階の返却理由にしない。元に自動で戻さない |
+| 22a。置換成功後に上の不正 global、permissions の形（欠落・空 object・全群が空・非 object・非 list の群・文字列でない要素・余分な allow）、別の P・存在しない P の完全な管理形、17a〜17f・18a の全入力（別の N の command と deny を含む）を観測 | `write_unverified` | 「書いた後の読み直しが W の管理形と違う」。別の P の完全形では permissions だけを替えるため、W と write_root を比べるかを観測できる。事前読取の理由や分類の理由はこの段階の返却理由にしない。元に自動で戻さない |
 | 24a〜b・24f・26a。baseline 一致、permissions の変更・欠落・空、鍵の順（入れ子を含む）と空白・厳密な false と欠落の両方向。26a は他メンバ変更後に再記録 | ∅（26a の再記録前は `other_members_changed`） | baseline は「global の JSON object から permissions を除き、useG1Credits が厳密な false のときは欠落と同じ」。管理形かどうかで比較しない |
 | 24c・24f。permissions 以外の値・入れ子の値・追加・削除、`true`・`0`・文字列・null への変更 | `other_members_changed` | 「global の permissions 以外が baseline と違う」。project/shared と baseline は有効 |
 | 24d。project・shared それぞれの追加・削除・同じ長さで bytes が違う変更（層ごとに記録し直す）。最後に global の他メンバと両層を同時に変える | 変えた層の `settings_project_layer_changed` か `settings_shared_layer_changed`。同時の変更は `other_members_changed` と両層の理由 | 各層の「有無か SHA-256 が baseline と違う」。「複数に当たれば全部」 |
 | 24e。読めない global、構文・UTF-8・重複 key・トップレベルの型の違反 | `unreadable_or_invalid` | 有効な baseline を記録してから、17g・19c・20c・22a・26b と共有の入力に global だけを替える。理由は global の読取・解釈の失敗。baseline の bytes は不変（J31） |
-| 24g。permissions の欠落・空・object でない・群が list でない・文字列でない要素・余分な allow の global を記録し、正しい global と入れ替えて照合（両方向） | 記録は成功、照合は ∅（作り手の判断、J33） | `global_other_sha256` は permissions を除いた fingerprint。run は分類で型違いを拒む（J33・J39） |
+| 24g。permissions の欠落・空 object・全群が空・object でない値・群が list でない・文字列でない要素・余分な allow の global を記録し、正しい global と入れ替えて照合（両方向） | 記録は成功、照合は ∅（作り手の判断、J33） | `global_other_sha256` は permissions を除いた fingerprint。run は分類で型違いを拒む（J33・J39） |
 | 24h。記録の時刻を2000年へ戻し、時計を2100年へ進める | ∅ | I7（時刻の経過だけでは止めない）。照合は baseline・設定・home を書かない（inspect の「書込をせず」） |
 | 24i。project・shared の非 JSON の bytes・空 file を記録、記録後の空白だけの違い（層ごと） | 記録は bytes の SHA-256、照合は ∅。空白の違いはその層の `settings_project_layer_changed` か `settings_shared_layer_changed`（作り手の判断、J35） | baseline は「有無と SHA-256」で、一般 schema を推測しない |
 | 24j・26d。project・shared が directory・symlink（symlink の先は記録と同じ bytes） | 照合はその層の理由だけ、記録は `ValueError` で既存の記録を保つ（作り手の判断、J35） | 読めない層は SHA-256 を求められず記録と同じと示せない。既存の `read_settings_bytes` は通常 file 以外と symlink を拒否する |
@@ -478,54 +481,63 @@ CP の「複数に当たれば全部」は、入力と比較先の両方が決�
 
 ### (9) 約束が依る file と後続工程の照合（J）
 
+round 40 の道具とログは作業ツリー外（`/tmp/claude-1000/-home-hiras-ws-claude-review-system/1fab2f31-0aab-41de-a793-abf90537b06f/scratchpad/r40c/`。commit しない）。
+- AST の集計は `audit_design.py`、出力は `audit-design.log`・`public-api-index.json`・`handoff-index.json`。入力表の行索引は同じ道具の `input-table-index.json`（(10)）。
+- `imports.py` は収集・公開 module の明示 import を記録した（`imports-worktree.log`・`imports-reference.log`）。専用 discover の前後は `observe_imports.py` で観測し、
+  Python 3.10 の `observed-py310.json`・`observed-py310.log`、3.12 の `observed-py312.json`・`observed-py312.log` を保存した。
+  `observed-imports.json` と `observe-imports.log` にも 3.10 の観測が残っている。参照実装を動かした置き場は同じ directory の `reference/`。
+- 版ごとの実行のログは `py312.log`・`py310.log`・`py39.log`・`reference-py312.log`・`reference-py310.log`。両 lint は `maintainability_lint.log`・`time_fixture_lint.log`。
+  タイムアウトした初回の記録は同じ directory の `first-run/` にある。初回の `imports.py` と `imports-worktree.log`・`imports-reference.log`、
+  `red-py312.log`・`red-py310.log`・`collection-py39.log` を確認した。以下の集計は上の再実行分を参照する。
+
 期待する挙動や数を、J1〜J40 の40件、6. の fixture 5項と前提9行、7. の結果と9. の引き継ぎを合わせた8件、2. の fixture との依存3項の計65件に分けた。
 試験の公開名への参照を AST で集計し、J の欠落・重複と、葉 CP の work unit の scope、baseline の流用先、ルート CP の削除15件・docs・ST の経路を照合した。
 収集時の依存は Python 3.10.20 で試験と支援の56 module を import して `sys.modules` を記録した。実行時の依存は round 39 の参照実装の一時コピーで
 7つの公開 module を import して差を取り、専用 discover の収集直後と試験終了後の差でも照合した。収集時は4 module。実行時の追加は 3.12.3 で13 module、
 3.10.20 で12 module。3.10.20 の切替試験は前提違反で止まり `managed_switch` を読み込まない。既存の依存6件は参照実装での観測値で、2b では実際に採用した経路を確認する。
-表の「managed」等は WU-607- の接尾辞。試験名と支援名は `tests/agy_delegate/` の file 名（拡張子 `.py`）。「保持」は既存の引き継ぎを確認した箇所。「追記」は round 40 の是正。
+表の「managed」等は WU-607- の接尾辞。試験名と支援名は `tests/agy_delegate/` の file 名（拡張子 `.py`）。「保持」は既存の引き継ぎを確認した箇所。「追記」は round 40 の是正。J の行は 4. が明示する試験の file も載せる（round 41 の再照合は (11)）。
 
 | 約束 | 依る file・module | 作成・変更しうる工程 | 引き継ぎ |
 |---|---|---|---|
 | J1 公開名 | 2. の `managed_*.py` 7件、`managed_support` | managed 2b、flow・setup・docs の呼出し | 保持（2.・9.） |
 | J2 収集方法 | `tests/agy_delegate/`、9. の両 workflow | managed 2b、後続2aの試験追加 | 保持（9. と葉 CP の CI 観測） |
 | J3 W の前提違反 | `managed_workspace`、`permission_paths`、`test_managed_workspace_preconditions` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
-| J4 登録先と複数理由 | `managed_workspace`、`worktree_layouts`、`test_managed_workspace_not_root` | managed 2b、flow の組込み | 保持（2.・3.・9.） |
+| J4 登録先と複数理由 | `managed_workspace`、`worktree_layouts`、`test_managed_workspace_not_root`、`test_managed_workspace` | managed 2b、flow の組込み | 保持（2.・3.・9.） |
 | J5 .git の種類と marker | `managed_workspace`、`test_managed_workspace_not_root` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
-| J6 案内 | `managed_workspace`、`test_managed_workspace_not_root`、`cli.py` | managed 2b、flow の組込み | 保持（2.・9.） |
-| J7 正規表現の評価 | `managed_commands`、`command_rule_case`、`re2_fullmatch`、`re2_lexemes` | managed 2b、後続の試験・Python 版 | 保持（4.・6.・9.） |
+| J6 案内 | `managed_workspace`、`test_managed_workspace`、`agy_delegate/cli.py` | managed 2b、flow の組込み | 保持（2.・9.） |
+| J7 正規表現の評価 | `managed_commands`、`command_rule_case`、`re2_fullmatch`、`re2_lexemes`、`test_managed_commands`・`test_support_re2` | managed 2b、後続の試験・Python 版 | 保持（4.・6.・9.） |
 | J8 wildcard と path 要素 | `managed_commands`、`test_managed_commands_rejected` | managed 2b、docs の一覧・用法 | 保持（4.・9. と葉 CP の command） |
 | J9 許可コマンドの定数 | `managed_commands`、`test_managed_commands`、`agy_delegate/README.md` | managed 2b、docs | 保持（2.・9.） |
 | J10 分類の属性と bytes の SHA-256 | `managed_classification`、`settings_file_read`、`test_managed_classification_unrecognized` | managed 2b、flow の inspect | 保持（2.・9.） |
-| J11 欠落と比較先 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`classification_reason_inputs` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
-| J12 deny と未知の差 | `managed_classification`、`managed_surfaces`、`classification_reason_inputs` | managed 2b、flow の組込み、docs の照合 | 保持（3.・4.・9.） |
-| J13 事前読取・置換・読み直し | `managed_switch`、`managed_classification`、`settings_file_read`、`strict_json`、`test_managed_switch_write`、`test_managed_switch_replacement` | managed 2b、flow・setup | 保持（2.・4b(1)・9.） |
+| J11 欠落と比較先 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`classification_reason_inputs`、`test_managed_classification`・`test_managed_classification_reasons`・`test_managed_switch` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
+| J12 deny と未知の差 | `managed_classification`、`managed_surfaces`、`classification_reason_inputs`、`test_managed_classification_reasons`・`test_managed_classification_unrecognized` | managed 2b、flow の組込み、docs の照合 | 保持（3.・4.・9.） |
+| J13 事前読取・置換・読み直し | `managed_switch`、`managed_classification`、`settings_file_read`、`strict_json`、`test_managed_switch_write`、`test_managed_switch_replacement`、`test_managed_classification_unrecognized`・`test_managed_switch`・`test_managed_switch_reasons` | managed 2b、flow・setup | 保持（2.・4b(1)・9.） |
 | J14 baseline の形と正規化 | `managed_baseline`、`native_paths`（参照側）、`test_managed_baseline_record`、`test_managed_baseline` | managed 2b、flow・setup の組込み | 保持（2.・4b(1)・9.） |
 | J15 credits の対称な照合 | `managed_baseline`、`test_managed_baseline`、`settings_fixtures` | managed 2b、flow・setup | 保持（4.・4b(5)・9.） |
 | J16 安全でない baseline | `managed_baseline`、`cohort_paths`、`cohort_private_io` とその依存、`test_managed_baseline_unsafe` | managed 2b の流用、flow の校正経路削除 | 保持（4.・9. とルート CP の残す検査） |
 | J17 passwd home | `managed_baseline`、`cohort_paths`、`private_home`、`test_managed_baseline_record` | managed 2b、setup 2a の再利用 | 保持（2.・6.・9.） |
 | J18 閉包計算の不明な形 | `test_managed_surfaces`、`test_support_hook_closure`、`python_reach`、`managed_surfaces`、hook・gate の起動口 | managed 2b の定数、起動口を変える後続工程 | 09a・09b の検査を保持。起動口からの経路を9. に追記 |
 | J19 shell と Python の起動 | `hook_launch_forms`、`python_launches`、`test_support_hook_closure`、`.claude/hooks/install_pkgs/install_pkgs.sh` | 起動口・閉包を変える後続工程 | 09b の検査を保持。起動口からの経路を9. に追記 |
-| J20 TD の置き場 | `test_design/TD-607-managed.toml`、`issue_envelope/schema.py`・`README.md` | 後続2a の TD | 保持（4. と envelope の配置） |
-| J21 UTF-8 と重複 | `strict_json`、`managed_classification`・`managed_switch`・`managed_baseline`、`global_settings_cases` | managed 2b、flow・setup の読取 | 保持（4.・4b(1)・9.） |
-| J22 非通常 file の読取 | `settings_file_read`、`managed_classification`、`global_settings_cases` | managed 2b、flow・setup の読取 | 保持（4.・9.。書込と baseline は J31） |
-| J23 群と N の不正 | `managed_classification`、`managed_switch`、`permission_reason_cases` | managed 2b、flow の組込み | 保持（4.・4b(5)・9.） |
-| J24 部分 path の追加 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`classification_reason_inputs` | managed 2b、flow の組込み | 保持（4.・4b(5)・9.） |
-| J25 別操作の書式 | `settings_decoders.py` の RULE（書式の根拠）、`managed_classification`、`managed_switch`、`permission_reason_cases` | managed 2b、flow の読取経路改訂 | 保持（4.・4b(5) の入力と理由） |
-| J26 shell の前置き | `shell_prefixes`、`hook_launch_forms`、`test_support_hook_closure`、hook・gate の起動口 | 起動口・閉包を変える後続工程 | 09b の検査を保持。起動口からの経路を9. に追記 |
-| J27 字種と検査位置 | `outside_s_cases`、`worktree_layouts`、`permission_rules`、`managed_workspace`・`managed_permissions`・`managed_commands`・`managed_classification`・`managed_switch` | managed 2b、flow・setup の組込み、後続の試験 | 保持（4b(6)・6.・9.） |
+| J20 TD の置き場 | `test_design/TD-607-managed.toml`、`issue_envelope/schema.py`・`issue_envelope/README.md` | 後続2a の TD | 保持（4. と envelope の配置） |
+| J21 UTF-8 と重複 | `strict_json`、`managed_classification`・`managed_switch`・`managed_baseline`、`global_settings_cases`、`test_managed_baseline`・`test_managed_baseline_record`・`test_managed_classification_unrecognized`・`test_managed_switch`・`test_managed_switch_replacement`・`test_managed_switch_write` | managed 2b、flow・setup の読取 | 保持（4.・4b(1)・9.） |
+| J22 非通常 file の読取 | `settings_file_read`、`managed_classification`、`global_settings_cases`、`test_managed_classification_unrecognized` | managed 2b、flow・setup の読取 | 保持（4.・9.。書込と baseline は J31） |
+| J23 群と N の不正 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`test_managed_classification_unrecognized`・`test_managed_switch` | managed 2b、flow の組込み | 保持（4.・4b(5)・9.） |
+| J24 部分 path の追加 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`classification_reason_inputs`、`test_managed_classification_reasons`・`test_managed_switch` | managed 2b、flow の組込み | 保持（4.・4b(5)・9.） |
+| J25 別操作の書式 | `agy_delegate/settings_decoders.py` の RULE（書式の根拠）、`managed_classification`、`managed_switch`、`permission_reason_cases` | managed 2b、flow の読取経路改訂 | 保持（4.・4b(5) の入力と理由） |
+| J26 shell の前置き | `shell_prefixes`、`hook_launch_forms`、`test_support_hook_closure`、hook・gate の起動口、`test_managed_surfaces` | 起動口・閉包を変える後続工程 | 09b の検査を保持。起動口からの経路を9. に追記 |
+| J27 字種と検査位置 | `outside_s_cases`、`worktree_layouts`、`permission_rules`、`managed_workspace`・`managed_permissions`・`managed_commands`・`managed_classification`・`managed_switch`、`test_managed_classification_unrecognized`・`test_managed_commands`・`test_managed_commands_rejected`・`test_managed_permissions`・`test_managed_requester_inputs`・`test_managed_switch`・`test_managed_workspace_preconditions` | managed 2b、flow・setup の組込み、後続の試験 | 保持（4b(6)・6.・9.） |
 | J28 区切りと option 位置 | `managed_commands`、`command_rule_case`、`test_managed_commands_rejected` | managed 2b、docs の用法 | 保持（4.・9. と葉 CP の command） |
 | J29 支援の自己検査 | `test_support_hook_closure`・`test_support_isolation`・`test_support_re2`、両 workflow、`issue_envelope/schema.py` | 後続2a、managed 2b の CI 観測 | 保持（7.・9.） |
 | J30 module の行数 | `tests/agy_delegate/` 全56 file、`managed_*.py` 7件 | managed 2b、後続2a・2b の file 追加 | 保持（9.・10.） |
-| J31 各段階の読取失敗 | `managed_switch`、`managed_baseline`、`settings_file_read`・`strict_json`、`global_settings_cases` | managed 2b、flow・setup の組込み | 保持（2.・4b(5)・9.） |
-| J32 W の拒否と書かない条件 | `managed_workspace`・`managed_permissions`・`managed_switch`、`test_managed_requester_inputs` | managed 2b、flow・setup の事前検査 | 保持（2.・9.） |
-| J33 permissions を除く baseline | `managed_baseline`、`permission_shape_cases`、`test_managed_baseline_inputs` | managed 2b、flow・setup の組込み | 保持（2.・4b(1)・9.） |
+| J31 各段階の読取失敗 | `managed_switch`、`managed_baseline`、`settings_file_read`・`strict_json`、`global_settings_cases`、`test_managed_baseline`・`test_managed_baseline_record`・`test_managed_switch`・`test_managed_switch_replacement`・`test_managed_switch_write` | managed 2b、flow・setup の組込み | 保持（2.・4b(5)・9.） |
+| J32 W の拒否と書かない条件 | `managed_workspace`・`managed_permissions`・`managed_switch`、`test_managed_requester_inputs`、`test_managed_switch` | managed 2b、flow・setup の事前検査 | 保持（2.・9.） |
+| J33 permissions を除く baseline | `managed_baseline`、`permission_shape_cases`、`test_managed_baseline_inputs`、`test_managed_classification_unrecognized` | managed 2b、flow・setup の組込み | 保持（2.・4b(1)・9.） |
 | J34 不正な native の拒否 | `managed_commands`、`permission_rules`、`test_managed_commands`、`permission_reason_cases` | managed 2b、flow の組込み | 保持（2.・4b(6)・9.） |
 | J35 project/shared は bytes | `managed_baseline`、`settings_file_read`、`test_managed_baseline_inputs` | managed 2b、setup と flow | 保持（2.・4b(5)・9.） |
 | J36 前提違反の案内 | `environment_preconditions`、`workspace_case`・`classification_case`・`switch_case`・`test_managed_permissions`、`working_directory`、`permission_rules` | managed 2b、後続の試験と実装 | 追記（J40 と9. の版の条件） |
-| J37 distro の欠落 | `native_paths.py`、`managed_classification`、`managed_switch`、`settings_fixtures`、`test_managed_classification_unrecognized`・`test_managed_switch` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
-| J38 baseline の必須鍵と時刻 | `managed_baseline`、`baseline_corruptions`、`test_managed_baseline_record`・`test_managed_baseline_inputs` | managed 2b、flow・setup の組込み | 保持（4.・9.） |
-| J39 群の要素の型 | `managed_classification`・`managed_switch`・`managed_baseline`、`permission_reason_cases`、`permission_shape_cases` | managed 2b、flow・setup の組込み | 保持（4.・4b(1)・9.） |
+| J37 distro の欠落 | `native_paths.py`、`managed_classification`、`managed_switch`、`settings_fixtures`、`test_managed_classification_unrecognized`・`test_managed_switch`、`test_managed_permissions`・`test_managed_requester_inputs` | managed 2b、flow の組込み | 保持（2.・4.・9.） |
+| J38 baseline の必須鍵と時刻 | `managed_baseline`、`baseline_corruptions`、`test_managed_baseline_record`・`test_managed_baseline_inputs`、`test_managed_baseline_unsafe` | managed 2b、flow・setup の組込み | 保持（4.・9.） |
+| J39 群の要素の型 | `managed_classification`・`managed_switch`・`managed_baseline`、`permission_reason_cases`、`permission_shape_cases`、`test_managed_baseline_inputs`・`test_managed_classification_unrecognized`・`test_managed_switch`・`test_managed_switch_replacement`・`test_managed_switch_write` | managed 2b、flow・setup の組込み | 保持（4.・4b(1)・9.） |
 | J40 収集時の Python 版 | 試験と支援56 module、`agy_delegate/__init__.py`・`permission_rules.py`・`cohort_paths.py`・`image_source.py` | managed 2b の `cohort_paths` 流用、後続 WU の試験と依存の改訂 | 追記（J40・6.・9.、F-607-101） |
 | 6. fixture の配置 | `worktree_layouts`・`workspace_case`・`managed_support` | managed 2b、flow・setup 2a の再利用 | 保持（2.・6.・9.） |
 | 6. fixture の distro | `settings_fixtures`・`native_paths`、生成・分類・切替を担う新規 module | managed 2b、flow・setup 2a の再利用 | 保持（J32・J37、6.・9.） |
@@ -535,7 +547,7 @@ CP の「複数に当たれば全部」は、入力と比較先の両方が決�
 | 6. TMPDIR の字種 | `environment_preconditions`・`outside_s_cases`、`permission_rules.py`、両 workflow | managed 2b、後続の試験・CI 環境 | 保持（J27・J36、6.・9.） |
 | 6. file 名の UTF-8 | `environment_preconditions`・`outside_s_cases`・`worktree_layouts`、両 workflow | 後続の fixture・CI 環境 | 保持（J36、6.・9.） |
 | 6. Python の版 | `environment_preconditions`・`test_managed_permissions`・`working_directory`、両 workflow、J40 の収集時の4 module と実行時の依存 | managed 2b、後続の試験・依存・CI 環境 | 追記（J40・9.） |
-| 6. symlink の作成 | `global_settings_cases`、03c・05a・15b・25c・26b・29a の fixture、`cohort_paths.py`・`image_source.py` | managed 2b、flow・setup 2a の再利用、実行環境 | 保持（2.・6.・9.）。6. に 03c と 26d を補記 |
+| 6. symlink の作成 | `global_settings_cases`、03c・05a・15b・17g・19c・20c・22a・24e・24j/26d・25c・26b・29a の fixture、`cohort_paths.py`・`image_source.py` | managed 2b、flow・setup 2a の再利用、実行環境 | 保持（2.・6.・9.）。6. に 03c と 26d を補記 |
 | 6. 置換時の inode | `test_managed_switch_replacement`・`switch_case`、`managed_switch` | managed 2b、flow・setup が呼ぶ置換 | 保持（2.・6.・9.） |
 | 6. 実行 UID | `private_home`・`global_settings_cases`、`cohort_paths.py`・`cohort_private_io.py` | managed 2b の流用、flow・setup の一時 home の再利用 | 保持（2.・6.・9.）。6. の欄名を実際の前提に合わせた（K） |
 | 6. 実 git | `worktree_layouts`・`test_managed_workspace`、両 workflow | 後続の fixture・CI 環境 | 保持（6.。01c が対象） |
@@ -562,7 +574,9 @@ J18・J19・J26 は起動口や import の変更を 09a・09b で検査できる
 
 4b(1) の入力表21行と構造表7行、4b(5) の入力×理由44行、4b(6) の字種表6行、6. の前提表9行の計87行を、試験から fixture へたどって照合した。
 入力×理由は既存の43行を照合し、24e の baseline 照合を1行補った。
-`classify_inputs.py` で実際の入力関数を読み込み、JSON の原 bytes・file の状態と、読めた値の `type` を集計した。構文・UTF-8・重複・file 種別を先に分け、
+(9) の作業ツリー外 `r40c/` にある `classify_inputs.py` で実際の入力関数を読み込んだ。出力は `input-types.log`。道具とログは commit しない。
+初回の `first-run/classify_inputs.py` と `first-run/input-types.log` も確認した。不在層の SHA-256 を null の条件として分けた集計は再実行分を使う。
+JSON の原 bytes・file の状態と、読めた値の `type` を集計した。構文・UTF-8・重複・file 種別を先に分け、
 object になった値は鍵の有無・欄の型・文字列の形・欄どうしの条件に分けた。`bool` と `int` は別に数え、欠落と `None` も区別した。
 検査の期待は、分類・切替前の読取・書込前の読取・置換後の読み直し・baseline の記録または照合で、各 TC が求める理由・例外・成功を読み合わせた。
 配置・OS・版などの行は、fixture の生成箇所、前提の確認、実行ログから照合した。
@@ -579,6 +593,38 @@ object になった値は鍵の有無・欄の型・文字列の形・欄どう�
   symlink の行に 03c と 26d を補い、fixture の説明は、管理形の組立てに E・G の定数も使うことと、home の差替えが `ancestor` policy の `_check_directory` に掛かることを明記した。
 - F-607-102 の recheck: 構造表の `global_other_sha256` 行で空文字列は文字列の形に、`0`・`false`・`null`・`[]`・`{}` は型の違反に入っている。
   project・shared の行でも空文字列と型違いを分け、不在の層に非 null を入れたときは null の要件で拒むことを明記した。照合した試験と入力の bytes は同じ。
+
+### (11) 説明・対称箇所・試験参照・保存先の照合（L〜O、round 41）
+
+道具とログは作業ツリー外（`/tmp/claude-1000/-home-hiras-ws-claude-review-system/1fab2f31-0aab-41de-a793-abf90537b06f/scratchpad/r41c/`。commit しない）。
+`audit.py` は Python の AST と tokenize で docstring・コメント・試験の識別子を取り出す。`source-prose.tsv`・`case-index.tsv`・`references.tsv`・`j-dependencies.tsv` と集計の `audit.log` を保存した。
+`check_assets.py` の保存先照合は `artifacts.tsv`・`artifacts.log`。文書の初回の是正には `update_design.py` を使った。試験と lint は `run_checks.py`、
+`checks-summary.log`・`red-summary.log` と各出力（`discover.log`・`discover-py310.log`・`support.log`・`maintainability.log`・採り直した個別 Red 6件の控え・`time-fixtures.log`）。
+
+- **(L)** 全56 file の module docstring 56件、class 2件、関数・メソッド175件、コメント4件の計237件を列挙し、本文を宣言・呼出し・assert と UT-TD に照らした。
+  F-607-103 の再確認では、`settings_fixtures.py` と 6. は、コマンドの正規表現が `managed_commands.read_only_command_rules`、E・G が
+  `managed_surfaces.EXECUTION_SURFACE_PATHS` と `AGENT_INSTRUCTION_PATHS` に由来する点で実際の `require_attr` と一致した。独立の検査を 11〜13・07〜09・14b で確認した。
+  14a の module 説明も出所を明記した。共有理由の 22a での利用、Red 支援の公開属性欠落、global fixture の同値重複と型、13c・17g・17i・19b・19d・20b・22a・22b・24g の説明を実際の入力や期待に合わせた。
+  round 40 の (I)・(K) は章・表と入力生成を起点とし、支援 module の説明とメソッドの docstring・行内コメントを独立に列挙しなかったため、節の修正がソース内の説明まで届かなかった。
+- **(M)** `git log` で round 37 の引き継ぎから round 40 の是正完了までの7 commit を確認した（`history.log`）。UT-TD を変えた5 commit の親との差を
+  `git diff --unified=0` で保存した（`ut-td-f4bf0599.diff`・`ut-td-cc005319.diff`・`ut-td-954a83a7.diff`・`ut-td-d600b8f4.diff`・`ut-td-26ac08af.diff`）。
+  計195 hunk（追加580行・削除233行）を読み、同じ入力と扱いを記す 2.・3.・4.・4b を試験まで結んだ（`symmetry.tsv` の13項目）。
+  F-607-104 の再確認では、書込の2. と J13、記録・照合の2. と J33、J39 の参照先、TD 17・19・20・22・24・26、4b(1)(5)(10) を突き合わせた。
+  `shapes.py` で共有 fixture の60入力を再集計した（`shapes.log`）。19d・24g の共通入力は欠落1、空2（空 object と全群が空）、非 object 5、非 list の群29、文字列でない群の要素15、余分な規則8。
+  22a は同じ入力集合で読み直し段階の不一致を確かめる。
+  分類・切替で群の型や群の要素の型を拒む 17i・20c と、書込・記録・照合でそれを受け付ける契約を対応させた。
+  ほかに、2. のコマンド生成の相対 native、4b(1) の切替側の別 P の読み直し、4b(5) の18a・20f が4理由を検査する説明を実試験に合わせた。
+  代行が差分を確かめた際、4b(5) の 19d の行だけが欠落・空 object・全群が空を挙げていなかった（19d は `permissions_shape_documents` を使い、24g・22a と同じ入力集合）ので、代行が同じ列挙に直した。
+  round 38・39 は追加した入力の試験経路を追い、round 40 は変更する表の行を個別に照合したため、同じ入力を受ける公開関数・判断・TD の列挙を一組として比較できていなかった。
+- **(N)** UT-TD 全文から file 名と試験番号付きの行を抽出し、TD 29件・22 file・106メソッドと突き合わせた。番号は107件（24j と 26d は同じメソッド）。
+  3. の各 file と番号、module docstring の TD、メソッド docstring の番号とメソッド名が対応する。番号の範囲、TD だけの参照、file 名だけの表や段落も読んだ。
+  F-607-105 の再確認では、4. の J1〜J40 が名指す試験を 3. と AST で引き、4b(9) の40行と照合した。J4 は02cの file を加え、J6 は02a・02bの file に訂正した。
+  J7・J11〜J13・J21〜J24・J26〜J27・J31〜J33・J37〜J39 にも、本文が名指す試験 file を補った。6. を引く4b(9) の symlink の行は、6. の前提表と同じ試験番号にそろえた。
+  round 40 は公開名から依存を逆引きし、章の件数や file の存在を確認したため、存在する別の file を指した場合や同じ判断の複数 file の抜けを検出できなかった。
+- **(O)** 文書中の path と file 名を抽出し、repo 内の支援・道具、Red ログ19件、作業ツリー外の道具・ログ・directory 93件を実在照合した。
+  F-607-106 の再確認では、round 40 の初回と再実行分を読み、4b(9) に AST 集計・import 記録・実行ログ、4b(10) に入力分類の道具とログを、同じ `r40c/` の保存先と対象 file を添えて記した。
+  8. には保存されていた過去の参照実装・変異の道具・結果の置き場を補った。実行中の fixture と 2b 以降に作る成果物の path は用途を記し、保存済みの証拠の一覧と区別した。
+  round 39 は自分が使った scratchpad の置き場を明記したが、round 40 は AST や実行結果の値を成果物に移す際に、各 file と保存先の対応を記録していなかった。
 
 ## 5. E の閉包の差
 
@@ -602,7 +648,7 @@ F-607-69 の是正（既知でない前置きの後の起動を辿る。J26）�
 7. 3つの hook の directory の下の script のうち辿っても到達しないものも起動口にする（実リポジトリでは0件）。
 
 主な経路（09a の失敗時の message にも経路を出す）: agent_command_gate・issue_start・codex_worktree_exec は `.claude/hooks/agent-command-gate.sh` の heredoc (b)、
-agy_delegate は `.codex/hooks/agy-reference-context.py`（(c)）、gitgate は `on-rate-limit.sh` → `setsid bash resume-watcher.sh` → `$limiter python3 -m gitgate`、
+agy_delegate は `.codex/hooks/agy-reference-context.py`（(c)）、gitgate は `.claude/hooks/on-rate-limit.sh` → `.claude/hooks/resume-watcher.sh`（setsid bash）→ `$limiter python3 -m gitgate`、
 guidance_sync は `.githooks/pre-commit`、karte は `karte_notify` 等からの import と `issue_start/subagent_hooks.py`・`karte_notify/hook.py`・
 `codex_worktree_exec/review_ingest_process.py` の `-m karte` の argv。`codex_worktree_exec/coverage_parity.py` の `-m unittest` は閉包の外（(4) に当たるが辿られない）。
 
@@ -611,7 +657,8 @@ guidance_sync は `.githooks/pre-commit`、karte は `karte_notify` 等からの
 - 依頼元の配置: `worktree_layouts.py` が git の file の形どおりに合成する（本体の `.git/worktrees/<name>/gitdir`・`commondir`、linked の `.git` file）。
   実 git の配置は 01c の1件だけ（`git init`・`git worktree add`。本体の外と本体の `.claude/worktrees/` の下の2つ。git が無ければ skip）。
   git は fixture の作成にだけ使い、検証の呼出しの間は子プロセスの起動を失敗にする差替え（`no_child_processes`。捕らえる範囲は 2.）の下に置く。
-- N の distro は `WSL_DISTRO_NAME=Test.Distro-1` に固定する（`.` と `-` を含め、escape を確かめる）。15c・17j・20c・29b は、この変数だけを消した環境
+- N の既定の distro は `WSL_DISTRO_NAME=Test.Distro-1` に固定する。13c は N の固定のホスト名・distro・path 要素の `.` を別の1文字に替えた対象が拒まれることを確かめる。
+  15c・17j・20c・29b は、この変数だけを消した環境
   （`settings_fixtures.without_distro_environment`）も作る。
 - global の settings.json は一時 directory に置く。管理形の期待は CP の形から組み立て、コマンドの正規表現と E・G の定数は実装から取る。
   規則自体は 11〜13、E・G 自体は 07〜09、CP が名指しする deny は 14b で照合する。
@@ -679,13 +726,21 @@ round 40 でも Python 3.12.3 と 3.10.20 で上の件数と失敗理由を再�
 `python3 -B -m unittest discover -q tests` は3694試験 OK（skip 0件、942.997秒、終了コード0。round 39 の試験の変更の後に実行）。tests/agy_delegate はこの discover には入らない（J2）。手元の結果であり、PR の CI の結果ではない。
 
 `python3 -m maintainability_lint check` は違反0件・既存の受け入れ済み負債44件（終了コード0）。
+round 41 の専用 discover は106件。既定の Python では未実装の FAIL 91件、3.10.20 では未実装36件と前提違反55件。双方とも ERROR・収集失敗・skip は0件。支援の自己検査は14件通過し、両 lint は違反0件。
+docstring を変えた6 TC は個別 Red を採り直した。6組の TC とログの SHA-256 を更新し、TestDesign の19組を実ファイルと再照合した（4b(11)）。
 round 40 でも両 lint は違反0件。TC と個別 Red ログは round 39 のまま使用し、実ファイルから再計算した SHA-256 は19組すべて TestDesign と一致した。
 `python3 -m issue_envelope --repo . check` は、UT-TD に HEAD の bytes との一致を求めるので、この是正を commit した状態で実行して確かめる。その結果は同じ commit のこの節には書けず、
 test-writer の完了報告に記録する。
 
 ## 8. 参照実装による検証と変異
 
-round 36 は作業ツリー外の一時コピー（commit しない）で、round 35 の最小の参照実装（依頼元、実行面と指示文、コマンド、管理形、分類、切替、baseline）に2点を足して動かした:
+過去の参照実装・道具・ログは 4b の `r39c/` と同じ作業ツリー外の scratchpad に置いた（commit しない）。
+round 36 は `r36/reference/`・`r36/mutations.py`・`r36/mutation-logs/`・`r36/mutations-result.txt`（改訂後は `mutations-result-refactor.txt`）。
+round 37 は `r37c/reference/`・`r37c/mutations.py`・`r37c/mutation-logs/`・`r37c/mutations-result.txt`。
+round 38 は `r38/reference/`・`r38/mut35.py`・`r38/mut37.py`・`r38/mut38.py`・`r38/m38-mutation-results.json`（旧試験の比較は `r38base/`）。
+一時 directory の字種の確認で使った TMPDIR は `r37c/tmp+plus/`、出力は `r37c/ref-tmpdir-plus.txt`。
+実行中に fixture が作る directory は `tempfile.TemporaryDirectory` が実行時の TMPDIR 配下に割り当て、試験の cleanup で片付ける。
+round 36 は作業ツリー外の一時コピーで、round 35 の最小の参照実装（依頼元、実行面と指示文、コマンド、管理形、分類、切替、baseline）に2点を足して動かした:
 `read_only_command_rules` の native の検査（J34）と、baseline の照合を層ごとに行い読めない層にその層の理由を返すこと（J35）。
 round 37 は、round 36 の参照実装（参照実装の module は変えていない）を作業ツリー外の新しい一時コピーに写し、round 37 の `tests/agy_delegate/` を入れて動かした。
 参照実装の `python3 -B -m unittest discover -s tests/agy_delegate` は106試験がすべて通った（Python 3.12.3 と 3.13.14。終了コード0）。
@@ -703,12 +758,14 @@ round 39 は round 38 の参照実装（module は変えていない）を作業
 round 39 の `tests/agy_delegate/` を入れて実行した。Python 3.12.3 で106件すべてが通った。Python 3.10.20 では、依頼元を一時 directory の下に作る55試験が `environment_precondition_unmet` で失敗し、
 他の51試験は通った。ERROR・収集失敗は0件（round 38 の試験では、`contextlib.chdir` を import する3 TC が収集失敗の ERROR 3件になり、実行した97件のうち43件がこの理由で失敗していた）。
 Python 3.9.25 では収集失敗の ERROR が19件（J40 で約束しない）。
-M62〜M99・M101〜M162 を round 39 の試験で測り直した。round 35・37・38 の道具の定義を読み、置換は import せずに file から作り、最初に現れた順に import して当てる道具（`remeasure.py`・`remeasure_child.py`）で測った。
+M62〜M99・M101〜M162 を round 39 の試験で測り直した。round 35・37・38 の道具の定義を読み、置換は import せずに file から作り、最初に現れた順に import して当てる道具（4b の `r39c/` の `remeasure.py`・`remeasure_child.py`、定義は `defs/`、出力は `remeasure-results-all.json`・`remeasure-163.json`。commit しない）で測った。
 M01〜M61 と F-607-70 は過去の実測記録のまま。検出を失った変異は無い。M65 の 15b・M72 の 15c・M79 の 12c を検出しないのは round 38 と同じ（上の段落と M79 の行）。
 表の M62〜M162 の括弧は round 39 の測り直しの値で、round 38 の値から変わった行は、入力を足した M65・M70・M77・M97・M113・M115・M118・M150・M151（サブケース数が増えた）。
 M163〜M173 は round 39 で足した変異で、表の試験ですべて検出した（ERROR で検出するのは M171 だけ）。round 38 の試験（`18cd2107`）で同じ変異を測ると、M163〜M166・M169・M171・M172 は検出されず、
 M170 は 22a で検出されなかった。M167・M168・M173 は round 38 の試験でも検出した（読み方を変えた変異として (G) の族から採った）。4b の (G) の137変異の結果は 4b に書いた。
 作業ツリーの専用 discover・既存の試験・lint の結果は 7.。
+round 41 は UT-TD・TestDesign と docstring の是正。支援5件と TC 6件を、着手時と docstring・コメントを除いた AST で比較して一致を確認した。
+試験入力・期待・assert は同じなので、変異 M62〜M173 は round 39 の実測記録を引き継ぐ。
 round 40 は文書の是正で TC・支援 module の bytes を維持した。M62〜M173 の検出記録は round 39 の実測を引き継ぐ。M174 以降の追加と変異の測り直しは行っていない。
 round 39 の参照実装の一時コピーで専用 discover を再実行した。Python 3.12.3 は106件 OK、3.10.20 は106件中55件が `environment_precondition_unmet`、51件 OK、ERROR・収集失敗・skip は0件。
 変異を当てる道具は、同じ module に複数の書換えを当てると最後の書換えだけが残る作りだった。round 36 では同じ module の書換えをまとめて当てるよう直してから測った
@@ -860,7 +917,7 @@ F-607-95 の recheck: M100 の扱いを上の段落と表の行に書き、TestD
 F-607-96 は M143 で再確認した。別の P（既存・不在）の2入力を、書込・切替それぞれで見逃すため 22a の4部分ケースが FAIL になった。
 F-607-97 は M144 の `missing-protocol` と M145 の `missing-global_other_sha256` でそれぞれ 25b が FAIL になった。M146〜M151 も対応する欠落・型・値の部分ケースで FAIL になった。
 F-607-98 は 24b・25b の名前が変えた入力を示すことを読み合わせた。全75か所の `subTest(` を確認し、参照実装の106試験で採った9,863件の名前は、同じ試験内で重複0件、アドレスの表示0件だった。
-round 39 も全75か所の `subTest(` の名前を見直した（足した入力は変えた欄・状態・位置を名前にした）。参照実装の106試験で採った11,179件の名前は、同じ試験内で重複0件、アドレスの表示0件（`subtest_names.py`）。
+round 39 も全75か所の `subTest(` の名前を見直した（足した入力は変えた欄・状態・位置を名前にした）。参照実装の106試験で採った11,179件の名前は、同じ試験内で重複0件、アドレスの表示0件（4b の `r39c/` の `subtest_names.py`。commit しない）。
 F-607-99 の recheck: M163（exists を `is True` で読み型を確かめない）と M164（不在の層の sha256 を `if entry["sha256"]:` で判定する）の両方で 25b が失敗した（上の表）。
 round 38 の試験ではどちらも検出されなかった。
 F-607-100 の recheck: 3つの TC（permissions・requester_inputs・workspace_preconditions）に `contextlib` の import は無く、相対 path の試験は `working_directory.py` で cwd を変える。

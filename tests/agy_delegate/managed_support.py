@@ -1,7 +1,7 @@
 """WU-607-managed の試験が対象 module を遅延 import し、未実装を Red として示す支援。
 
 収集失敗（import 時の ImportError）を Red にしないため、対象は試験の中で require_* で取る。
-対象 module そのものが無いときだけ AssertionError("implementation_missing: ...") にする。
+require_module は対象 module 自体が無いとき、require_attr は取得した module に公開属性が無いときに AssertionError("implementation_missing: ...") にする。
 """
 
 import _posixsubprocess

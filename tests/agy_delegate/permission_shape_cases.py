@@ -1,7 +1,7 @@
-"""permissions の形が違う global（欠落・空・object でない・群が list でない・余分な allow）を bytes で返す（試験の支援）。
+"""permissions の欠落・空（全群が空を含む）・非 object・非 list の群・文字列でない要素・余分な allow を持つ global を作る（試験の支援）。
 
 write_managed_permissions は現在の分類に依らず permissions だけを置き換え、baseline は permissions を除いて比べる。
-そのため、これらの global を書込・記録・照合が同じに扱うことを確かめるのに使う（UT-TD-607-managed の J13・J33）。
+書込・記録・照合がこれらを受け付ける確認（19d・24g、UT-TD の J13・J33）と、読み直しで不一致になる確認（22a）に使う。
 permissions 以外のメンバは global_document と同じ。
 """
 

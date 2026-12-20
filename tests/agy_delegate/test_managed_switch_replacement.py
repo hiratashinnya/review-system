@@ -55,7 +55,7 @@ class ReplacementTest(SwitchCase):
 
 class ReadBackTest(SwitchCase):
     def test_readback_mismatch_is_reported_and_not_reverted(self):
-        """UT-TC-607-managed-22a: permissions だけが違う（別の P の完全形・規則や群の差）か読めない読み直しは
+        """UT-TC-607-managed-22a: 別の P（既存・不在）の完全形、permissions の形や規則の差、読めない・解釈できない global は
         書込・切替とも write_unverified、観測した状態を保つ。"""
         for name in FUNCTIONS:
             require_attr(MODULE, name)
@@ -71,7 +71,7 @@ class ReadBackTest(SwitchCase):
                     self.assert_readback_after_replacement(name, content, target, {UNVERIFIED})
 
     def test_readback_accepts_equivalent_permission_sets(self):
-        """UT-TC-607-managed-22b: W の群の集合が同じなら、並び・重複と空の ask の省略があっても成功。"""
+        """UT-TC-607-managed-22b: W の群の並び・重複と空の ask の省略が同時にあっても、集合が同じなら成功。"""
         content = settings_bytes(global_document(normalized_managed_form(self.form(self.workspace))))
         target = self.settings.with_name("real.json")
         for name in FUNCTIONS:

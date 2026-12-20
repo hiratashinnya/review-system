@@ -1,7 +1,7 @@
 """管理形の期待を CP の記述から組み立て、global の settings.json を一時 directory に置く（試験の支援）。
 
-規則の文字列のうちコマンドの正規表現だけは実装が決めるので、managed_commands から取る。
-それ以外（allow の read/write、deny の corpus・E・G）は CP の interfaces の形から独立に組み立てる。
+コマンドの正規表現は managed_commands、deny の E・G の要素は managed_surfaces の実装から取る。
+allow の read/write と deny の corpus は CP の形から組み立てる。規則自体は 11〜13、E・G 自体は 07〜09、CP が名指しする deny は 14b で照合する（UT-TD 6.）。
 """
 
 import json
@@ -75,7 +75,7 @@ def global_document(permissions, **members) -> dict:
 
 
 def equivalent_permission_forms(form):
-    """20b の書かない入力。1つの正規化だけがある形と、3つともある形。"""
+    """20b の書かない入力。元の形、正規化される差を1種類だけ持つ形と3種類を併用する形。"""
     yield "canonical", form
     yield "ask-omitted", {key: value for key, value in form.items() if key != "ask"}
     for group in ("allow", "deny"):

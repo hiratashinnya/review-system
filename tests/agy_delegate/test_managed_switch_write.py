@@ -27,7 +27,7 @@ class WriteTest(SwitchCase):
         self.assert_other_members(original)
 
     def test_write_without_permissions_member(self):
-        """UT-TC-607-managed-19b: permissions の無い global にも書ける（他のメンバは変えない）。"""
+        """UT-TC-607-managed-19b: permissions が欠落・空 object・全群が空の global にも書ける（他のメンバは変えない）。"""
         require_attr(MODULE, "write_managed_permissions")
         for case, original, _ in absent_or_empty_permissions():
             with self.subTest(case=case):
@@ -59,7 +59,7 @@ class WriteTest(SwitchCase):
                 self.assertEqual(file_state(target), target_before)
 
     def test_write_over_any_permissions_shape(self):
-        """UT-TC-607-managed-19d: permissions が object でない・群が list でない・余分な allow の global にも W の管理形を書く（J13）。
+        """UT-TC-607-managed-19d: 欠落・空（全群が空を含む）・非 object・非 list の群・文字列でない要素・余分な allow にも W の管理形を書く（J13・J39）。
 
         useG1Credits の各値を含め permissions 以外のメンバを変えず、W の中に何も作らない。
         """
