@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261222-2a審査の文書の記述の食い違い3件は直さずに進める"
+topic = "2a審査の文書の記述の食い違い3件は直さずに進める"
+theme = "検証・追跡"
+occurred_at = 2026-12-22
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".ai/skills/issue-pipeline/SKILL.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 44
+finding_ids = ["F-607-111", "F-607-112", "F-607-113"]
+
+[narrative]
+background = '''
+Issue #607 WU-607-managed の工程2a（UT-TD/UT-TC の Red 著作）の独立審査が round 44 に達した。直近の指摘は試験の振る舞いではなく、試験の設計の文書（UT-TD 本文と、round 43 で経緯を移した経緯 file）の記述の食い違いで、回ごとに2〜4件のまま減っていなかった。round 44 の新しい3件は、F-607-111（本文が名指す作業ツリー外のログの置き場が本文に無い）、F-607-112（経緯 file の写しの2行に訂正の印が無い）、F-607-113（本文の1か所の「同じ AST」に限定が足りない）で、どれも直すのは文書の数行で、試験の振る舞いと 2b に求めることは変わらない。主文脈が fix-here を記録しようとしたところ Claude Code の自動の許可判定に止められ、オーナーに処置の方針を尋ねた。
+'''
+recommendation = '''
+3件ともこの PR で直す（fix-here）。これまでの 2a の指摘と同じ扱い。
+'''
+recommendation_reason = '''
+2a の実害ありの指摘は毎回この PR で全部直してきた扱いと揃えるため。直す量も文書の数行で小さいため。
+'''
+uncertainty = '''
+同じ問いで、経緯 file の扱いについてはオーナーが「B: 今の形で直し続ける」を選んでいる。両方を合わせて、今回の3件は waived として 2a を通して 2b へ進め、経緯 file は今の形のまま残す、と主文脈は読んだ。今後の回（2b 以降）で同じ種類の文書の食い違いが出たときに処置するかどうかまでは、この回答からは決まらない。
+'''
+owner_verbatim = '''
+直さずに進める
+'''
+inferred_reason = '''
+推測：試験の振る舞いと後工程に影響しない文書の細部の食い違いのために、審査と手直しの往復を続けることに見合う価値は無いと見て、2a を通して先へ進めることを優先した、と読める。
+'''
