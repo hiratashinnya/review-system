@@ -37,7 +37,10 @@ def classify_global_permissions(settings_path: Path) -> GlobalPermissionsClassif
 
 
 def _permissions_reasons(permissions: dict) -> tuple[set[str], Path | None]:
-    """N に依らない理由を先に集め、read と write に共通する N が1つのときだけ command と deny を比べる。"""
+    """N に依らない理由と、対象ごとにその P だけで決まる理由を先に全部集める。
+
+    command と deny は、read と write に共通する N が1つで、その P を受け入れるときだけ比べる。
+    """
     allow, ask, deny = (_rule_set(permissions.get(name, [])) for name in RULE_GROUPS)
     reasons = {"ask_present"} if ask else set()
     if set(permissions) - set(RULE_GROUPS) or None in (allow, ask, deny) or _unknown_operation(allow, deny):
@@ -45,17 +48,17 @@ def _permissions_reasons(permissions: dict) -> tuple[set[str], Path | None]:
     if allow is None:
         return reasons, None
     reads, writes = _targets(allow, "read_file"), _targets(allow, "write_file")
-    if len(reads | writes) > 1:
+    roots = {native: requester_root(native) for native in reads | writes}
+    reasons |= {reason for root, reason in roots.values() if root is None}
+    if len(roots) > 1:
         reasons.add("allow_too_broad")
     if not reads or not writes:
         reasons.add("unrecognized")
     if len(reads & writes) != 1:
         return reasons, None
     native = next(iter(reads & writes))
-    root, root_reason = requester_root(native)
-    if root is None:
-        return reasons | {root_reason}, None
-    return reasons | _rule_reasons(native, allow, deny), root
+    root = roots[native][0]
+    return (reasons, None) if root is None else (reasons | _rule_reasons(native, allow, deny), root)
 
 
 def _rule_set(rules: object) -> set[str] | None:

@@ -5,6 +5,7 @@ launch は (種類, 値, 出所)。種類は module・python_code・python_file�
 
 from pathlib import Path
 
+from tests.agy_delegate.launch_mentions import unexplained_launch_words
 from tests.agy_delegate.shell_paths import evaluate_path, record_assignment
 from tests.agy_delegate.shell_prefixes import command_words, launcher_name, later_launch_index
 from tests.agy_delegate.shell_words import ShellFormError, simple_commands
@@ -14,22 +15,19 @@ PYTHON_VALUE_OPTIONS = {"-W", "-X"}
 
 def shell_launches(text: str, root: Path, script: Path | None, origin: str):
     """script の本文（または hook の command 文字列）から (launches, problems) を返す。"""
-    launches, problems, variables = [], [], {}
+    launches, problems, variables, explained = [], [], {}, set()
     try:
         commands = simple_commands(text)
     except ShellFormError as error:
         return [], [f"(3) {origin}: shell を解析できない（{error}）"]
-    for words, heredocs in commands:
-        if script is not None and record_assignment(words, root, script, variables):
-            continue
-        launch = command_words(words)
-        if launch is None:
-            continue
-        context = (root, script, variables, origin, heredocs)
-        found, issues = _classify(launch, context)
+    for index, (words, heredocs) in enumerate(commands):
+        assigned = script is not None and record_assignment(words, root, script, variables)
+        launch = None if assigned or "".join(words[:1]).startswith("#") else command_words(words)
+        found, issues = _classify(launch, (root, script, variables, origin, heredocs)) if launch else ([], [])
         launches.extend(found)
         problems.extend(issues)
-    return launches, problems
+        explained |= {index} if found or issues else set()
+    return launches, problems + unexplained_launch_words(text, commands, explained, origin)
 
 
 def _classify(words: list[str], context):
@@ -54,7 +52,8 @@ def _classify(words: list[str], context):
 def _python(words, context):
     root, script, variables, origin, heredocs = context
     args, index = words[1:], 0
-    while index < len(args) and args[index].startswith("-") and args[index] not in ("-", "-m", "-c"):
+    # 1文字の option だけを読み飛ばす。-mX や -Pm のようにまとめた形は、(a)〜(d) に無いので script の不在の (3) になる。
+    while index < len(args) and len(args[index]) == 2 and args[index][0] == "-" and args[index] not in ("-m", "-c"):
         index += 2 if args[index] in PYTHON_VALUE_OPTIONS else 1
     if index < len(args) and args[index] == "-m" and index + 1 < len(args):
         return [("module", args[index + 1], origin)], []

@@ -33,9 +33,11 @@ class HookClosureSupportTest(unittest.TestCase):
         self.assertIn("到達しない script", routes["iota"])
 
     def test_unknown_python_launch_forms_fail(self):
-        """UT-TC-607-managed-10b: (1) python3 -c、標準入力の本文が不明、W にも標準ライブラリにも無い module（前置きのコマンドの後を含む）。"""
+        """UT-TC-607-managed-10b: (1) python3 -c、標準入力の本文が不明、W にも標準ライブラリにも無い module（前置きのコマンドの後を含む）、
+        変数で指した python、eval の文字列。"""
         for body in ("python3 -c 'import alpha'\n", "printf x | python3 -\n", "python3 -m nosuchmodule\n",
-                     "nice python3 -c 'import alpha'\n", "/usr/bin/env python3 -m nosuchmodule\n"):
+                     "nice python3 -c 'import alpha'\n", "/usr/bin/env python3 -m nosuchmodule\n",
+                     '"$PYTHON" -m kappa\n', "${PYTHON:-python3} -m kappa\n", 'eval "python3 -m kappa"\n'):
             with self.subTest(body=body):
                 self.assert_problem("1", scripts={LONELY: "#!/bin/sh\n" + body})
 

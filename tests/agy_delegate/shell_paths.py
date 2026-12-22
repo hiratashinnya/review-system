@@ -33,13 +33,13 @@ def evaluate_path(text: str, root: Path, script: Path | None, variables: dict) -
 
 def _known_variables(text: str, variables: dict) -> str:
     def replace(match):
-        name = match.group(1) or match.group(2)
-        return str(variables[name]) if name in variables else match.group(0)
+        value = variables.get(match.group(1) or match.group(2))
+        return match.group(0) if value is None else str(value)
     return re.sub(rf"\$\{{({NAME})\}}|\$({NAME})", replace, text)
 
 
 def record_assignment(words: list[str], root: Path, script: Path, variables: dict) -> bool:
-    """代入だけの単純コマンドなら変数の値（path として評価できるものだけ）を記録して True。"""
+    """代入だけの単純コマンドなら変数の値を記録して True。path として評価できない値と、違う値の代入がある変数は None（決められない）。"""
     body = words[1:] if words and words[0] in ("export", "local", "readonly", "declare") else words
     if not body or not all(re.match(rf"{NAME}=", word) for word in body):
         return False
@@ -47,8 +47,5 @@ def record_assignment(words: list[str], root: Path, script: Path, variables: dic
         name, value = word.split("=", 1)
         path_like = "/" in value or "$" in value
         resolved = evaluate_path(value, root, script, variables) if path_like else None
-        if resolved is None:
-            variables.pop(name, None)
-        else:
-            variables[name] = resolved
+        variables[name] = resolved if variables.get(name, resolved) == resolved else None
     return True

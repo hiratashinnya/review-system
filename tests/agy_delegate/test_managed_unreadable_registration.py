@@ -79,6 +79,15 @@ class UnreadableRegistrationTest(WorkspaceCase):
                 validate(self.linked)
             self.assertNotIn(str(self.base), str(caught.exception))
 
+    def test_entries_without_gitdir_are_not_registrations(self):
+        """UT-TC-607-managed-32e: gitdir の無い管理 directory と、directory でない entry は登録とみなさず、残りの登録で判定する（J4）。"""
+        registrations = self.main / ".git" / "worktrees"
+        (registrations / "a-without-gitdir").mkdir()
+        (registrations / "b-stray").write_text("", encoding="utf-8")
+        self.assertEqual(self.reasons(self.linked), set())
+        add_linked(self.main, self.linked / "inner", "m-inner")
+        self.assertEqual(self.reasons(self.linked), {CONTAINS})
+
 
 if __name__ == "__main__":
     unittest.main()

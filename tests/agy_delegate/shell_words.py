@@ -9,7 +9,7 @@ SEPARATORS = "\n;&|()"
 
 
 def simple_commands(text: str) -> list[tuple[list[str], list[str]]]:
-    """(引用を外した語の列, その単純コマンドに付いた heredoc の本文の列) を出現順に返す。"""
+    """(引用を外した語の列, その単純コマンドに付いた heredoc の本文の列) を出現順に返す。注釈は # で始まる1語の列にする。"""
     source, bodies = extract_heredocs(text)
     found: list[tuple[list[str], list[int]]] = []
     _parse(source, found)
@@ -25,6 +25,7 @@ def _parse(source: str, found: list) -> None:
         elif char in SEPARATORS:
             end_command(state, found)
         elif char == "#" and state["word"] is None:
+            found.append(([source[index:line_end(source, index)]], []))
             index = line_end(source, index) - 1
         elif char in "<>":
             index = redirection(source, index, state) - 1
