@@ -1,6 +1,6 @@
 # UT-TD-607-managed の経緯
 
-Issue #607 の work unit **WU-607-managed** の単体テスト設計 [UT-TD-607-managed](UT-TD-607-managed.md)（工程2a）について、2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯を記録する。2b 審査の指摘の是正は、round 45 が 10.、round 46・47 が 11.。
+Issue #607 の work unit **WU-607-managed** の単体テスト設計 [UT-TD-607-managed](UT-TD-607-managed.md)（工程2a）について、2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯を記録する。2b 審査の指摘の是正は、round 45 が 10.、round 46・47 が 11.、round 48 が 12.、round 49 が 13.。
 
 - 位置付け: `.claude/rules/01-principles.md`「PR8「消さない」の適用範囲」の区分1（何をなぜしたかの記録）。現在の試験・入力・測定の事実（区分2）は UT-TD の本文が正本で、この file と食い違えば本文が正しい。
 - 移した時点: round 43 の是正（2a 審査 round 43 の指摘 F-607-109・110 の是正）で、UT-TD（fb6a7fc7 の版）の本文と TestDesign の verification から round ごとの経緯を移した。見出しの行番号は fb6a7fc7 の UT-TD のもの。
@@ -666,3 +666,20 @@ issue-fixer が Claude 実行者として直した（Codex を起動しない理
   9組は、語の境界で区切っても区切らなくても同じ。E の外で `.sh` を持つ directory は `archive` だけで、Python も持つ。
 - 採らなかった案と理由は J41 の代替案の列。注釈を除く案では例外が1組減るが、注釈かどうかを決める shell の解釈が要る。Python の無い directory も数える案は J26 の (b) を塞ぐが、E に足すと 09a が余分として失敗し、
   直し方を示せない（葉 CP が、閉包と照合する E の部分を Python package と定めているため。CP は変えていない）。残る形は J26 の「どちらの確認も拾えない形」に書いた。
+  ［補記（round 49、F-607-129）: script を hook の置き場へ移す直し方があり、「直し方を示せない」は誤り。round 49 で、Python の無い directory も数える案を採った（13.）。上の「J26 の (b)」は round 48 の時点の番号で、この directory の script の起動を指す］
+
+## 13. 2b 審査 round 49 の是正（F-607-129〜132）
+
+issue-fixer が Claude 実行者として直した（Codex を起動しない理由は 10. と同じ）。入力・例外の一覧・結果は UT-TD 11.、読みは UT-TD 4. の J26・J41。
+
+- F-607-129 と、F-607-130 のうち W の直下の file: round 48 の確認は、起動される相手を Python の package と決めていた。見る名前を Python を持つ directory に限り、起動するものの直し方も「起動を直して E に足す」しか示さなかった。
+  script の file を起動する変更は、知らせないか、案内どおりに E に足すと 09a が余分として失敗する。W 直下の名前を全部見て、直し方を package・script・起動でない、の3つに分けた。script は hook の置き場へ移せば、
+  09a と 37 の両方が通る（37d）。W 直下の `.py` は、`-m` や import に拡張子が出ないので、拡張子の無い名前で探す（今の W の直下に `.py` は無い）。
+- F-607-130 のうち、E に在る package の新しい module を読み取れない書き方で起動する形: 追わずに J26 の (b) に書いた。追うには、読み取れない書き方の本文から module の名前を読む解釈が要る。J26 は3種類と言い切っていたので、
+  確認ごとに読む範囲（09a は起動から届いた module、37 は hook の置き場の file に出る名前）から挙げ直した。(c)(e) と、(d) のうち script の起動は、このとき分かった形。
+- F-607-131: round 48 の本文の結果は、`iota/k.sh` を置いた W での結果と一致するが、37b の W にこの file は無く、条件も書いていなかった。37b の W に置いて測り直した。
+- F-607-132: 使われない例外の照合を、理由のある例外だけでなく、一覧の全部にかけた。
+- 測ったこと（cf8e0f6f）: E・G・`.gitignore`・`.md` のどれにも当たらない W 直下の名前は29件（Python を持つ directory 19、持たない directory 7、dot file 3）。hook の置き場の `.md` 以外の27 file に名前が出る組は14組で、
+  増えた5組は `audit` の2組と `docs` の3組。該当する11行を全部読み、起動でないことを確かめた。
+- 採らなかった案: 葉 CP の E の定義と 09a の照合を、script の directory も足せる形に変える（script を移せば足り、CP の改訂が要る）。名前を語の境界で区切って例外を減らす（区切っても同じ14組）。
+- `hook_directory_mentions.py` の名前は、file の名前も見る今の働きより狭いが、追跡 file の移動は工程の担当に許されないので変えていない。
