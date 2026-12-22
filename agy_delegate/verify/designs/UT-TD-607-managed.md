@@ -9,11 +9,11 @@ Issue #607 の work unit **WU-607-managed** の単体テスト設計（工程2a�
 - 入力: 葉 CP `agy_delegate/change_plan/CP-607.toml`（id `CP-607-agy-delegate`、SHA-256 `7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb`。1b round 33 で clean）。
   ルート CP `change_plan/CP-607.toml`、VD `verification_design/VD-607.toml`・`agy_delegate/verification_design/VD-607.toml`、
   ADR `agy_delegate/adr/ADR-20261205-agy常用化のため安全設計を7点見直す.toml`。
-- 経緯: 2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯と、2b 審査 round 45〜47 の是正で選んだ範囲と採らなかった案は [UT-TD-607-managed-history.md](UT-TD-607-managed-history.md) に分けた
+- 経緯: 2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯と、2b 審査 round 45〜48 の是正で選んだ範囲と採らなかった案は [UT-TD-607-managed-history.md](UT-TD-607-managed-history.md) に分けた
   （`.claude/rules/01-principles.md`「PR8「消さない」の適用範囲」の区分1）。この本文は現在の試験・入力・測定の事実だけを書く。数値の出所（どの測定の値か）は、その数値を書いた節に書く。
-- TC: 2a の Red を記録した19件（7. の表の `tests/agy_delegate/test_managed_*.py`）と、2b 審査 round 45〜47 の是正を固定する7件（11.。`test_managed_windows_path_elements.py`・
+- TC: 2a の Red を記録した19件（7. の表の `tests/agy_delegate/test_managed_*.py`）と、2b 審査 round 45〜48 の是正を固定する8件（11.。`test_managed_windows_path_elements.py`・
   `test_managed_concurrent_reasons.py`・`test_managed_unreadable_registration.py`・`test_managed_shared_definitions.py`・`test_managed_target_reasons.py`・
-  `test_managed_unconfirmed_requester.py`・`test_managed_baseline_write_failure.py`）。支援の自己検査は `test_support_hook_closure.py`・`test_support_closure_undecided_forms.py`・`test_support_isolation.py`・`test_support_re2.py`（J29）。
+  `test_managed_unconfirmed_requester.py`・`test_managed_baseline_write_failure.py`・`test_managed_surface_mentions.py`）。支援の自己検査は `test_support_hook_closure.py`・`test_support_closure_undecided_forms.py`・`test_support_isolation.py`・`test_support_re2.py`（J29）。
   支援 module（TC ではない）は同じ directory の他の `.py`。共通の前提は `*_case.py`（workspace・command_rule・classification・switch・baseline）。
   共有の入力は `permission_reason_cases.py`（分類と切替の理由）・`classification_reason_inputs.py`（17a〜17f・18a と 20f・22a）・`permission_shape_cases.py`（permissions の形の違い。試験ごとの数と元にする form は 4b(8)）。
   `readback_cases.py` は読めない・解釈できない global、別の P（既存・不在）の管理形、共有入力を 22a の置換後の観測値に組み立てる。
@@ -114,6 +114,7 @@ TC の file は `tests/agy_delegate/` の下の名前から `test_managed_` を�
 | 34 | read_file・write_file の対象の組合せ。片方だけ・1つずつ・W の管理形に1つ追加の全組合せで、P だけで決まる理由と、対象の数・欠落・他の群の理由の和を返す。分類と切替が同じ集合を返し、書かない | failure_behavior「複数に当たれば全部を返す」 | ST-TC-607-10（(s2)。片方だけの対象の入力は VD に無い） | 失 | 34a〜34c（target_reasons） |
 | 35 | 他の条件を満たす linked root で、.git・commondir・worktrees のどれかが欠けるか読めないとき、検証・生成・書込・切替とも path を含まない `ValueError`、global の P なら allow_too_broad。末尾が点の distro は生成・書込とも `ValueError`。どれも書かない | selected_solution 依頼元・管理形・I4 | なし（この分岐を実機で確かめる ST は無い） | 失 | 35a〜35c（unconfirmed_requester） |
 | 36 | baseline の directory の作成・一時 file の書込・置換の失敗と、mode の違う置き場で、記録は path を含まない `ValueError`。既存の記録（無ければ不在）を保ち、一時 file を残さない | interfaces baseline・failure_behavior setup apply の失敗 | なし（単体の性質） | 失 | 36a〜36d（baseline_write_failure） |
+| 37 | hook の置き場の file に名前が出る、W 直下の Python の directory は、E か G にあるか、起動でない理由が例外の一覧にある。E に無い package を足した合成の入力は、起動の書き方を読まずに名前で捕まえ、直し方の付いた失敗になる。使われなくなった例外も失敗にする（J41。拾えない形は J26） | interfaces 2a の UT（照合）の補い | なし（CP の機械照合の補い） | 正・失 | 37a〜37c（surface_mentions） |
 
 IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置く（葉 CP の operational_verification）。
 
@@ -124,6 +125,7 @@ IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置�
 どの読みでも安全側の挙動（依頼元や設定を受け付けず、設定と baseline を書かない／setup apply の回復で書くべき global に書く）は変わらない。J13 は置換に失敗して元の bytes を保つ。
 オーナーの既存判断 FBK-20261208-ロック待ちの細部は実装で決める（逐語「それ実装では？上流工程で決めること？」。CP が決めない細部は上流で決めず作る側で決める）と
 同じ当てはめで決めた（各判断を確定した時点は経緯 file の 2.）。J3・J4・J8・J11・J23・J34 には2b 審査 round 45 の是正（F-607-115〜117）で、J4・J11・J19・J26 には round 46・47 の是正（F-607-116・122・123）で、issue-fixer が同じ当てはめで決めた細部を足してある（経緯 file の 10.・11.）。
+round 48 の是正（F-607-123）では、オーナーの指摘を受けて J41 を足し、J26 に起動の語の数え上げの限界を書いた（経緯 file の 12.）。
 採らなかった案は各行の代替案の列のとおりで、CP に専用の理由や返し方を定める案（上流で決める）も同じ FBK により採らなかった。
 葉 CP 自身も、実行ファイルの同一性の不一致の理由名などを「実装で決め、文書と一致させる」としている（failure_behavior）。2b はこの読みどおりに実装する。
 
@@ -154,7 +156,7 @@ IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置�
 | J23 | 17h〜17j と 20c・20e は、下の入力×理由表と `permission_reason_cases.py` の集合を完全一致で確認する。作り手の判断の2点。(1) list でない群は `unrecognized`（W の規則を鍵にした object も含む）、ask_present は規則の list が空でないときだけ。型の崩れた群（文字列でない要素を持つ list を含む。J39）からは規則を読まず、その群の規則による理由は足さない。読める他の群から決まる理由は返す（31c）。(2) 正しい表記でない native（別 distro・`..`・不正な distro・空の distro・末尾が点の distro）は N として束縛できず `unrecognized`。字種 S を外したか、末尾が点か半角空白の要素を持つ既存の WSL directory は `allow_too_broad`。同じ形の存在しない P は `unrecognized`（既存でないので `allow_too_broad` の定義に当たらない）（17j・30e） | 葉 CP の文言では list でない群の理由、list でない ask の空の意味、非正規な native 表記で比較する対象は一意に決まらない。どちらも管理形でない設定をどの理由で断るかの細部で、どの読みでも管理形でないと分類し、切替は書かない。FBK-20261208 の当てはめ（上の段落） | (1) 不正な群を `unreadable_or_invalid` に含める。空の deny と同様に比較する。(2) native の別表記を既存 directory に解決して理由を選ぶ。どちらも CP に専用の定めを置く案（上流で決める）は FBK-20261208 により採らない | 設定が同じ分類と切替で同じ結果になる。分類時の `write_root` は `None` |
 | J24 | 17b・20e とも、W の管理形に `read_file(N/x)` または `write_file(N/x)` を1つ足すと `{settings_global_allow_too_broad}` | CP の「read と write の対象が複数ある」。read と write に共通する N は一意に W を指し、もとの2 command と全 deny が揃う。ask は空。同じ fixture を `additional_file_targets` から取る | command や deny の比較先に部分 path も含める（比較先の論点は J11） | M62 で `command_not_read_only` も返すと、両方が失敗する |
 | J25 | 別の操作の規則の引数は、既存 `agy_delegate.settings_decoders.RULE`（`<操作>(<任意の引数>)`）の形に合わせた例（URL・server 名・N・`*`）で試す | agy の実際の引数の書式はリポジトリに無い。分類は引数に依らず操作で管理形でないと決まる | agy の文書の書式に合わせる | 引数の書式で分類を変える実装でも、管理形の4規則に無い規則は管理形でないので試験は変わらない |
-| J26 | 閉包の計算で、既知の前置き（代入・`exec`・`timeout`・`env`・`setsid`・`$limiter` 等）以外のコマンド（`nice`・`stdbuf`・`flock "$LOCK"`・`xargs`・`sudo`）と W の外の path のコマンド（`/usr/bin/env` 等）の引数に置かれた python（`python`・`python3`・`python3.N`）と `bash`・`sh` は、その位置からの起動として辿る（(a) なら閉包に入れ、(a)〜(d) でなければ (1)、`sh -c` なら (3)）。`which python3` のように起動でない引数も起動として扱い (1) にする（誤検出は失敗の側）。辿れない書き方（変数で指した python、eval・trap の文字列、W の外の script など）は種類を数え上げず、shell の本文に出る起動の語（python、`-m`、shell の名前、`.sh`・`.py` の file 名）の数から、辿った起動の語と例外の語を引き、残れば (1) か (3) にする（`launch_mentions.py`。10h）。例外は4種類で、注釈・`command -v`・`echo`/`printf`/`warn` の文言（葉 CP の照合の (1)）と、`curl` から渡す sh（J19）。違う値の代入がある変数で作る path は決められないとする。**拾えない限界**: 起動の語が文字として1つも出ない形（環境変数の値だけで決まるコマンド、拡張子の無い W の外の script の読込）。python のコード側は、葉 CP の (4)(5) が対象の形を名指しで定めるので、今の扱いを変えない。閉包の385 module にある `subprocess` の `run`・`Popen` 等の呼出し21件のうち10件は argv の先頭が literal でなく（AST で数えた。例: `gitgate/cli.py` の `git_argv`、`codex_worktree_exec/untracked_policy.py` の `prefix + [...]`）、静的に決められないものを失敗にすると、この10件に呼出しごとの例外が要る | CP の (1) は「$limiter のような前置きの直後」の python3 も起動に数え、新しい形を黙って見落とさないことを求める（F-607-69）。辿れば E を広げる側（deny が増える側）に倒れる | (1) の problem にする（辿らない） | 黙って捨てる実装では、`nice python3 -m <package>` の package が閉包から落ちて E の不足を見逃す。problem にする選び方でも見落としは無いが、09a が理由の無い失敗で止まる |
+| J26 | 閉包の計算で、既知の前置き（代入・`exec`・`timeout`・`env`・`setsid`・`$limiter` 等）以外のコマンド（`nice`・`stdbuf`・`flock "$LOCK"`・`xargs`・`sudo`）と W の外の path のコマンド（`/usr/bin/env` 等）の引数に置かれた python（`python`・`python3`・`python3.N`）と `bash`・`sh` は、その位置からの起動として辿る（(a) なら閉包に入れ、(a)〜(d) でなければ (1)、`sh -c` なら (3)）。`which python3` のように起動でない引数も起動として扱い (1) にする（誤検出は失敗の側）。辿れない書き方（変数で指した python、eval・trap の文字列、W の外の script など）は種類を数え上げず、shell の本文に出る起動の語（python、`-m`、shell の名前、`.sh`・`.py` の file 名）の数から、辿った起動の語と例外の語を引き、残れば (1) か (3) にする（`launch_mentions.py`。10h）。例外は4種類で、注釈・`command -v`・`echo`/`printf`/`warn` の文言（葉 CP の照合の (1)）と、`curl` から渡す sh（J19）。違う値の代入がある変数で作る path は決められないとする。**数え上げが拾えない形**は2種類ある。(あ) 起動の語が文字として1つも出ない形（環境変数の値だけで決まるコマンド、拡張子の無い W の外の script の読込）。(い) 起動の語は出るが、例外か辿った起動の語として引いてしまい黙る形（37b の入力）: 存在を確かめた python を変数に入れて `-` か `-c` で起動する、W の中の script に起動を引数か環境変数で渡す、引用符の無い heredoc の本文の `$(...)` で起動する、関数を定義した後で path の変数の値を変えて呼ぶ。(い) と、(あ) のうち package の名前が出る形は、書き方を読まずに名前を見る 37（J41）が捕まえる。**どちらの確認も拾えない形**は3種類ある。(a) package や directory の名前がつながった文字として hook の置き場に出ない起動（名前を変数で分ける、環境変数や hook の置き場の外の file から読む）。(b) Python を1つも持たない W の directory に置いた script の起動（例: `ops/k.sh`）。辿れる書き方（`bash "$CLAUDE_PROJECT_DIR/ops/k.sh"`）なら、その script が起動する package は 09a が照合するが、`ops` が E に無いことはどの試験も知らせない（葉 CP は、E のうち閉包と照合する部分を Python package と定めている）。(い) の最後の形で path の変数を `ops` に変えた場合は、その script が起動する package も照合されない。今の W で E の外にあり `.sh` を持つ directory は、Python も持つ `archive` だけ。(c) J41 の例外にした file と名前の組での、09a・09b が読み取れない書き方の起動。これらは shell の解釈を増やして追わない。python のコード側は、葉 CP の (4)(5) が対象の形を名指しで定めるので、今の扱いを変えない。閉包の385 module にある `subprocess` の `run`・`Popen` 等の呼出し21件のうち10件は argv の先頭が literal でなく（AST で数えた。例: `gitgate/cli.py` の `git_argv`、`codex_worktree_exec/untracked_policy.py` の `prefix + [...]`）、静的に決められないものを失敗にすると、この10件に呼出しごとの例外が要る | CP の (1) は「$limiter のような前置きの直後」の python3 も起動に数え、新しい形を黙って見落とさないことを求める（F-607-69）。辿れば E を広げる側（deny が増える側）に倒れる | (1) の problem にする（辿らない） | 黙って捨てる実装では、`nice python3 -m <package>` の package が閉包から落ちて E の不足を見逃す。problem にする選び方でも見落としは無いが、09a が理由の無い失敗で止まる |
 | J27 | 05b・15b・17j・20c・29a は W の祖先・中間・root、12c は P の N より下の中間・末尾と T、13d は N 自体（native の path の3要素と distro）で、同じ205文字を各位置に使う。13d の distro は N の distro を替えた形と `//wsl.localhost/a{char}b/tmp/x` の両方を使う（4b(6)）。15c・17j・20c・29b も distro の205文字（と空の distro）を、17j・20c は存在しない P の205文字も試す | I4 の値は N を含めて S に限る。N の distro は WSL 側の workspace path を取る 05b の引数に含まれず、N を組み立てる側で検査する。`*`・`?` は検索の P の末尾だけを不許可例から除く。NUL はファイル名を作れず共有集合外、`/` は区切りで S 内 | 位置ごとに代表文字を選ぶ | 変異で字種を広げた位置と試験の対応を 8. に記録する |
 | J28 | 要素の区切りは半角空白1つだけで、二重の空白・tab・空白と tab・NBSP・U+3000・区切りの欠落は、どの要素の間でも不許可。`-SimpleMatch` は最後だけ（`-Pattern` と `-Path` の間、先頭、2か所は不許可） | CP「要素の区切りは半角空白1つ」「Select-String -Pattern '<T>' -Path '<P>' の順で、最後に -SimpleMatch を0回か1回」 | 空白の1回以上を許す | 区切りを広げた規則（M41・M42）と `-SimpleMatch` の位置を広げた規則（M43）は 12f が失敗する |
 | J29 | 支援の自己検査（10a〜10i・27a〜27c・28a〜28d）は `test_support_*.py` に置く。2b の是正で足した試験（11.）は `test_managed_*.py` に置くが、どちらも TestDesign の `ut_tc` に入れない | 自己検査は 2a でも通り、TestDesign の `ut_tc` に入れると各 TC の `red_evidence` に非0の終了コードを求める検査と食い違う。2b の是正の試験は実装がある状態で書いたので、`red_evidence` が認める唯一の理由 `implementation_missing` の Red が無い | Red の TC に混ぜる | 支援の自己検査は 2a・2b とも専用 discover と CI step で走る（7.） |
@@ -169,6 +171,7 @@ IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置�
 | J37 | `WSL_DISTRO_NAME` の欠落は空と同じ。管理形の候補でも分類が `settings_global_unrecognized` を返し `write_root` は `None`。切替は同じ理由で書かない（17j・20c） | 既存の `agy_delegate/native_paths.py` の `native_workspace_path` は欠落を空と同じに扱う。管理形の生成（15c）と書込（29b）は欠落も空も `ValueError`。分類・切替は空の distro で `settings_global_unrecognized` を返し、切替は書かない。この返し方を欠落にも適用する。どの読みでも書かない。FBK-20261208-ロック待ちの細部は実装で決める の当てはめ | `ValueError` を送出する案は、分類が理由を返す公開境界に合わず、欠落と空で結果が分かれる。`KeyError` を許す案では inspect・run が理由を示せず中断する | 環境変数を添字で取得する分類と切替を 17j・20c で検出する（M123・M124） |
 | J38 | v1 baseline は `recorded_utc` を含む5鍵、各層は `exists` と `sha256` の2鍵を要求する。`recorded_utc` の読取時の値の検査は固定しない。記録が UTC の ISO8601 を出すことは 23c、時刻を照合しないことは 24h、鍵の欠落は 25b で試す | 葉 CP は `recorded_utc` を形式に含め、I7 は時刻を理由にしない。J14・J16 と同様に、記録の欄が揃うことと記録した時刻を照合に使うことは別に扱う。照合の比較項目は同じで、壊れた形は設定も baseline も書かずに返す。FBK-20261208 の当てはめ | 鍵を省いても受理する案は記録の形式が揃わない。読取時に UTC の値の形式まで強制する案は照合に用いない欄への制約を増やす | 鍵の欠落を補って読み進める実装は 25b が失敗する。照合時に値の形を検査するかは試験で決めない |
 | J39 | 群を明示したときは文字列の list として読む。正しい list に文字列でない要素を1つ入れた入力は `settings_global_unrecognized`（17i・20c）。書込・記録・baseline 照合での扱いは J13・J33 | 葉 CP の規則は文字列の集合。型違いの理由は CP が細分しないため、群全体の型違いと同じ J23 の理由を使う。どの拒み方でも run は書かずに止まり、setup apply は回復のために書ける。FBK-20261208 の当てはめ | `unreadable_or_invalid` とする。ask に型違いの要素があるだけで `ask_present` とする。要素を捨てて受理する案は管理形の比較にならない | 型の違う要素を捨てる M153 は 17i・20c が失敗する。書込（19d）・読み直し（22a）・baseline（24g）も、同じ生成関数（`malformed_group_cases`）で作る同じ種類の入力を使う。元にする form が違うので、数と規則の鍵は違う（19d は別の P の管理形、22a は W の管理形、24g は baseline の form。4b(8)） |
+| J41 | hook の置き場の file に、E にも G にも無い W 直下の Python の directory の名前が文字として出れば失敗にする（37a。`hook_directory_mentions.py`）。hook の置き場は `.claude/settings.json`・`.codex/hooks.json` と3つの hook の directory の全 file。hook が起動していない名前は、(file, 名前) の組ごとに起動ではない理由を書いた例外の一覧 `NOT_LAUNCHED`（9組。一覧と理由は 11.）に足す。使われなくなった例外と理由の無い例外も失敗になる。注釈の中の名前も数える。数えないのは、`.md` の file と、`.gitignore` が名前を挙げる directory（W 直下の `tmp`、hook の directory の `__pycache__` など） | この照合の相手は、hook を変えて E への追加を忘れる人とエージェントで、攻撃者は想定しない。09a・09b は起動の書き方を読むので、読み違えた書き方では黙る（J26 の (い)）。起動を足せば、ほぼ必ず package か directory の名前が hook の置き場に出るので、名前だけを見れば書き方に依らない。オーナーは、残る形を限界として書くだけの案に「忘れない対策はしないの？」と答えた（主文脈が伝えた）。注釈: 注釈かどうかを決めるには、shebang・heredoc の本文・引用の中の `#` を読み分ける解釈が要り、同じ見落としが戻る。数えても例外は1組増えるだけ。`.md`: 起動されない説明文で（葉 CP の「script の辿り方」も script に数えない）、数えると例外が16組増え、理由を確かめずに足す一覧になる。`.gitignore`: 手元に残った file で結果が変わる（`tmp` は hook がデータの置き場として名指しし、手元では `.py` を持つことがある。`__pycache__` の `.pyc` には checkout の絶対 path が入る） | 残る形を限界として書くだけにする。shell の解釈を増やす。名前を語の境界で区切る（今の9組は同じで、`-mkappa` を落とす）。注釈を除く。`.md` を含める。Python が無く `.sh` だけを持つ directory も数える（E に足すと 09a が「閉包に無い余分な package」で失敗するので、直し方を示せない） | E から package を1件落とすと、19件中15件は 37a も失敗する。残る4件（ai_layout・blocker_gate・branch_source・harness_trace）は package の中の import だけで届き、hook の置き場に名前が出ないので、09a だけが捕まえる。起動を辿れない書き方のまま E に足すと 09a が余分として失敗するので、失敗の文は、起動の書き方を直してから E に足すことを示す |
 
 ### J7 の構文と Python での確認
 
@@ -199,7 +202,7 @@ RE2 側は呼出し元が 2026-12-20 に取得した公式 syntax の要約に�
 試験の入力・判断・前提を種類ごとに、公開関数（(1)）・不変条件（(2)）・実行環境（(3)）・確定した判断（(4)）・理由（(5)）・字種 S（(6)）・RE2（(7)）・
 共有入力（(8)）・後続工程（(9)）・入力の型（(10)）に対応づけた現在の表と、組合せの入力の検出（(G)）、import 時の評価（(H)）、本文の件数と参照の照合（(11)）。
 対象は `tests/agy_delegate/` の 2a の19 TC と支援 module（56 file・106試験）、2a の時点（dc8f6283）のこの UT-TD、TestDesign。表の件数と試験番号は、その試験と 8. の測定に照らしてある（照合の方法と結果は (11)）。
-4b の「現在の試験」「全56 file」はこの 2a の試験を指す。2b 審査 round 45〜47 の是正で足した file と試験（10h・10i と 30a〜36d）の入力・理由・件数は 11. に書き、4b の表と件数には入れていない。
+4b の「現在の試験」「全56 file」はこの 2a の試験を指す。2b 審査 round 45〜48 の是正で足した file と試験（10h・10i と 30a〜37c）の入力・理由・件数は 11. に書き、4b の表と件数には入れていない。
 閉包の計算の支援のうち `hook_launch_forms.py`・`shell_paths.py`・`shell_words.py` と自己検査 `test_support_hook_closure.py`（10b に入力3件を追加）は、4b・7.・8. の測定の後の round 47 の是正で変えた（11.）。
 4b・7.・8. の測定と「現在の試験と同じ AST」は、変える前の版についての記述である。
 洗い出しの観点（(A)〜(R)）を加えた round、その時点で見つけて直した欠陥と漏れた理由は、経緯 file の 3.。
@@ -423,7 +426,7 @@ CP の「複数に当たれば全部」は、入力と比較先の両方が決�
 | J23 群と N の不正 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`test_managed_classification_unrecognized`・`test_managed_switch` | managed 2b、flow の組込み | 4.・4b(5)・9. |
 | J24 部分 path の追加 | `managed_classification`、`managed_switch`、`permission_reason_cases`、`classification_reason_inputs`、`test_managed_classification_reasons`・`test_managed_switch` | managed 2b、flow の組込み | 4.・4b(5)・9. |
 | J25 別操作の書式 | `agy_delegate/settings_decoders.py` の RULE（書式の根拠）、`managed_classification`、`managed_switch`、`permission_reason_cases` | managed 2b、flow の読取経路改訂 | 4.・4b(5) の入力と理由 |
-| J26 shell の前置きと辿れない書き方 | `shell_prefixes`、`hook_launch_forms`、`launch_mentions`、`test_support_hook_closure`・`test_support_closure_undecided_forms`、hook・gate の起動口、`test_managed_surfaces` | 起動口・閉包を変える後続工程 | 09b の検査。起動口からの経路は 9. |
+| J26・J41 shell の前置きと辿れない書き方、hook の置き場に出る名前 | `shell_prefixes`、`hook_launch_forms`、`launch_mentions`、`hook_directory_mentions`、`test_support_hook_closure`・`test_support_closure_undecided_forms`、hook・gate の起動口、`test_managed_surfaces`・`test_managed_surface_mentions` | 起動口・閉包を変える後続工程、hook の置き場の file を変える変更 | 09b と 37a の検査。起動口からの経路は 9. |
 | J27 字種と検査位置 | `outside_s_cases`、`worktree_layouts`、`permission_rules`、`managed_workspace`・`managed_permissions`・`managed_commands`・`managed_classification`・`managed_switch`、`test_managed_classification_unrecognized`・`test_managed_commands`・`test_managed_commands_rejected`・`test_managed_permissions`・`test_managed_requester_inputs`・`test_managed_switch`・`test_managed_workspace_preconditions` | managed 2b、flow・setup の組込み、後続の試験 | 4b(6)・6.・9. |
 | J28 区切りと option 位置 | `managed_commands`、`command_rule_case`、`test_managed_commands_rejected` | managed 2b、docs の用法 | 4.・9. と葉 CP の command |
 | J29 支援の自己検査 | `test_support_hook_closure`・`test_support_isolation`・`test_support_re2`、両 workflow、`issue_envelope/schema.py` | 後続2a、managed 2b の CI 観測 | 7.・9. |
@@ -555,6 +558,8 @@ dsv2・feedback_ledger・gitgate・guidance_sync・harness_trace・issue_envelop
    `-m` で起動した package だけ `__main__` も辿る（import しただけの package の `__main__` は辿らない）。
 7. 3つの hook の directory の下の script のうち辿っても到達しないものも起動口にする（実リポジトリでは0件）。
 
+閉包の計算とは別に、書き方を読まずに名前だけを見る確認（`hook_directory_mentions.py`。37a・J41）を補いに置く。
+
 主な経路（09a の失敗時の message にも経路を出す）: agent_command_gate・issue_start・codex_worktree_exec は `.claude/hooks/agent-command-gate.sh` の heredoc (b)、
 agy_delegate は `.codex/hooks/agy-reference-context.py`（(c)）、gitgate は `.claude/hooks/on-rate-limit.sh` → `.claude/hooks/resume-watcher.sh`（setsid bash）→ `$limiter python3 -m gitgate`、
 guidance_sync は `.githooks/pre-commit`、karte は `karte_notify` 等からの import と `issue_start/subagent_hooks.py`・`karte_notify/hook.py`・
@@ -597,7 +602,7 @@ guidance_sync は `.githooks/pre-commit`、karte は `karte_notify` 等からの
 
 ## 7. 2a の時点の結果
 
-この節の「現在」は、実装の無い 2a の作業ツリー（この UT-TD の dc8f6283 の版）を指す。TestDesign の verification の件数も同じ時点のもの。2b 審査 round 45〜47 の是正の後の結果は 11.。
+この節の「現在」は、実装の無い 2a の作業ツリー（この UT-TD の dc8f6283 の版）を指す。TestDesign の verification の件数も同じ時点のもの。2b 審査 round 45〜48 の是正の後の結果は 11.。
 
 個別 Red ログ19件（`agy_delegate/verify/logs/UT-RED-607-managed-<TC の stem>.txt`）は、`python3 -B -m unittest tests.agy_delegate.<TC の stem> -v`（repo root、Python 3.12.3）の出力である。
 各終了コードは1で、失敗の理由はすべて `implementation_missing: agy_delegate.<対象の module>` の AssertionError。現在の TC で同じコマンドを実行した出力は、所要時間と
@@ -644,7 +649,7 @@ test-writer の完了報告に記録する。
 
 ## 8. 参照実装による検証と変異
 
-この節の「現在の試験」は 2a の106試験を指す。2b の是正で足した試験は、round 45 の15件では変異を測っておらず（直す前の実装での失敗は 11.）、round 46・47 の分は 11. の変異で確かめた。
+この節の「現在の試験」は 2a の106試験を指す。2b の是正で足した試験は、round 45 の15件では変異を測っておらず（直す前の実装での失敗は 11.）、round 46〜48 の分は 11. の変異で確かめた。
 
 参照実装は、作業ツリー外の一時コピーに置いた最小の実装（依頼元、実行面と指示文、コマンド、管理形、分類、切替、baseline）で、`read_only_command_rules` の native の検査（J34）と、
 baseline の照合を層ごとに行い読めない層にその層の理由を返すこと（J35）を含む（`r39c/reference`。commit しない）。
@@ -862,20 +867,21 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
     規則が一致しないことは 30a が Python での評価で確かめており、agy が拒むことは実機でだけ分かる。
 - E の閉包（J18・J19・J26、5.）: managed 2b と起動口やその依存を変える後続工程では、`.claude/settings.json`・`.codex/hooks.json`・`.githooks` と hook の script、そこから届く Python package を
   09a・09b で照合する。閉包と E の定数に差が出たときは、葉 CP の interfaces「2a の UT（照合）」に従って主文脈へ返す。hook の script に「起動として説明できない語がある」の problem が出たら、起動を (a)〜(d) か `bash <path>` の形に書き直す。
-  起動でない語なら、理由を添えて `launch_mentions.py` の例外を足す（J26）。
+  起動でない語なら、理由を添えて `launch_mentions.py` の例外を足す（J26）。37a が「名前が出るが、実行面 E に無い」と出したら、hook が起動する場合は同じ形に書き直し、上の手順で主文脈へ返してから E に足す。
+  起動しない場合は、理由を添えて `hook_directory_mentions.py` の `NOT_LAUNCHED` に足す（J41）。
 - CI（F-607-65。葉 CP の selected_solution の WU-607-managed と operational_verification）: `.github/workflows/tests.yml` の unittest job と
   `.github/workflows/conflict-repair-verify.yml` の verify-unittest job の同じ位置（Jev の suite の step の後）に、`Run agy_delegate test suite (Issue #607)`
   （run は `python3 -m unittest discover -s tests/agy_delegate`。`if`・`continue-on-error`・`-v` は付けない）を足してある。
-  2a での確かめ: `python3 -m unittest tests.conflict_repair.test_verification_check` が8件 OK、`discover -s tests/agy_delegate` の実行件数は106（2a の未実装による FAIL は91件）。2b 審査 round 45〜47 の是正の後の件数は134（11.）。
+  2a での確かめ: `python3 -m unittest tests.conflict_repair.test_verification_check` が8件 OK、`discover -s tests/agy_delegate` の実行件数は106（2a の未実装による FAIL は91件）。2b 審査 round 45〜48 の是正の後の件数は137（11.）。
   CI での観測（足した step が PR の head OID の unittest check で実行され、log の Ran の件数が同じ OID で手元に実行した件数と一致し、step が成功したこと）は、
   PR を開く 2b の独立レビューが1回行う。2b までは、この step が Red の試験の失敗を PR に出す（欠陥としない。葉 CP の operational_verification）。
 
 ## 10. 保守性（100物理行）
 
-`tests/agy_delegate/` の全65 file の物理行数（F-607-72。共通 guidance のコード構築原則）。100行を超える file は無い。表は 2a の56 file（round 47 の是正で変えた4 file は変えた後の行数）で、
-2b 審査の是正で足した9 file は、round 45 が `test_managed_windows_path_elements.py` 91行・`test_managed_unreadable_registration.py` 93行（round 47 で追記）・`test_managed_concurrent_reasons.py` 82行・
+`tests/agy_delegate/` の全67 file の物理行数（F-607-72。共通 guidance のコード構築原則）。100行を超える file は無い。表は 2a の56 file（round 47 の是正で変えた4 file は変えた後の行数）で、
+2b 審査の是正で足した11 file は、round 45 が `test_managed_windows_path_elements.py` 91行・`test_managed_unreadable_registration.py` 93行（round 47 で追記）・`test_managed_concurrent_reasons.py` 82行・
 `test_managed_shared_definitions.py` 76行、round 46・47 が `test_managed_unconfirmed_requester.py` 90行・`test_managed_target_reasons.py` 79行・`test_managed_baseline_write_failure.py` 75行・
-`test_support_closure_undecided_forms.py` 56行・`launch_mentions.py` 49行。
+`test_support_closure_undecided_forms.py` 56行・`launch_mentions.py` 49行、round 48 が `test_managed_surface_mentions.py` 58行・`hook_directory_mentions.py` 44行。
 
 | file | 行 | file | 行 | file | 行 |
 |---|---|---|---|---|---|
@@ -899,7 +905,7 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
 | permission_shape_cases.py | 21 | readback_cases.py | 21 | outside_s_cases.py | 20 |
 | working_directory.py | 19 | shell_form_error.py | 5 |  |  |
 
-## 11. 2b 審査 round 45〜47 の是正で足した試験
+## 11. 2b 審査 round 45〜48 の是正で足した試験
 
 2a の19 TC の bytes は変えず、是正を固定する試験を新しい file に置いた（TestDesign の `ut_tc` に入れない理由は J29）。
 
@@ -973,12 +979,41 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
 | 違う値の代入がある変数は最後の値を採る | 10h(1) | — |
 | まとめた python の option を読み飛ばす | 10h(1) | — |
 
-`cohort_paths.held_cohort_directory` を消して専用の試験134件を実行すると、失敗するのは 33a・33b だけである（9. の WU-607-flow の項）。
+`cohort_paths.held_cohort_directory` を消して round 47 の時点の専用の試験134件を実行すると、失敗するのは 33a・33b だけである（9. の WU-607-flow の項）。
 
-結果（7. と同じ手元の `python3`。commit の前に、その commit と同じ code と試験で実行した）:
-- `python3 -m unittest discover -s tests/agy_delegate` は134件 OK（2a の106件と、round 45 の15件、round 46・47 の13件。skip 0件）。
+### round 48（F-607-123）
+
+起動の書き方を読まずに、E への追加の忘れを名前で捕まえる確認を足した（J41）。
+
+| file | 番号 | 入力（部分ケースの数） | 期待 |
+|---|---|---|---|
+| surface_mentions | 37a | 実リポジトリの hook の置き場（1） | 指摘なし。例外9組はどれも使われている |
+| 同上 | 37b | E に無い package を起動する8通りの書き方（そのまま・`-m` と名前をつなげた形・F-607-123 の evidence の (1)〜(4)。(1) と (2) は2通りずつ）を hook の script に、そのままの起動を `.githooks/pre-commit`・拡張子が `.txt` の file・`.claude/settings.json` の command に足す（11） | file・名前・直し方（E に足す、例外に足す）を書いた失敗が1つ |
+| 同上 | 37c | `.md` と gitignore 済みの directory（`tmp`・`__pycache__`）にだけある名前、理由のある例外、理由が空白だけの例外、名前が消えた例外、E に入った後も残る例外（5） | 前の2つは指摘なし、後の3つは失敗 |
+
+37b の8通りを 09b と同じ計算（`hook_import_closure`）にかけると、そのままの起動だけが閉包に入り、残る7通りは problem も無く閉包にも入らない（37 が無ければ黙って通る）。
+(4) の変えた先を Python の無い directory にした形と、その directory の script を辿れる書き方で起動する形も合成の W で試し、directory が E に無いことをどちらの確認も知らせないことを確かめた
+（J26 の「どちらの確認も拾えない形」の (b)）。
+
+例外（round 48 の時点の9組。正本は `hook_directory_mentions.py` の `NOT_LAUNCHED`）:
+
+| file | 名前 | 起動ではない理由 |
+|---|---|---|
+| `.claude/settings.json` | advisory | 書込を拒む path `/.ai/advisory/ledger` の一部で、W 直下の advisory ではない |
+| `.claude/hooks/agent-command-gate.sh`・`.codex/hooks/agent-command-gate.sh` | asset_parity・maintainability_lint・time_fixture_lint（6組） | 担当が打ったコマンドの語と比べる許可の一覧と、拒否の文言・注釈。hook はこの CLI を起動しない |
+| `.claude/hooks/check-governance-drift.sh` | tests | docstring が、同じ計算をする試験の file を名指しするだけ |
+| `.claude/hooks/subagent-karte-inject.sh` | tests | 注釈が、判定を直接呼ぶ試験の file を名指しするだけ |
+
+変異（支援 `hook_directory_mentions.py` の source に1か所ずつ当てた。括弧は、37b は失敗した部分ケースの数、部分ケースを持たない 37a・37c は失敗した試験の数）: 例外を見ない 37a(1)・37b(11)・37c(1)、使われない例外を報告しない 37c(1)、理由の無い例外を許す 37c(1)、
+設定 file を読まない 37a(1)・37b(1)、`.md` も読む 37a(1)・37b(11)・37c(1)、`.sh` と `.py` だけを読む 37b(2)、W 直下で `.gitignore` を見ない 37a(1)・37c(1)（37a が失敗したのは、手元の `tmp` に
+`.py` がある状態で実行したため。`tmp` の無い環境で検出するのは 37c）、hook の置き場で `.gitignore` を見ない 37b(11)・37c(1)、名前を語の境界で区切る 37b(1)。
+
+### 結果
+
+round 48 の是正の後の結果（7. と同じ手元の `python3`。commit の前に、その commit と同じ code と試験で実行した）:
+- `python3 -m unittest discover -s tests/agy_delegate` は137件 OK（2a の106件と、round 45 の15件、round 46・47 の13件、round 48 の3件。skip 0件）。
 - `python3 -m unittest discover tests -p 'test_agy_delegate_*'` は251件 OK、`python3 -m unittest tests.conflict_repair.test_verification_check` は8件 OK。
-- `python3 -m unittest discover -q tests` は3694件 OK（824.585秒。skip 1件）。tests/agy_delegate はこの discover に入らない（J2）。
+- `python3 -m unittest discover -q tests` は3694件 OK（888.920秒。skip 0件）。tests/agy_delegate はこの discover に入らない（J2）。
 - `python3 -m maintainability_lint check` は違反0件、`python3 -m time_fixture_lint check` は違反0件。
-- Python 3.10・3.13 では実行していない（担当の command gate が `python3` 以外の interpreter を許さない）。足した28件のうち `checked_temporary_directory` で前提を確かめるのは16件
-  （30d・30e・31a〜31c・32a〜32e・34a〜34c・35a〜35c）なので、3.10 では前提違反が71件（2a の55件と16件）、残る63件が実行される見込みである。これは件数の計算で、実測ではない。
+- Python 3.10・3.13 では実行していない（担当の command gate が `python3` 以外の interpreter を許さない）。足した31件のうち `checked_temporary_directory` で前提を確かめるのは16件
+  （30d・30e・31a〜31c・32a〜32e・34a〜34c・35a〜35c）なので、3.10 では前提違反が71件（2a の55件と16件）、残る66件が実行される見込みである。これは件数の計算で、実測ではない。
