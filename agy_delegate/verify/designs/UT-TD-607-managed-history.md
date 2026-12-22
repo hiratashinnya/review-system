@@ -1,6 +1,6 @@
 # UT-TD-607-managed の経緯
 
-Issue #607 の work unit **WU-607-managed** の単体テスト設計 [UT-TD-607-managed](UT-TD-607-managed.md)（工程2a）について、2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯を記録する。
+Issue #607 の work unit **WU-607-managed** の単体テスト設計 [UT-TD-607-managed](UT-TD-607-managed.md)（工程2a）について、2a 審査の round ごとの著作の担当・是正・測定・洗い出しの経緯を記録する。2b 審査の指摘の是正（round 45）は 10.。
 
 - 位置付け: `.claude/rules/01-principles.md`「PR8「消さない」の適用範囲」の区分1（何をなぜしたかの記録）。現在の試験・入力・測定の事実（区分2）は UT-TD の本文が正本で、この file と食い違えば本文が正しい。
 - 移した時点: round 43 の是正（2a 審査 round 43 の指摘 F-607-109・110 の是正）で、UT-TD（fb6a7fc7 の版）の本文と TestDesign の verification から round ごとの経緯を移した。見出しの行番号は fb6a7fc7 の UT-TD のもの。
@@ -618,3 +618,22 @@ round 40〜43 は変異を測り直していない（試験の入力・期待・
   見出しの1段下げと訂正を除いて逐語で在り、どちらにも逐語で無い37行は本文で書き換えた行で、外した経緯の語句はこの file の 2.〜5. に写した。本文の組立ては `build_body.py`
   （置換の一覧は `body-fragments/replacements.py`）、この file の組立ては `build_history.py`（訂正は `history-fragments/fixes.py`）。
 - 整理後の全件照合: UT-TD の本文の 4b(11) のとおり。
+
+## 10. 2b 審査 round 45 の是正（F-607-115〜118）
+
+2b 審査（PR #900、head cd55dc0d）の指摘のうち、オーナーが 2026-12-22 にこの PR で直すと決めた4件を、issue-fixer が Claude 実行者として直した。
+Codex 実行者を起動しなかった理由は、Codex の利用上限が 2026-12-27 9:11 JST まで続くため（逐語は Issue #607 の issuecomment-7931352381）、オーナーがその日時まで最初から Claude に委譲すると指示したこと。
+足した試験・入力・結果は UT-TD 11.、読みは UT-TD 4. の J3・J4・J8・J11・J23・J34。ここには、選んだ範囲と採らなかった案を書く。
+
+- F-607-115: 指摘は N より下の path 要素の `.. ` などだった。同じ種類として、N と W の側も調べた。Windows は path 要素の末尾の点と空白を落とすので、`wt.` という名前の worktree の N は兄弟の
+  `wt` と読まれうる。N の要素は点と空白だけの形に限らず、末尾が点か空白なら受け付けないことにした（依頼元の検証・規則の生成・分類が `is_windows_stable_path` の1つの判定を使う）。
+  N より下の要素は、`a.` が N の中の `a` に解決されて外へ出ないので、点と空白だけの形だけを拒む。採らなかった案: N より下も末尾の点と空白をすべて拒む（範囲の保証に要らず、使える名前を減らす）。
+  W の検査だけを呼出し側（flow・setup）に任せる（setup apply が baseline を書いた後に `ValueError` になる。UT-TD 9.）。
+- F-607-116: 理由を「N に依らず決まるもの」と「N の管理形と比べるもの」に分け、前者を先に全部集める形にした。未知の操作（read_url など）も、どの N の管理形にも無いので前者に入れた。
+  型の崩れた群は、読める要素があっても規則を読まない（J39 の「要素を捨てて受理する案は管理形の比較にならない」と同じ読み）。採らなかった案: ask の崩れた list の中の文字列だけを数えて `ask_present` を足す。
+- F-607-117: 確定した理由があるときだけ読取失敗を飲み込む。内包は、読めない登録があっても残りの登録を調べてから判定するので、読めない登録の並び順で結果が変わらない。採らなかった案: 読めない登録があれば
+  内包とみなす（内包の定義に当たらない理由を返す）。読めない登録を無視して受け付ける（確かめられない W を受け付け、安全側の挙動を緩める）。
+- F-607-118: 共有の置き場は WU-607-flow の後も残る既存 module（`cohort_paths`・`native_paths`・`permission_rules`・`cohort_validation`）にした。同じ種類の写しとして、指摘に無い字種 S の文字 class
+  （`managed_commands` と `permission_rules`）と SHA-256 の形（`managed_baseline_schema` と `cohort_validation`）も1か所にした。cohort の経路の理由名と、mkdir の失敗を OSError のまま返す挙動は変えていない。
+  `file_replacement` と既存の `atomic_record_write` は、一時 file からの置換という手順が似るが、まとめていない。後者は置換の後の directory の同期の失敗を呼出し元へ伝えるので、global の書込に使うと、
+  設定が置き換わった後に置換の失敗と同じ例外が返り、J13（置換の失敗では元の bytes を保つ）と食い違うため。

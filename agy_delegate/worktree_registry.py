@@ -41,23 +41,24 @@ def common_git_directory(directory: Path) -> Path | None:
     return None
 
 
-def registered_worktree_roots(common: Path) -> list[Path]:
-    """共通 .git の worktrees/*/gitdir が指す .git file の親（登録済み worktree の root）。
+def registered_administrations(common: Path) -> list[Path]:
+    """共通 .git の worktrees の下の管理 directory の列。
 
     worktrees が無ければ登録は無い。列挙できない directory は、登録が無いとみなさず OSError のまま返す。
     """
     try:
-        administrations = sorted((common / "worktrees").iterdir())
+        return sorted((common / "worktrees").iterdir())
     except FileNotFoundError:
         return []
-    roots = []
-    for admin in administrations:
-        try:
-            content = (admin / "gitdir").read_bytes()
-        except (FileNotFoundError, NotADirectoryError):
-            continue
-        roots.append((admin / _decoded_line(content)).resolve().parent)
-    return roots
+
+
+def registered_worktree_root(administration: Path) -> Path | None:
+    """管理 directory の gitdir が指す .git file の親（登録済み worktree の root）。gitdir が無ければ None。"""
+    try:
+        content = (administration / "gitdir").read_bytes()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return (administration / _decoded_line(content)).resolve().parent
 
 
 def _decoded_line(raw: bytes) -> str:

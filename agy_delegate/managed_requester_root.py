@@ -6,9 +6,8 @@
 import os
 from pathlib import Path
 
-from .managed_native_root import requester_path
+from .managed_native_root import is_windows_stable_path, requester_path
 from .managed_workspace import workspace_reasons
-from .permission_rules import SAFE_PATH
 
 
 def requester_root(native: str) -> tuple[Path | None, str]:
@@ -19,7 +18,7 @@ def requester_root(native: str) -> tuple[Path | None, str]:
     try:
         os.lstat(path)
     except (FileNotFoundError, NotADirectoryError, ValueError):
-        return (path, "") if SAFE_PATH.fullmatch(str(path)) else (None, "unrecognized")
+        return (path, "") if is_windows_stable_path(str(path)) else (None, "unrecognized")
     except OSError:
         return None, "allow_too_broad"
     try:

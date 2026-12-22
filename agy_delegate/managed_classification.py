@@ -1,7 +1,7 @@
 """現在の global の permissions が、ある依頼元 P の管理形かを分類する。書かず、子プロセスを起動しない。
 
-P の受け入れは managed_requester_root。群は規則の集合で比べ、省略された群は空とする。
-形の崩れた read_file・write_file の規則は、未知の規則として unrecognized に数える。
+当たる理由は全部返す。P の受け入れは managed_requester_root。群は規則の集合で比べ、省略された群は空とする。
+型の崩れた群からは規則を読まない。形の崩れた read_file・write_file の規則は、未知の規則として unrecognized に数える。
 """
 
 import hashlib
@@ -16,7 +16,6 @@ from .settings_file_read import read_settings_bytes
 
 REASON_PREFIX = "settings_global_"
 RULE_GROUPS = ("allow", "ask", "deny")
-FILE_OPERATIONS = ("read_file", "write_file")
 DENY_KINDS = (((CORPUS_NODES_PATH,), "corpus_deny_missing"), (EXECUTION_SURFACE_PATHS, "execution_deny_missing"),
               (AGENT_INSTRUCTION_PATHS, "instruction_deny_missing"))
 
@@ -38,44 +37,57 @@ def classify_global_permissions(settings_path: Path) -> GlobalPermissionsClassif
 
 
 def _permissions_reasons(permissions: dict) -> tuple[set[str], Path | None]:
-    groups = {name: permissions.get(name, []) for name in RULE_GROUPS}
-    if not all(type(rules) is list and all(type(rule) is str for rule in rules) for rules in groups.values()):
-        return {"unrecognized"}, None
-    allow, ask, deny = (set(groups[name]) for name in RULE_GROUPS)
-    reads, writes = (_file_targets(allow, operation) for operation in FILE_OPERATIONS)
+    """N に依らない理由を先に集め、read と write に共通する N が1つのときだけ command と deny を比べる。"""
+    allow, ask, deny = (_rule_set(permissions.get(name, [])) for name in RULE_GROUPS)
     reasons = {"ask_present"} if ask else set()
+    if set(permissions) - set(RULE_GROUPS) or None in (allow, ask, deny) or _unknown_operation(allow, deny):
+        reasons.add("unrecognized")
+    if allow is None:
+        return reasons, None
+    reads, writes = _targets(allow, "read_file"), _targets(allow, "write_file")
     if len(reads | writes) > 1:
         reasons.add("allow_too_broad")
+    if not reads or not writes:
+        reasons.add("unrecognized")
     if len(reads & writes) != 1:
-        return reasons or {"unrecognized"}, None
+        return reasons, None
     native = next(iter(reads & writes))
     root, root_reason = requester_root(native)
     if root is None:
         return reasons | {root_reason}, None
-    if set(permissions) - set(RULE_GROUPS):
-        reasons.add("unrecognized")
     return reasons | _rule_reasons(native, allow, deny), root
 
 
-def _rule_reasons(native: str, allow: set[str], deny: set[str]) -> set[str]:
+def _rule_set(rules: object) -> set[str] | None:
+    """文字列だけの list なら規則の集合。型が違えば None。"""
+    return set(rules) if type(rules) is list and all(type(rule) is str for rule in rules) else None
+
+
+def _unknown_operation(allow: set[str] | None, deny: set[str] | None) -> bool:
+    """どの N の管理形にも無い操作（形の崩れた規則を含む）があるか。"""
+    file_rules = {rule for rule in allow or () if not rule.startswith("command(")}
+    return not (all(_targets({rule}, "read_file", "write_file") for rule in file_rules)
+                and all(_targets({rule}, "write_file") for rule in deny or ()))
+
+
+def _rule_reasons(native: str, allow: set[str], deny: set[str] | None) -> set[str]:
+    """N の管理形と command・deny を比べる。型の崩れた deny（None）の欠落は理由にしない。"""
     reasons = set()
     if {rule for rule in allow if rule.startswith("command(")} != set(command_permissions(native)):
         reasons.add("command_not_read_only")
+    if deny is None:
+        return reasons
     for paths, reason in DENY_KINDS:
         if not set(denied_writes(native, paths)) <= deny:
             reasons.add(reason)
-    unknown_allow = [rule for rule in allow if not rule.startswith("command(") and not _file_rule(rule)]
-    if unknown_allow or deny - set(denied_writes(native, DENIED_PATHS)):
+    if deny - set(denied_writes(native, DENIED_PATHS)):
         reasons.add("unrecognized")
     return reasons
 
 
-def _file_targets(allow: set[str], operation: str) -> set[str]:
-    return {rule[len(operation) + 1:-1] for rule in allow if rule.startswith(f"{operation}(") and rule.endswith(")")}
-
-
-def _file_rule(rule: str) -> bool:
-    return any(_file_targets({rule}, operation) for operation in FILE_OPERATIONS)
+def _targets(rules: set[str], *operations: str) -> set[str]:
+    return {rule[len(operation) + 1:-1] for operation in operations for rule in rules
+            if rule.startswith(f"{operation}(") and rule.endswith(")")}
 
 
 def _classification(reasons: set[str], root: Path | None, digest: str | None) -> GlobalPermissionsClassification:

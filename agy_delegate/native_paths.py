@@ -8,6 +8,9 @@ import re
 import sys
 from pathlib import Path
 
+NATIVE_HOST = "//wsl.localhost/"
+DISTRO_NAME = re.compile(r"[A-Za-z0-9_.-]+")
+
 
 def digest_value(value: object) -> str:
     """bindingの複合値を曖昧な文字列連結でなくcanonical JSONへ固定する。"""
@@ -21,15 +24,21 @@ def text_sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def current_distribution() -> str | None:
+    """WSL_DISTRO_NAME の値。欠落・空・字種の外なら、native 表記を作れないので None。"""
+    distribution = os.environ.get("WSL_DISTRO_NAME", "")
+    return distribution if DISTRO_NAME.fullmatch(distribution) else None
+
+
 def native_workspace_path(path: Path) -> str:
     """実効相対解決は別途witnessで確かめ、ここではcaller入力だけを表現する。"""
-    distribution = os.environ.get("WSL_DISTRO_NAME", "")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", distribution) or not path.is_absolute():
+    distribution = current_distribution()
+    if distribution is None or not path.is_absolute():
         raise ValueError("cohort_native_projection_unsupported")
     canonical = path.resolve(strict=True)
     if "\\" in str(canonical):
         raise ValueError("cohort_native_projection_unsupported")
-    return "//wsl.localhost/" + distribution + canonical.as_posix()
+    return NATIVE_HOST + distribution + canonical.as_posix()
 
 
 def native_executable_path(canonical: Path) -> str:
