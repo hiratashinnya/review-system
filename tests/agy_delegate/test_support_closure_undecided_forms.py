@@ -39,7 +39,7 @@ class UndecidedFormsTest(unittest.TestCase):
             return shell_launches(body, root, root / "hooks/x.sh", "x")
 
     def test_undecided_forms_are_problems(self):
-        """UT-TC-607-managed-10h: 起動の語があるのに辿れない書き方は、書き方に依らず problem になる。"""
+        """UT-TC-607-managed-10h: 起動の語があるのに辿れない、UNDECIDED の書き方は problem になる（黙る書き方は J26・37b）。"""
         for body in UNDECIDED:
             with self.subTest(body=body):
                 self.assertNotEqual(self.launches(body)[1], [])
