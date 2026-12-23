@@ -1,0 +1,31 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "TD-607-lock"
+producer = "test-writer"
+phase = "test_design"
+artifact_type = "TestDesign"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-ac-designer-1a-v2"
+input_refs = ["CP-607-agy-delegate"]
+input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = ["Red の理由は全試験とも implementation_missing だけ。最小の実装での確認と変異の結果は UT-TD の 5.、選んだ読みは 3.、後続への引き継ぎは 6. にある。", "著作は test-writer の代行（Claude）。Codex は起動していない。"]
+unresolved_findings = []
+owner_decisions = ["FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する", "FBK-20261208-多wuは代行で通しハーネス修正を待たない", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+work_unit = "WU-607-lock"
+ut_td = ["agy_delegate/verify/designs/UT-TD-607-lock.md"]
+ut_tc = ["tests/agy_delegate/test_run_lock.py"]
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_lock.py"
+tc_sha256 = "5e4697c18fcc1bcf6fbddc23508d86b94f85ba10c9629f01e9a623743337b48c"
+log = "agy_delegate/verify/logs/UT-RED-607-lock-test_run_lock.txt"
+log_sha256 = "a7fe93b6b474c9f10f96f3ac1e702165e43e76469dae1173f1f14ec1864f16dd"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_lock -v"
+exit_code = 1
+failure_reason = "implementation_missing"
