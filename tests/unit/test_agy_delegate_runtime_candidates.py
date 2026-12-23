@@ -71,13 +71,16 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertIn("settings_executable_symlink_unsupported", resolve_candidate_sources(unknown).reasons)
         self.assertEqual(self.assert_no_launch(executable=unknown), ["executable_identity_unverified"])
 
-    def test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path(self):
+    def test_unresolvable_executable_returns_fixed_reason_without_launch_or_path(self):
+        """循環する shim、行き先の無い shim、存在しない実行ファイル。"""
         home = self.fake.workspace / "synthetic-home"
-        shim = home / ".local/bin/agy"
+        shim, missing = home / ".local/bin/agy", self.exe.with_name("missing.exe")
         shim.parent.mkdir(parents=True)
-        shim.symlink_to(shim)
-        with patch("pathlib.Path.home", return_value=home):
-            reasons = self.assert_no_launch(executable=shim)
-            resolution = resolve_candidate_sources(shim)
-        self.assertEqual(reasons, ["executable_unavailable"])
-        self.assertIn("settings_executable_alias_unresolvable", resolution.reasons)
+        for executable, target, reason in ((shim, shim, "settings_executable_alias_unresolvable"),
+                                           (shim, missing, "settings_executable_alias_unresolvable"),
+                                           (missing, missing, "settings_executable_unreadable")):
+            with self.subTest(executable=executable.name, target=target.name), patch("pathlib.Path.home", return_value=home):
+                shim.unlink(missing_ok=True)
+                shim.symlink_to(target)
+                self.assertIn(reason, resolve_candidate_sources(executable).reasons)
+                self.assertEqual(self.assert_no_launch(executable=executable), ["executable_unavailable"])

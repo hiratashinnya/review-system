@@ -39,10 +39,12 @@ class WindowsHelperStopTest(RunFlowCase):
                 self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
 
     @unittest.skipIf(os.geteuid() == 0, "root は権限検査を回避するため")
-    def test_unreadable_executable_stops_before_any_child(self):
-        """UT-TC-607-flow-05c: 実行できても読めず、SHA-256 を計算できない実行ファイルでは、子プロセスを起動しない。"""
-        self.exe.chmod(0o100)
-        self.assert_stopped_before_the_write({"executable_identity_unverified"})
+    def test_executable_without_a_digest_stops_before_any_child(self):
+        """UT-TC-607-flow-05c: 実行できても SHA-256 を計算できない（大きすぎる、読めない）実行ファイルでは、子プロセスを起動しない。"""
+        for case, change in (("oversize", lambda: os.truncate(self.exe, 2 ** 28 + 1)), ("unreadable", lambda: self.exe.chmod(0o100))):
+            with self.subTest(case=case):
+                change()
+                self.assert_stopped_before_the_write({"executable_identity_unverified"})
 
 
 class RecheckStopTest(RunFlowCase):
@@ -72,11 +74,13 @@ class RecheckStopTest(RunFlowCase):
                 self.assert_prompt_not_sent(change, expected)
 
     def test_changed_layer_or_executable_after_the_version_query_stops_the_prompt(self):
-        """UT-TC-607-flow-05e: 版照会の後の project 層の変化と、版照会の前と違う実行ファイルでも止まる。"""
+        """UT-TC-607-flow-05e: 版照会の後の project 層の変化と、版照会の前と違う・大きすぎる・消えた実行ファイルでも止まる。"""
         script = self.exe.read_bytes()
         self.assert_prompt_not_sent(lambda: self.files["project"].write_bytes(b"{}"), {"settings_project_layer_changed"})
         self.machine.record_baseline()
         self.assert_prompt_not_sent(lambda: self.exe.write_bytes(script + b"# updated\n"), {MISMATCH})
+        self.assert_prompt_not_sent(lambda: os.truncate(self.exe, 2 ** 28 + 1), {MISMATCH})
+        self.exe.write_bytes(script)
         self.assert_prompt_not_sent(self.exe.unlink, {MISMATCH})
 
     def test_other_version_stops_the_prompt(self):

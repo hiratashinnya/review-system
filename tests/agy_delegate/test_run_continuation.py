@@ -62,6 +62,8 @@ class ContinuationMarkTest(RunFlowCase):
                 self.assertEqual(self.record.read_bytes(), self.success)
                 self.assertEqual({path.name for path in self.records.iterdir()} - earlier,
                                  {stopped.run_id} if recorded else set())
+                if recorded:
+                    self.assert_recorded(stopped)
                 resumed = self.continue_conversation()
                 self.assertEqual((resumed.reasons, resumed.exit_code, self.counts["model"]), ([], 0, 1))
                 self.success = self.record.read_bytes()

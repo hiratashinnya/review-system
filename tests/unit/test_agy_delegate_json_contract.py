@@ -18,11 +18,11 @@ class JsonContractTests(unittest.TestCase):
         self.assertIn("json_invalid", result.reasons)
         self.assertNotEqual(result.exit_code, 0)
 
-    def test_nested_duplicates_and_nonstandard_numbers_fail(self):
-        for value in ('[{"action": "deny", "action": "allow"}]', '[NaN]', '[Infinity]'):
+    def test_nested_duplicates_deep_nesting_and_nonstandard_numbers_fail(self):
+        for value in ('[{"action": "deny", "action": "allow"}]', "[" * 100000 + "]" * 100000, '[NaN]', '[Infinity]'):
             payload = json.dumps(synthetic_success()).replace('"denied_actions": []',
                                                                '"denied_actions": ' + value)
-            with self.subTest(value=value):
+            with self.subTest(value=value[:40]):
                 self.assertIn("json_invalid", normalize("run", payload, "", 0).reasons)
 
     def test_duplicate_permission_layers_or_groups_never_launch(self):

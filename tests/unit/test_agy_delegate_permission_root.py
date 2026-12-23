@@ -23,9 +23,12 @@ class PermissionRootTests(RuntimeCohortFixture):
                 self.assertEqual(self.run_request(workspace=workspace).reasons, [reason])
         self.assertEqual(sum(self.counts.values()), 0)
 
-    def test_relative_directory_is_rejected(self):
-        with self.assertRaises(ValueError):
-            checked_directory(Path("relative"))
+    def test_relative_and_cyclic_directories_are_rejected(self):
+        cyclic = self.workspace / "cyclic"
+        cyclic.symlink_to(cyclic)
+        for path in (Path("relative"), cyclic):
+            with self.subTest(path=path.name), self.assertRaisesRegex(ValueError, "^permission_path_invalid$"):
+                checked_directory(path)
 
     def test_extra_deny_unknown_syntax_and_outside_are_rejected(self):
         for extra in ("command(regex:.*)", f"write_file({self.native}/a/../b/{CORPUS})",

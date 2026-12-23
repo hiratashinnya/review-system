@@ -35,13 +35,15 @@ class WorkspaceBatchTests(unittest.TestCase):
         for identity in ("first", "second"):
             arguments += ["--prompt", json.dumps({"output": synthetic_success(identity)})]
         output = io.StringIO()
+        # time.sleep は差し替えない: 子の終了を待つ subprocess も呼ぶ。lock を待たないことは試行の記録で見る。
         with patch("subprocess.run", side_effect=boundary), patch("time.monotonic", side_effect=lambda: clock[0]), \
-                patch("time.sleep", side_effect=AssertionError("waited_for_lock")), redirect_stdout(output):
+                redirect_stdout(output):
             self.assertEqual(main(arguments), 0)
         results = [json.loads(line) for line in output.getvalue().splitlines()]
         self.assertEqual([result["conversation_id"] for result in results], ["first", "second"])
         self.assertTrue(all(result["classification"] == "success_candidate" for result in results))
         self.assertTrue(all(LOCK_REASONS.isdisjoint(result["reasons"]) for result in results))
+        self.assertEqual([[attempt["acquired"] for attempt in result["lock_attempts"]] for result in results], [[True] * 2] * 2)
         self.assertEqual(held, [True, True])
         self.assertFalse(lock.exists())
 
