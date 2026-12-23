@@ -321,7 +321,7 @@
 - divergence: widening
 - 推論信頼度: high
 - 記録者: Claude Code \(AI\)
-- 対象資産: \.ai/agents/agy\-delegate\.md, agy\_delegate/README\.md, agy\_delegate/cohort\_calibration\.py, agy\_delegate/native\_policy\.py
+- 対象資産: \.ai/agents/agy\-delegate\.md, agy\_delegate/README\.md
 - 出典: #607 (PR 0; round 0; findings: なし)
 
 - 背景: オーナーが「ロよりのハ」（設定は変えたままにし、ラッパーの設計を見直す）を選んだ後、主文脈は今の安全設計で普段使いを重くしている点を5つ挙げた。1 証明が24時間で切れ使う日ごとに主文脈が校正する、2 agy\_delegate のコードが変わると証明が無効になる、3 作業ディレクトリが1つに固定される、4 コマンドが一切使えない、5 校正にオーナーの個人/組織アカウントの申告が要る。\#607 でどれを見直すかを尋ねた。
@@ -339,7 +339,7 @@
 - divergence: widening
 - 推論信頼度: high
 - 記録者: Claude Code \(AI\)
-- 対象資産: agy\_delegate/README\.md, agy\_delegate/native\_policy\.py
+- 対象資産: agy\_delegate/README\.md
 - 出典: #607 (PR 0; round 0; findings: なし)
 
 - 背景: \#607 の AC 書き直し案の独立レビューで、worktree が本体の作業ツリーの中にあり、agy の設定はワイルドカードを持たずディレクトリ指定が再帰で効くため、設定を固定したまま後から作る worktree に書けるようにすると、本体の作業ツリーごと書き込みを許すことになり、台帳と正本ノードの保護が崩れると指摘された。主文脈は書き込み範囲を尋ねた。
