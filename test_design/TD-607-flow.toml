@@ -1,0 +1,121 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "TD-607-flow"
+producer = "test-writer"
+phase = "test_design"
+artifact_type = "TestDesign"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-ac-designer-1a-v2"
+input_refs = ["CP-607-agy-delegate"]
+input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = ["Red の内訳、参照実装での確認、変異の結果は UT-TD の 5.。選んだ読みは 4.、後続への引き継ぎは 7.。", "ルート CP の「削除の前のカバレッジの保存の確認」の範囲・方法・見立て・確かめる行は UT-TD の 6.。生の結果は agy_delegate/verify/logs/UT-COV-607-flow-before.json と UT-COV-607-flow-after.json。", "ut_tc は新しい試験の11件。改訂した tests/unit の試験は、通るものを含み、以後の WU でも改めうるので red_evidence に束縛しない。一覧は UT-TD の 3.、Red ログは agy_delegate/verify/logs/UT-RED-607-flow-revised-unit-tests.txt。", "著作と計測は test-writer の代行（Claude）。Codex は起動していない。"]
+unresolved_findings = []
+owner_decisions = ["FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す", "FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する", "FBK-20261208-多wuは代行で通しハーネス修正を待たない", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+work_unit = "WU-607-flow"
+ut_td = ["agy_delegate/verify/designs/UT-TD-607-flow.md"]
+ut_tc = ["tests/agy_delegate/test_caller_stopped.py", "tests/agy_delegate/test_inspect_command.py", "tests/agy_delegate/test_run_continuation.py", "tests/agy_delegate/test_run_locks.py", "tests/agy_delegate/test_run_observations.py", "tests/agy_delegate/test_run_order.py", "tests/agy_delegate/test_run_requester.py", "tests/agy_delegate/test_run_runtime_stops.py", "tests/agy_delegate/test_run_settings_stops.py", "tests/agy_delegate/test_run_settings_write.py", "tests/agy_delegate/test_windows_helper_script.py"]
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_caller_stopped.py"
+tc_sha256 = "1f5ed903534a5965740ba27f3e88a853d7af575d93348ea78daebe4a4505dd77"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_caller_stopped.txt"
+log_sha256 = "77947c8a04c2da18fbaebc396ac08c6f0c66f9cae75e88ebd73b856ed86f6ed6"
+command = "python3 -B -m unittest tests.agy_delegate.test_caller_stopped -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_inspect_command.py"
+tc_sha256 = "6196310b642aecb7848c3da7d50b64ecb73f235e82f45532a10f0bdc5660f137"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_inspect_command.txt"
+log_sha256 = "af9b553b2c5569771117966c7cd69b0165a6a2811cb9c71e0a8ab1c61092d072"
+command = "python3 -B -m unittest tests.agy_delegate.test_inspect_command -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_continuation.py"
+tc_sha256 = "01c7a1e0f97621651fb20254f89512359c5ad2a88db7799a549f956d8fc5df35"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_continuation.txt"
+log_sha256 = "6cfa8df2384e0c1b97e85965c416bea7cefe2e558a766515526d04c8aa447633"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_continuation -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_locks.py"
+tc_sha256 = "6dedd8d21628fb176b828e0920a19aba105ccb854737debde39195efa044a770"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_locks.txt"
+log_sha256 = "42f8c492a1945136640d398f9950e56a2281cf523338f6d6827a8c3630e35381"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_locks -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_observations.py"
+tc_sha256 = "34b804293193c8e459608e08cb30b2a2216ea0977bbae992f477f09b83fbe023"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_observations.txt"
+log_sha256 = "a10a4f37d965193e7608b7ec595826e1571a2e77b5408be9e9a2f8559d9bf423"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_observations -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_order.py"
+tc_sha256 = "c1f8c772d2c9ffda72a87f9c759da9d6b21ddd34ac371aad0d1794a2e8b42a00"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_order.txt"
+log_sha256 = "1afd31ae10f0a609d511bb6eb20ddc16b1ca42f8a0b01554c54632d0626666fb"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_order -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_requester.py"
+tc_sha256 = "bffb561607df97ae43bc0ac690100b191ae64a32e5feea073ff72f869341f47c"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_requester.txt"
+log_sha256 = "94fd2ca22cb47f2341316e56541190576d9045e6214e36f0a8dcd98b8975fb70"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_requester -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_runtime_stops.py"
+tc_sha256 = "1966e55ef374883a49d1f5a16c481aa4c2dbf567cad89620762525db10eb7a77"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_runtime_stops.txt"
+log_sha256 = "e6654dc717a9d7bd5af1a60d380e3cdece5fb4f94defde1adacc1615ac97c76a"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_runtime_stops -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_settings_stops.py"
+tc_sha256 = "486974cc987dbe8fec04af8ca2c12f320229c814877cfa34f7c812b89cf7802c"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_settings_stops.txt"
+log_sha256 = "d5b37cd33d13713686ac2bbc60af92109c283a19ca64573f460dd05803b73716"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_settings_stops -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_settings_write.py"
+tc_sha256 = "a7a18d5926fb194879828151ab67bac825dd3c0f9619cb9a2dd7542ef7ebed88"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_settings_write.txt"
+log_sha256 = "09a3d55db7e84b8f94f4acc813e63a9c215b667f1f61db11834313fbd3afb955"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_settings_write -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_windows_helper_script.py"
+tc_sha256 = "b4ad9f1002b9c3b4faf103b1d4a01ac735f0ee7a99763452169d91d07c797474"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_windows_helper_script.txt"
+log_sha256 = "b9cc52cd1c903a275553d26deadf1b90cb7611f5f3ee68bf0b1173b7b44a6441"
+command = "python3 -B -m unittest tests.agy_delegate.test_windows_helper_script -v"
+exit_code = 1
+failure_reason = "implementation_missing"

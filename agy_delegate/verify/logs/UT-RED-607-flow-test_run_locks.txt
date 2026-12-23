@@ -1,0 +1,166 @@
+test_busy_run_lock_fails_without_waiting_and_releases_the_workspace_lock (tests.agy_delegate.test_run_locks.BusyLockTest.test_busy_run_lock_fails_without_waiting_and_releases_the_workspace_lock)
+UT-TC-607-flow-07a: 別の run が run lock を持つ間は agy_run_lock_busy。自分の workspace lock は解放し、保持者の lock は残す。 ... FAIL
+test_busy_workspace_lock_fails_without_trying_the_run_lock (tests.agy_delegate.test_run_locks.BusyLockTest.test_busy_workspace_lock_fails_without_trying_the_run_lock)
+UT-TC-607-flow-07b: 依頼元の lock が在れば workspace_lock_busy。run lock を試みず、stale でも lock を消さない。 ... FAIL
+test_unusable_run_lock_place_is_not_busy (tests.agy_delegate.test_run_locks.BusyLockTest.test_unusable_run_lock_place_is_not_busy)
+UT-TC-607-flow-07c: run lock の置き場を使えないなら agy_run_lock_unavailable で、同じく何も起動せず書かない。 ... FAIL
+test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks)
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。 ... 
+  test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='TimeoutExpired')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。 ... FAIL
+  test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='OSError')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。 ... FAIL
+  test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='KeyboardInterrupt')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。 ... FAIL
+test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks)
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。 ... FAIL
+test_only_the_request_that_meets_a_busy_lock_fails (tests.agy_delegate.test_run_locks.LockReleaseTest.test_only_the_request_that_meets_a_busy_lock_fails)
+UT-TC-607-flow-07e: 1回の呼出しの複数の依頼で、別の呼出しの lock に当たった依頼だけが失敗し、後の依頼は続けて実行する。 ... FAIL
+
+======================================================================
+FAIL: test_busy_run_lock_fails_without_waiting_and_releases_the_workspace_lock (tests.agy_delegate.test_run_locks.BusyLockTest.test_busy_run_lock_fails_without_waiting_and_releases_the_workspace_lock)
+UT-TC-607-flow-07a: 別の run が run lock を持つ間は agy_run_lock_busy。自分の workspace lock は解放し、保持者の lock は残す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 35, in test_busy_run_lock_fails_without_waiting_and_releases_the_workspace_lock
+    self.assert_refused_without_waiting({"agy_run_lock_busy"}, [WORKSPACE_ATTEMPT, RUN_ATTEMPT | NOT_ACQUIRED],
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 21, in assert_refused_without_waiting
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_busy_workspace_lock_fails_without_trying_the_run_lock (tests.agy_delegate.test_run_locks.BusyLockTest.test_busy_workspace_lock_fails_without_trying_the_run_lock)
+UT-TC-607-flow-07b: 依頼元の lock が在れば workspace_lock_busy。run lock を試みず、stale でも lock を消さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 44, in test_busy_workspace_lock_fails_without_trying_the_run_lock
+    self.assert_refused_without_waiting({"workspace_lock_busy"}, [WORKSPACE_ATTEMPT | NOT_ACQUIRED], [])
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 21, in assert_refused_without_waiting
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unusable_run_lock_place_is_not_busy (tests.agy_delegate.test_run_locks.BusyLockTest.test_unusable_run_lock_place_is_not_busy)
+UT-TC-607-flow-07c: run lock の置き場を使えないなら agy_run_lock_unavailable で、同じく何も起動せず書かない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 52, in test_unusable_run_lock_place_is_not_busy
+    self.assert_refused_without_waiting({"agy_run_lock_unavailable"}, [WORKSPACE_ATTEMPT], [])
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 21, in assert_refused_without_waiting
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='TimeoutExpired')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 67, in test_every_way_of_ending_releases_both_locks
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='OSError')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 67, in test_every_way_of_ending_releases_both_locks
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks) (error='KeyboardInterrupt')
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 65, in test_every_way_of_ending_releases_both_locks
+    self.run_request()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_every_way_of_ending_releases_both_locks (tests.agy_delegate.test_run_locks.LockReleaseTest.test_every_way_of_ending_releases_both_locks)
+UT-TC-607-flow-07d: 依頼を渡す agy の時間切れ・起動の失敗・中断の後も lock は残らず、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 75, in test_every_way_of_ending_releases_both_locks
+    self.assertEqual(self.run_request().exit_code, 0)
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_only_the_request_that_meets_a_busy_lock_fails (tests.agy_delegate.test_run_locks.LockReleaseTest.test_only_the_request_that_meets_a_busy_lock_fails)
+UT-TC-607-flow-07e: 1回の呼出しの複数の依頼で、別の呼出しの lock に当たった依頼だけが失敗し、後の依頼は続けて実行する。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_locks.py", line 79, in test_only_the_request_that_meets_a_busy_lock_fails
+    run_in_order = require_attr("agy_delegate.runner", "run_in_order")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/managed_support.py", line 37, in require_attr
+    raise AssertionError(f"implementation_missing: {module_name}.{attribute}")
+AssertionError: implementation_missing: agy_delegate.runner.run_in_order
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.060s
+
+FAILED (failures=8)

@@ -1,0 +1,321 @@
+test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance)
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。 ... 
+  test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。 ... FAIL
+  test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。 ... FAIL
+  test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。 ... FAIL
+  test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。 ... FAIL
+test_main_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_main_worktree_is_refused_with_guidance)
+UT-TC-607-flow-06a: 本体の作業ツリーでは、終了コード 1・理由と案内・子プロセス0で、設定・baseline・記録に触れない。 ... 
+  test_main_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_main_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06a: 本体の作業ツリーでは、終了コード 1・理由と案内・子プロセス0で、設定・baseline・記録に触れない。 ... FAIL
+  test_main_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_main_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06a: 本体の作業ツリーでは、終了コード 1・理由と案内・子プロセス0で、設定・baseline・記録に触れない。 ... FAIL
+test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name)
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... 
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+  test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。 ... FAIL
+test_unready_caller_and_unqualified_requester_are_reported_together (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_unready_caller_and_unqualified_requester_are_reported_together)
+UT-TC-607-flow-06e: 事前検査の理由は当たるものを全部返し、案内も付ける。 ... FAIL
+test_worktree_containing_another_is_refused (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_worktree_containing_another_is_refused)
+UT-TC-607-flow-06c: 他の登録済み worktree を内側に含む linked worktree。 ... 
+  test_worktree_containing_another_is_refused (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_worktree_containing_another_is_refused) (command='run')
+UT-TC-607-flow-06c: 他の登録済み worktree を内側に含む linked worktree。 ... FAIL
+  test_worktree_containing_another_is_refused (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_worktree_containing_another_is_refused) (command='inspect')
+UT-TC-607-flow-06c: 他の登録済み worktree を内側に含む linked worktree。 ... FAIL
+
+======================================================================
+FAIL: test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_directory_inside_a_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_directory_inside_a_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06b: 本体と linked worktree の中の、root でない directory。W/tmp/agy を作らない（I2）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_main_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_main_worktree_is_refused_with_guidance) (command='run')
+UT-TC-607-flow-06a: 本体の作業ツリーでは、終了コード 1・理由と案内・子プロセス0で、設定・baseline・記録に触れない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_main_worktree_is_refused_with_guidance (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_main_worktree_is_refused_with_guidance) (command='inspect')
+UT-TC-607-flow-06a: 本体の作業ツリーでは、終了コード 1・理由と案内・子プロセス0で、設定・baseline・記録に触れない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='run')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_undecidable_workspace_is_refused_by_a_fixed_name (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_undecidable_workspace_is_refused_by_a_fixed_name) (command='inspect')
+UT-TC-607-flow-06d: 検証が例外にする W も例外を外へ出さず、検証の固定の名前を理由にする。存在しない W は workspace_missing。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unready_caller_and_unqualified_requester_are_reported_together (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_unready_caller_and_unqualified_requester_are_reported_together)
+UT-TC-607-flow-06e: 事前検査の理由は当たるものを全部返し、案内も付ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 81, in test_unready_caller_and_unqualified_requester_are_reported_together
+    result = self.run_request(caller_state="stopped", workspace=self.main, prompt="")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_worktree_containing_another_is_refused (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_worktree_containing_another_is_refused) (command='run')
+UT-TC-607-flow-06c: 他の登録済み worktree を内側に含む linked worktree。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_worktree_containing_another_is_refused (tests.agy_delegate.test_run_requester.UnqualifiedRequesterTest.test_worktree_containing_another_is_refused) (command='inspect')
+UT-TC-607-flow-06c: 他の登録済み worktree を内側に含む linked worktree。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 32, in assert_refused
+    report = self.command_report(command, workspace)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_requester.py", line 43, in command_report
+    new_request(workspace=workspace, executable=self.exe, prompt="x")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.074s
+
+FAILED (failures=19)

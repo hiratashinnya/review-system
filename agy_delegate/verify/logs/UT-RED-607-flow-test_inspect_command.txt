@@ -1,0 +1,126 @@
+test_every_problem_is_reported_without_writing (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_every_problem_is_reported_without_writing)
+UT-TC-607-flow-09b: 分類と baseline の理由を全部返し、invalid・終了コード 1。管理形でなければ範囲は null。 ... FAIL
+test_managed_settings_are_reported_with_their_fingerprints (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_managed_settings_are_reported_with_their_fingerprints)
+UT-TC-607-flow-09a: W か別の依頼元の管理形で baseline と一致すれば managed・終了コード 0。範囲は現在の依頼元で示す。 ... 
+  test_managed_settings_are_reported_with_their_fingerprints (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_managed_settings_are_reported_with_their_fingerprints) (requester='空白 日本語')
+UT-TC-607-flow-09a: W か別の依頼元の管理形で baseline と一致すれば managed・終了コード 0。範囲は現在の依頼元で示す。 ... FAIL
+  test_managed_settings_are_reported_with_their_fingerprints (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_managed_settings_are_reported_with_their_fingerprints) (requester='wt-b')
+UT-TC-607-flow-09a: W か別の依頼元の管理形で baseline と一致すれば managed・終了コード 0。範囲は現在の依頼元で示す。 ... FAIL
+test_unusable_executable_is_reported (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_unusable_executable_is_reported)
+UT-TC-607-flow-09c: 実行ファイルが無い・配置が違えば、設定の置き場が決まらないので指紋は null。 ... 
+  test_unusable_executable_is_reported (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_unusable_executable_is_reported) (reason='executable_unavailable')
+UT-TC-607-flow-09c: 実行ファイルが無い・配置が違えば、設定の置き場が決まらないので指紋は null。 ... FAIL
+  test_unusable_executable_is_reported (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_unusable_executable_is_reported) (reason='settings_executable_layout_unsupported')
+UT-TC-607-flow-09c: 実行ファイルが無い・配置が違えば、設定の置き場が決まらないので指紋は null。 ... FAIL
+test_command_output_has_every_observation_and_no_path (tests.agy_delegate.test_inspect_command.RunCommandOutputTest.test_command_output_has_every_observation_and_no_path)
+UT-TC-607-flow-09d: run の stdout は実行記録と同じ観測の欄を持ち、依頼元・利用者 directory・home の path を含まない。 ... FAIL
+
+======================================================================
+FAIL: test_every_problem_is_reported_without_writing (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_every_problem_is_reported_without_writing)
+UT-TC-607-flow-09b: 分類と baseline の理由を全部返し、invalid・終了コード 1。管理形でなければ範囲は null。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 44, in test_every_problem_is_reported_without_writing
+    code, report = self.inspect()
+                   ^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 19, in inspect
+    request, base = self.request, self.machine.main.parent
+                    ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_managed_settings_are_reported_with_their_fingerprints (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_managed_settings_are_reported_with_their_fingerprints) (requester='空白 日本語')
+UT-TC-607-flow-09a: W か別の依頼元の管理形で baseline と一致すれば managed・終了コード 0。範囲は現在の依頼元で示す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 36, in test_managed_settings_are_reported_with_their_fingerprints
+    self.assertEqual(self.inspect(), (0, {
+                     ^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 19, in inspect
+    request, base = self.request, self.machine.main.parent
+                    ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_managed_settings_are_reported_with_their_fingerprints (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_managed_settings_are_reported_with_their_fingerprints) (requester='wt-b')
+UT-TC-607-flow-09a: W か別の依頼元の管理形で baseline と一致すれば managed・終了コード 0。範囲は現在の依頼元で示す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 36, in test_managed_settings_are_reported_with_their_fingerprints
+    self.assertEqual(self.inspect(), (0, {
+                     ^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 19, in inspect
+    request, base = self.request, self.machine.main.parent
+                    ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unusable_executable_is_reported (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_unusable_executable_is_reported) (reason='executable_unavailable')
+UT-TC-607-flow-09c: 実行ファイルが無い・配置が違えば、設定の置き場が決まらないので指紋は null。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 57, in test_unusable_executable_is_reported
+    code, report = self.inspect(executable)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 19, in inspect
+    request, base = self.request, self.machine.main.parent
+                    ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unusable_executable_is_reported (tests.agy_delegate.test_inspect_command.InspectCommandTest.test_unusable_executable_is_reported) (reason='settings_executable_layout_unsupported')
+UT-TC-607-flow-09c: 実行ファイルが無い・配置が違えば、設定の置き場が決まらないので指紋は null。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 57, in test_unusable_executable_is_reported
+    code, report = self.inspect(executable)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 19, in inspect
+    request, base = self.request, self.machine.main.parent
+                    ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_command_output_has_every_observation_and_no_path (tests.agy_delegate.test_inspect_command.RunCommandOutputTest.test_command_output_has_every_observation_and_no_path)
+UT-TC-607-flow-09d: run の stdout は実行記録と同じ観測の欄を持ち、依頼元・利用者 directory・home の path を含まない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_inspect_command.py", line 65, in test_command_output_has_every_observation_and_no_path
+    request, output = self.request, StringIO()
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.045s
+
+FAILED (failures=6)

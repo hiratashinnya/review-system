@@ -1,0 +1,71 @@
+test_failed_replacement_keeps_the_settings_and_starts_no_agy (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_failed_replacement_keeps_the_settings_and_starts_no_agy)
+UT-TC-607-flow-04a: 置換に失敗したら、元の設定のまま、版照会も起動せずに止まる。 ... FAIL
+test_requester_changed_during_the_helper_check_is_a_write_failure (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_requester_changed_during_the_helper_check_is_a_write_failure)
+UT-TC-607-flow-04c: helper の照合の間に W が依頼元の条件を満たさなくなったら、設定を書かずに止まる。 ... FAIL
+test_unverified_readback_starts_no_agy_and_is_not_restored (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_unverified_readback_starts_no_agy_and_is_not_restored)
+UT-TC-607-flow-04b: 書いた後の読み直しが W の管理形と違えば止まり、設定を戻さない。次の run は分類で止まる。 ... FAIL
+
+======================================================================
+FAIL: test_failed_replacement_keeps_the_settings_and_starts_no_agy (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_failed_replacement_keeps_the_settings_and_starts_no_agy)
+UT-TC-607-flow-04a: 置換に失敗したら、元の設定のまま、版照会も起動せずに止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_write.py", line 32, in test_failed_replacement_keeps_the_settings_and_starts_no_agy
+    result = self.run_with_replacement(failed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_write.py", line 26, in run_with_replacement
+    return self.run_request()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_requester_changed_during_the_helper_check_is_a_write_failure (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_requester_changed_during_the_helper_check_is_a_write_failure)
+UT-TC-607-flow-04c: helper の照合の間に W が依頼元の条件を満たさなくなったら、設定を書かずに止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_write.py", line 51, in test_requester_changed_during_the_helper_check_is_a_write_failure
+    self.assert_stopped(self.run_request(), {FAILED}, os=1)
+                        ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_readback_starts_no_agy_and_is_not_restored (tests.agy_delegate.test_run_settings_write.SettingsWriteFailureTest.test_unverified_readback_starts_no_agy_and_is_not_restored)
+UT-TC-607-flow-04b: 書いた後の読み直しが W の管理形と違えば止まり、設定を戻さない。次の run は分類で止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_write.py", line 42, in test_unverified_readback_starts_no_agy_and_is_not_restored
+    result = self.run_with_replacement(replaced_and_changed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_write.py", line 26, in run_with_replacement
+    return self.run_request()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.036s
+
+FAILED (failures=3)

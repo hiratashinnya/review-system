@@ -1,0 +1,361 @@
+test_changed_layer_or_executable_after_the_version_query_stops_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_layer_or_executable_after_the_version_query_stops_the_prompt)
+UT-TC-607-flow-05e: 版照会の後の project 層の変化と、版照会の前と違う実行ファイルでも止まる。 ... FAIL
+test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt)
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。 ... 
+  test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='ask')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。 ... FAIL
+  test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='whitespace')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。 ... FAIL
+  test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='other-requester')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。 ... FAIL
+  test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='unreadable')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。 ... FAIL
+test_other_version_stops_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_other_version_stops_the_prompt)
+UT-TC-607-flow-05f: 受理版と違う版では、依頼を渡す agy を起動しない。設定は W の管理形のまま残る。 ... FAIL
+test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write)
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。 ... 
+  test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'agy_process_running': True})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。 ... FAIL
+  test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。 ... FAIL
+  test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'agy_process_running': True, 'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。 ... FAIL
+test_unreadable_executable_stops_before_any_child (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unreadable_executable_stops_before_any_child)
+UT-TC-607-flow-05c: 実行できても読めず、SHA-256 を計算できない実行ファイルでは、子プロセスを起動しない。 ... FAIL
+test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write)
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... 
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'ok': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'admin_gateway_candidate_absent': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'gateway_environment_present': True})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'update_disabled_for_child': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'agy_process_running': None})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+  test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'agy_process_running': 0})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。 ... FAIL
+
+======================================================================
+FAIL: test_changed_layer_or_executable_after_the_version_query_stops_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_layer_or_executable_after_the_version_query_stops_the_prompt)
+UT-TC-607-flow-05e: 版照会の後の project 層の変化と、版照会の前と違う実行ファイルでも止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 77, in test_changed_layer_or_executable_after_the_version_query_stops_the_prompt
+    self.assert_prompt_not_sent(lambda: self.files["project"].write_bytes(b"{}"), {"settings_project_layer_changed"})
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 54, in assert_prompt_not_sent
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='ask')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 72, in test_changed_settings_after_the_version_query_stop_the_prompt
+    self.assert_prompt_not_sent(change, expected)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 54, in assert_prompt_not_sent
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='whitespace')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 72, in test_changed_settings_after_the_version_query_stop_the_prompt
+    self.assert_prompt_not_sent(change, expected)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 54, in assert_prompt_not_sent
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='other-requester')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 72, in test_changed_settings_after_the_version_query_stop_the_prompt
+    self.assert_prompt_not_sent(change, expected)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 54, in assert_prompt_not_sent
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_changed_settings_after_the_version_query_stop_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt) (change='unreadable')
+UT-TC-607-flow-05d: 書いた後の global と bytes が違えば止まる。管理形のままの差と、別の依頼元の管理形も含む。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 72, in test_changed_settings_after_the_version_query_stop_the_prompt
+    self.assert_prompt_not_sent(change, expected)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 54, in assert_prompt_not_sent
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_other_version_stops_the_prompt (tests.agy_delegate.test_run_runtime_stops.RecheckStopTest.test_other_version_stops_the_prompt)
+UT-TC-607-flow-05f: 受理版と違う版では、依頼を渡す agy を起動しない。設定は W の管理形のまま残る。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 86, in test_other_version_stops_the_prompt
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'agy_process_running': True})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 30, in test_residual_process_or_different_executable_stops_before_the_write
+    self.assert_stopped_before_the_write(expected, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 30, in test_residual_process_or_different_executable_stops_before_the_write
+    self.assert_stopped_before_the_write(expected, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_residual_process_or_different_executable_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write) (changes={'agy_process_running': True, 'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})
+UT-TC-607-flow-05a: 同じ path の agy が残っている、helper の実行ファイルの SHA-256 が WSL 側と違う、その両方。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 30, in test_residual_process_or_different_executable_stops_before_the_write
+    self.assert_stopped_before_the_write(expected, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unreadable_executable_stops_before_any_child (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unreadable_executable_stops_before_any_child)
+UT-TC-607-flow-05c: 実行できても読めず、SHA-256 を計算できない実行ファイルでは、子プロセスを起動しない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 45, in test_unreadable_executable_stops_before_any_child
+    self.assert_stopped_before_the_write({"executable_identity_unverified"})
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'ok': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'admin_gateway_candidate_absent': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'gateway_environment_present': True})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'update_disabled_for_child': False})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'agy_process_running': None})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unverified_helper_stops_before_the_write (tests.agy_delegate.test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write) (changes={'agy_process_running': 0})
+UT-TC-607-flow-05b: 応答の値が条件を満たさない・残存の欄が真偽値でない helper の照合は失敗とする。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 39, in test_unverified_helper_stops_before_the_write
+    self.assert_stopped_before_the_write({"windows_binding_unverified"}, os=1)
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_runtime_stops.py", line 17, in assert_stopped_before_the_write
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.069s
+
+FAILED (failures=16)
