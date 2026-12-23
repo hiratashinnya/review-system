@@ -29,7 +29,7 @@ def current_distribution() -> str | None:
 
 
 def native_workspace_path(path: Path) -> str:
-    """実効相対解決は別途witnessで確かめ、ここではcaller入力だけを表現する。"""
+    """渡された path の native 表記だけを作る。起動したプロセスの中で相対 path がどう解決されるかは確かめない。"""
     distribution = current_distribution()
     if distribution is None or not path.is_absolute():
         raise ValueError("cohort_native_projection_unsupported")

@@ -858,7 +858,7 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
     passwd に実行 UID の entry が無く home を引けない（所有者・権限・空き容量を直しても変わらない。利用者情報の照会を直し、`getent passwd "$(id -u)"` が entry を返すことを確かめてからやり直す）。
     このとき HOME が在っても出る失敗は、run lock の取得が `agy_run_lock_unavailable`（UT-TC-607-lock-05c）、baseline の照合が `settings_baseline_missing`（38a。baseline が在っても出るので、setup apply のやり直しでは直らない）、
     baseline の記録が `ValueError`（38b）。HOME も無ければ、symlink の実行ファイルを渡した run は、これらより先に `executable_identity_unverified` で止まる（`launch_identity`。許さない symlink を渡したときと同じ理由）。
-    同じく HOME も無いときに、その symlink を解決せずに `settings_sources` へ直接渡すと `settings_executable_home_unavailable`（38c）。今の run が proof の経路で返す `runtime_cohort_unverified` は、flow がこの経路を外すので挙げない。
+    同じく HOME も無いときに、その symlink を解決せずに `settings_sources` へ直接渡すと `settings_executable_home_unavailable`（38c）。
     返る理由の名前と順は flow と setup の 2a が決めたものに合わせる。
 - WU-607-st（実機の確認。担当は主文脈）: 判定の手順はルート CP の operational_verification が正本で、次は managed の約束から要る注意と、オーナーが各1回試すと決めた観測である。
   - 名前の字種（F-607-127）: ルート CP の「I-7 の方法」で作る調査用の directory・file と検索語の名前は、字種 S の文字だけにする（末尾を点か空白にしない）。CP・VD の件の呼び名の丸数字（①〜④）と
@@ -1022,7 +1022,7 @@ script の直し方を示さない 37d(4)、例外を見ない 37a(1)・37b(11)�
 ### round 53（F-607-135）
 
 WU-607-lock の 2b 審査の指摘。`cohort_paths.passwd_home` が、entry を引けないときの `KeyError` を固定の `ValueError`（`passwd_home_unavailable`）に変え、run lock と baseline の既存の変換に乗せる。
-`cohort_runtime` は `cohort_` で始まる理由だけをそのまま返すので、名前を `cohort_` で始めず、この経路の理由 `runtime_cohort_unverified` を変えない。
+この時点の run が通っていた `cohort_runtime`（flow の 2b の前に削除した）は `cohort_` で始まる理由だけをそのまま返したので、名前を `cohort_` で始めず、この経路の理由 `runtime_cohort_unverified` を変えなかった。
 
 | file | 番号 | 入力 | 期待 | 直す前（0e76a03b） |
 |---|---|---|---|---|

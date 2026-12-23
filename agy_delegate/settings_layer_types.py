@@ -1,4 +1,4 @@
-"""内部 adapter が返す層構成。CLI/設定ファイルからの自己申告入口はない。"""
+"""設定の層の型。層の file は settings_sources が実行ファイルの配置から決め、CLI や設定ファイルで直接指定する入口は無い。"""
 
 from dataclasses import dataclass
 from pathlib import Path
