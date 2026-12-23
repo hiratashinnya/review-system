@@ -838,9 +838,9 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
   本体の作業ツリーや root でない directory と確定した W は (2) に入らず、理由と案内が返る。
   `switch_managed_permissions` は、一時 file の作成・書込か置換に失敗すると `OSError` を、W が不正か管理 file を読めないと `ValueError` を送出する（元の bytes は保つ。J13・J32・35a）。
   run はどちらも外へ出さず、agy を起動しない失敗として返す。葉 CP はこの失敗に専用の理由を定めていないので、理由の名前は flow の 2a が決め、docs と一致させる。
-  managed の試験 33a・33b（`tests/agy_delegate/test_managed_shared_definitions.py`）は、managed/v1 と cohorts/v1 が同じ辿り手を使うことを `cohort_paths.held_cohort_directory` で確かめている。
-  これを使う本体の module は、削除が承認済みの `cohort_publication.py`・`cohort_storage.py` だけになる。flow が `held_cohort_directory` か cohorts/v1 の辿りを外すなら、flow の 2a が先に
-  33a・33b の `held_directories` を managed/v1 だけに改める（2b の実装担当は試験を著作しない）。外さなければ試験は変えない。`held_private_state_directory` と `passwd_home` は baseline が使うので残す。
+  managed の試験 33a・33b（`tests/agy_delegate/test_managed_shared_definitions.py`）は、flow の 2a で managed/v1 だけの確認に改めてあり、`cohort_paths.held_cohort_directory` を使わない。
+  この関数を呼ぶ本体の module は、削除が承認済みの `cohort_publication.py`・`cohort_storage.py` だけなので、flow の 2b はこの関数を消してよい（消すときに 2.「依存の約束」の記述も直す）。
+  `held_private_state_directory` と `passwd_home` は baseline が使うので残す。
   支援 module（`worktree_layouts.py`・`settings_fixtures.py`・`private_home.py`・`managed_support.py`・`*_case.py`）は再利用できる。
 - WU-607-setup の 2a: setup apply は `write_managed_permissions` と `record_baseline` を使う前提で書ける。baseline を書く試験は `BaselineCase.guarded_record_baseline` か
   `PrivateHomeCase.assert_private_destination` で書き先を確かめてから書く。setup apply は、baseline を書く前に `workspace_reasons` で W を検査する

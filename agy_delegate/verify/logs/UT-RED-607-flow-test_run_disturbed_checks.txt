@@ -1,0 +1,147 @@
+test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason)
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... 
+  test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='os', error='TimeoutExpired')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... FAIL
+  test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='os', error='OSError')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... FAIL
+  test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='version', error='TimeoutExpired')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... FAIL
+  test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='version', error='OSError')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... FAIL
+test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason)
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。 ... FAIL
+test_symlinked_executable_without_any_home_stops_by_a_fixed_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_symlinked_executable_without_any_home_stops_by_a_fixed_reason)
+UT-TC-607-flow-11b: HOME も passwd の entry も無ければ、許す symlink かを確かめられない。W の中に何も作らずに止まる。 ... FAIL
+test_conversation_failed_by_another_run_just_before_the_lock_is_refused (tests.agy_delegate.test_run_disturbed_checks.ConversationCheckTest.test_conversation_failed_by_another_run_just_before_the_lock_is_refused)
+UT-TC-607-flow-11c: 旧会話記録の検証は workspace lock の保持の中。取得の間際に別の run が失敗にした会話を継続しない。 ... FAIL
+
+======================================================================
+FAIL: test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='os', error='TimeoutExpired')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 24, in test_check_that_times_out_or_does_not_start_stops_by_its_own_reason
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='os', error='OSError')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 24, in test_check_that_times_out_or_does_not_start_stops_by_its_own_reason
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='version', error='TimeoutExpired')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 24, in test_check_that_times_out_or_does_not_start_stops_by_its_own_reason
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason) (kind='version', error='OSError')
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 24, in test_check_that_times_out_or_does_not_start_stops_by_its_own_reason
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason)
+UT-TC-607-flow-11a: Windows helper と版照会の、時間切れと起動の失敗。実行記録を残し、2つの lock を放し、次の run が動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 29, in test_check_that_times_out_or_does_not_start_stops_by_its_own_reason
+    self.assertEqual(self.run_request().exit_code, 0)
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_symlinked_executable_without_any_home_stops_by_a_fixed_reason (tests.agy_delegate.test_run_disturbed_checks.CheckErrorTest.test_symlinked_executable_without_any_home_stops_by_a_fixed_reason)
+UT-TC-607-flow-11b: HOME も passwd の entry も無ければ、許す symlink かを確かめられない。W の中に何も作らずに止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 37, in test_symlinked_executable_without_any_home_stops_by_a_fixed_reason
+    result = self.run_request(executable=alias)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_conversation_failed_by_another_run_just_before_the_lock_is_refused (tests.agy_delegate.test_run_disturbed_checks.ConversationCheckTest.test_conversation_failed_by_another_run_just_before_the_lock_is_refused)
+UT-TC-607-flow-11c: 旧会話記録の検証は workspace lock の保持の中。取得の間際に別の run が失敗にした会話を継続しない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_disturbed_checks.py", line 45, in test_conversation_failed_by_another_run_just_before_the_lock_is_refused
+    self.assertEqual(self.run_request().exit_code, 0)
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.037s
+
+FAILED (failures=7)

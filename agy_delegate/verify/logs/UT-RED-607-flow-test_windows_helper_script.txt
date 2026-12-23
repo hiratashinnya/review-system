@@ -6,12 +6,12 @@ FAIL: test_script_and_validator_agree_on_the_reply_fields (tests.agy_delegate.te
 UT-TC-607-flow-10a: 残存の欄 agy_process_running を含む応答を Python が受け入れ、script も同じ欄だけを返す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_windows_helper_script.py", line 26, in test_script_and_validator_agree_on_the_reply_fields
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_windows_helper_script.py", line 26, in test_script_and_validator_agree_on_the_reply_fields
     self.assertEqual(set(re.findall(r"(?:^|;)([a-z0-9_]+)=", success)), set(boundary.windows_reply("nonce")))
 AssertionError: Items in the second set but not the first:
 'agy_process_running'
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.024s
+Ran 1 test in 0.022s
 
 FAILED (failures=1)

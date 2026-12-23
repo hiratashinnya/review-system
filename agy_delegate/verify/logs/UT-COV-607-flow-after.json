@@ -1,69 +1,8 @@
 {
- "head_oid": "f0fe3a47734616862a4ca9dbdb9e79f30e9502d1",
+ "head_oid": "d105732161e6007fdbc0245e173e501f292a4ca4",
  "changed_paths": [
-  " M agy_delegate/verify/designs/UT-TD-607-managed.md",
-  " M tests/agy_delegate/test_managed_shared_definitions.py",
-  " M tests/unit/agy_delegate_fixtures.py",
-  " M tests/unit/agy_runtime_cohort_fixture.py",
-  " M tests/unit/test_agy_delegate_api_contract.py",
-  " M tests/unit/test_agy_delegate_cli.py",
-  " M tests/unit/test_agy_delegate_cohort_fixtures.py",
-  " M tests/unit/test_agy_delegate_cohort_paths.py",
-  " M tests/unit/test_agy_delegate_cohort_private_io.py",
-  " M tests/unit/test_agy_delegate_cohort_stability.py",
-  " M tests/unit/test_agy_delegate_cohort_storage.py",
-  " M tests/unit/test_agy_delegate_gates.py",
-  " M tests/unit/test_agy_delegate_hook_python_isolation.py",
-  " M tests/unit/test_agy_delegate_json_contract.py",
-  " M tests/unit/test_agy_delegate_launch_origin.py",
-  " M tests/unit/test_agy_delegate_local_reads.py",
-  " M tests/unit/test_agy_delegate_measured.py",
-  " M tests/unit/test_agy_delegate_merge_guard.py",
-  " M tests/unit/test_agy_delegate_merge_guard_contract.py",
-  " M tests/unit/test_agy_delegate_native_boundaries.py",
-  " M tests/unit/test_agy_delegate_parallel_execution.py",
-  " M tests/unit/test_agy_delegate_path_contract.py",
-  " M tests/unit/test_agy_delegate_permission_root.py",
-  " M tests/unit/test_agy_delegate_process.py",
-  " M tests/unit/test_agy_delegate_record_privacy.py",
-  " M tests/unit/test_agy_delegate_records.py",
-  " M tests/unit/test_agy_delegate_runner.py",
-  " M tests/unit/test_agy_delegate_runtime_candidates.py",
-  " M tests/unit/test_agy_delegate_runtime_cohort.py",
-  " M tests/unit/test_agy_delegate_runtime_cohort_changes.py",
-  " M tests/unit/test_agy_delegate_stderr_contract.py",
-  " M tests/unit/test_agy_delegate_version_contract.py",
-  " M tests/unit/test_agy_delegate_windows_boundary.py",
-  " M tests/unit/test_agy_delegate_workspace_batch.py",
-  " M tests/unit/test_agy_delegate_workspace_changes.py",
-  " M tests/unit/test_agy_delegate_workspace_lock.py",
-  "?? agy_delegate/verify/logs/UT-COV-607-flow-before.json",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-revised-unit-tests.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_caller_stopped.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_inspect_command.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_continuation.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_locks.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_observations.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_order.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_requester.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_runtime_stops.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_settings_stops.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_settings_write.txt",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_windows_helper_script.txt",
-  "?? tests/agy_delegate/child_boundary.py",
-  "?? tests/agy_delegate/run_flow_case.py",
-  "?? tests/agy_delegate/synthetic_machine.py",
-  "?? tests/agy_delegate/test_caller_stopped.py",
-  "?? tests/agy_delegate/test_inspect_command.py",
-  "?? tests/agy_delegate/test_run_continuation.py",
-  "?? tests/agy_delegate/test_run_locks.py",
-  "?? tests/agy_delegate/test_run_observations.py",
-  "?? tests/agy_delegate/test_run_order.py",
-  "?? tests/agy_delegate/test_run_requester.py",
-  "?? tests/agy_delegate/test_run_runtime_stops.py",
-  "?? tests/agy_delegate/test_run_settings_stops.py",
-  "?? tests/agy_delegate/test_run_settings_write.py",
-  "?? tests/agy_delegate/test_windows_helper_script.py"
+  " M agy_delegate/verify/designs/UT-TD-607-flow.md",
+  " M agy_delegate/verify/designs/UT-TD-607-managed.md"
  ],
  "python": "3.12.3",
  "test_files": {
@@ -1280,9 +1219,9 @@
      "lines": {
       "(import・fixture)": "1,3,6,14,23",
       "unit.test_agy_delegate_json_contract.JsonContractTests.test_duplicate_denial_cannot_be_hidden_by_empty_value": "8-10,15-20",
-      "unit.test_agy_delegate_json_contract.JsonContractTests.test_nested_duplicates_and_nonstandard_numbers_fail": "24"
+      "unit.test_agy_delegate_json_contract.JsonContractTests.test_nested_duplicates_deep_nesting_and_nonstandard_numbers_fail": "11,24"
      },
-     "pairs": "1>3 3>6 6>14 8>9 9>10 14>23 15>16 16>17 16>20 17>18 17>19 19>16"
+     "pairs": "1>3 3>6 6>14 8>9 9>10 10>11 14>23 15>16 16>17 16>20 17>18 17>19 19>16"
     },
     "agy_delegate/types.py": {
      "lines": {
@@ -3075,9 +3014,9 @@
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_corpus_deny_of_the_requester_is_required",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_duplicated_managed_rules_are_accepted",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='command(regex:.*)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwn5hdt0c/空白 日本語//doc-system-v2/nodes)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwn5hdt0c/空白 日本語/a/../b/doc-system-v2/nodes)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwn5hdt0c/空白 日本語/doc-system-v2/nodes/**)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpvo09hazs/空白 日本語//doc-system-v2/nodes)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpvo09hazs/空白 日本語/a/../b/doc-system-v2/nodes)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpvo09hazs/空白 日本語/doc-system-v2/nodes/**)')",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(/tmp/doc-system-v2/nodes)')"
    ],
    "errors": [],
@@ -3244,9 +3183,9 @@
     "agy_delegate/permission_paths.py": {
      "lines": {
       "(import・fixture)": "1,3,5,8,22,31",
-      "unit.test_agy_delegate_permission_root.PermissionRootTests.test_relative_directory_is_rejected": "10-11"
+      "unit.test_agy_delegate_permission_root.PermissionRootTests.test_relative_and_cyclic_directories_are_rejected": "10-13,17-18"
      },
-     "pairs": "1>3 3>5 5>8 8>22 10>11 22>31"
+     "pairs": "1>3 3>5 5>8 8>22 10>11 10>12 12>13 13>17 17>18 22>31"
     },
     "agy_delegate/permission_rules.py": {
      "lines": {
@@ -4501,14 +4440,16 @@
   "tests/unit/test_agy_delegate_runtime_candidates.py": {
    "tests_run": 5,
    "failures": [
-    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_invalid_json_duplicate_key_unknown_schema_and_symlink_never_launch",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_invalid_json_duplicate_key_unknown_schema_and_symlink_never_launch (raw='{\"permissions\":{\"allow\":false}}')",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_invalid_json_duplicate_key_unknown_schema_and_symlink_never_launch (raw='{\"permissions\":{\"unknown\":[]}}')",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_invalid_json_duplicate_key_unknown_schema_and_symlink_never_launch (raw='{\"permissions\":{},\"permissions\":{}}')",
     "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_invalid_json_duplicate_key_unknown_schema_and_symlink_never_launch (raw='{')",
-    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_observed_home_shim_resolves_only_to_fixed_layout_candidate"
+    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_observed_home_shim_resolves_only_to_fixed_layout_candidate",
+    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_unresolvable_executable_returns_fixed_reason_without_launch_or_path (executable='agy', target='agy')",
+    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_unresolvable_executable_returns_fixed_reason_without_launch_or_path (executable='agy', target='missing.exe')",
+    "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_unresolvable_executable_returns_fixed_reason_without_launch_or_path (executable='missing.exe', target='missing.exe')"
    ],
    "errors": [],
    "skipped": [],
@@ -4528,7 +4469,7 @@
     "agy_delegate/cohort_paths.py": {
      "lines": {
       "(import・fixture)": "1,3-8,10,12-13,16,28,36,42-43,69",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "30-31,48-49,51-61,64-66,70-72,74"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "30-31,48-49,51-61,64-66,70-72,74"
      },
      "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>12 12>13 13>16 16>28 28>36 30>31 36>42 42>43 43>42 43>69 48>49 49>51 51>52 52>53 53>54 54>55 55>56 55>66 56>57 56>58 57>56 58>59 58>64 59>60 60>61 61>64 64>65 65>55 66>52 70>71 71>72 72>74"
     },
@@ -4553,14 +4494,14 @@
     "agy_delegate/file_replacement.py": {
      "lines": {
       "(import・fixture)": "1,6-9,11,14",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "16-23,25-26"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "16-23,25-26"
      },
      "pairs": "1>6 6>7 7>8 8>9 9>11 11>14 16>17 17>18 18>19 19>20 19>23 20>21 21>22 22>19 23>25 25>26 26>25"
     },
     "agy_delegate/image_source.py": {
      "lines": {
       "(import・fixture)": "1,3-7,9-11,14,19-21,24-26,29-31,34-36,53,59",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "38-39,46-47,49-50"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "38-39,46-47,49-50"
      },
      "pairs": "1>3 3>4 4>5 5>6 6>7 7>9 9>10 10>11 11>14 14>19 19>20 20>19 20>21 20>24 21>20 24>25 25>24 25>26 25>29 26>25 29>30 30>29 30>31 30>34 31>30 34>35 35>34 35>36 35>53 36>35 38>39 39>46 46>47 47>49 49>50 53>59"
     },
@@ -4573,7 +4514,7 @@
     "agy_delegate/managed_baseline.py": {
      "lines": {
       "(import・fixture)": "1,7-9,11-16,18-22,25,29,46,68",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "26,34-40,43"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "26,34-40,43"
      },
      "pairs": "1>7 7>8 8>9 9>11 11>12 12>13 13>14 14>15 15>16 16>18 18>19 19>20 20>21 21>22 22>25 25>29 29>46 34>35 34>37 35>36 36>34 37>38 38>39 39>40 39>43 40>39 46>68"
     },
@@ -4585,47 +4526,47 @@
     },
     "agy_delegate/managed_commands.py": {
      "lines": {
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "1,6,8-9,11-12,15,17-25,28,30-31"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "1,6,8-9,11-12,15,17-25,28,30-31"
      },
      "pairs": "1>6 6>8 8>9 9>11 11>12 12>15 15>28 17>18 18>19 19>20 20>21 21>22 22>23 23>24 24>25 30>31"
     },
     "agy_delegate/managed_native_root.py": {
      "lines": {
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "1,6-7,9-10,12-13,16,21,24,26,30"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "1,6-7,9-10,12-13,16,21,24,26,30"
      },
      "pairs": "1>6 6>7 7>9 9>10 10>12 12>13 13>16 16>24 21>21 24>30"
     },
     "agy_delegate/managed_settings_document.py": {
      "lines": {
       "(import・fixture)": "1,3,5-6,9,17",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "11-12,14,19-20,23"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "11-12,14,19-20,23"
      },
      "pairs": "1>3 3>5 5>6 6>9 9>17 11>12 12>14 19>20 20>23"
     },
     "agy_delegate/managed_settings_fingerprints.py": {
      "lines": {
       "(import・fixture)": "1,3-4,6-8,11,23",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "16-20,25-26,31"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "16-20,25-26,31"
      },
      "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>23 16>17 17>18 18>19 19>20 25>26 26>31"
     },
     "agy_delegate/managed_state_directory.py": {
      "lines": {
       "(import・fixture)": "1,6,8,10,13,17",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "14,19-20"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "14,19-20"
      },
      "pairs": "1>6 6>8 8>10 10>13 13>17 19>20 20>19"
     },
     "agy_delegate/managed_surfaces.py": {
      "lines": {
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "1,7-8,14"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "1,7-8,14"
      },
      "pairs": "1>7 7>8 8>14"
     },
     "agy_delegate/native_paths.py": {
      "lines": {
       "(import・fixture)": "1,3-9,11-12,15,22,27,33,44,54,60",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "17-19"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "17-19"
      },
      "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>11 11>12 12>15 15>22 17>18 17>19 18>17 22>27 27>33 33>44 44>54 54>60"
     },
@@ -4650,7 +4591,7 @@
     "agy_delegate/settings_file_read.py": {
      "lines": {
       "(import・fixture)": "1,3-5,7,10,17",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "12-13,19-20,22-25,27-30,32"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "12-13,19-20,22-25,27-30,32"
      },
      "pairs": "1>3 3>4 4>5 5>7 7>10 10>17 12>13 13>12 19>20 20>22 22>23 23>24 23>32 24>25 25>27 27>28 28>29 29>30 30>23 30>30"
     },
@@ -4664,14 +4605,15 @@
      "lines": {
       "(import・fixture)": "1,3-4,6-7,9,17,57",
       "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_fixed_candidates_are_derived_only_from_the_executable": "19-20,22,35-36,38,40,42-43,48-54",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_observed_home_shim_resolves_only_to_fixed_layout_candidate": "23,25-27,30-32,34,59-60"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_observed_home_shim_resolves_only_to_fixed_layout_candidate": "23,25-27,30-32,34,59-60",
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_unresolvable_executable_returns_fixed_reason_without_launch_or_path": "28-29,45-47"
      },
-     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57 19>20 20>22 22>23 22>35 23>25 25>26 26>27 27>30 30>31 31>32 32>32 32>34 34>35 35>36 35>38 36>35 38>40 40>42 42>43 43>48 48>49 49>50 49>54 50>51 51>52 52>53 53>49 54>49 59>60"
+     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57 19>20 20>22 22>23 22>35 23>25 25>26 26>27 27>28 27>30 28>29 29>45 30>31 31>32 32>32 32>34 34>35 35>36 35>38 36>35 36>45 38>40 40>42 42>43 43>48 45>46 46>47 48>49 49>50 49>54 50>51 51>52 52>53 53>49 54>49 59>60"
     },
     "agy_delegate/strict_json.py": {
      "lines": {
       "(import・fixture)": "1,3,6,14,23",
-      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_cyclic_home_shim_returns_fixed_reason_without_launch_or_path": "8-9,15-17,19-20"
+      "unit.test_agy_delegate_runtime_candidates.RuntimeCandidateTests.test_excessive_allow_ask_and_deny_are_all_reported": "8-9,15-17,19-20"
      },
      "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
     },
@@ -10344,6 +10286,352 @@
     }
    }
   },
+  "tests/agy_delegate/test_run_disturbed_checks.py": {
+   "tests_run": 3,
+   "failures": [
+    "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason",
+    "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (kind='os', error='OSError')",
+    "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (kind='os', error='TimeoutExpired')",
+    "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (kind='version', error='OSError')",
+    "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason (kind='version', error='TimeoutExpired')",
+    "test_run_disturbed_checks.CheckErrorTest.test_symlinked_executable_without_any_home_stops_by_a_fixed_reason",
+    "test_run_disturbed_checks.ConversationCheckTest.test_conversation_failed_by_another_run_just_before_the_lock_is_refused"
+   ],
+   "errors": [],
+   "skipped": [],
+   "modules": {
+    "agy_delegate/__init__.py": {
+     "lines": {
+      "(import・fixture)": "1"
+     },
+     "pairs": ""
+    },
+    "agy_delegate/artifacts.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-8,11,23,52,58"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>11 11>23 23>52 52>58"
+    },
+    "agy_delegate/atomic_record_write.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,10,28,37,42"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>10 10>28 28>37 37>42"
+    },
+    "agy_delegate/cohort_executable.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,9"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>9"
+    },
+    "agy_delegate/cohort_fields.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8-10,13-14"
+     },
+     "pairs": "1>3 3>5 5>8 8>9 8>10 9>8 10>13 13>14"
+    },
+    "agy_delegate/cohort_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,12-13,16,28,36,42-43,69",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "30-31,48-49,51-60,62-66,70-72,74"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>12 12>13 13>16 16>28 28>36 30>31 36>42 42>43 43>42 43>69 48>49 49>51 51>52 52>53 53>54 54>55 55>56 55>66 56>57 56>58 57>56 58>59 58>64 59>60 60>62 62>63 63>64 64>65 65>55 66>52 70>71 71>72 72>74"
+    },
+    "agy_delegate/cohort_private_io.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,30,35,46"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>30 30>35 35>46"
+    },
+    "agy_delegate/cohort_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,31,42,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>31 31>42 42>57"
+    },
+    "agy_delegate/cohort_validation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7,13,19,24,34"
+     },
+     "pairs": "1>3 3>4 4>7 7>13 13>19 19>24 24>34"
+    },
+    "agy_delegate/conversation_continuation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,11,14"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>11 11>14"
+    },
+    "agy_delegate/conversation_records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-11,15-16,35"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 7>16 8>9 9>10 10>11 11>7 15>16 15>35 16>15"
+    },
+    "agy_delegate/file_replacement.py": {
+     "lines": {
+      "(import・fixture)": "1,6-9,11,14",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "16-23,25-26"
+     },
+     "pairs": "1>6 6>7 7>8 8>9 9>11 11>14 16>17 17>18 18>19 19>20 19>23 20>21 21>22 22>19 23>25 25>26 26>25"
+    },
+    "agy_delegate/image_source.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,9-11,14,19-21,24-26,29-31,34-36,53,59",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "38-39,46-47,49-50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>9 9>10 10>11 11>14 14>19 19>20 20>19 20>21 20>24 21>20 24>25 25>24 25>26 25>29 26>25 29>30 30>29 30>31 30>34 31>30 34>35 35>34 35>36 35>53 36>35 38>39 39>46 46>47 47>49 49>50 53>59"
+    },
+    "agy_delegate/launch_identity.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6,9"
+     },
+     "pairs": "1>3 3>4 4>6 6>9"
+    },
+    "agy_delegate/launch_profile.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,15"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>15"
+    },
+    "agy_delegate/managed_baseline.py": {
+     "lines": {
+      "(import・fixture)": "1,7-9,11-16,18-22,25,29,46,68",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "26,34-40,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>11 11>12 12>13 13>14 14>15 15>16 16>18 18>19 19>20 20>21 21>22 22>25 25>29 29>46 34>35 34>37 35>36 36>34 37>38 38>39 39>40 39>43 40>39 46>68"
+    },
+    "agy_delegate/managed_baseline_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-12,15,26"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>12 12>15 15>26"
+    },
+    "agy_delegate/managed_classification.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,10-15,17-20,23,39,64,69,76,91,96"
+     },
+     "pairs": "1>7 7>8 8>10 10>11 11>12 12>13 13>14 14>15 15>17 17>18 18>19 19>20 19>23 20>19 23>39 39>64 64>69 69>76 76>91 91>96"
+    },
+    "agy_delegate/managed_classification_result.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7-9,14-16"
+     },
+     "pairs": "1>3 3>4 4>7 7>8 7>9 8>7 9>14 14>15 15>16"
+    },
+    "agy_delegate/managed_commands.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-9,11-12,15,28",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "17-25,30-31"
+     },
+     "pairs": "1>6 6>8 8>9 9>11 11>12 12>15 15>28 17>18 18>19 19>20 20>21 21>22 22>23 23>24 24>25 30>31"
+    },
+    "agy_delegate/managed_native_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,12-13,16,24,30",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "21,26"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>12 12>13 13>16 16>24 21>21 24>30"
+    },
+    "agy_delegate/managed_permissions.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-11,13,16,23,29,33"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>13 13>16 16>23 23>29 29>33"
+    },
+    "agy_delegate/managed_requester_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,13"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>13"
+    },
+    "agy_delegate/managed_settings_document.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9,17",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "11-12,14,19-20,23"
+     },
+     "pairs": "1>3 3>5 5>6 6>9 9>17 11>12 12>14 19>20 20>23"
+    },
+    "agy_delegate/managed_settings_fingerprints.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,23",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "16-20,25-26,31"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>23 16>17 17>18 18>19 19>20 25>26 26>31"
+    },
+    "agy_delegate/managed_state_directory.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8,10,13,17",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "14,19-20"
+     },
+     "pairs": "1>6 6>8 8>10 10>13 13>17 19>20 20>19"
+    },
+    "agy_delegate/managed_surfaces.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,14"
+     },
+     "pairs": "1>7 7>8 8>14"
+    },
+    "agy_delegate/managed_workspace.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,10-13,16,19,42,49"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>10 10>11 11>12 12>13 13>16 16>19 19>42 42>49"
+    },
+    "agy_delegate/native_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,11-12,15,22,27,33,44,54,60",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "17-19"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>11 11>12 12>15 15>22 17>18 17>19 18>17 22>27 27>33 33>44 44>54 54>60"
+    },
+    "agy_delegate/output_contract.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,12,36,40,47,53"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>12 12>36 36>40 40>47 47>53"
+    },
+    "agy_delegate/permission_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,22,31"
+     },
+     "pairs": "1>3 3>5 5>8 8>22 22>31"
+    },
+    "agy_delegate/permission_rules.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,8-9,12"
+     },
+     "pairs": "1>3 3>6 6>8 8>8 8>9 9>12"
+    },
+    "agy_delegate/process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-8,11,19,42"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>8 8>11 11>19 19>42"
+    },
+    "agy_delegate/record_data.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10-14,17,26,44-45,63,89,95"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>11 11>12 12>13 13>14 14>17 17>26 26>44 44>45 45>44 45>63 63>89 89>95"
+    },
+    "agy_delegate/results.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,9,12,15,19,24,29,57"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>9 9>12 12>15 15>19 19>24 24>29 29>57"
+    },
+    "agy_delegate/run_lock.py": {
+     "lines": {
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "1,7-10,12-13,15-18,21-22,35,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>10 10>12 12>13 13>15 15>16 16>17 17>18 18>21 21>22 22>21 22>35 35>43"
+    },
+    "agy_delegate/runner.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-16,19,24,75"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>10 10>11 11>12 12>13 13>14 14>15 15>16 16>19 19>24 24>75"
+    },
+    "agy_delegate/runtime.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,12,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>12 12>17"
+    },
+    "agy_delegate/settings_decoders.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,7-8,11"
+     },
+     "pairs": "1>3 3>5 5>7 7>8 8>11"
+    },
+    "agy_delegate/settings_file_read.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7,10,17",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "12-13,19-20,22-25,27-30,32"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>10 10>17 12>13 13>12 19>20 20>22 22>23 23>24 23>32 24>25 25>27 27>28 28>29 29>30 30>23 30>30"
+    },
+    "agy_delegate/settings_layer_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-13,16-19,22-27"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>16 10>11 11>12 12>13 16>17 16>18 17>16 17>22 18>19 22>23 22>24 23>22 24>25 25>26 26>27"
+    },
+    "agy_delegate/settings_sources.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,9,17,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57"
+    },
+    "agy_delegate/strict_json.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,14,23",
+      "test_run_disturbed_checks.CheckErrorTest.test_check_that_times_out_or_does_not_start_stops_by_its_own_reason": "8-9,15-17,19-20"
+     },
+     "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
+    },
+    "agy_delegate/types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-19,22-39,41-42"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>22 10>11 11>12 12>13 13>14 14>15 15>16 16>17 17>18 18>19 22>23 22>24 23>22 24>25 25>26 26>27 27>28 28>29 29>30 30>31 31>32 32>33 33>34 34>35 35>36 36>37 37>38 38>39 39>41 41>42 42>41"
+    },
+    "agy_delegate/usage_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6-11"
+     },
+     "pairs": "1>3 3>6 6>7 7>8 8>9 9>10 10>11"
+    },
+    "agy_delegate/verified_process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/version.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/windows_binding_values.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,16,38"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>16 16>38"
+    },
+    "agy_delegate/windows_probe.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-12,14,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>12 12>14 14>17"
+    },
+    "agy_delegate/workspace_batch.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,11-12,32"
+     },
+     "pairs": "1>3 3>5 5>8 8>11 11>12 11>32 12>11"
+    },
+    "agy_delegate/workspace_changes.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8,10,19,30,45,56"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>10 10>19 19>30 30>45 45>56"
+    },
+    "agy_delegate/worktree_registry.py": {
+     "lines": {
+      "(import・fixture)": "1,7,9-10,13,19,30,44,55,64"
+     },
+     "pairs": "1>7 7>9 9>10 10>13 13>19 19>30 30>44 44>55 55>64"
+    }
+   }
+  },
   "tests/agy_delegate/test_run_lock.py": {
    "tests_run": 6,
    "failures": [],
@@ -11783,10 +12071,11 @@
     "test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt (change='unreadable')",
     "test_run_runtime_stops.RecheckStopTest.test_changed_settings_after_the_version_query_stop_the_prompt (change='whitespace')",
     "test_run_runtime_stops.RecheckStopTest.test_other_version_stops_the_prompt",
+    "test_run_runtime_stops.WindowsHelperStopTest.test_executable_without_a_digest_stops_before_any_child (case='oversize')",
+    "test_run_runtime_stops.WindowsHelperStopTest.test_executable_without_a_digest_stops_before_any_child (case='unreadable')",
     "test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write (changes={'agy_process_running': True, 'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})",
     "test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write (changes={'agy_process_running': True})",
     "test_run_runtime_stops.WindowsHelperStopTest.test_residual_process_or_different_executable_stops_before_the_write (changes={'executable_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})",
-    "test_run_runtime_stops.WindowsHelperStopTest.test_unreadable_executable_stops_before_any_child",
     "test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write (changes={'admin_gateway_candidate_absent': False})",
     "test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write (changes={'agy_process_running': 0})",
     "test_run_runtime_stops.WindowsHelperStopTest.test_unverified_helper_stops_before_the_write (changes={'agy_process_running': None})",

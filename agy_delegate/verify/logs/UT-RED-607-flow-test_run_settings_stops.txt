@@ -34,18 +34,18 @@ FAIL: test_every_settings_reason_is_reported_together (tests.agy_delegate.test_r
 UT-TC-607-flow-03c: 分類と baseline の理由は、当たるものを全部返す。baseline が無ければ missing も返す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 59, in test_every_settings_reason_is_reported_together
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 59, in test_every_settings_reason_is_reported_together
     self.assert_stopped_before_children({"settings_global_ask_present", "settings_global_other_members_changed",
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -54,18 +54,18 @@ FAIL: test_layers_and_other_members_must_match_the_baseline (tests.agy_delegate.
 UT-TC-607-flow-03b: project・shared の有無と内容、permissions 以外が baseline と違えば止まる（s5・s6）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
     self.assert_stopped_before_children({f"settings_{name}_layer_changed"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -74,18 +74,18 @@ FAIL: test_layers_and_other_members_must_match_the_baseline (tests.agy_delegate.
 UT-TC-607-flow-03b: project・shared の有無と内容、permissions 以外が baseline と違えば止まる（s5・s6）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
     self.assert_stopped_before_children({f"settings_{name}_layer_changed"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -94,18 +94,18 @@ FAIL: test_layers_and_other_members_must_match_the_baseline (tests.agy_delegate.
 UT-TC-607-flow-03b: project・shared の有無と内容、permissions 以外が baseline と違えば止まる（s5・s6）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
     self.assert_stopped_before_children({f"settings_{name}_layer_changed"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -114,18 +114,18 @@ FAIL: test_layers_and_other_members_must_match_the_baseline (tests.agy_delegate.
 UT-TC-607-flow-03b: project・shared の有無と内容、permissions 以外が baseline と違えば止まる（s5・s6）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 50, in test_layers_and_other_members_must_match_the_baseline
     self.assert_stopped_before_children({f"settings_{name}_layer_changed"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -134,18 +134,18 @@ FAIL: test_layers_and_other_members_must_match_the_baseline (tests.agy_delegate.
 UT-TC-607-flow-03b: project・shared の有無と内容、permissions 以外が baseline と違えば止まる（s5・s6）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 53, in test_layers_and_other_members_must_match_the_baseline
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 53, in test_layers_and_other_members_must_match_the_baseline
     self.assert_stopped_before_children({"settings_global_other_members_changed"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -154,18 +154,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -174,18 +174,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -194,18 +194,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -214,18 +214,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -234,18 +234,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -254,18 +254,18 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -274,22 +274,22 @@ FAIL: test_unmanaged_permissions_stop_before_any_child (tests.agy_delegate.test_
 UT-TC-607-flow-03a: 管理形でない global は、その理由だけで止まる（ST-TC-607-10 の s1〜s4 と、E・G の deny の欠落）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 41, in test_unmanaged_permissions_stop_before_any_child
     self.assert_stopped_before_children({f"settings_global_{reason}"})
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_settings_stops.py", line 16, in assert_stopped_before_children
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-ad2f913dd57e300f7/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.038s
+Ran 3 tests in 0.039s
 
 FAILED (failures=13)
