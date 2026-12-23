@@ -12,16 +12,16 @@ FAIL: test_failed_mark_starts_no_prompt (tests.agy_delegate.test_run_continuatio
 UT-TC-607-flow-08d: 印を書けなければ依頼を渡す agy を起動せず、旧記録も変わらない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_continuation.py", line 18, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_continuation.py", line 19, in setUp
     self.assertEqual(self.run_request().exit_code, 0)
                      ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -30,16 +30,16 @@ FAIL: test_failure_after_the_mark_refuses_the_next_continuation (tests.agy_deleg
 UT-TC-607-flow-08c: 依頼を渡す agy の起動そのものが失敗したら旧記録は失敗になり、次の継続を拒む。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_continuation.py", line 18, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_continuation.py", line 19, in setUp
     self.assertEqual(self.run_request().exit_code, 0)
                      ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -48,16 +48,16 @@ FAIL: test_mark_is_written_right_before_the_prompt (tests.agy_delegate.test_run_
 UT-TC-607-flow-08b: 版照会の時点では旧記録のまま、依頼を渡す起動の時点では印が1つある。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_continuation.py", line 18, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_continuation.py", line 19, in setUp
     self.assertEqual(self.run_request().exit_code, 0)
                      ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -66,20 +66,20 @@ FAIL: test_run_stopped_before_the_prompt_keeps_the_conversation (tests.agy_deleg
 UT-TC-607-flow-08a: どこで止まっても旧会話記録は変わらず、印も新しい会話記録もできず、原因を除けば同じ ID で継続できる。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_continuation.py", line 18, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_continuation.py", line 19, in setUp
     self.assertEqual(self.run_request().exit_code, 0)
                      ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.046s
+Ran 4 tests in 0.101s
 
 FAILED (failures=4)

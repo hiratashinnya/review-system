@@ -32,12 +32,6 @@ UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、また
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。 ... FAIL
   test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnreachablePathTest.test_unreachable_path_stops_the_run_by_a_fixed_reason) (path='長すぎる名前', fields=('workspace', 'executable', 'brain'))
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。 ... FAIL
-test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason)
-UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。 ... 
-  test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason) (reason='workspace_snapshot_incomplete')
-UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。 ... FAIL
-  test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason) (reason='brain_invalid')
-UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。 ... FAIL
 test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason)
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。 ... 
   test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason) (place='symlink')
@@ -50,16 +44,18 @@ UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。 ... FAIL
 test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason)
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。 ... FAIL
+test_unreadable_brain_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_unreadable_brain_stops_by_a_fixed_reason)
+UT-TC-607-flow-12e: 在るが開けない brain で、実行前の画像を観測できない。記録を残し、lock を放す。 ... FAIL
 
 ======================================================================
 FAIL: test_other_requests_run_after_an_unreachable_one (tests.agy_delegate.test_run_unreachable_paths.UnreachablePathTest.test_other_requests_run_after_an_unreachable_one)
 UT-TC-607-flow-12c: 1回の呼出しの複数の依頼で、path を辿れない依頼だけが失敗し、後の依頼は実行する。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 54, in test_other_requests_run_after_an_unreachable_one
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 53, in test_other_requests_run_after_an_unreachable_one
     run_in_order, first = require_attr("agy_delegate.runner", "run_in_order"), self.request
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/managed_support.py", line 37, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/managed_support.py", line 37, in require_attr
     raise AssertionError(f"implementation_missing: {module_name}.{attribute}")
 AssertionError: implementation_missing: agy_delegate.runner.run_in_order
 
@@ -68,13 +64,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -83,13 +79,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -98,13 +94,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -113,13 +109,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -128,13 +124,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -143,13 +139,13 @@ FAIL: test_unreachable_path_is_reported_by_inspect (tests.agy_delegate.test_run_
 UT-TC-607-flow-12b: inspect も終了コード 1 で同じ理由を返し、path を出さない。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 44, in test_unreachable_path_is_reported_by_inspect
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 43, in test_unreachable_path_is_reported_by_inspect
     request, output = replace(self.request, **dict.fromkeys(fields, path)), StringIO()
                               ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -158,16 +154,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -176,16 +172,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -194,16 +190,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -212,16 +208,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -230,16 +226,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -248,16 +244,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -266,16 +262,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -284,52 +280,16 @@ FAIL: test_unreachable_path_stops_the_run_by_a_fixed_reason (tests.agy_delegate.
 UT-TC-607-flow-12a: 依頼元・実行ファイル・brain のどれか、または全部。当たる理由を全部返し、子プロセスも lock も記録も無い。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 34, in test_unreachable_path_stops_the_run_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 33, in test_unreachable_path_stops_the_run_by_a_fixed_reason
     result = self.run_request(images="brain" in fields, **dict.fromkeys(fields, path))
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
-    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
-AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
-
-======================================================================
-FAIL: test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason) (reason='workspace_snapshot_incomplete')
-UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 93, in test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason
-    result = self.run_request(**changes)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
-    request = replace(self.request, **changes)
-                      ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
-    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
-    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
-AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
-
-======================================================================
-FAIL: test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason) (reason='brain_invalid')
-UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 93, in test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason
-    result = self.run_request(**changes)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
-    request = replace(self.request, **changes)
-                      ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
-    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -338,16 +298,16 @@ FAIL: test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 76, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 75, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -356,16 +316,16 @@ FAIL: test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 76, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 75, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -374,16 +334,16 @@ FAIL: test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 76, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 75, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -392,16 +352,16 @@ FAIL: test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 76, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 75, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
     result = self.run_request()
              ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
@@ -410,20 +370,38 @@ FAIL: test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (tests
 UT-TC-607-flow-12d: 依頼元の中に lock と記録を置けなければ、子プロセスを起動せずに止まる。置けるように直せば、次の run が動く。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/test_run_unreachable_paths.py", line 81, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 80, in test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason
     self.assertEqual(self.run_request().exit_code, 0)
                      ^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
     request = replace(self.request, **changes)
                       ^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
     return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-afd12db6f45274f38/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unreadable_brain_stops_by_a_fixed_reason (tests.agy_delegate.test_run_unreachable_paths.UnusableRequesterTest.test_unreadable_brain_stops_by_a_fixed_reason)
+UT-TC-607-flow-12e: 在るが開けない brain で、実行前の画像を観測できない。記録を残し、lock を放す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_unreachable_paths.py", line 87, in test_unreadable_brain_stops_by_a_fixed_reason
+    result = self.run_request(images=True, brain=brain)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
     raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
 AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.133s
+Ran 5 tests in 0.143s
 
-FAILED (failures=22)
+FAILED (failures=21)

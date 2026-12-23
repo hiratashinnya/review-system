@@ -37,7 +37,7 @@ CP は module と関数の名前を決めていない（「新しい module に�
 
 | module | 公開名 | 形と約束 |
 |---|---|---|
-| `agy_delegate.managed_workspace` | `workspace_reasons(workspace: Path)` | 依頼元の理由の列。満たせば空。`workspace_is_main_worktree`（W/.git が directory）・`workspace_not_linked_worktree`（W/.git が「gitdir: 」で始まる通常 file でない）・`workspace_contains_other_worktree`（W 以外の登録済み worktree が W の内側にある）。複数なら全部。祖先の directory の `.git` は W の判定に使わない（本体の作業ツリーの下の linked worktree の root も受理する。01d）。git を起動せず、W の中に何も作らない。次の W は受け付けず `ValueError` にする（J3 の作り手の判断）: (1) 前提を満たさない入力（相対・存在しない・symlink の別名・`..`・字種 S の外・末尾が点か半角空白の path 要素を持つ）。(2) 理由が1つも確定せず、git の管理 file（W/.git・commondir・worktrees の列挙・各登録の gitdir）を読めないか UTF-8 でないため、内包を確かめられない W。理由が1つでも確定すれば、読めない管理 file があっても `ValueError` にせず、確定した理由を全部返す（内包は、内側の worktree を読める登録で確かめられたときだけ足す）。登録は `worktrees/*/gitdir` が在るものだけを数え、gitdir の無い管理 directory と directory でない entry は、読めない管理 file ではなく登録の無いものとして扱う（受理しうる。32e）。呼出し側は `ValueError` も依頼元を受け付けない失敗として扱う（9.） |
+| `agy_delegate.managed_workspace` | `workspace_reasons(workspace: Path)` | 依頼元の理由の列。満たせば空。`workspace_is_main_worktree`（W/.git が directory）・`workspace_not_linked_worktree`（W/.git が「gitdir: 」で始まる通常 file でない。symlink の W/.git は、その先を読めなくても当たる）・`workspace_contains_other_worktree`（W 以外の登録済み worktree が W の内側にある）。複数なら全部。祖先の directory の `.git` は W の判定に使わない（本体の作業ツリーの下の linked worktree の root も受理する。01d）。git を起動せず、W の中に何も作らない。次の W は受け付けず `ValueError` にする（J3 の作り手の判断）: (1) 前提を満たさない入力（相対・存在しない・symlink の別名・`..`・字種 S の外・末尾が点か半角空白の path 要素を持つ）。(2) 理由が1つも確定せず、git の管理 file（W/.git・commondir・worktrees の列挙・各登録の gitdir）を読めないか UTF-8 でないか、指す先が循環する symlink で決まらないため、内包を確かめられない W。この判定は Python の版で変えない（UT-TC-607-flow-14a〜14c。flow の 2b までは変わる: 辿る権限の無い W は 3.14 から root でないと確定し、先を読めない symlink の W/.git は 3.13 まで `ValueError` になり、循環する登録は 3.13 から読めたことになる）。理由が1つでも確定すれば、読めない管理 file があっても `ValueError` にせず、確定した理由を全部返す（内包は、内側の worktree を読める登録で確かめられたときだけ足す）。登録は `worktrees/*/gitdir` が在るものだけを数え、gitdir の無い管理 directory と directory でない entry は、読めない管理 file ではなく登録の無いものとして扱う（受理しうる。32e）。呼出し側は `ValueError` も依頼元を受け付けない失敗として扱う（9.） |
 | 同上 | `workspace_guidance(reasons)` | `workspace_is_main_worktree` か `workspace_not_linked_worktree` を含むとき、固定文の列（`git worktree add`・`--workspace`・`linked worktree` を含み、絶対 path を含まない。2つの理由で同じ文） |
 | `agy_delegate.managed_surfaces` | `EXECUTION_SURFACE_PATHS` | 実行面 E（W の root からの相対名。Python package と `.git`・`.claude`・`.codex`・`.githooks`） |
 | 同上 | `AGENT_INSTRUCTION_PATHS` | 指示文 G の7件 |
@@ -183,7 +183,7 @@ round 48 の是正（F-607-123）では、オーナーの指摘を受けて J41 
 - アンカーは `^`・`$`・`\A`・`\z`。class の外にある `$`・`\z` は Python の `\Z` に読み替えて文字列末尾だけに一致させる。`re.search` で評価し、両端は規則自体で固定する。12e が前後の余分な文字を検出する。
 
 RE2 側は呼出し元が 2026-12-20 に取得した公式 syntax の要約に基づく。Python 側は手元の `python3 --version`（3.12.3）、`python3 -B -m pydoc re`、`re.compile` と `re.search` で次の差を確かめた。Python 3.13.14 でも、参照実装で `discover -s tests/agy_delegate` の全試験（支援の自己検査 28a〜28d を含む）が通った。
-3.14 以降（CI の `python-version: "3.x"`）と RE2 本体での評価は未実測（版の前提は 6.）。 [RE2 Syntax](https://github.com/google/re2/wiki/Syntax)
+3.14 以降（CI の `python-version: "3.x"`）の実測は 6.。RE2 本体での評価は未実測。 [RE2 Syntax](https://github.com/google/re2/wiki/Syntax)
 
 | 拒む構文 | RE2 と Python 3.12.3 の差、またはこの支援で拒む理由 |
 |---|---|
@@ -591,7 +591,7 @@ guidance_sync は `.githooks/pre-commit`、karte は `karte_notify` 等からの
 |---|---|---|
 | 一時 directory の resolve 後の path が字種 S の文字だけからなる | W の祖先も字種 S で検査するので（05b・15b・29a）、正しい実装でも依頼元を一時 directory の下に作る試験が `ValueError` で失敗する | 確かめて失敗させる。message は TMPDIR を S の文字だけの directory にする案内を含む。TMPDIR に `+` を含めた参照実装の実行で、55試験がこの message で止まり、他の理由の失敗は0件（8.）。baseline の試験は path の字種に依らないので確かめない |
 | file 名の符号化が UTF-8 | 字種 S の外の非 ASCII 文字（全角・CJK の記号・拡張 B）を名に持つ directory を作れず、fixture の作成で `UnicodeEncodeError` になる | 確かめて失敗させる。CI（ubuntu）と WSL は UTF-8 |
-| Python 3.11 以上 | `unittest.TestCase.enterContext`（14a〜15c）が無い。import 時に 3.11 の機能を使う module があれば、前提の確認より先に収集失敗になる | 確かめて失敗させる（J36）。import 時の 3.11 依存は無い（相対 path の試験の cwd は `working_directory.py` で替える。試験と支援の全56 module と、収集時に読む agy_delegate の4 module は 3.10 で import できる。4b の (H)・(9)）。2b と後続 WU への版の条件は 9.。Python 3.10 では全 TC を収集でき、前提を確かめる55試験が `environment_precondition_unmet` で失敗し、他の51試験は参照実装で通る（ERROR・収集失敗は0件）。3.9 以下は案内を約束しない（J40）。3.9 では既存の `agy_delegate/image_source.py` と支援 module の注釈（`X \| None`）が import 時に TypeError になり、17 TC と支援の自己検査2 file が収集失敗の ERROR になる（commands の2 TC と 28a〜28d は収集できる）。手元の 3.12.3 と 3.13.14 で、参照実装の全試験（106件）が通った。CI の `python-version: "3.x"` は 3.14 以降になりうるが未実測。版で変わりうるのは `re`（許可リスト外の構文は版に依らず支援が拒み、支援の自己検査 28a〜28d が CI でも走る）と `sys.stdlib_module_names`（09b が CI でも走り、閉包を求められなければ失敗する）で、どちらも黙って通らず失敗として現れる。CI の観測は 2b の独立レビューが1回行う（9.） |
+| Python 3.11 以上 | `unittest.TestCase.enterContext`（14a〜15c）が無い。import 時に 3.11 の機能を使う module があれば、前提の確認より先に収集失敗になる | 確かめて失敗させる（J36）。import 時の 3.11 依存は無い（相対 path の試験の cwd は `working_directory.py` で替える。試験と支援の全56 module と、収集時に読む agy_delegate の4 module は 3.10 で import できる。4b の (H)・(9)）。2b と後続 WU への版の条件は 9.。Python 3.10 では全 TC を収集でき、前提を確かめる55試験が `environment_precondition_unmet` で失敗し、他の51試験は参照実装で通る（ERROR・収集失敗は0件）。3.9 以下は案内を約束しない（J40）。3.9 では既存の `agy_delegate/image_source.py` と支援 module の注釈（`X \| None`）が import 時に TypeError になり、17 TC と支援の自己検査2 file が収集失敗の ERROR になる（commands の2 TC と 28a〜28d は収集できる）。手元の 3.12.3 と 3.13.14 で、参照実装の全試験（106件）が通った。CI の `python-version: "3.x"` は 3.14 以降になりうる。3.14.6 では、主文脈が flow の 2a（c2d37ddc）の専用 discover 194件を実行し、失敗は 3.12.3 と同じ108件（flow の未実装）だった。版で変わりうるのは、辿れない path の在否の照会と循環する symlink の `resolve`（flow の 2b までは、依頼元の理由が変わる。UT-TC-607-flow-14a〜14c が、どの版でも新しい形を差替えで確かめる）、`re`（許可リスト外の構文は版に依らず支援が拒み、支援の自己検査 28a〜28d が CI でも走る）と `sys.stdlib_module_names`（09b が CI でも走り、閉包を求められなければ失敗する）で、後の2つは黙って通らず失敗として現れる。CI の観測は 2b の独立レビューが1回行う（9.） |
 | symlink を作れる | 03c・05a・15b・17g・19c・20c・22a・24e・24j/26d・25c・26b・29a の fixture の作成で `OSError`（ERROR）になる | 確かめない。実装の失敗（FAIL）ではなく ERROR として現れるので取り違えない。CI（ubuntu の /tmp）と WSL の /tmp は作れる |
 | 同じ directory での置換で inode が変わる | 21a の inode の比較 | 確かめない。置換の前に一時 file と元の file が同じ file system に同時に存在するので、POSIX では両者の inode は必ず違う |
 | 実行 UID（root を含む） | 権限の拒否に頼る試験は無い（読めない global は不在・directory・symlink で作る。J22）。baseline の 0600・0700・同 UID の確認は root でも成り立つ | 確かめる必要が無い |
@@ -829,7 +829,8 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
   特にこの WU の 2b が葉 CP の baseline のために `cohort_paths.py`・`cohort_private_io.py` を流用し managed/v1 に対応するときはこの条件を保つ。
   実行時に読む 2. の7つの `managed_*.py`、流用する module、後続 WU が追加する module とその依存も、3.10 で到達する import 経路は同版で動く形に保つ。
   3.11 以上でだけ使う機能を試すときは、先に環境の前提を確かめる。参照実装では、3.10 の切替試験はこの前提違反で止まり、`managed_switch` の import に進まない（4b(9)）。
-  2b と後続 WU はこれらを追加・変更したときに、3.10 で専用 discover を実行し、収集失敗・ERROR の有無と前提違反の件数を確かめる。
+  2b と後続 WU がこれらを追加・変更したら、主文脈が、push された commit を 3.10 で専用 discover にかけ、収集失敗・ERROR の有無と前提違反の件数を確かめる
+  （担当の command gate は `python3` 以外の interpreter を許さない。担当は、足した試験のうち前提を確かめる件数から見込みを書く）。
   3.10 での約束を変える場合は、変更と一緒に J36・J40・6.・7.・9. と TestDesign の期待・結果を改める。
 - WU-607-flow の 2a: `workspace_reasons`・`workspace_guidance`・`classify_global_permissions`・`switch_managed_permissions`・`baseline_reasons` を runner に組み込む試験を書く。
   本体の作業ツリーへの `run`/`inspect`（終了コード 1・子プロセス0・設定と baseline の bytes の不変・実行記録の不在）はそこで書く。

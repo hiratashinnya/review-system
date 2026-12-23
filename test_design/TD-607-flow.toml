@@ -11,7 +11,7 @@ input_refs = ["CP-607-agy-delegate"]
 input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
 snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
 status = "ready"
-verification = ["Red の内訳、参照実装での確認、変異の結果は UT-TD の 5.。選んだ読みは 4.、後続への引き継ぎは 7.。", "ut_tc は新しい試験だけ。改訂した tests/unit の試験は、通るものを含み、以後の WU でも改めうるので red_evidence に束縛しない。一覧は UT-TD の 3.、Red ログは agy_delegate/verify/logs/UT-RED-607-flow-revised-unit-tests.txt。", "ルート CP の「削除の前のカバレッジの保存の確認」の範囲・方法・見立て・確かめる行は UT-TD の 6.。生の結果は agy_delegate/verify/logs/UT-COV-607-flow-before.json と UT-COV-607-flow-after.json。", "著作と計測は test-writer の代行（Claude）。Codex は起動していない。"]
+verification = ["Red の内訳、参照実装での確認、変異の結果は UT-TD の 5.。選んだ読みは 4.、後続への引き継ぎは 7.。test_requester_path_queries.py の2件は、完了済みの worktree_registry の判定が Python の版で変わることで失敗する（2b で直す）。failure_reason に書ける語は implementation_missing だけなので、同じ語を書いた。", "ut_tc は新しい試験だけ。改訂した tests/unit の試験は、通るものを含み、以後の WU でも改めうるので red_evidence に束縛しない。一覧は UT-TD の 3.、Red ログは agy_delegate/verify/logs/UT-RED-607-flow-revised-unit-tests.txt。", "ルート CP の「削除の前のカバレッジの保存の確認」の範囲・方法・見立て・確かめる行は UT-TD の 6.。生の結果は agy_delegate/verify/logs/UT-COV-607-flow-before.json と UT-COV-607-flow-after.json。", "著作と計測は test-writer の代行（Claude）。Codex は起動していない。"]
 unresolved_findings = []
 owner_decisions = ["FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す", "FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する", "FBK-20261208-多wuは代行で通しハーネス修正を待たない", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
 unresolved_owner_decisions = []
@@ -19,7 +19,7 @@ next_expected_artifact = ""
 stop_reason = ''
 work_unit = "WU-607-flow"
 ut_td = ["agy_delegate/verify/designs/UT-TD-607-flow.md"]
-ut_tc = ["tests/agy_delegate/test_caller_stopped.py", "tests/agy_delegate/test_inspect_command.py", "tests/agy_delegate/test_run_continuation.py", "tests/agy_delegate/test_run_disturbed_checks.py", "tests/agy_delegate/test_run_locks.py", "tests/agy_delegate/test_run_observations.py", "tests/agy_delegate/test_run_order.py", "tests/agy_delegate/test_run_requester.py", "tests/agy_delegate/test_run_runtime_stops.py", "tests/agy_delegate/test_run_settings_stops.py", "tests/agy_delegate/test_run_settings_write.py", "tests/agy_delegate/test_run_unreachable_paths.py", "tests/agy_delegate/test_windows_helper_script.py"]
+ut_tc = ["tests/agy_delegate/test_caller_stopped.py", "tests/agy_delegate/test_inspect_command.py", "tests/agy_delegate/test_requester_path_queries.py", "tests/agy_delegate/test_run_continuation.py", "tests/agy_delegate/test_run_deep_inputs.py", "tests/agy_delegate/test_run_disturbed_checks.py", "tests/agy_delegate/test_run_locks.py", "tests/agy_delegate/test_run_observations.py", "tests/agy_delegate/test_run_order.py", "tests/agy_delegate/test_run_recorded_text.py", "tests/agy_delegate/test_run_requester.py", "tests/agy_delegate/test_run_runtime_stops.py", "tests/agy_delegate/test_run_settings_stops.py", "tests/agy_delegate/test_run_settings_write.py", "tests/agy_delegate/test_run_unreachable_paths.py", "tests/agy_delegate/test_windows_helper_script.py"]
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_caller_stopped.py"
@@ -40,11 +40,29 @@ exit_code = 1
 failure_reason = "implementation_missing"
 
 [[red_evidence]]
+tc = "tests/agy_delegate/test_requester_path_queries.py"
+tc_sha256 = "fd1d19b5f16f156cb8a7b92ffdf7f5dc11341b88e20affa98a8dbd4efaae9617"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_requester_path_queries.txt"
+log_sha256 = "77645875988895f0ef819ba11e954b92cc3d1925a883e36f590147ddca0b5ab0"
+command = "python3 -B -m unittest tests.agy_delegate.test_requester_path_queries -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
 tc = "tests/agy_delegate/test_run_continuation.py"
-tc_sha256 = "28ce8f5cae79071517c50c129208c2e47bd105d869b3aa163608f62ea01f173d"
+tc_sha256 = "fa85e788f6d35eafe688a08b1735c3afdce7931bd030ebd8624b8ef3caccf289"
 log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_continuation.txt"
-log_sha256 = "33cffccb99a9d92f050313bc193ac981ef48fe8652d7590ed96ffa0ba81e2089"
+log_sha256 = "f6347ef63c92ede2239cbff7ba0ed2c5e097bce53cb470ba6679a815a46723ae"
 command = "python3 -B -m unittest tests.agy_delegate.test_run_continuation -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_deep_inputs.py"
+tc_sha256 = "2ccf57193d1459d13a29dbfb68b7d44f86a56d4ac81d429def63c91d952334ee"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_deep_inputs.txt"
+log_sha256 = "b498f066402c321bd0d3cd99914e072ed623669e66721edbc84fbe1a78ebdad1"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_deep_inputs -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
@@ -81,6 +99,15 @@ tc_sha256 = "c1f8c772d2c9ffda72a87f9c759da9d6b21ddd34ac371aad0d1794a2e8b42a00"
 log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_order.txt"
 log_sha256 = "5883b272c5bf978f5ddf249a49d5f28503c9f34e6480a62604949d437667b622"
 command = "python3 -B -m unittest tests.agy_delegate.test_run_order -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_recorded_text.py"
+tc_sha256 = "9391fb0d305a53cefc7f013b02abc08a81880bd18c42c3bfd5a1ca19e889ebb5"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_recorded_text.txt"
+log_sha256 = "532839b94a4d8eb5a035dec384dae8cb9edf23883915dd08063eaa7792a911a8"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_recorded_text -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
@@ -122,9 +149,9 @@ failure_reason = "implementation_missing"
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_run_unreachable_paths.py"
-tc_sha256 = "377add37b7f638cb93c29086c296520f4af31243c22f0481c6d9c47fb14b0875"
+tc_sha256 = "3568f80d68b08d636bdc45e1e4c7cf337d7c013ae34c76eb14efaa861e069196"
 log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_unreachable_paths.txt"
-log_sha256 = "d79fdb1e0d011015130a989e27e8f4e08ed69a3f62556a705c07ecca89fe0869"
+log_sha256 = "0d7c506f724217c7588afed3cae44027d31a4d584516e8e4054e5ca690b0b995"
 command = "python3 -B -m unittest tests.agy_delegate.test_run_unreachable_paths -v"
 exit_code = 1
 failure_reason = "implementation_missing"

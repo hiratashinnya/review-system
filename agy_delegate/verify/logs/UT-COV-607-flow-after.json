@@ -1,8 +1,14 @@
 {
- "head_oid": "73201a4cd12d8be70c5fc07379c633cdc9da388c",
+ "head_oid": "d363634f56444fc4d58d295e62e5eaa9d217c561",
  "changed_paths": [
   " M agy_delegate/verify/designs/UT-TD-607-flow.md",
-  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_unreachable_paths.txt"
+  " M agy_delegate/verify/designs/UT-TD-607-managed.md",
+  " M agy_delegate/verify/logs/UT-RED-607-flow-revised-unit-tests.txt",
+  " M agy_delegate/verify/logs/UT-RED-607-flow-test_run_continuation.txt",
+  " M agy_delegate/verify/logs/UT-RED-607-flow-test_run_unreachable_paths.txt",
+  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_requester_path_queries.txt",
+  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_deep_inputs.txt",
+  "?? agy_delegate/verify/logs/UT-RED-607-flow-test_run_recorded_text.txt"
  ],
  "python": "3.12.3",
  "test_files": {
@@ -3014,9 +3020,9 @@
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_corpus_deny_of_the_requester_is_required",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_duplicated_managed_rules_are_accepted",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='command(regex:.*)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwx5u5_dh/空白 日本語//doc-system-v2/nodes)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwx5u5_dh/空白 日本語/a/../b/doc-system-v2/nodes)')",
-    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmpwx5u5_dh/空白 日本語/doc-system-v2/nodes/**)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmp91b9_xre/空白 日本語//doc-system-v2/nodes)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmp91b9_xre/空白 日本語/a/../b/doc-system-v2/nodes)')",
+    "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(//wsl.localhost/Test.Distro-1/tmp/tmp91b9_xre/空白 日本語/doc-system-v2/nodes/**)')",
     "unit.test_agy_delegate_permission_root.PermissionRootTests.test_extra_deny_unknown_syntax_and_outside_are_rejected (extra='write_file(/tmp/doc-system-v2/nodes)')"
    ],
    "errors": [],
@@ -9943,6 +9949,361 @@
     }
    }
   },
+  "tests/agy_delegate/test_requester_path_queries.py": {
+   "tests_run": 3,
+   "failures": [
+    "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable (place='wt-b', raising=False)",
+    "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable (place='空白 日本語', raising=False)",
+    "test_requester_path_queries.RequesterPathQueryTest.test_run_and_inspect_name_the_unreadable_metadata",
+    "test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester (raising=False)",
+    "test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester (raising=True)"
+   ],
+   "errors": [],
+   "skipped": [],
+   "modules": {
+    "agy_delegate/__init__.py": {
+     "lines": {
+      "(import・fixture)": "1"
+     },
+     "pairs": ""
+    },
+    "agy_delegate/artifacts.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-8,11,23,52,58"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>11 11>23 23>52 52>58"
+    },
+    "agy_delegate/atomic_record_write.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,10,28,37,42"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>10 10>28 28>37 37>42"
+    },
+    "agy_delegate/cli.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-11,14,50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>14 14>50"
+    },
+    "agy_delegate/cohort_executable.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,9"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>9"
+    },
+    "agy_delegate/cohort_fields.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8-10,13-14"
+     },
+     "pairs": "1>3 3>5 5>8 8>9 8>10 9>8 10>13 13>14"
+    },
+    "agy_delegate/cohort_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,12-13,16,28,36,42-43,69",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "30-31,48-49,51-60,62-66,70-72,74"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>12 12>13 13>16 16>28 28>36 30>31 36>42 42>43 43>42 43>69 48>49 49>51 51>52 52>53 53>54 54>55 55>56 55>66 56>57 56>58 57>56 58>59 58>64 59>60 60>62 62>63 63>64 64>65 65>55 66>52 70>71 71>72 72>74"
+    },
+    "agy_delegate/cohort_private_io.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,30,35,46"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>30 30>35 35>46"
+    },
+    "agy_delegate/cohort_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,31,42,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>31 31>42 42>57"
+    },
+    "agy_delegate/cohort_validation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7,13,19,24,34"
+     },
+     "pairs": "1>3 3>4 4>7 7>13 13>19 19>24 24>34"
+    },
+    "agy_delegate/conversation_continuation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,11,14"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>11 11>14"
+    },
+    "agy_delegate/conversation_records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-11,15-16,35"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 7>16 8>9 9>10 10>11 11>7 15>16 15>35 16>15"
+    },
+    "agy_delegate/file_replacement.py": {
+     "lines": {
+      "(import・fixture)": "1,6-9,11,14",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "16-23,25-26"
+     },
+     "pairs": "1>6 6>7 7>8 8>9 9>11 11>14 16>17 17>18 18>19 19>20 19>23 20>21 21>22 22>19 23>25 25>26 26>25"
+    },
+    "agy_delegate/image_source.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,9-11,14,19-21,24-26,29-31,34-36,53,59",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "38-39,46-47,49-50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>9 9>10 10>11 11>14 14>19 19>20 20>19 20>21 20>24 21>20 24>25 25>24 25>26 25>29 26>25 29>30 30>29 30>31 30>34 31>30 34>35 35>34 35>36 35>53 36>35 38>39 39>46 46>47 47>49 49>50 53>59"
+    },
+    "agy_delegate/launch_identity.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6,9"
+     },
+     "pairs": "1>3 3>4 4>6 6>9"
+    },
+    "agy_delegate/launch_profile.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,15"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>15"
+    },
+    "agy_delegate/managed_baseline.py": {
+     "lines": {
+      "(import・fixture)": "1,7-9,11-16,18-22,25,29,46,68",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "26,34-40,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>11 11>12 12>13 13>14 14>15 15>16 16>18 18>19 19>20 20>21 21>22 22>25 25>29 29>46 34>35 34>37 35>36 36>34 37>38 38>39 39>40 39>43 40>39 46>68"
+    },
+    "agy_delegate/managed_baseline_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-12,15,26"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>12 12>15 15>26"
+    },
+    "agy_delegate/managed_classification.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,10-15,17-20,23,39,64,69,76,91,96"
+     },
+     "pairs": "1>7 7>8 8>10 10>11 11>12 12>13 13>14 14>15 15>17 17>18 18>19 19>20 19>23 20>19 23>39 39>64 64>69 69>76 76>91 91>96"
+    },
+    "agy_delegate/managed_classification_result.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7-9,14-16"
+     },
+     "pairs": "1>3 3>4 4>7 7>8 7>9 8>7 9>14 14>15 15>16"
+    },
+    "agy_delegate/managed_commands.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-9,11-12,15,28",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "17-25,30-31"
+     },
+     "pairs": "1>6 6>8 8>9 9>11 11>12 12>15 15>28 17>18 18>19 19>20 20>21 21>22 22>23 23>24 24>25 30>31"
+    },
+    "agy_delegate/managed_native_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,12-13,16,24,30",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "21,26"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>12 12>13 13>16 16>24 21>21 24>30"
+    },
+    "agy_delegate/managed_permissions.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-11,13,16,23,29,33"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>13 13>16 16>23 23>29 29>33"
+    },
+    "agy_delegate/managed_requester_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,13"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>13"
+    },
+    "agy_delegate/managed_settings_document.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9,17",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "11-12,14,19-20,23"
+     },
+     "pairs": "1>3 3>5 5>6 6>9 9>17 11>12 12>14 19>20 20>23"
+    },
+    "agy_delegate/managed_settings_fingerprints.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,23",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "16-20,25-26,31"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>23 16>17 17>18 18>19 19>20 25>26 26>31"
+    },
+    "agy_delegate/managed_state_directory.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8,10,13,17",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "14,19-20"
+     },
+     "pairs": "1>6 6>8 8>10 10>13 13>17 19>20 20>19"
+    },
+    "agy_delegate/managed_surfaces.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,14"
+     },
+     "pairs": "1>7 7>8 8>14"
+    },
+    "agy_delegate/managed_workspace.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,10-13,16,19,42,49",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "25-26,28-30,32,34-39,51-52,54-65",
+      "test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester": "33,44-46"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>10 10>11 11>12 12>13 13>16 16>19 19>42 25>26 26>28 28>29 29>30 30>32 30>36 32>33 32>34 33>34 34>35 34>36 34>39 35>39 36>37 37>38 42>49 44>45 44>46 51>52 52>54 54>55 55>56 55>63 56>57 57>58 57>61 58>59 59>60 60>55 61>55 61>62 63>64 63>65"
+    },
+    "agy_delegate/native_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,11-12,15,22,27,33,44,54,60",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "17-19"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>11 11>12 12>15 15>22 17>18 17>19 18>17 22>27 27>33 33>44 44>54 54>60"
+    },
+    "agy_delegate/output_contract.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,12,36,40,47,53"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>12 12>36 36>40 40>47 47>53"
+    },
+    "agy_delegate/permission_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,22,31",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "10,12-13,15,19"
+     },
+     "pairs": "1>3 3>5 5>8 8>22 10>12 12>13 13>15 15>15 15>19 22>31"
+    },
+    "agy_delegate/permission_rules.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,8-9,12"
+     },
+     "pairs": "1>3 3>6 6>8 8>8 8>9 9>12"
+    },
+    "agy_delegate/process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-8,11,19,42"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>8 8>11 11>19 19>42"
+    },
+    "agy_delegate/record_data.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10-14,17,26,44-45,63,89,95"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>11 11>12 12>13 13>14 14>17 17>26 26>44 44>45 45>44 45>63 63>89 89>95"
+    },
+    "agy_delegate/results.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,9,12,15,19,24,29,57"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>9 9>12 12>15 15>19 19>24 24>29 29>57"
+    },
+    "agy_delegate/run_lock.py": {
+     "lines": {
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "1,7-10,12-13,15-18,21-22,35,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>10 10>12 12>13 13>15 15>16 16>17 17>18 18>21 21>22 22>21 22>35 35>43"
+    },
+    "agy_delegate/runner.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-16,19,24,75"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>10 10>11 11>12 12>13 13>14 14>15 15>16 16>19 19>24 24>75"
+    },
+    "agy_delegate/runtime.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,12,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>12 12>17"
+    },
+    "agy_delegate/settings_decoders.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,7-8,11"
+     },
+     "pairs": "1>3 3>5 5>7 7>8 8>11"
+    },
+    "agy_delegate/settings_file_read.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7,10,17",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "12-13,19-20,22-25,27-30,32"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>10 10>17 12>13 13>12 19>20 20>22 22>23 23>24 23>32 24>25 25>27 27>28 28>29 29>30 30>23 30>30"
+    },
+    "agy_delegate/settings_layer_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-13,16-19,22-27"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>16 10>11 11>12 12>13 16>17 16>18 17>16 17>22 18>19 22>23 22>24 23>22 24>25 25>26 26>27"
+    },
+    "agy_delegate/settings_sources.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,9,17,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57"
+    },
+    "agy_delegate/strict_json.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,14,23",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "8-9,15-17,19-20"
+     },
+     "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
+    },
+    "agy_delegate/types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-19,22-39,41-42"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>22 10>11 11>12 12>13 13>14 14>15 15>16 16>17 17>18 18>19 22>23 22>24 23>22 24>25 25>26 26>27 27>28 28>29 29>30 30>31 31>32 32>33 33>34 34>35 35>36 36>37 37>38 38>39 39>41 41>42 42>41"
+    },
+    "agy_delegate/usage_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6-11"
+     },
+     "pairs": "1>3 3>6 6>7 7>8 8>9 9>10 10>11"
+    },
+    "agy_delegate/verified_process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/version.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/windows_binding_values.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,16,38"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>16 16>38"
+    },
+    "agy_delegate/windows_probe.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-12,14,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>12 12>14 14>17"
+    },
+    "agy_delegate/workspace_batch.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,11-12,32"
+     },
+     "pairs": "1>3 3>5 5>8 8>11 11>12 11>32 12>11"
+    },
+    "agy_delegate/workspace_changes.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8,10,19,30,45,56"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>10 10>19 19>30 30>45 45>56"
+    },
+    "agy_delegate/worktree_registry.py": {
+     "lines": {
+      "(import・fixture)": "1,7,9-10,13,19,30,44,55,64",
+      "test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable": "15-16,21-22,24-25,27,32-36,38,49-50,57-58,61,66-67",
+      "test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester": "23,39-40,51-52"
+     },
+     "pairs": "1>7 7>9 9>10 10>13 13>19 15>16 19>30 21>22 22>23 22>24 24>25 25>27 30>44 32>33 33>34 34>35 34>39 35>36 36>38 39>32 39>40 44>55 49>50 50>51 51>52 55>64 57>58 58>61 66>67"
+    }
+   }
+  },
   "tests/agy_delegate/test_run_continuation.py": {
    "tests_run": 4,
    "failures": [
@@ -10227,6 +10588,347 @@
      "lines": {
       "(import・fixture)": "1,3,6,14,23",
       "test_run_continuation.ContinuationMarkTest.test_failed_mark_starts_no_prompt": "8-9,15-17,19-20"
+     },
+     "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
+    },
+    "agy_delegate/types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-19,22-39,41-42"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>22 10>11 11>12 12>13 13>14 14>15 15>16 16>17 17>18 18>19 22>23 22>24 23>22 24>25 25>26 26>27 27>28 28>29 29>30 30>31 31>32 32>33 33>34 34>35 35>36 36>37 37>38 38>39 39>41 41>42 42>41"
+    },
+    "agy_delegate/usage_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6-11"
+     },
+     "pairs": "1>3 3>6 6>7 7>8 8>9 9>10 10>11"
+    },
+    "agy_delegate/verified_process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/version.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/windows_binding_values.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,16,38"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>16 16>38"
+    },
+    "agy_delegate/windows_probe.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-12,14,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>12 12>14 14>17"
+    },
+    "agy_delegate/workspace_batch.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,11-12,32"
+     },
+     "pairs": "1>3 3>5 5>8 8>11 11>12 11>32 12>11"
+    },
+    "agy_delegate/workspace_changes.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8,10,19,30,45,56"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>10 10>19 19>30 30>45 45>56"
+    },
+    "agy_delegate/worktree_registry.py": {
+     "lines": {
+      "(import・fixture)": "1,7,9-10,13,19,30,44,55,64"
+     },
+     "pairs": "1>7 7>9 9>10 10>13 13>19 19>30 30>44 44>55 55>64"
+    }
+   }
+  },
+  "tests/agy_delegate/test_run_deep_inputs.py": {
+   "tests_run": 2,
+   "failures": [
+    "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit",
+    "test_run_deep_inputs.DeepInputTest.test_requester_deeper_than_the_recursion_limit"
+   ],
+   "errors": [],
+   "skipped": [],
+   "modules": {
+    "agy_delegate/__init__.py": {
+     "lines": {
+      "(import・fixture)": "1"
+     },
+     "pairs": ""
+    },
+    "agy_delegate/artifacts.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-8,11,23,52,58"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>11 11>23 23>52 52>58"
+    },
+    "agy_delegate/atomic_record_write.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,10,28,37,42"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>10 10>28 28>37 37>42"
+    },
+    "agy_delegate/cohort_executable.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,9"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>9"
+    },
+    "agy_delegate/cohort_fields.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8-10,13-14"
+     },
+     "pairs": "1>3 3>5 5>8 8>9 8>10 9>8 10>13 13>14"
+    },
+    "agy_delegate/cohort_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,12-13,16,28,36,42-43,69",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "30-31,48-49,51-60,62-66,70-72,74"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>12 12>13 13>16 16>28 28>36 30>31 36>42 42>43 43>42 43>69 48>49 49>51 51>52 52>53 53>54 54>55 55>56 55>66 56>57 56>58 57>56 58>59 58>64 59>60 60>62 62>63 63>64 64>65 65>55 66>52 70>71 71>72 72>74"
+    },
+    "agy_delegate/cohort_private_io.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,30,35,46"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>30 30>35 35>46"
+    },
+    "agy_delegate/cohort_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,31,42,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>31 31>42 42>57"
+    },
+    "agy_delegate/cohort_validation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7,13,19,24,34"
+     },
+     "pairs": "1>3 3>4 4>7 7>13 13>19 19>24 24>34"
+    },
+    "agy_delegate/conversation_continuation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,11,14"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>11 11>14"
+    },
+    "agy_delegate/conversation_records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-11,15-16,35"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 7>16 8>9 9>10 10>11 11>7 15>16 15>35 16>15"
+    },
+    "agy_delegate/file_replacement.py": {
+     "lines": {
+      "(import・fixture)": "1,6-9,11,14",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "16-23,25-26"
+     },
+     "pairs": "1>6 6>7 7>8 8>9 9>11 11>14 16>17 17>18 18>19 19>20 19>23 20>21 21>22 22>19 23>25 25>26 26>25"
+    },
+    "agy_delegate/image_source.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,9-11,14,19-21,24-26,29-31,34-36,53,59",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "38-39,46-47,49-50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>9 9>10 10>11 11>14 14>19 19>20 20>19 20>21 20>24 21>20 24>25 25>24 25>26 25>29 26>25 29>30 30>29 30>31 30>34 31>30 34>35 35>34 35>36 35>53 36>35 38>39 39>46 46>47 47>49 49>50 53>59"
+    },
+    "agy_delegate/launch_identity.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6,9"
+     },
+     "pairs": "1>3 3>4 4>6 6>9"
+    },
+    "agy_delegate/launch_profile.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,15"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>15"
+    },
+    "agy_delegate/managed_baseline.py": {
+     "lines": {
+      "(import・fixture)": "1,7-9,11-16,18-22,25,29,46,68",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "26,34-40,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>11 11>12 12>13 13>14 14>15 15>16 16>18 18>19 19>20 20>21 21>22 22>25 25>29 29>46 34>35 34>37 35>36 36>34 37>38 38>39 39>40 39>43 40>39 46>68"
+    },
+    "agy_delegate/managed_baseline_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-12,15,26"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>12 12>15 15>26"
+    },
+    "agy_delegate/managed_classification.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,10-15,17-20,23,39,64,69,76,91,96"
+     },
+     "pairs": "1>7 7>8 8>10 10>11 11>12 12>13 13>14 14>15 15>17 17>18 18>19 19>20 19>23 20>19 23>39 39>64 64>69 69>76 76>91 91>96"
+    },
+    "agy_delegate/managed_classification_result.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7-9,14-16"
+     },
+     "pairs": "1>3 3>4 4>7 7>8 7>9 8>7 9>14 14>15 15>16"
+    },
+    "agy_delegate/managed_commands.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-9,11-12,15,28",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "17-25,30-31"
+     },
+     "pairs": "1>6 6>8 8>9 9>11 11>12 12>15 15>28 17>18 18>19 19>20 20>21 21>22 22>23 23>24 24>25 30>31"
+    },
+    "agy_delegate/managed_native_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,12-13,16,24,30",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "21,26"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>12 12>13 13>16 16>24 21>21 24>30"
+    },
+    "agy_delegate/managed_permissions.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-11,13,16,23,29,33"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>13 13>16 16>23 23>29 29>33"
+    },
+    "agy_delegate/managed_requester_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,13"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>13"
+    },
+    "agy_delegate/managed_settings_document.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9,17",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "11-12,14,19-20,23"
+     },
+     "pairs": "1>3 3>5 5>6 6>9 9>17 11>12 12>14 19>20 20>23"
+    },
+    "agy_delegate/managed_settings_fingerprints.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,23",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "16-20,25-26,31"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>23 16>17 17>18 18>19 19>20 25>26 26>31"
+    },
+    "agy_delegate/managed_state_directory.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8,10,13,17",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "14,19-20"
+     },
+     "pairs": "1>6 6>8 8>10 10>13 13>17 19>20 20>19"
+    },
+    "agy_delegate/managed_surfaces.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,14"
+     },
+     "pairs": "1>7 7>8 8>14"
+    },
+    "agy_delegate/managed_workspace.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,10-13,16,19,42,49"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>10 10>11 11>12 12>13 13>16 16>19 19>42 42>49"
+    },
+    "agy_delegate/native_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,11-12,15,22,27,33,44,54,60",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "17-19"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>11 11>12 12>15 15>22 17>18 17>19 18>17 22>27 27>33 33>44 44>54 54>60"
+    },
+    "agy_delegate/output_contract.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,12,36,40,47,53"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>12 12>36 36>40 40>47 47>53"
+    },
+    "agy_delegate/permission_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,22,31"
+     },
+     "pairs": "1>3 3>5 5>8 8>22 22>31"
+    },
+    "agy_delegate/permission_rules.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,8-9,12"
+     },
+     "pairs": "1>3 3>6 6>8 8>8 8>9 9>12"
+    },
+    "agy_delegate/process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-8,11,19,42"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>8 8>11 11>19 19>42"
+    },
+    "agy_delegate/record_data.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10-14,17,26,44-45,63,89,95"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>11 11>12 12>13 13>14 14>17 17>26 26>44 44>45 45>44 45>63 63>89 89>95"
+    },
+    "agy_delegate/results.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,9,12,15,19,24,29,57"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>9 9>12 12>15 15>19 19>24 24>29 29>57"
+    },
+    "agy_delegate/run_lock.py": {
+     "lines": {
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "1,7-10,12-13,15-18,21-22,35,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>10 10>12 12>13 13>15 15>16 16>17 17>18 18>21 21>22 22>21 22>35 35>43"
+    },
+    "agy_delegate/runner.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-16,19,24,75"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>10 10>11 11>12 12>13 13>14 14>15 15>16 16>19 19>24 24>75"
+    },
+    "agy_delegate/runtime.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,12,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>12 12>17"
+    },
+    "agy_delegate/settings_decoders.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,7-8,11"
+     },
+     "pairs": "1>3 3>5 5>7 7>8 8>11"
+    },
+    "agy_delegate/settings_file_read.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7,10,17",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "12-13,19-20,22-25,27-30,32"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>10 10>17 12>13 13>12 19>20 20>22 22>23 23>24 23>32 24>25 25>27 27>28 28>29 29>30 30>23 30>30"
+    },
+    "agy_delegate/settings_layer_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-13,16-19,22-27"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>16 10>11 11>12 12>13 16>17 16>18 17>16 17>22 18>19 22>23 22>24 23>22 24>25 25>26 26>27"
+    },
+    "agy_delegate/settings_sources.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,9,17,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57"
+    },
+    "agy_delegate/strict_json.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,14,23",
+      "test_run_deep_inputs.DeepInputTest.test_reply_nested_deeper_than_the_recursion_limit": "8-9,15-17,19-20"
      },
      "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
     },
@@ -11708,6 +12410,361 @@
     }
    }
   },
+  "tests/agy_delegate/test_run_recorded_text.py": {
+   "tests_run": 4,
+   "failures": [
+    "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported",
+    "test_run_recorded_text.RecordedTextTest.test_collected_image_can_be_opened_from_the_record",
+    "test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons (field='conversation_id', reasons=['conversation_id_invalid'])",
+    "test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons (field='denied_actions', reasons=['d0_denied_actions'])",
+    "test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons (field='error', reasons=['agy_error_present'])",
+    "test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons (field='response', reasons=[])",
+    "test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons (field='status', reasons=['status_not_success'])",
+    "test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason",
+    "test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason (prompt='a\\ud800b')",
+    "test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason (prompt='a\\x00b')"
+   ],
+   "errors": [],
+   "skipped": [],
+   "modules": {
+    "agy_delegate/__init__.py": {
+     "lines": {
+      "(import・fixture)": "1"
+     },
+     "pairs": ""
+    },
+    "agy_delegate/artifacts.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-8,11,23,52,58"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>11 11>23 23>52 52>58"
+    },
+    "agy_delegate/atomic_record_write.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,10,28,37,42"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>10 10>28 28>37 37>42"
+    },
+    "agy_delegate/cli.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-11,14,50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>14 14>50"
+    },
+    "agy_delegate/cohort_executable.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,9"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>9"
+    },
+    "agy_delegate/cohort_fields.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8-10,13-14"
+     },
+     "pairs": "1>3 3>5 5>8 8>9 8>10 9>8 10>13 13>14"
+    },
+    "agy_delegate/cohort_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,12-13,16,28,36,42-43,69",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "30-31,48-49,51-60,62-66,70-72,74"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>12 12>13 13>16 16>28 28>36 30>31 36>42 42>43 43>42 43>69 48>49 49>51 51>52 52>53 53>54 54>55 55>56 55>66 56>57 56>58 57>56 58>59 58>64 59>60 60>62 62>63 63>64 64>65 65>55 66>52 70>71 71>72 72>74"
+    },
+    "agy_delegate/cohort_private_io.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,30,35,46"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>30 30>35 35>46"
+    },
+    "agy_delegate/cohort_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,31,42,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>31 31>42 42>57"
+    },
+    "agy_delegate/cohort_validation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7,13,19,24,34"
+     },
+     "pairs": "1>3 3>4 4>7 7>13 13>19 19>24 24>34"
+    },
+    "agy_delegate/conversation_continuation.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,11,14"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>11 11>14"
+    },
+    "agy_delegate/conversation_records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-11,15-16,35"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 7>16 8>9 9>10 10>11 11>7 15>16 15>35 16>15"
+    },
+    "agy_delegate/file_replacement.py": {
+     "lines": {
+      "(import・fixture)": "1,6-9,11,14",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "16-23,25-26"
+     },
+     "pairs": "1>6 6>7 7>8 8>9 9>11 11>14 16>17 17>18 18>19 19>20 19>23 20>21 21>22 22>19 23>25 25>26 26>25"
+    },
+    "agy_delegate/image_source.py": {
+     "lines": {
+      "(import・fixture)": "1,3-7,9-11,14,19-21,24-26,29-31,34-36,53,59",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "38-39,46-47,49-50"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>9 9>10 10>11 11>14 14>19 19>20 20>19 20>21 20>24 21>20 24>25 25>24 25>26 25>29 26>25 29>30 30>29 30>31 30>34 31>30 34>35 35>34 35>36 35>53 36>35 38>39 39>46 46>47 47>49 49>50 53>59"
+    },
+    "agy_delegate/launch_identity.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6,9"
+     },
+     "pairs": "1>3 3>4 4>6 6>9"
+    },
+    "agy_delegate/launch_profile.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,10,15"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>10 10>15"
+    },
+    "agy_delegate/managed_baseline.py": {
+     "lines": {
+      "(import・fixture)": "1,7-9,11-16,18-22,25,29,46,68",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "26,34-40,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>11 11>12 12>13 13>14 14>15 15>16 16>18 18>19 19>20 20>21 21>22 22>25 25>29 29>46 34>35 34>37 35>36 36>34 37>38 38>39 39>40 39>43 40>39 46>68"
+    },
+    "agy_delegate/managed_baseline_schema.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-12,15,26"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>12 12>15 15>26"
+    },
+    "agy_delegate/managed_classification.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,10-15,17-20,23,39,64,69,76,91,96"
+     },
+     "pairs": "1>7 7>8 8>10 10>11 11>12 12>13 13>14 14>15 15>17 17>18 18>19 19>20 19>23 20>19 23>39 39>64 64>69 69>76 76>91 91>96"
+    },
+    "agy_delegate/managed_classification_result.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,7-9,14-16"
+     },
+     "pairs": "1>3 3>4 4>7 7>8 7>9 8>7 9>14 14>15 15>16"
+    },
+    "agy_delegate/managed_commands.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-9,11-12,15,28",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "17-25,30-31"
+     },
+     "pairs": "1>6 6>8 8>9 9>11 11>12 12>15 15>28 17>18 18>19 19>20 20>21 21>22 22>23 23>24 24>25 30>31"
+    },
+    "agy_delegate/managed_native_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,12-13,16,24,30",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "21,26"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>12 12>13 13>16 16>24 21>21 24>30"
+    },
+    "agy_delegate/managed_permissions.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8-11,13,16,23,29,33"
+     },
+     "pairs": "1>6 6>8 8>9 9>10 10>11 11>13 13>16 16>23 23>29 29>33"
+    },
+    "agy_delegate/managed_requester_root.py": {
+     "lines": {
+      "(import・fixture)": "1,6-7,9-10,13"
+     },
+     "pairs": "1>6 6>7 7>9 9>10 10>13"
+    },
+    "agy_delegate/managed_settings_document.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9,17",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "11-12,14,19-20,23"
+     },
+     "pairs": "1>3 3>5 5>6 6>9 9>17 11>12 12>14 19>20 20>23"
+    },
+    "agy_delegate/managed_settings_fingerprints.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-8,11,23",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "16-20,25-26,31"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>8 8>11 11>23 16>17 17>18 18>19 19>20 25>26 26>31"
+    },
+    "agy_delegate/managed_state_directory.py": {
+     "lines": {
+      "(import・fixture)": "1,6,8,10,13,17",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "14,19-20"
+     },
+     "pairs": "1>6 6>8 8>10 10>13 13>17 19>20 20>19"
+    },
+    "agy_delegate/managed_surfaces.py": {
+     "lines": {
+      "(import・fixture)": "1,7-8,14"
+     },
+     "pairs": "1>7 7>8 8>14"
+    },
+    "agy_delegate/managed_workspace.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,10-13,16,19,42,49"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>10 10>11 11>12 12>13 13>16 16>19 19>42 42>49"
+    },
+    "agy_delegate/native_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,11-12,15,22,27,33,44,54,60",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "17-19"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>11 11>12 12>15 15>22 17>18 17>19 18>17 22>27 27>33 33>44 44>54 54>60"
+    },
+    "agy_delegate/output_contract.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-9,12,36,40,47,53"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>12 12>36 36>40 40>47 47>53"
+    },
+    "agy_delegate/permission_paths.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,22,31"
+     },
+     "pairs": "1>3 3>5 5>8 8>22 22>31"
+    },
+    "agy_delegate/permission_rules.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,8-9,12"
+     },
+     "pairs": "1>3 3>6 6>8 8>8 8>9 9>12"
+    },
+    "agy_delegate/process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-8,11,19,42"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>8 8>11 11>19 19>42"
+    },
+    "agy_delegate/record_data.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/records.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10-14,17,26,44-45,63,89,95"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>11 11>12 12>13 13>14 14>17 17>26 26>44 44>45 45>44 45>63 63>89 89>95"
+    },
+    "agy_delegate/results.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-7,9,12,15,19,24,29,57"
+     },
+     "pairs": "1>3 3>5 5>6 6>7 7>9 9>12 12>15 15>19 19>24 24>29 29>57"
+    },
+    "agy_delegate/run_lock.py": {
+     "lines": {
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "1,7-10,12-13,15-18,21-22,35,43"
+     },
+     "pairs": "1>7 7>8 8>9 9>10 10>12 12>13 13>15 15>16 16>17 17>18 18>21 21>22 22>21 22>35 35>43"
+    },
+    "agy_delegate/runner.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7-16,19,24,75"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>8 8>9 9>10 10>11 11>12 12>13 13>14 14>15 15>16 16>19 19>24 24>75"
+    },
+    "agy_delegate/runtime.py": {
+     "lines": {
+      "(import・fixture)": "1,3-9,12,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>9 9>12 12>17"
+    },
+    "agy_delegate/settings_decoders.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,7-8,11"
+     },
+     "pairs": "1>3 3>5 5>7 7>8 8>11"
+    },
+    "agy_delegate/settings_file_read.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,7,10,17",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "12-13,19-20,22-25,27-30,32"
+     },
+     "pairs": "1>3 3>4 4>5 5>7 7>10 10>17 12>13 13>12 19>20 20>22 22>23 23>24 23>32 24>25 25>27 27>28 28>29 29>30 30>23 30>30"
+    },
+    "agy_delegate/settings_layer_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-13,16-19,22-27"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>16 10>11 11>12 12>13 16>17 16>18 17>16 17>22 18>19 22>23 22>24 23>22 24>25 25>26 26>27"
+    },
+    "agy_delegate/settings_sources.py": {
+     "lines": {
+      "(import・fixture)": "1,3-4,6-7,9,17,57"
+     },
+     "pairs": "1>3 3>4 4>6 6>7 7>9 9>17 17>57"
+    },
+    "agy_delegate/strict_json.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6,14,23",
+      "test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported": "8-9,15-17,19-20"
+     },
+     "pairs": "1>3 3>6 6>14 8>9 14>23 15>16 16>17 16>20 17>19 19>16"
+    },
+    "agy_delegate/types.py": {
+     "lines": {
+      "(import・fixture)": "1,3-5,8-19,22-39,41-42"
+     },
+     "pairs": "1>3 3>4 4>5 5>8 8>9 8>10 9>8 9>22 10>11 11>12 12>13 13>14 14>15 15>16 16>17 17>18 18>19 22>23 22>24 23>22 24>25 25>26 26>27 27>28 28>29 29>30 30>31 31>32 32>33 33>34 34>35 35>36 36>37 37>38 38>39 39>41 41>42 42>41"
+    },
+    "agy_delegate/usage_types.py": {
+     "lines": {
+      "(import・fixture)": "1,3,6-11"
+     },
+     "pairs": "1>3 3>6 6>7 7>8 8>9 9>10 10>11"
+    },
+    "agy_delegate/verified_process.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/version.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5-6,9"
+     },
+     "pairs": "1>3 3>5 5>6 6>9"
+    },
+    "agy_delegate/windows_binding_values.py": {
+     "lines": {
+      "(import・fixture)": "1,3-8,10,16,38"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>7 7>8 8>10 10>16 16>38"
+    },
+    "agy_delegate/windows_probe.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8-12,14,17"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>9 9>10 10>11 11>12 12>14 14>17"
+    },
+    "agy_delegate/workspace_batch.py": {
+     "lines": {
+      "(import・fixture)": "1,3,5,8,11-12,32"
+     },
+     "pairs": "1>3 3>5 5>8 8>11 11>12 11>32 12>11"
+    },
+    "agy_delegate/workspace_changes.py": {
+     "lines": {
+      "(import・fixture)": "1,3-6,8,10,19,30,45,56"
+     },
+     "pairs": "1>3 3>4 4>5 5>6 6>8 8>10 10>19 19>30 30>45 45>56"
+    },
+    "agy_delegate/worktree_registry.py": {
+     "lines": {
+      "(import・fixture)": "1,7,9-10,13,19,30,44,55,64"
+     },
+     "pairs": "1>7 7>9 9>10 10>13 13>19 19>30 30>44 44>55 55>64"
+    }
+   }
+  },
   "tests/agy_delegate/test_run_requester.py": {
    "tests_run": 5,
    "failures": [
@@ -13130,13 +14187,12 @@
     "test_run_unreachable_paths.UnreachablePathTest.test_unreachable_path_stops_the_run_by_a_fixed_reason (path='長すぎる名前', fields=('executable',))",
     "test_run_unreachable_paths.UnreachablePathTest.test_unreachable_path_stops_the_run_by_a_fixed_reason (path='長すぎる名前', fields=('workspace', 'executable', 'brain'))",
     "test_run_unreachable_paths.UnreachablePathTest.test_unreachable_path_stops_the_run_by_a_fixed_reason (path='長すぎる名前', fields=('workspace',))",
-    "test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (reason='brain_invalid')",
-    "test_run_unreachable_paths.UnusableRequesterTest.test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason (reason='workspace_snapshot_incomplete')",
     "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason",
     "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (place='closed')",
     "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (place='file')",
     "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (place='read-only')",
-    "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (place='symlink')"
+    "test_run_unreachable_paths.UnusableRequesterTest.test_requester_that_cannot_hold_the_records_stops_by_a_fixed_reason (place='symlink')",
+    "test_run_unreachable_paths.UnusableRequesterTest.test_unreadable_brain_stops_by_a_fixed_reason"
    ],
    "errors": [],
    "skipped": [],
