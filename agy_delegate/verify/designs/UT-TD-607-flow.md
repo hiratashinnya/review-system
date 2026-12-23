@@ -40,7 +40,7 @@ CP が決めた名前と欄はそのまま使う。CP が決めていない名�
 | 1 | 受付の時刻を取り、事前検査をする: 呼出元の状態、依頼元の条件、実行ファイルの有無、print_timeout、prompt、brain | `caller_stopped`・`workspace_is_main_worktree` など。`workspace_is_main_worktree` と `workspace_not_linked_worktree` には `guidance` を付ける |
 | 2 | 実行ファイルを canonical path に固定し、配置を確かめる（`launch_identity`・`settings_sources`） | `executable_identity_unverified`・`settings_executable_layout_unsupported` など |
 | 3 | 受付時の設定と書込範囲の指紋を記録する | 止まらない（読めなければ null） |
-| 4 | `state_root` を作り、workspace lock を1回だけ試みる | `workspace_lock_busy` |
+| 4 | `state_root` を作り、workspace lock を1回だけ試みる | `workspace_lock_busy`・`record_path_symlink`・`execution_io_error` |
 | 5 | 旧会話記録を検証する（読むだけ） | `conversation_previous_failure` など |
 | 6 | run lock を1回だけ試みる | `agy_run_lock_busy`・`agy_run_lock_unavailable` |
 | 7 | 実行ファイルの SHA-256 を WSL 側で計算する | `executable_identity_unverified` |
@@ -55,7 +55,7 @@ CP が決めた名前と欄はそのまま使う。CP が決めていない名�
 
 - 1.・2. で止まる run は、設定も lock も読み書きせず、W の中に何も作らない。
 - run lock を取った run は、どの理由で返るときも `result.json` を書いてから解放する。取らなかった run は何も記録しない。
-- helper と版照会の時間切れ・起動の失敗は、例外を外へ出さず、その段の理由にする。
+- helper と版照会の時間切れ・起動の失敗と、依頼の path や依頼元の中を読み書きできない失敗は、例外を外へ出さず、その段の理由にする（後者の理由名は R13）。
 - 5. と 6. のどちらを先にするか（どちらも workspace lock の保持の中）、7. の時点（run lock の取得の後で、helper の起動の前であればよい）、起動しなかった run の `classification`（印の書込の失敗だけは `failed`。ほかは成功以外）、同じ段の中の理由の並びは固定しない。
 
 ### 1.3 観測の欄で、CP の文言から決めた細部
@@ -87,6 +87,7 @@ file は `tests/agy_delegate/`。番号は `UT-TC-607-flow-` に続く部分。�
 | 09a〜09d | 正・失 | inspect の報告と、書かない・起動しないこと。CLI の出力の欄と、path の秘匿 | interfaces「CLI」 | `test_inspect_command.py` |
 | 10a | 正 | helper の script と Python の検査が、同じ応答の欄を持つ（script は Windows でしか動かないので、式の欄の名前を読む） | selected_solution「agy の残存」 | `test_windows_helper_script.py` |
 | 11a〜11c | 失・回 | helper と版照会の時間切れ・起動の失敗、home を引けないときの symlink の実行ファイル、lock を取る間際に失敗になった旧会話記録 | failure_behavior「既存の理由は維持する」・I10 | `test_run_disturbed_checks.py` |
+| 12a〜12e | 失・回 | path を辿れない依頼元・実行ファイル・brain（run・inspect・複数の依頼の残り）。lock と記録を置けない依頼元、実行前の差分か画像を取れない依頼 | interfaces「Python API」・selected_solution「1回の呼出しの複数の依頼」（例外にせず理由を返し、残りを止めない） | `test_run_unreachable_paths.py` |
 | IT-TC-607-01 | 失 | 停止中の呼出元では何も起動せず、同じ依頼が ready では agy に渡る | VD の IT-TD-607-01・I2 | `test_caller_stopped.py` |
 
 支援: `synthetic_machine.py`（依頼元・設定の3層・baseline の配置）、`child_boundary.py`（起動の差替えと helper の偽の応答）、`run_flow_case.py`（lock と記録の観測）。既存の支援は変えていない。
@@ -94,21 +95,21 @@ file は `tests/agy_delegate/`。番号は `UT-TC-607-flow-` に続く部分。�
 
 ## 3. 改訂した残す試験
 
-file の名前は変えていない。各試験の扱いは、ルート CP の「改訂する残すテスト」のとおり。CP の文言どおりに済んだものは、対応する CP の項だけを示す。
+file の名前は変えていない。各試験の扱いは、ルート CP の「改訂する残すテスト」のとおりで、表には CP の文言に無いことだけを書く。2b で消える関数・欄だけを試す確認は外した。
 
 | file（`tests/unit/`） | CP の項 | CP の文言に足したこと |
 |---|---|---|
-| `agy_delegate_fixtures.py`・`agy_runtime_cohort_fixture.py`・`test_agy_delegate_cohort_fixtures.py` | 同名の項 | `FakeWorkspace` も検査を差し替えない正常な配置にした。`windows_reply` と起動の差替えの本体は `child_boundary.py` に置き、fixture から使う |
-| `test_agy_delegate_windows_boundary.py` | 同名の項 | `validated_files` の肯定系と否定系を直接呼ぶ `ValidatedFilesTests` を足した |
-| `test_agy_delegate_runtime_cohort.py`・`_runtime_cohort_changes.py` | 同名の項 | 名前を新しい順序に合わせた。古い記録で止まらないことを、実行ファイルの bytes の試験に足した。package の差替えは、変えた写しから正常系を別プロセスで実行する |
-| `test_agy_delegate_merge_guard.py`・`_merge_guard_contract.py`・`_permission_root.py` | 同名の項 | なし |
+| `agy_delegate_fixtures.py`・`agy_runtime_cohort_fixture.py`・`test_agy_delegate_cohort_fixtures.py` | 同名の項 | `FakeWorkspace` も検査を差し替えない正常な配置にした。`windows_reply` と起動の差替えの本体は `child_boundary.py` にある |
+| `test_agy_delegate_windows_boundary.py` | 同名の項 | 正常な応答の受理と、残存の欄が真偽値でない応答の拒否を足した |
+| `test_agy_delegate_runtime_cohort.py`・`_runtime_cohort_changes.py` | 同名の項 | 呼出元が ready でない run が設定・lock・記録に触れないこと、古い記録で止まらないことを足した。package の差替えは、変えた写しから正常系を別プロセスで実行する |
+| `test_agy_delegate_merge_guard.py`・`_merge_guard_contract.py`・`_permission_root.py` | 同名の項 | `checked_directory` が循環する symlink を拒むことを足した（`_permission_root`） |
 | `test_agy_delegate_cohort_paths.py`・`_cohort_private_io.py`・`_cohort_storage.py`・`_cohort_stability.py` | 同名の項 | 理由名は現行の値に固定した: mode 違い・別 UID は `cohort_file_owner_or_mode_invalid`、hardlink・FIFO は `cohort_file_type_invalid`、不在・symlink・directory は `cohort_file_unavailable`。上限ちょうどの受理を足した |
-| `test_agy_delegate_native_boundaries.py`・`_runtime_candidates.py`・`_path_contract.py` | 同名の項 | 許した symlink からの run の成功と、字種の外の path を持つ依頼元の拒否を足した |
-| `test_agy_delegate_parallel_execution.py`・`_workspace_batch.py`・`_workspace_lock.py`・`_runner.py` | 同名の項と「workspace lock を待つ前提の試験」「会話の継続の印の位置に関わる試験」 | 10秒を超える実行は、時計を進めて示し、実時間を待たない（4. の R9）。その2件目が lock を待たないことは、試行の記録で見る |
-| `test_agy_delegate_api_contract.py`・`_cli.py`・`_record_privacy.py`・`_stderr_contract.py`・`_version_contract.py` | 「run_parallel と --max-concurrency を使うテスト」「run の引数に --settings を持つテスト」 | 複数の prompt と `--conversation` の併用が引数の誤りになる試験と、`confirm_record` を直接呼ぶ試験を足した |
+| `test_agy_delegate_native_boundaries.py`・`_runtime_candidates.py`・`_path_contract.py` | 同名の項 | 足したもの: WSL の中の実行ファイルの射影と `\` を含む path の拒否（`_native_boundaries`）。許した symlink からの run の成功、ほかの symlink・行き先の無い shim・存在しない実行ファイルの拒否（`_runtime_candidates`）。字種の外の path を持つ依頼元の拒否（`_path_contract`） |
+| `test_agy_delegate_parallel_execution.py`・`_workspace_batch.py`・`_workspace_lock.py`・`_runner.py` | 同名の項と「workspace lock を待つ前提の試験」「会話の継続の印の位置に関わる試験」 | 10秒を超える実行の示し方は R9。2件目が lock を待たないことは、試行の記録で見る。`_runner` の「未確認の runtime では起動しない」は、baseline の無いマシンで確かめる |
+| `test_agy_delegate_api_contract.py`・`_cli.py`・`_record_privacy.py`・`_stderr_contract.py`・`_version_contract.py` | 「run_parallel と --max-concurrency を使うテスト」「run の引数に --settings を持つテスト」 | 足したもの: 複数の prompt と `--conversation` の併用が引数の誤りになること（`_api_contract`）、正常でない設定での inspect の停止（`_cli`）、`confirm_record` の直接の呼出し（`_record_privacy`）、版照会の 0 でない終了コードと標準エラーの拒否（`_version_contract`） |
 | `test_agy_delegate_gates.py`・`_hook_python_isolation.py`・`_launch_origin.py` | 「command gate の試験の COMMAND」 | なし |
-| `test_agy_delegate_records.py` | 「会話の継続の印の位置に関わる試験」 | 印の書込の失敗は `_atomic_private_write` で起こす。`save_record` を直接呼ぶ2件は、起動した run の `Result` を渡す |
-| `test_agy_delegate_process.py`・`_measured.py`・`_json_contract.py`・`_workspace_changes.py`・`_local_reads.py` | 「上のほか…期待値が変わるテスト」 | 停止理由と、差し替える位置を新しい流れに合わせた。確かめる挙動は変えていない |
+| `test_agy_delegate_records.py` | 「会話の継続の印の位置に関わる試験」 | 印の書込の失敗は `_atomic_private_write` で起こす。`save_record` を直接呼ぶ2件と `_record_privacy` の1件は、起動した run の `Result` を渡す |
+| `test_agy_delegate_process.py`・`_measured.py`・`_json_contract.py`・`_workspace_changes.py`・`_local_reads.py` | 「上のほか…期待値が変わるテスト」 | 停止理由と、差し替える位置を新しい流れに合わせた。校正の無い runtime で止まる試験は、Windows 側の環境（`_process`）と実行ファイルの配置（`_measured`）で止まる試験に替えた。差分から除く `.git` は file で置く（`_workspace_changes`）。深すぎる入れ子の出力の拒否を足した（`_json_contract`） |
 
 ほかに `tests/agy_delegate/test_managed_shared_definitions.py` の 33a・33b を、managed/v1 だけの確認に改めた。`held_cohort_directory` を消すので（1.4）、UT-TD-607-managed の 9. の条件に当たる。
 
@@ -126,40 +127,41 @@ file の名前は変えていない。各試験の扱いは、ルート CP の�
 | R6 | 版照会の後の global が、管理形のままでも書いた bytes と違えば `settings_global_changed_during_run` | I1 は SHA-256 の一致も求めるが、分類の理由だけでは表せない |
 | R7 | helper の理由名から cohort の語を外し、`windows_binding_unverified` にする | cohort の仕組みは廃止する。利用者が読む理由名に残さない |
 | R8 | `agy_run_lock_unavailable` も、busy と同じく記録せずに返す | run lock を取っていないので、記録を書く条件に当たらない |
-| R9 | 「1件目が10秒より長くかかっても」は、起動の間に時計を11秒進めて示す | 改訂の前の試験は、実時間で20秒待っていた。葉 CP は、どの試験にも実時間の待機を入れないとする |
+| R9 | 「1件目が10秒より長くかかっても」は、起動の間に時計を11秒進めて示す | 葉 CP は、どの試験にも実時間の待機を入れないとする |
 | R10 | 会話記録を書くかどうかは、依頼を渡す起動の数で決める | 印の書込に成功した run は、必ず起動を試みる。旧会話記録を変えてよい run と一致する |
 | R11 | 依頼を渡す起動が例外で終わった run は、旧会話記録をその run の失敗の要約で書き換える（今の実装と同じ） | 葉 CP は、この場合の記録を `conversation_continuation_in_progress` とも書く。その理由名は起動の時点の印にあり（08b）、要約を書けなかったときに残る。どちらでも次の継続は拒まれる |
 | R12 | inspect の `write_root_sha256` は、渡した W ではなく、現在の設定が指す依頼元 | 欄の意味を run の観測とそろえる。別の依頼元の管理形でも `managed` になる |
+| R13 | path を辿れなければ（途中の directory の権限、長すぎる名前）、依頼元は `permission_path_invalid`、実行ファイルは `executable_unavailable`、brain は `brain_unavailable`。依頼元の中に lock と記録を置けなければ `record_path_symlink` か `execution_io_error`、深すぎて差分を取れなければ `workspace_snapshot_incomplete` | 依頼元の検証（`checked_directory`）は、辿れない W を既にこの名前の `ValueError` にする（R2 と同じ扱い）。無いと確かめたのではないので `workspace_missing` にしない。ほかも、その段が今使う名前である |
 
 ## 5. 2a の結果
 
 ### 5.1 Red（production の code は開始時の commit のまま。Python 3.12.3）
 
-- 新しい試験: 12 file の41件がすべて失敗する。`test_windows_helper_script.py` は、script の応答に残存の欄が無いことで失敗し、ほかはどの試験も `implementation_missing`（`Request` に `settings` と `permission_root` が残っている、`run_in_order` が無い）で失敗する。
+- 新しい試験: 13 file の46件がすべて失敗する。`test_windows_helper_script.py` は、script の応答に残存の欄が無いことで失敗し、ほかはどの試験も `implementation_missing`（`Request` に `settings` と `permission_root` が残っている、`run_in_order` が無い）で失敗する。
 - 改訂した試験: 3. の file と、改訂した fixture を使う `test_agy_delegate_usage.py`・`test_agy_delegate_launch_profile.py` の33 file の161件のうち、105件が失敗し、56件は通る。失敗の理由は、`implementation_missing`（上と同じ。それを待ち受ける merge guard の contract の2件と、写しで正常系を実行する1件を含む）、workspace lock を待つ今の実装（`waited_for_lock`）、残存の欄を知らない今の応答の検査（`cohort_windows_reply_invalid`）のどれかである。
-- 上の試験に、収集の失敗・環境の不備・skip は無い。`discover -s tests/agy_delegate` の189件で失敗するのは新しい試験だけ、`discover tests` で失敗するのは agy の試験だけである。
-- 削除一覧のテスト11 file は、改訂した共通の fixture から消えた proof と旧い欄を使うので、主文脈が消すまでの間は多くが失敗する（import で失敗する file もある）。計測 (1) を改訂の前に採ったのは、このためである。
+- 上の試験に、収集の失敗・環境の不備・skip は無い。`discover -s tests/agy_delegate` の194件で失敗するのは新しい試験だけ、`discover tests` で失敗するのは agy の試験だけである。
+- 削除一覧のテスト11 file は、改訂した共通の fixture から消えた proof と旧い欄を使うので、主文脈が消すまでの間は多くが失敗する（import で失敗する file もある）。
 
 ### 5.2 参照実装での確認
 
-`tmp/` に置いた最小の実装（commit しない。削除一覧の module 15件を除いた写しに、1. の形を入れたもの）で、6.1 の範囲の385件がすべて通る（3.12.3）。1.2 の「固定しない」の各項を変えた形でも、すべて通る。
-Python 3.10 では、新しい試験と `tests/unit` の agy の試験を収集でき、合成のマシンを使う試験が `environment_precondition_unmet` で止まる。ほかの理由の失敗と ERROR は無い（`discover -s tests/agy_delegate` の前提違反は112件。新しい試験はすべてこれに当たる）。
+`tmp/` に置いた最小の実装（commit しない。削除一覧の module 15件を除いた写しに、1. の形を入れたもの）で、6.1 の範囲の390件がすべて通る（3.12.3）。1.2 の「固定しない」の各項を変えた形でも、すべて通る。
+Python 3.10 では、新しい試験と `tests/unit` の agy の試験を収集でき、合成のマシンを使う試験が `environment_precondition_unmet` で止まる。ほかの理由の失敗と ERROR は無い（`discover -s tests/agy_delegate` の前提違反は117件。新しい試験はすべてこれに当たる）。
 
 ### 5.3 変異
 
-参照実装に壊し方を1つずつ入れた76個は、どれも少なくとも1試験で失敗する。表は、壊し方と、それを検出した試験（`tests/agy_delegate/` は番号、`tests/unit/` は file 名の末尾）。
+参照実装に壊し方を1つずつ入れた85個は、どれも少なくとも1試験で失敗する。表は、壊し方と、それを検出した試験（`tests/agy_delegate/` は番号、`tests/unit/` は file 名の末尾）。
 
 | 不変条件 | 壊し方 → 検出した試験 |
 |---|---|
 | I1（照合） | global の分類を見ない → 03a・03c・08a ほか／baseline を見ない → 03b・03c ほか／helper を起動しない → 01a・05a・05b ほか／残存を見ない → 05a・08a／helper の SHA-256 と比べない → 05a／残存の欄の型を見ない → 05b・`_windows_boundary`／script から残存の欄が抜ける → 10a |
 | I1（順序と再照合） | 設定を書いてから helper を照合する → 01a・05a ほか／版照会を lock の前に行う → 07a・01a ほか／分類と baseline を lock の前だけで見る → `_runtime_cohort_changes`／再照合をしない・global の bytes・baseline・実行ファイルのどれか1つを見ない → 05d・05e・08a ほか／版の違いを通す → 05f・08a ほか／書込の失敗か読み直しの不一致を無視する → 04a〜04c |
-| I2 | 呼出元の状態を見ない → IT-TC-607-01・06e ほか／依頼元の条件を見ない・案内を付けない・検証の例外を外へ出す → 06a〜06e／検証の前に W/tmp/agy を作る → 06a〜06d・IT-TC-607-01 ほか |
+| I2 | 呼出元の状態を見ない → IT-TC-607-01・06e ほか／依頼元の条件を見ない・案内を付けない・検証の例外を外へ出す → 06a〜06e／検証の前に W/tmp/agy を作る → 06a〜06d・IT-TC-607-01 ほか／辿れない依頼元の例外を外へ出す・`workspace_missing` とする → 12a〜12c |
 | I3 | 切替を lock の前に行う → 07a・07b ほか／変わった global を書き戻す → 05d・05e・`_runtime_cohort`／run の後に元の設定へ戻す → 01a・02a ほか |
 | I5 | workspace lock を待つ・消す → 07b・`_workspace_lock`・`_runner`／run lock を取れないとき workspace lock を残す → 07a・07c／lock の順を逆にする・試行を記録しない・blocking と記録する → 07a・07b・02a／lock を取れなくても記録を書く → 07a・07b・08a／記録を解放の後に書く → 01c／中断のとき lock を残す → 07d／残存の確認を lock の前に行う → 07a・07b ほか／lock の fd を子へ渡す → 01a |
 | I6 | 拒否された操作を成功とする → `_runner`・`_measured`・`_process`／失敗した依頼をやり直す → `_runner` |
 | I7 | 古い baseline で止まる・package の内容の違いで止まる → `_runtime_cohort_changes` |
 | I10 | 印を workspace lock の直後・版照会の前・再照合の前に書く → 08a・08b・08d／印を書かない・起動の後に書く・書込の失敗を無視する → 08b・08d・`_records`／旧会話記録を lock の前に検証する・検証しない → 11c／未確定の印を lock の解放の前に消す → `_records`／起動しなかった run も会話記録を書く・会話 ID の不一致を足す → 08a・08d |
-| 観測と理由 | helper・版照会の時間切れか起動の失敗、home を引けない symlink、大きすぎる実行ファイルを固定の理由にしない → 11a・11b・05c・05e／版照会を数えない・exit を起動の前に採る・`finished_utc` を記録の後に決める・受付時の値を lock の後に採る・案内に path を入れる・同じ段の理由を1つだけ返す・lock の時刻に workspace lock の時刻を入れる・止まった run（例外で止まった run を含む）を記録しない → 02a・02b・03c・05a・06a・07a・07d・08a ほか |
+| 観測と理由 | helper・版照会の時間切れか起動の失敗、home を引けない symlink、大きすぎる実行ファイルを固定の理由にしない → 11a・11b・05c・05e／辿れない実行ファイルか brain・長すぎる名前・記録の置き場の失敗・深すぎる依頼元・開けない brain の例外を外へ出す → 12a〜12e／版照会を数えない・exit を起動の前に採る・`finished_utc` を記録の後に決める・受付時の値を lock の後に採る・案内に path を入れる・同じ段の理由を1つだけ返す・lock の時刻に workspace lock の時刻を入れる・止まった run（例外で止まった run を含む）を記録しない → 02a・02b・03c・05a・06a・07a・07d・08a ほか |
 | 複数の依頼と CLI | スレッドで並列に実行・失敗で残りを止める・逆の順に返す・祖先と子孫を例外で拒む → 07e・`_parallel_execution`・`_workspace_batch`／廃止した引数を受け付ける → `_cli`／inspect の終了コードを常に 0・baseline を見ない → 09b・09c |
 
 ## 6. 削除の前のカバレッジの保存の記録
@@ -169,7 +171,7 @@ Python 3.10 では、新しい試験と `tests/unit` の agy の試験を収集�
 ### 6.1 実行の範囲
 
 - 削除の前は、開始時の commit `f0fe3a47734616862a4ca9dbdb9e79f30e9502d1` のまま、作業ツリーに何も加える前に1回だけ測った。11 file の53件がすべて通った（import・setUp の失敗は無い）。
-- 削除の後は、削除一覧を除く agy の test file 85件。計測の前に `git diff --name-only f0fe3a47` と未追跡の file を調べ、計測の対象の module（`tests/` の外の Python module）が無いことを確かめた。
+- 削除の後は、削除一覧を除く agy の test file 86件。計測の前に `git diff --name-only f0fe3a47` と未追跡の file を調べ、計測の対象の module（`tests/` の外の Python module）が無いことを確かめた。
 
 起動したコマンド行（repo の root で、bash。`$1` は出力先）:
 
@@ -202,7 +204,7 @@ managed_shared_definitions,managed_surface_mentions,managed_surfaces,managed_swi
 managed_switch_replacement,managed_switch_write,managed_target_reasons,managed_unconfirmed_requester,\
 managed_unreadable_registration,managed_windows_path_elements,managed_workspace,managed_workspace_not_root,\
 managed_workspace_preconditions,passwd_home_unavailable,run_continuation,run_disturbed_checks,run_lock,run_locks,\
-run_observations,run_order,run_requester,run_runtime_stops,run_settings_stops,run_settings_write,\
+run_observations,run_order,run_requester,run_runtime_stops,run_settings_stops,run_settings_write,run_unreachable_paths,\
 support_closure_undecided_forms,support_hook_closure,support_isolation,support_re2,windows_helper_script}.py
 ```
 
@@ -334,11 +336,11 @@ main()
 
 ### 6.3 file ごとの判定
 
-「確かめる行」は、(1) で通り (3) で通らない行と分岐から、ルート CP が名指しする関数（`validate_proof` など6つ）の中のものを除いたもの。計は、行 183（(b) 69・(c) 114）、分岐 182（(b) 79・(c) 103）。
+「確かめる行」は、(1) で通り (3) で通らない行と分岐から、ルート CP が名指しする関数（`validate_proof` など6つ）の中のものを除いたもの。計は、行 183（(b) 70・(c) 113）、分岐 182（(b) 81・(c) 101）。
 
 | 削除一覧の file（`tests/unit/`） | 行 (b) | 行 (c) | 分岐 (b) | 分岐 (c) | 判定 |
 |---|---|---|---|---|---|
-| `test_agy_delegate_cohort_calibration.py` | 53 | 113 | 59 | 102 | 2b で確かめる file |
+| `test_agy_delegate_cohort_calibration.py` | 54 | 112 | 61 | 100 | 2b で確かめる file |
 | `test_agy_delegate_cohort_current_binding.py` | 13 | 0 | 10 | 0 | 2b で確かめる file |
 | `test_agy_delegate_cohort_current_files.py` | 13 | 0 | 10 | 0 | 2b で確かめる file |
 | `test_agy_delegate_cohort_generator.py` | 0 | 0 | 0 | 0 | 2a で確認済み |
@@ -346,7 +348,7 @@ main()
 | `test_agy_delegate_cohort_publication.py` | 22 | 0 | 19 | 0 | 2b で確かめる file |
 | `test_agy_delegate_cohort_publication_failures.py` | 21 | 0 | 19 | 0 | 2b で確かめる file |
 | `test_agy_delegate_cohort_schema.py` | 20 | 0 | 17 | 0 | 2b で確かめる file |
-| `test_agy_delegate_parallel_cohort.py` | 57 | 114 | 64 | 103 | 2b で確かめる file |
+| `test_agy_delegate_parallel_cohort.py` | 58 | 113 | 66 | 101 | 2b で確かめる file |
 | `test_agy_delegate_permissions.py` | 6 | 0 | 6 | 0 | 2b で確かめる file |
 | `test_agy_delegate_settings_layers.py` | 23 | 3 | 22 | 1 | 2b で確かめる file |
 
@@ -356,14 +358,14 @@ main()
 
 参照実装の上で同じ script を使い、同じ規則で照合を予行した（gates・hook・閉包など、確かめる行に関わらない試験を除いた範囲）。行も分岐も、すべて「消えた」か「通る」になった。
 
-ただし、残る関数の中へ新しい文を差し込むと、その前後の行の対が続けて実行されなくなり、分岐がルート CP の文言では「満たさない」になる。最初の予行で2か所で起きた。避けるには、次のように、今ある行の式を変える（変えた行とその対は「消えた」になるので、6.5 では (b) とした）。
+ただし、残る関数の中へ新しい文を差し込むと、その前後の行の対が続けて実行されなくなり、分岐がルート CP の文言では「満たさない」になる。避けるには、次のように、今ある行の式を変える（変えた行とその対は「消えた」になるので、6.5 では (b) とした）。
 
 - `records.save_record`: 起動しなかった run の会話記録を省く条件は、73行の集合を作る式に入れる。
 - `windows_binding_values.validated_windows_reply`: `agy_process_running` の検査は、20行の条件に足す。
 
 ### 6.5 2b で確かめる行
 
-行番号は開始時の commit のもの。分岐は「遷移元→遷移先」で、両端の行の内容は、その関数の一覧にある（無いときは分岐の後ろに書く）。分岐の見立ては、一覧にある両端の行のどちらかが (b) なら (b)、そうでなければ (c)。
+行番号は開始時の commit のもの。「正常系」は、`test_agy_delegate_runtime_cohort.py` の `test_supported_snapshot_runs_without_runtime_mock` と `tests/agy_delegate/test_run_order.py` を指す。(c) の行が今通らないのは、別の理由を書いたものを除き、`Request` の旧い欄で run が前に止まるからである。分岐は「遷移元→遷移先」で、両端の行の内容は、その関数の一覧にある（無いときは分岐の後ろに書く）。分岐の見立ては、一覧にある両端の行のどちらかが (b) なら (b)、そうでなければ (c)。
 
 `agy_delegate/cohort_paths.py` の `workspace_id` — (b) 呼び手が削除する module だけになる: cohort_publication・cohort_storage。cohorts/v1 の index の名前だけに使う（葉 CP の interfaces「baseline」の directory の変更）。
 ```text
@@ -430,14 +432,14 @@ main()
 分岐: 35→36、35→38、35→39、36→35、39→40、40→41、41→42
 ```
 
-`agy_delegate/conversation_continuation.py` の `mark_continuation_started` — (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。
+`agy_delegate/conversation_continuation.py` の `mark_continuation_started` — (c) 正常系が通す。
 ```text
 16: if request.conversation is None:
 17: return
 分岐: 16→17
 ```
 
-`agy_delegate/launch_identity.py` の `canonical_launch_request` — (c) test_agy_delegate_local_reads.py の test_only_known_leaf_shim_is_canonicalized_before_runtime が通す。今は Request の旧い欄で止まる。
+`agy_delegate/launch_identity.py` の `canonical_launch_request` — (c) test_agy_delegate_local_reads.py の test_only_known_leaf_shim_is_canonicalized_before_runtime が通す。
 ```text
 11: executable = request.executable
 12: for part in (executable, *executable.parents):
@@ -474,7 +476,7 @@ main()
 分岐: 14→15、14→16、16→17、17→18、18→19、19→18
 ```
 
-`agy_delegate/process.py` の `_execute_prompt` — (c) test_agy_delegate_process.py と test_agy_delegate_runner.py が通す。今は Request の旧い欄で止まる。版の記録（31行）は run の流れへ移りうる。
+`agy_delegate/process.py` の `_execute_prompt` — (c) test_agy_delegate_process.py と test_agy_delegate_runner.py が通す。版の記録（31行）は run の流れへ移りうる。
 ```text
 21: argv = native_arguments(request.executable, "--output-format", "json",
 22: "--print-timeout", f"{request.print_timeout}s")
@@ -497,14 +499,14 @@ main()
 分岐: 11→12
 ```
 
-`agy_delegate/records.py` の `check_conversation` — (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。
+`agy_delegate/records.py` の `check_conversation` — (c) 正常系が通す。
 ```text
 27: if request.conversation is None:
 28: return
 分岐: 27→28
 ```
 
-`agy_delegate/records.py` の `save_record` — (c) test_agy_delegate_records.py（成功した run の後の各試験）が通す。今は Request の旧い欄で run の前に止まる。test_agy_delegate_record_privacy.py は直接呼ぶ。
+`agy_delegate/records.py` の `save_record` — (c) test_agy_delegate_records.py（成功した run の後の各試験）が通す。test_agy_delegate_record_privacy.py は直接呼ぶ。
 ```text
 66: data = execution_record(request, result)
 67: result_path = root / result.run_id / "result.json"
@@ -533,7 +535,7 @@ main()
 分岐: 66→67、67→68、68→70、69→71、70→69、71→72、72→73、73→74、73→81、74→75、75→76、76→78、78→78、78→79、79→80、80→73、81→82、82→83、83→84、84→85、85→86
 ```
 
-`agy_delegate/records.py` の `_save_conversation_summary` — (c) test_agy_delegate_records.py（成功した run の後の各試験）が通す。今は Request の旧い欄で run の前に止まる。
+`agy_delegate/records.py` の `_save_conversation_summary` — (c) test_agy_delegate_records.py（成功した run の後の各試験）が通す。
 ```text
 96: marker = path.with_suffix(".pending") if summary["classification"] == "success_candidate" else None
 97: if marker is not None:
@@ -548,7 +550,7 @@ main()
 21: return _run(request, _wait_budget(request))
 ```
 
-`agy_delegate/runner.py` の `_run` — (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。画像の行は test_agy_delegate_runner.py の画像の2件、会話の行は test_agy_delegate_records.py。
+`agy_delegate/runner.py` の `_run` — (c) 正常系が通す。画像の行は test_agy_delegate_runner.py の画像の2件、会話の行は test_agy_delegate_records.py。
 ```text
 25: result = Result(uuid.uuid4().hex, workspace_change_limitations=["observation_not_performed"])
 26: result.reasons = _preflight(request)
@@ -590,11 +592,10 @@ main()
 分岐: 25→26、26→27、27→28、27→29、29→30、30→34、34→35、35→36、35→37、37→38、38→39、39→40、39→68、40→41、41→42、42→43、43→44、44→45、45→46、46→47、47→48、48→49、49→51、51→52、52→53、53→54、54→55、55→57、57→59、59→64、64→66、66→39、68→72
 ```
 
-`agy_delegate/runner.py` の `_preflight` — (c) test_agy_delegate_runner.py の test_bad_permissions_stopped_caller_and_bad_environment_never_launch と test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。
+`agy_delegate/runner.py` の `_preflight` — (c) test_agy_delegate_runner.py の test_bad_permissions_stopped_caller_and_bad_environment_never_launch と正常系が通す。81行と87行も、辿れない path の例外を理由に変えるときに式が変わりうる（R13）。
 ```text
 76: reasons = []
 77: if request.caller_state != "ready":
-79: if not request.workspace.is_dir():
 81: if not request.executable.is_file() or not os.access(request.executable, os.X_OK):
 83: if type(request.print_timeout) is not int or not 1 <= request.print_timeout <= 3600:
 85: if not request.prompt:
@@ -602,8 +603,9 @@ main()
 93: return reasons
 ```
 
-同じ関数の (b) 削除する request_policy.policy_snapshot を呼ぶ経路。依頼元の検証は managed_workspace に替わる。
+同じ関数の (b) 削除する request_policy.policy_snapshot を呼ぶ経路。依頼元の検証は managed_workspace に替わる。79行は、辿れない依頼元を区別するために式が変わる（R13 と 7.）。
 ```text
+79: if not request.workspace.is_dir():
 89: try:
 90: policy_snapshot(request)
 91: except (OSError, RuntimeError, ValueError) as error:
@@ -611,12 +613,12 @@ main()
 分岐: 76→77、77→79、79→81、81→83、83→85、85→87、87→89、89→90、90→91、90→93、91→92、92→93
 ```
 
-`agy_delegate/runtime.py` の `resolve_settings_layers` — (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。
+`agy_delegate/runtime.py` の `resolve_settings_layers` — (c) 正常系が通す。
 ```text
 14: return resolve_candidate_sources(request.executable)
 ```
 
-`agy_delegate/runtime.py` の `verify_runtime` — (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。配置の理由だけを選ぶ部分は残りうる（test_agy_delegate_measured.py の配置の試験も通す）。
+`agy_delegate/runtime.py` の `verify_runtime` — (c) 正常系が通す。配置の理由だけを選ぶ部分は残りうる（test_agy_delegate_measured.py の配置の試験も通す）。
 ```text
 19: resolution = resolve_settings_layers(request)
 25: unsupported = [reason for reason in resolution.reasons if reason not in UNVERIFIED]
@@ -646,7 +648,7 @@ main()
 20: if reasons:
 ```
 
-同じ関数の (c) test_agy_delegate_runtime_cohort.py の test_supported_snapshot_runs_without_runtime_mock と tests/agy_delegate/test_run_order.py が通す。今は Request の旧い欄で止まる。
+同じ関数の (c) 正常系が通す。
 ```text
 15: try:
 16: version = process.verified_version(request)
@@ -654,7 +656,7 @@ main()
 分岐: 11→12、12→13、13→15、15→16、16→19、19→20、20→22
 ```
 
-`agy_delegate/version.py` の `verified_version` — (c) test_agy_delegate_launch_profile.py の test_version_uses_same_selector_and_child_update_environment と test_agy_delegate_version_contract.py が通す。今は Request の旧い欄で止まる。
+`agy_delegate/version.py` の `verified_version` — (c) test_agy_delegate_launch_profile.py の test_version_uses_same_selector_and_child_update_environment と test_agy_delegate_version_contract.py が通す。
 ```text
 10: child = subprocess.run(native_arguments(request.executable, "--version"),
 11: cwd=request.workspace.resolve(), capture_output=True,
@@ -684,7 +686,7 @@ main()
 分岐: 19→20（reply = exact_object(value, REPLY_FIELDS) → if reply["ok"] is not True or reply["nonce"] != nonce:）
 ```
 
-`agy_delegate/windows_probe.py` の `read_windows_binding` — (c) test_agy_delegate_windows_boundary.py の test_real_adapter_sends_path_as_data_and_uses_child_environment が通す。今は Request の旧い欄で止まる。
+`agy_delegate/windows_probe.py` の `read_windows_binding` — (c) test_agy_delegate_windows_boundary.py の test_real_adapter_sends_path_as_data_and_uses_child_environment が通す。
 ```text
 19: try:
 20: worker = Path(__file__).with_name("windows_binding.ps1")
@@ -713,9 +715,11 @@ main()
   - 始まりは、主文脈がルート CP の一覧（module 15件・fixture 2件・テスト12件）を消した後の状態である。`runner` などが消えた module を import しているので、agy の試験の多くは import で失敗する。1. の形へ直すと戻る。
   - 参照実装は、`runner.py` のほかに、事前検査・観測の記録・run lock の中の流れ・inspect の4つの module へ分けて、どれも100行以内に収まった。分け方は固定しない。
   - 設定の3層の path を、版照会の後に解決し直さない。実行ファイルが消えていると解決に失敗し、理由を返せない（05e）。
-  - `windows_binding.ps1` は試験で動かせない。残存の確認は、同じ path の `agy.exe` のプロセスを大文字小文字を区別せずに探し、path を読めない `agy.exe` があれば残っているとみなす（止まる側）。失敗の応答の `reason` も `windows_binding_unverified` に合わせる。10a は欄の名前しか比べないので、2b の独立レビューは残存の判定の式を読み、定数や、当たることの無い比較でないことを確かめる（実機での確認は WU-607-st）。
+  - `windows_binding.ps1` は試験で動かせない。残存の確認は、同じ path の `agy.exe` のプロセスを大文字小文字を区別せずに探し、path を読めない `agy.exe` があれば残っているとみなす（止まる側）。入力の JSON の欄は変えない（実機の手順が使う）。失敗の応答の `reason` も `windows_binding_unverified` に合わせる。10a は欄の名前しか比べないので、2b の独立レビューは残存の判定の式を読み、定数や、当たることの無い比較でないことを確かめる（実機での確認は WU-607-st）。
   - 1.4 の関数と欄を消す。UT-TD-607-managed の 2.「依存の約束」は `held_cohort_directory` を挙げているので、消すときに直す。
-  - Green 化の後に、6. の script と範囲をそのまま使って照合する。
+  - 依頼元の在否は `Path.is_dir` で決めない。辿れない path で、Python 3.13 までは例外を出し、3.14 からは False を返す（CI は 3.x の最新）。`stat` が `FileNotFoundError` か `NotADirectoryError` のときだけ `workspace_missing` にすると、どの版でも R13 の理由になる。
+  - `workspace_changes.snapshot` は、directory の深さが再帰の上限に届く依頼元で `RecursionError` を出す。`workspace_snapshot_incomplete` に変える（12e）。
+  - Green 化の後に、6. の script と範囲をそのまま使って照合する。command gate は、この script の起動を Claude の issue-implementer に許さない。実行者はルート CP の「計測の実行者」による。
 - WU-607-setup の 2a: CLI に `setup` を足しても、`inspect` と `run` の引数は 1. のまま保つ。lock は引数なしの `held_run_lock()` で取れる。setup apply と run が同時に来たときの run の理由は `agy_run_lock_busy`。
 - WU-607-docs: 葉 CP の failure_behavior に無い理由の回復を troubleshooting に足す。
   - `settings_global_write_failed`: 設定は元のまま。空き容量と directory の権限を直してから依頼し直す。照合の間に依頼元が条件を外れた（worktree を消した・動かした）ときも出る。次の run が依頼元の理由を返すので、それに従う。
@@ -723,9 +727,11 @@ main()
   - `executable_identity_mismatch`: agy の更新などで、run の間に実行ファイルが変わったか消えた。終わってから依頼し直す。版が変わっていれば、次の run が版の理由で止まる。
   - `executable_identity_unverified`: 許さない symlink（home を引けず確かめられないときを含む）か、SHA-256 を計算できない（読めない・256 MiB を超える）実行ファイル。
   - `windows_binding_unverified`: Windows 側の照合の失敗（時間切れを含む）。`agy_version_unverified_or_mismatch` は、版の違いのほか、版照会の時間切れ・起動の失敗・標準エラーへの出力でも出る。時間切れなら、どちらも依頼し直せばよい。
-  - `permission_path_invalid`・`workspace_path_unstable_on_windows`・`worktree_metadata_unreadable`・`agy_run_lock_unavailable`: UT-TD-607-managed の 9. と UT-TD-607-lock の 6. の回復を書く。
+  - `permission_path_invalid`・`workspace_path_unstable_on_windows`・`worktree_metadata_unreadable`・`agy_run_lock_unavailable`: UT-TD-607-managed の 9. と UT-TD-607-lock の 6. の回復を書く。`permission_path_invalid`・`executable_unavailable`・`brain_unavailable` は、path の途中の directory に権限が無いか、名前が長すぎるときも出る。path か権限を直す。
 - WU-607-st: 事前検査で止まった run（1.2 の 1.・2.）は、受付時の指紋が null になる。残存の確認は実機でしか動かないので、最初の成功した run で `agy_process_still_running` が誤って出ないことと、次の1回で残存を検出することを確かめて記録する。
-  - ST-TC-607-11 の (A) か (B) で、P の agy が動いていて Q が返った後に、A を cwd にして次を実行し、`True` が出る。helper を読取で1回起動するだけで、agy を起動せず、設定も lock も書かず、run も増えない。
-    `python3 -c 'import sys; from pathlib import Path; from agy_delegate.types import Request; from agy_delegate.windows_probe import read_windows_binding; print(read_windows_binding(Request(workspace=Path(sys.argv[1]), executable=Path(sys.argv[2]), prompt=""))["agy_process_running"])' <A の path> <agy.exe の path>`
-    実行の前後の UTC の時刻が、P の `agy_started_utc` から `agy_finished_utc` までに入らなければ判定不能とし、もう一方の (A)・(B) で行う（P の依頼は、これに足りる時間続く内容にする）。入っていて `False` なら、残った agy を見落とすので、以後の run を止めて script を直す。
+  - ST-TC-607-11 の (A) か (B) で、P の agy が動いていて Q が返った後に、A を cwd にして、ラッパーと同じ引数・環境変数・入力で helper の script を1回だけ直接起動する（`N` は A の native 表記 `//wsl.localhost/<distro><A の path>`）。`inspect` は子プロセスを起動せず、P の間の `run` は lock で止まるので、CLI では残存の欄を見られない。script は読取だけで、agy を起動せず、設定も lock も書かず、run も増えない。
+    ```bash
+    AGY_CLI_DISABLE_AUTO_UPDATE=true WSLENV=AGY_CLI_DISABLE_AUTO_UPDATE/w /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File 'N/agy_delegate/windows_binding.ps1' <<< '{"nonce":"00000000000000000000000000000000","native_executable":"C:\\Users\\<利用者>\\AppData\\Local\\agy\\bin\\agy.exe","native_workspace":"N"}'
+    ```
+    応答の JSON の `ok` と `agy_process_running` がどちらも true なら合格。`ok` が false か、実行の前後の UTC の時刻が P の `agy_started_utc` から `agy_finished_utc` までに入らなければ判定不能とし、もう一方の (A)・(B) で行う（P の依頼は、これに足りる時間続く内容にする）。時刻が入っていて `agy_process_running` が false なら、残った agy を見落とすので、以後の run を止めて script を直す。
 - 後続 WU 共通: 新しい支援 `synthetic_machine.py`・`child_boundary.py`・`run_flow_case.py` と、`tests/unit/agy_delegate_fixtures.py`・`agy_runtime_cohort_fixture.py` を使うと、正常な環境から1か所だけ崩した run を試せる。

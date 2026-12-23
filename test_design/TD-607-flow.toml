@@ -19,7 +19,7 @@ next_expected_artifact = ""
 stop_reason = ''
 work_unit = "WU-607-flow"
 ut_td = ["agy_delegate/verify/designs/UT-TD-607-flow.md"]
-ut_tc = ["tests/agy_delegate/test_caller_stopped.py", "tests/agy_delegate/test_inspect_command.py", "tests/agy_delegate/test_run_continuation.py", "tests/agy_delegate/test_run_disturbed_checks.py", "tests/agy_delegate/test_run_locks.py", "tests/agy_delegate/test_run_observations.py", "tests/agy_delegate/test_run_order.py", "tests/agy_delegate/test_run_requester.py", "tests/agy_delegate/test_run_runtime_stops.py", "tests/agy_delegate/test_run_settings_stops.py", "tests/agy_delegate/test_run_settings_write.py", "tests/agy_delegate/test_windows_helper_script.py"]
+ut_tc = ["tests/agy_delegate/test_caller_stopped.py", "tests/agy_delegate/test_inspect_command.py", "tests/agy_delegate/test_run_continuation.py", "tests/agy_delegate/test_run_disturbed_checks.py", "tests/agy_delegate/test_run_locks.py", "tests/agy_delegate/test_run_observations.py", "tests/agy_delegate/test_run_order.py", "tests/agy_delegate/test_run_requester.py", "tests/agy_delegate/test_run_runtime_stops.py", "tests/agy_delegate/test_run_settings_stops.py", "tests/agy_delegate/test_run_settings_write.py", "tests/agy_delegate/test_run_unreachable_paths.py", "tests/agy_delegate/test_windows_helper_script.py"]
 
 [[red_evidence]]
 tc = "tests/agy_delegate/test_caller_stopped.py"
@@ -117,6 +117,15 @@ tc_sha256 = "a7a18d5926fb194879828151ab67bac825dd3c0f9619cb9a2dd7542ef7ebed88"
 log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_settings_write.txt"
 log_sha256 = "81b0f92ca83b3394678e8c426942f0ad54b7fcea7b25e903bfcb41356b5c899e"
 command = "python3 -B -m unittest tests.agy_delegate.test_run_settings_write -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_run_unreachable_paths.py"
+tc_sha256 = "377add37b7f638cb93c29086c296520f4af31243c22f0481c6d9c47fb14b0875"
+log = "agy_delegate/verify/logs/UT-RED-607-flow-test_run_unreachable_paths.txt"
+log_sha256 = "d79fdb1e0d011015130a989e27e8f4e08ed69a3f62556a705c07ecca89fe0869"
+command = "python3 -B -m unittest tests.agy_delegate.test_run_unreachable_paths -v"
 exit_code = 1
 failure_reason = "implementation_missing"
 
