@@ -1,4 +1,4 @@
-"""fake 子プロセス経由の起動禁止、失敗、継続、並列、画像差分。"""
+"""fake 子プロセス経由の起動禁止、失敗、継続、複数の依頼、画像差分。"""
 
 import json
 import subprocess
@@ -7,8 +7,9 @@ from dataclasses import replace
 from unittest.mock import patch
 
 from agy_delegate.records import state_root
-from agy_delegate.runner import run, run_parallel
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_runtime, synthetic_success
+from tests.agy_delegate.child_boundary import ChildBoundary, raising
+from tests.agy_delegate.managed_support import require_attr
+from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_success
 
 
 class RunnerTests(unittest.TestCase):
@@ -16,12 +17,18 @@ class RunnerTests(unittest.TestCase):
         self.fake = FakeWorkspace()
         self.addCleanup(self.fake.close)
 
-    def execute(self, request):
-        return run_synthetic(request)
+    def execute(self, request, prompt_error=None):
+        """prompt_error を渡すと、依頼を渡す agy の起動そのもの（継続の印の後）を失敗させる。"""
+        boundary = ChildBoundary(request.executable)
+        if prompt_error:
+            boundary.before["model"] = raising(prompt_error)
+        return run_synthetic(request, boundary)
 
     def test_production_unverified_never_launches(self):
-        result = run(self.fake.request())
-        self.assertIn("runtime_cohort_unverified", result.reasons)
+        """baseline を記録していない（setup apply の前の）マシン。"""
+        (self.fake.state_directory / "baseline.json").unlink()
+        result = self.execute(self.fake.request())
+        self.assertEqual((result.reasons, result.agy_launches), (["settings_baseline_missing"], 0))
         self.assertFalse((self.fake.workspace / "launched.json").exists())
 
     def test_bad_permissions_stopped_caller_and_bad_environment_never_launch(self):
@@ -30,7 +37,7 @@ class RunnerTests(unittest.TestCase):
                  replace(request, executable=self.fake.workspace / "missing")]
         for candidate in cases:
             self.assertNotEqual(self.execute(candidate).exit_code, 0)
-        self.fake.settings.write_text("{}")
+        self.fake.machine.layers["global"].write_text("{}")
         self.assertNotEqual(self.execute(request).exit_code, 0)
         self.assertFalse((self.fake.workspace / "launched.json").exists())
 
@@ -47,10 +54,8 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(launches), len(variants))
 
     def test_outer_timeout_preserves_partial_output(self):
-        timeout = subprocess.TimeoutExpired(["fake"], 1,
-                                             output=json.dumps(synthetic_success()).encode())
-        with patch("agy_delegate.process.verified_version", return_value="1.4.8"), patch("agy_delegate.process.subprocess.run", side_effect=timeout):
-            result = self.execute(self.fake.request())
+        timeout = subprocess.TimeoutExpired(["fake"], 1, output=json.dumps(synthetic_success()).encode())
+        result = self.execute(self.fake.request(), timeout)
         self.assertTrue(result.truncated)
         self.assertIn("process_timeout", result.reasons)
         self.assertEqual(result.response, "result")
@@ -84,18 +89,19 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("conversation_workspace_mismatch", self.execute(
             self.fake.request(conversation="conversation-1")).reasons)
         (root / "workspace.lock").mkdir()
-        self.assertIn("workspace_lock_timeout", self.execute(self.fake.request()).reasons)
+        with patch("time.sleep", side_effect=AssertionError("waited_for_lock")):
+            busy = self.execute(self.fake.request())
+        self.assertEqual((busy.reasons, busy.agy_launches), (["workspace_lock_busy"], 0))
+        self.assertTrue((root / "workspace.lock").is_dir())
 
     def test_child_io_failure_releases_lock(self):
-        with patch("agy_delegate.runner.execute", side_effect=OSError("private path")):
-            result = self.execute(self.fake.request())
+        result = self.execute(self.fake.request(), OSError("private path"))
         self.assertIn("execution_io_error", result.reasons)
         self.assertFalse((state_root(self.fake.workspace) / "workspace.lock").exists())
 
     def test_exception_and_mismatched_return_block_continuation(self):
         self.execute(self.fake.request())
-        with patch("agy_delegate.runner.execute", side_effect=OSError("failure")):
-            self.execute(self.fake.request(conversation="conversation-1"))
+        self.execute(self.fake.request(conversation="conversation-1"), OSError("failure"))
         blocked = self.execute(self.fake.request(conversation="conversation-1"))
         self.assertIn("conversation_previous_failure", blocked.reasons)
         new = self.fake.request(synthetic_success("new"))
@@ -104,15 +110,13 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("conversation_return_mismatch", changed.reasons)
 
     def test_parallel_results_are_separate_and_failures_not_hidden(self):
-        other = FakeWorkspace()
-        self.addCleanup(other.close)
-        requests = [self.fake.request(), other.request(synthetic_success("other") | {"status": "ERROR"})]
-        with patch("agy_delegate.runner.verify_runtime", synthetic_runtime):
-            results = run_parallel(requests, max_concurrency=2)
-        self.assertEqual([r.exit_code for r in results], [0, 1])
+        other = self.fake.machine.add_worktree("wt-b")
+        requests = [self.fake.request(),
+                    replace(self.fake.request(synthetic_success("other") | {"status": "ERROR"}), workspace=other)]
+        with patch("subprocess.run", side_effect=ChildBoundary(self.fake.executable)):
+            results = require_attr("agy_delegate.runner", "run_in_order")(requests)
+        self.assertEqual([(r.exit_code, r.conversation_id) for r in results], [(0, "conversation-1"), (1, "other")])
         self.assertNotEqual(results[0].run_id, results[1].run_id)
-        with self.assertRaises(ValueError):
-            run_parallel(requests, max_concurrency=0)
 
     def test_new_image_collection_and_continuation_ignore_old_image(self):
         image = self.fake.brain / "conversation-1" / "new.jpg"
@@ -133,7 +137,3 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(result.artifacts), 1)
         self.assertEqual(result.classification != "success_candidate", result.exit_code != 0)
         self.assertNotEqual(result.exit_code, 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

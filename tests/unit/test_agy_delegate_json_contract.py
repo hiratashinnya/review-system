@@ -5,8 +5,7 @@ import unittest
 from dataclasses import replace
 
 from agy_delegate.results import normalize
-from agy_delegate.runner import run
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_runtime, synthetic_success
+from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_success
 
 
 class JsonContractTests(unittest.TestCase):
@@ -29,12 +28,15 @@ class JsonContractTests(unittest.TestCase):
     def test_duplicate_permission_layers_or_groups_never_launch(self):
         fake = FakeWorkspace()
         self.addCleanup(fake.close)
-        settings = fake.settings.read_text()
-        for malformed in (settings[:-1] + ', "permissions": ' + settings[16:-1] + '}',
+        global_file = fake.machine.layers["global"]
+        settings = json.dumps(json.loads(global_file.read_text()))
+        permissions = json.dumps(json.loads(settings)["permissions"])
+        for malformed in (settings[:-1] + ', "permissions": ' + permissions + '}',
                           settings.replace('"ask": []', '"ask": ["unsafe"], "ask": []')):
-            fake.settings.write_text(malformed)
+            self.assertEqual(json.loads(malformed), json.loads(settings))
+            global_file.write_text(malformed)
             result = run_synthetic(fake.request())
-            self.assertIn("settings_unreadable_or_invalid", result.reasons)
+            self.assertEqual(result.reasons, ["settings_global_unreadable_or_invalid"])
             self.assertFalse((fake.workspace / "launched.json").exists())
 
     def test_duplicate_output_from_fake_process_is_failed(self):

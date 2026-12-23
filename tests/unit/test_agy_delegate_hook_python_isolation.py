@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMAND = ("python3 -m agy_delegate run --workspace /tmp/work --settings /tmp/settings "
+COMMAND = ("python3 -m agy_delegate run --workspace /tmp/work "
            "--executable /tmp/agy --prompt text --print-timeout 120 --caller-state ready")
 
 

@@ -15,7 +15,7 @@ from tests.agy_delegate.private_home import PrivateHomeCase
 
 PACKAGE = Path(cohort_paths.__file__).parent
 STATE_MODULE = "agy_delegate.managed_state_directory"
-WALK = "held_private_state_directory"
+WALK, LEAF = "held_private_state_directory", ("managed", "v1")
 # 字種 S の範囲の端（CJK 拡張 A の U+4DBF）を、整数・文字・escape のどの書き方でも見つける。
 SAFE_RANGE_END = (0x4DBF, chr(0x4DBF), "\\" + "u4dbf")
 
@@ -36,30 +36,22 @@ def modules_defining(*fragments) -> set[str]:
 
 
 class SharedDefinitionTest(PrivateHomeCase):
-    def held_directories(self):
-        """(置き場の末尾, その directory を辿る context manager を作る関数)。"""
-        return ((("managed", "v1"), require_attr(STATE_MODULE, "held_state_directory")),
-                (("cohorts", "v1"), cohort_paths.held_cohort_directory))
-
-    def test_both_private_directories_use_one_walk(self):
-        """UT-TC-607-managed-33a: baseline と cohort の directory は、同じ辿り手に末尾の2要素だけを変えて渡す。"""
+    def test_private_directory_uses_the_shared_walk(self):
+        """UT-TC-607-managed-33a: managed/v1 は、cohort_paths の辿り手に末尾の2要素を渡して辿る。"""
         walk = require_attr("agy_delegate.cohort_paths", WALK)
-        for leaf, held in self.held_directories():
-            with self.subTest(leaf=leaf), patch.object(cohort_paths, WALK, wraps=walk) as shared:
-                with held(create=True):
-                    pass
-                self.assertEqual([call.args[0] for call in shared.call_args_list], [leaf])
-                self.assertTrue(self.home.joinpath(".local/state/agy-delegate", *leaf).is_dir())
+        with patch.object(cohort_paths, WALK, wraps=walk) as shared:
+            with require_attr(STATE_MODULE, "held_state_directory")(create=True):
+                pass
+        self.assertEqual([call.args[0] for call in shared.call_args_list], [LEAF])
+        self.assertTrue(self.home.joinpath(".local/state/agy-delegate", *LEAF).is_dir())
 
-    def test_both_walks_check_the_same_policies_at_call_time(self):
-        """UT-TC-607-managed-33b: どちらも cohort_paths._check_directory を呼出しの時点で引き、同じ順の policy で検査する。"""
-        policies = {}
-        for leaf, held in self.held_directories():
-            with patch.object(cohort_paths, "_check_directory") as check, held(create=True):
-                policies[leaf] = [call.args[1] for call in check.call_args_list]
+    def test_walk_checks_the_policies_at_call_time(self):
+        """UT-TC-607-managed-33b: cohort_paths._check_directory を呼出しの時点で引き、祖先・共有・private の順の policy で検査する。"""
+        held_state_directory = require_attr(STATE_MODULE, "held_state_directory")
+        with patch.object(cohort_paths, "_check_directory") as check, held_state_directory(create=True):
+            policies = [call.args[1] for call in check.call_args_list]
         ancestors = len(self.home.parts) - 1
-        expected = ["ancestor"] * ancestors + ["shared"] * 3 + ["private"] * 3
-        self.assertEqual(policies, {("managed", "v1"): expected, ("cohorts", "v1"): expected})
+        self.assertEqual(policies, ["ancestor"] * ancestors + ["shared"] * 3 + ["private"] * 3)
 
     def test_each_value_form_has_one_definition(self):
         """UT-TC-607-managed-33c: N の接頭辞・distro の環境変数と字種・字種 S の範囲・SHA-256 の形を code に書く module は1つずつ。"""
