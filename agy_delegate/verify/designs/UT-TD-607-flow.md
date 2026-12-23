@@ -137,7 +137,7 @@ file の名前は変えていない。各試験の扱いは、ルート CP の�
 - 改訂した試験: 3. の file と、改訂した fixture を使う `test_agy_delegate_usage.py`・`test_agy_delegate_launch_profile.py` の33 file の161件のうち、105件が失敗し、56件は通る。失敗の理由は次のどれかである。
   - `implementation_missing`（上と同じ）と、それを待ち受ける merge guard の contract の2件、写しで正常系を実行する1件。
   - workspace lock を待つ今の実装（`waited_for_lock`）、残存の欄を知らない今の応答の検査（`cohort_windows_reply_invalid`）。
-- 上の試験に、収集の失敗・環境の不備・skip は無い。
+- 上の試験に、収集の失敗・環境の不備・skip は無い。`discover -s tests/agy_delegate` の186件で失敗するのは新しい38件だけ、`discover tests` で失敗するのは agy の試験だけである。
 - 削除一覧のテスト11 file は、改訂した共通の fixture から消えた proof と旧い欄を使うので、主文脈が消すまでの間は多くが失敗する（import で失敗する file もある）。計測 (1) を改訂の前に採ったのは、このためである。
 
 ### 5.2 参照実装での確認
