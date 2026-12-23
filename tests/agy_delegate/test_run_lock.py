@@ -17,19 +17,20 @@ UNAVAILABLE = "agy_run_lock_unavailable"
 
 class RunLockTest(RunLockCase):
     def test_lock_is_exclusive_until_the_run_ends(self):
-        """UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は残す。"""
+        """UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は空のまま残す。"""
+        original = self.home / "original"
         with self.held_run_lock():
             self.assertTrue(self.is_held())
-            entry = self.lock_entry()
+            os.link(self.lock_file, original)  # 消して作り直した file に、同じ inode の番号が付くのを防ぐ
         self.assertFalse(self.is_held())
         self.assertEqual(self.lock_descriptors(), [])
-        self.assertEqual(self.lock_entry(), entry)
+        self.assertTrue(self.lock_file.samefile(original), "run lock の file を作り直している")
 
     def test_busy_lock_fails_without_waiting(self):
         """UT-TC-607-lock-02: 別の run が保持中なら、1回の試行で agy_run_lock_busy になる。保持者の lock と file は変えず、解放の後は取れる。"""
         with self.held_run_lock():
             pass
-        entry = self.lock_entry()
+        inode = self.lock_file.stat().st_ino
         with self.other_holder() as holder:
             with observed_attempts() as operations:
                 self.assertEqual(self.refused_reason(), BUSY)
@@ -38,7 +39,7 @@ class RunLockTest(RunLockCase):
             self.assertEqual(self.lock_descriptors(), [holder])
         with self.held_run_lock():
             self.assertTrue(self.is_held())
-        self.assertEqual(self.lock_entry(), entry)
+        self.assertEqual(self.lock_file.stat().st_ino, inode)
 
     def test_exception_in_the_run_releases_the_lock(self):
         """UT-TC-607-lock-03: run の中の例外（中断を含む）でも解放し、その例外を lock の理由に変えずに通す。"""

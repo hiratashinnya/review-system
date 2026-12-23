@@ -60,8 +60,9 @@ class RunLockCase(PrivateHomeCase):
             os.close(descriptor)
 
     def is_held(self) -> bool:
-        """別の fd で共有 lock も取れなければ、排他で保持されている。"""
+        """別の fd で共有 lock も取れなければ、排他で保持されている。いつ調べても、file は在って空である。"""
         self.assertTrue(self.lock_file.is_file(), f"run lock の file が無い: {self.lock_file}")
+        self.assertEqual(self.lock_file.read_bytes(), b"", "run lock の file に何か書いている")
         descriptor = os.open(self.lock_file, os.O_RDONLY)
         try:
             REAL_FLOCK(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
@@ -79,7 +80,3 @@ class RunLockCase(PrivateHomeCase):
                 if os.path.samestat(os.fstat(descriptor), target):
                     found.append(descriptor)
         return found
-
-    def lock_entry(self) -> tuple[int, bytes]:
-        """file が作り直されず、中身も書かれていないことの比較用。"""
-        return self.lock_file.stat().st_ino, self.lock_file.read_bytes()

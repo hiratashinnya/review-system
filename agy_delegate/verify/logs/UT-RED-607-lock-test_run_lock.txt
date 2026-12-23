@@ -5,7 +5,7 @@ UT-TC-607-lock-04: 保持者の fd は非継承（残った子プロセスが lo
 test_exception_in_the_run_releases_the_lock (tests.agy_delegate.test_run_lock.RunLockTest.test_exception_in_the_run_releases_the_lock)
 UT-TC-607-lock-03: run の中の例外（中断を含む）でも解放し、その例外を lock の理由に変えずに通す。 ... FAIL
 test_lock_is_exclusive_until_the_run_ends (tests.agy_delegate.test_run_lock.RunLockTest.test_lock_is_exclusive_until_the_run_ends)
-UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は残す。 ... FAIL
+UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は空のまま残す。 ... FAIL
 test_operating_system_failure_is_not_busy (tests.agy_delegate.test_run_lock.RunLockTest.test_operating_system_failure_is_not_busy)
 UT-TC-607-lock-05a: 置き場を作れない・flock が保持者の有無と関係なく失敗するなら、本体に入らず unavailable。 ... FAIL
 test_unusable_place_is_not_busy (tests.agy_delegate.test_run_lock.RunLockTest.test_unusable_place_is_not_busy)
@@ -16,13 +16,13 @@ FAIL: test_busy_lock_fails_without_waiting (tests.agy_delegate.test_run_lock.Run
 UT-TC-607-lock-02: 別の run が保持中なら、1回の試行で agy_run_lock_busy になる。保持者の lock と file は変えず、解放の後は取れる。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
@@ -31,13 +31,13 @@ FAIL: test_descriptor_is_not_inherited (tests.agy_delegate.test_run_lock.RunLock
 UT-TC-607-lock-04: 保持者の fd は非継承（残った子プロセスが lock を持ち越さない）。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
@@ -46,28 +46,28 @@ FAIL: test_exception_in_the_run_releases_the_lock (tests.agy_delegate.test_run_l
 UT-TC-607-lock-03: run の中の例外（中断を含む）でも解放し、その例外を lock の理由に変えずに通す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
 ======================================================================
 FAIL: test_lock_is_exclusive_until_the_run_ends (tests.agy_delegate.test_run_lock.RunLockTest.test_lock_is_exclusive_until_the_run_ends)
-UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は残す。
+UT-TC-607-lock-01: 置き場が無い状態から取れ、run の間だけ排他で持つ。終わると fd を閉じ、file は空のまま残す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
@@ -76,13 +76,13 @@ FAIL: test_operating_system_failure_is_not_busy (tests.agy_delegate.test_run_loc
 UT-TC-607-lock-05a: 置き場を作れない・flock が保持者の有無と関係なく失敗するなら、本体に入らず unavailable。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
@@ -91,13 +91,13 @@ FAIL: test_unusable_place_is_not_busy (tests.agy_delegate.test_run_lock.RunLockT
 UT-TC-607-lock-05b: 置き場の directory が既存の検査に合わない・run.lock を開けないなら、本体に入らず unavailable。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/run_lock_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/run_lock_case.py", line 40, in setUp
     self.held_run_lock = require_attr(MODULE, "held_run_lock")
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 35, in require_attr
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 35, in require_attr
     module = require_module(module_name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a437c1c3de6d6aa3e/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a5f8fae24b30eabb9/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.run_lock
 
