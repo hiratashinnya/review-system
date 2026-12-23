@@ -26,8 +26,11 @@ def workspace_id(workspace: Path) -> str:
 
 
 def passwd_home() -> Path:
-    """HOME の自己申告を使わず、実 UID の passwd の home を返す。"""
-    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    """HOME の自己申告を使わず、実 UID の passwd の home を返す。entry を引けなければ ValueError。"""
+    try:
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    except KeyError:
+        raise ValueError("passwd_home_unavailable") from None
 
 
 def held_cohort_directory(*, create: bool = False):

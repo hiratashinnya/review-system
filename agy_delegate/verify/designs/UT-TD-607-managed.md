@@ -13,7 +13,7 @@ Issue #607 の work unit **WU-607-managed** の単体テスト設計（工程2a�
   （`.claude/rules/01-principles.md`「PR8「消さない」の適用範囲」の区分1）。この本文は現在の試験・入力・測定の事実だけを書く。数値の出所（どの測定の値か）は、その数値を書いた節に書く。
 - TC: 2a の Red を記録した19件（7. の表の `tests/agy_delegate/test_managed_*.py`）と、2b 審査 round 45〜49 の是正を固定する8件（11.。`test_managed_windows_path_elements.py`・
   `test_managed_concurrent_reasons.py`・`test_managed_unreadable_registration.py`・`test_managed_shared_definitions.py`・`test_managed_target_reasons.py`・
-  `test_managed_unconfirmed_requester.py`・`test_managed_baseline_write_failure.py`・`test_managed_surface_mentions.py`）。支援の自己検査は `test_support_hook_closure.py`・`test_support_closure_undecided_forms.py`・`test_support_isolation.py`・`test_support_re2.py`（J29）。
+  `test_managed_unconfirmed_requester.py`・`test_managed_baseline_write_failure.py`・`test_managed_surface_mentions.py`）と、round 53 の是正を固定する1件（11.。`test_passwd_home_unavailable.py`）。支援の自己検査は `test_support_hook_closure.py`・`test_support_closure_undecided_forms.py`・`test_support_isolation.py`・`test_support_re2.py`（J29）。
   支援 module（TC ではない）は同じ directory の他の `.py`。共通の前提は `*_case.py`（workspace・command_rule・classification・switch・baseline）。
   共有の入力は `permission_reason_cases.py`（分類と切替の理由）・`classification_reason_inputs.py`（17a〜17f・18a と 20f・22a）・`permission_shape_cases.py`（permissions の形の違い。試験ごとの数と元にする form は 4b(8)）。
   `readback_cases.py` は読めない・解釈できない global、別の P（既存・不在）の管理形、共有入力を 22a の置換後の観測値に組み立てる。
@@ -115,6 +115,7 @@ TC の file は `tests/agy_delegate/` の下の名前から `test_managed_` を�
 | 35 | 他の条件を満たす linked root で、.git・commondir・worktrees のどれかが欠けるか読めないとき、検証・生成・書込・切替とも path を含まない `ValueError`、global の P なら allow_too_broad。末尾が点の distro は生成・書込とも `ValueError`。どれも書かない | selected_solution 依頼元・管理形・I4 | なし（この分岐を実機で確かめる ST は無い） | 失 | 35a〜35c（unconfirmed_requester） |
 | 36 | baseline の directory の作成・一時 file の書込・置換の失敗と、mode の違う置き場で、記録は path を含まない `ValueError`。既存の記録（無ければ不在）を保ち、一時 file を残さない | interfaces baseline・failure_behavior setup apply の失敗 | なし（単体の性質） | 失 | 36a〜36d（baseline_write_failure） |
 | 37 | hook の置き場の file に名前が出る、W 直下の directory と file は、E か G にあるか、起動でない理由が例外の一覧にある。E に無い package や script の起動を足した合成の入力は、起動の書き方を読まずに名前で捕まえ、直し方の付いた失敗になる。示した直し方に従えば、この確認と 09a の照合の両方が通る。使われない例外と理由の無い例外も失敗にする（J41。拾えない形は J26） | interfaces 2a の UT（照合）の補い | なし（CP の機械照合の補い） | 正・失 | 37a〜37d（surface_mentions） |
+| 38 | passwd に実行 UID の entry が無く、baseline の置き場を決められないとき。照合の理由は `settings_baseline_missing` だけ。記録は固定の識別子の `ValueError` で、既存の記録を変えない | interfaces baseline・failure_behavior settings_baseline_missing | なし（単体の性質） | 失 | 38a・38b（`test_passwd_home_unavailable.py`） |
 
 IT-TC-607-01（U3 (2)）は WU-607-flow の 2a で `tests/agy_delegate/` に置く（葉 CP の operational_verification）。
 
@@ -879,10 +880,10 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
 
 ## 10. 保守性（100物理行）
 
-`tests/agy_delegate/` の全67 file の物理行数（F-607-72。共通 guidance のコード構築原則）。100行を超える file は無い。表は 2a の56 file（round 47 の是正で変えた4 file は変えた後の行数）で、
-2b 審査の是正で足した11 file は、round 45 が `test_managed_windows_path_elements.py` 91行・`test_managed_unreadable_registration.py` 93行（round 47 で追記）・`test_managed_concurrent_reasons.py` 82行・
+`tests/agy_delegate/` のうち、WU-607-lock の2a の2 file を除く68 file の物理行数（F-607-72。共通 guidance のコード構築原則）。100行を超える file は無い。表は 2a の56 file（round 47 の是正で変えた4 file は変えた後の行数）で、
+2b 審査の是正で足した12 file は、round 45 が `test_managed_windows_path_elements.py` 91行・`test_managed_unreadable_registration.py` 93行（round 47 で追記）・`test_managed_concurrent_reasons.py` 82行・
 `test_managed_shared_definitions.py` 76行、round 46・47 が `test_managed_unconfirmed_requester.py` 90行・`test_managed_target_reasons.py` 79行・`test_managed_baseline_write_failure.py` 75行・
-`test_support_closure_undecided_forms.py` 56行・`launch_mentions.py` 49行、round 48 が `test_managed_surface_mentions.py` 85行・`hook_directory_mentions.py` 44行（どちらも round 49 で変えた後の行数）。
+`test_support_closure_undecided_forms.py` 56行・`launch_mentions.py` 49行、round 48 が `test_managed_surface_mentions.py` 85行・`hook_directory_mentions.py` 44行（どちらも round 49 で変えた後の行数）、round 53 が `test_passwd_home_unavailable.py` 46行。
 
 | file | 行 | file | 行 | file | 行 |
 |---|---|---|---|---|---|
@@ -906,7 +907,7 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
 | permission_shape_cases.py | 21 | readback_cases.py | 21 | outside_s_cases.py | 20 |
 | working_directory.py | 19 | shell_form_error.py | 5 |  |  |
 
-## 11. 2b 審査 round 45〜49 の是正で足した試験
+## 11. 2b 審査 round 45〜49・53 の是正で足した試験
 
 2a の19 TC の bytes は変えず、是正を固定する試験を新しい file に置いた（TestDesign の `ut_tc` に入れない理由は J29）。
 
@@ -1013,6 +1014,20 @@ Python を持つ directory の名前だけを見る（round 48 の形）37a(1)�
 script の直し方を示さない 37d(4)、例外を見ない 37a(1)・37b(11)・37c(1)・37d(1)、使われない例外を報告しない 37c(1)、理由が空で使われていない例外を報告しない（round 48 の形）37c(1)、理由の無い例外を許す 37c(1)、
 設定 file を読まない 37a(1)・37b(1)、hook の置き場の `.md` も読む 37a(1)・37b(11)・37c(1)・37d(4)、`.sh` と `.py` だけを読む 37b(2)、W 直下で `.gitignore` を見ない 37a(1)・37c(1)（37a が失敗したのは、
 手元に `tmp` がある状態で実行したため。`tmp` の無い環境で検出するのは 37c）、hook の置き場で `.gitignore` を見ない 37b(11)・37c(1)・37d(4)、名前を語の境界で区切る 37b(1)。
+
+### round 53（F-607-135）
+
+WU-607-lock の 2b 審査の指摘。`cohort_paths.passwd_home` が、entry を引けないときの `KeyError` を固定の `ValueError`（`passwd_home_unavailable`）に変え、run lock と baseline の既存の変換に乗せる。
+`cohort_runtime` は `cohort_` で始まる理由だけをそのまま返すので、名前を `cohort_` で始めず、この経路の理由 `runtime_cohort_unverified` を変えない。
+
+| file | 番号 | 入力 | 期待 | 直す前（0e76a03b） |
+|---|---|---|---|---|
+| passwd_home_unavailable | UT-TC-607-lock-05c | `pwd.getpwuid` が `KeyError` を出すときの run lock の取得 | 本体に入らず `agy_run_lock_unavailable` | `KeyError` が外へ出る |
+| 同上 | 38a | 記録が在り、同じく `KeyError` を出すときの照合 | `settings_baseline_missing` だけ | 同上 |
+| 同上 | 38b | 記録の後に global を変え、同じく `KeyError` を出すときの再記録 | 固定の識別子の `ValueError`。既存の記録は不変 | 同上 |
+
+直した後の `python3 -m unittest discover -s tests/agy_delegate` は147件 OK（下の round 49 の138件と、WU-607-lock の2a の6件と、この3件）。3件とも 6. の前提を確かめないので、
+Python 3.10 では前提違反71件（下と同じ）を除く76件が実行される見込みである（件数の計算で、実測ではない）。
 
 ### 結果
 

@@ -4,7 +4,7 @@ Issue #607 の work unit **WU-607-lock** の単体テスト設計（工程2a）�
 
 - 入力: 葉 CP `agy_delegate/change_plan/CP-607.toml`（digest は TestDesign の `input_digest`）の interfaces「run lock」・invariants の I5・failure_behavior の `agy_run_lock_busy`・operational_verification の「WU-607-lock の 2a」。
 - 上位の検証との対応: VD の U3 (3)、ST-TC-607-11（同時の依頼とロック）、NOTE-3 の I-9 の「待たずに」。実機の確認は WU-607-st が行う。
-- TC: `tests/agy_delegate/test_run_lock.py`。支援: `tests/agy_delegate/run_lock_case.py`（既存の `private_home.py`・`managed_support.py` を使う）。
+- TC: `tests/agy_delegate/test_run_lock.py`（2b の是正で足した 05c だけは `tests/agy_delegate/test_passwd_home_unavailable.py`）。支援: `tests/agy_delegate/run_lock_case.py`（既存の `private_home.py`・`managed_support.py` を使う）。
 - Red ログ: `agy_delegate/verify/logs/UT-RED-607-lock-test_run_lock.txt`。TestDesign: `test_design/TD-607-lock.toml`。
 - 著作: Claude（test-writer の代行。オーナー指示により Codex を使わない）。
 
@@ -35,6 +35,7 @@ CP は module と関数の名前を決めていないので、ここで固定す
 | 04 | 保持者の fd が非継承 | 正常 | fd を子プロセスへ継承しない |
 | 05a | 置き場を作れない（ENOSPC）・flock が busy 以外で失敗する（ENOLCK）なら `agy_run_lock_unavailable` で、本体に入らない | 失敗 | I1（run lock の保持中に限り起動する）。R3 |
 | 05b | 置き場の mode が 0700 でない・`run.lock` を開けないときも同じ | 失敗 | 同上 |
+| 05c | passwd に実行 UID の entry が無く、置き場を決められないときも同じ（2b 審査 round 53 の F-607-135。結果は UT-TD-607-managed の 11.） | 失敗 | 同上 |
 
 ## 3. CP の文言だけで決まらず選んだ読み
 
