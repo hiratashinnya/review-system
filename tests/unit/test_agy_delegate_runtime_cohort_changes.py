@@ -31,8 +31,8 @@ class RuntimeCohortChangeTests(RuntimeCohortFixture):
         self.assertEqual(self.exe.read_text(encoding="utf-8"), changed)
 
     def test_changed_package_directory_does_not_stop_the_run(self):
-        """agy_delegate の内容を変えた写しから同じ正常系を実行する（I7。コードの hash で止めない）。"""
-        copied = self.home / "copy/agy_delegate"
+        """agy_delegate の内容を変えた写しから同じ正常系を実行する（I7。コードの hash で止めない）。写しの path は UTF-8 で表せない。"""
+        copied = self.home / os.fsdecode(b"\xff") / "agy_delegate"
         shutil.copytree(Path(agy_delegate.__file__).parent, copied, ignore=shutil.ignore_patterns("__pycache__", "verify"))
         for module in copied.glob("*.py"):
             module.write_text(module.read_text(encoding="utf-8") + "\n# changed source\n", encoding="utf-8")

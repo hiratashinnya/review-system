@@ -1,8 +1,8 @@
 """git不要の前後差分と観測不能の明示。"""
 
 import json
+import os
 import unittest
-from unittest.mock import patch
 
 from agy_delegate.workspace_changes import snapshot, changes
 from tests.agy_delegate.child_boundary import ChildBoundary
@@ -37,12 +37,11 @@ class WorkspaceChangesTests(unittest.TestCase):
         record = self.fake.workspace / "tmp/agy" / result.run_id / "result.json"
         self.assertEqual(json.loads(record.read_text())["workspace_changes"], result.workspace_changes)
 
+    @unittest.skipIf(os.geteuid() == 0, "root は権限検査を回避するため")
     def test_after_snapshot_failure_is_not_reported_as_no_changes(self):
-        """依頼を渡す agy が終わった後の snapshot だけを失敗させる。"""
-        failure = patch("agy_delegate.workspace_changes._snapshot_directory", side_effect=OSError("private path"))
+        """依頼を渡す agy が終わった後の snapshot だけを、読めない file で失敗させる。"""
         boundary = ChildBoundary(self.fake.executable)
-        boundary.after["model"] = failure.start
-        self.addCleanup(failure.stop)
+        boundary.after["model"] = lambda: (self.fake.workspace / "unreadable").touch(mode=0)
         result = run_synthetic(self.fake.request(), boundary)
         self.assertIn("workspace_snapshot_incomplete", result.reasons)
         self.assertIn("observation_incomplete", result.workspace_change_limitations)

@@ -4,10 +4,9 @@ import json
 import os
 import shutil
 import unittest
-from contextlib import nullcontext, redirect_stdout
+from contextlib import redirect_stdout
 from dataclasses import replace
 from io import StringIO
-from unittest.mock import patch
 
 from agy_delegate import cli
 from tests.agy_delegate.managed_support import no_child_processes, require_attr
@@ -80,20 +79,15 @@ class UnusableRequesterTest(RunFlowCase):
                 self.assertFalse(self.lock_file.exists(), "run lock に触れている")
         self.assertEqual(self.run_request().exit_code, 0)
 
-    def test_request_that_cannot_be_observed_before_the_run_stops_by_a_fixed_reason(self):
-        """UT-TC-607-flow-12e: directory が深すぎて差分を取れない依頼元（再帰の上限）と、在るが開けない brain。記録を残し、lock を放す。"""
+    def test_unreadable_brain_stops_by_a_fixed_reason(self):
+        """UT-TC-607-flow-12e: 在るが開けない brain で、実行前の画像を観測できない。記録を残し、lock を放す。"""
         brain = self.workspace.with_name("brain")
         brain.mkdir(mode=0)
         self.addCleanup(brain.chmod, 0o700)
-        too_deep = patch("agy_delegate.workspace_changes._snapshot_directory", side_effect=RecursionError)
-        for cause, changes, reason in ((too_deep, {}, "workspace_snapshot_incomplete"),
-                                       (nullcontext(), {"images": True, "brain": brain}, "brain_invalid")):
-            with self.subTest(reason=reason), cause:
-                self.counts.update(dict.fromkeys(self.counts, 0))
-                result = self.run_request(**changes)
-                self.assert_stopped(result, {reason}, os=1)
-                self.assert_recorded(result)
-                self.assert_locks_released()
+        result = self.run_request(images=True, brain=brain)
+        self.assert_stopped(result, {"brain_invalid"}, os=1)
+        self.assert_recorded(result)
+        self.assert_locks_released()
 
 
 if __name__ == "__main__":

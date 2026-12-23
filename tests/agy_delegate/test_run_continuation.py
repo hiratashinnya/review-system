@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -18,7 +19,7 @@ class ContinuationMarkTest(RunFlowCase):
         self.assertEqual(self.run_request().exit_code, 0)
         self.record = self.records / f"conversation-{IDENTITY}.json"
         self.success = self.record.read_bytes()
-        self.managed, self.script = self.global_file.read_bytes(), self.exe.read_bytes()
+        self.managed, self.script, self.unreadable = self.global_file.read_bytes(), self.exe.read_bytes(), self.workspace / "unreadable"
 
     def continue_conversation(self):
         self.counts.update(dict.fromkeys(self.counts, 0))
@@ -31,14 +32,15 @@ class ContinuationMarkTest(RunFlowCase):
         yield
         self.global_file.write_bytes(self.managed)
         self.exe.write_bytes(self.script)
+        self.unreadable.unlink(missing_ok=True)
         self.boundary.after, self.boundary.reply_changes = {}, {}
         with contextlib.suppress(FileNotFoundError):
             self.workspace_lock.rmdir()
 
     def causes(self):
         """葉 CP の operational_verification の (1)〜(6) と、起動の前の差分の観測の失敗: 原因・理由・起動した子プロセス・実行記録の有無。"""
-        yield (patch("agy_delegate.workspace_changes._snapshot_directory", side_effect=OSError("private path")),
-               "workspace_snapshot_incomplete", {"os": 1}, True)
+        if os.geteuid():  # root は権限検査を回避するので、読めない file を置けない
+            yield self.cause(lambda: self.unreadable.touch(mode=0)), "workspace_snapshot_incomplete", {"os": 1}, True
         yield self.other_holder(), "agy_run_lock_busy", {}, False
         yield self.cause(self.workspace_lock.mkdir), "workspace_lock_busy", {}, False
         yield (self.cause(lambda: self.machine.write_global(self.form(self.workspace) | {"ask": ["read_file(x)"]})),
@@ -47,8 +49,7 @@ class ContinuationMarkTest(RunFlowCase):
                "agy_process_still_running", {"os": 1}, True)
         yield (self.cause(lambda: self.exe.write_bytes(self.script.replace(b"'1.4.8'", b"'9.9.9'"))),
                "agy_version_unverified_or_mismatch", {"os": 1, "version": 1}, True)
-        yield (self.cause(lambda: self.boundary.after.update(
-                   version=lambda: self.global_file.write_bytes(self.managed + b"\n"))),
+        yield (self.cause(lambda: self.boundary.after.update(version=lambda: self.global_file.write_bytes(self.managed + b"\n"))),
                "settings_global_changed_during_run", {"os": 1, "version": 1}, True)
 
     def test_run_stopped_before_the_prompt_keeps_the_conversation(self):
