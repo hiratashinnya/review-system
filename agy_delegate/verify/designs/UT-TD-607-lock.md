@@ -45,7 +45,7 @@ CP は module と関数の名前を決めていないので、ここで固定す
 |---|---|---|
 | R1 | 失敗は、理由の名前だけを持つ `ValueError` で返す | 既存の `records.execution_lock` と同じ形で、runner は `ValueError` の文字列を理由にする |
 | R2 | 取得の中で置き場の directory を作る | setup apply は、baseline を初めて書く前に run lock を取る（CP の setup apply の順）。その時点で `managed/v1` は無い |
-| R3 | 置き場や file を使えない失敗を、`agy_run_lock_unavailable` として busy と分ける | CP に定めが無い。busy の回復は「別の run が終わってから依頼し直す」で、権限や空き容量の問題は待っても直らない。CP は同じ理由（回復が違う）で lock ごとに理由名を分けている |
+| R3 | 置き場や file を使えない失敗（所有者・権限・空き容量などの問題と、passwd に実行 UID の entry が無く置き場を決められない場合。05a〜05c）を、`agy_run_lock_unavailable` として busy と分ける | CP に定めが無い。busy の回復は「別の run が終わってから依頼し直す」で、所有者・権限・空き容量や利用者情報の問題は待っても直らない。CP は同じ理由（回復が違う）で lock ごとに理由名を分けている |
 | R4 | 「待たずに」は、flock の試行が `LOCK_NB` 付きの1回だけで、`time.sleep` を呼ばないことで確かめる | CP が形を 2a に任せている。経過時間で判定すると、マシンの負荷で結果が変わる |
 | R5 | run の中で起きた例外を lock の理由に変えない | busy は「agy を起動していない」ことを意味する。起動の後の失敗を busy と返すと、依頼側が誤ってやり直す |
 | R6 | 別の run は、同じプロセスの別の fd で代える | flock は開いた file ごとに効くので、別プロセスと同じ競合になる。プロセスが異常終了したときの解放は OS が行い、それを妨げるのは fd の継承だけなので 04 で固定する |
@@ -93,4 +93,6 @@ CP は module と関数の名前を決めていないので、ここで固定す
   - `lock_attempts` は、この関数からは分からない。CP は「各試行の呼出しの箇所で1要素を足す」とするので、`held_run_lock` に試行を記録する先を渡す引数を足し、flock を呼ぶ所で足すのがよい。引数の無い呼出しの振る舞いは、ここの試験のまま保つ。
   - `agy_run_lock_unavailable` も、agy を起動しない理由として返す。同じ `ValueError` が run の中からも出うるので、記録を書くかどうかは、本体に入ったかどうかで決める。
 - WU-607-setup の 2a: setup apply が何も書かずに失敗する場合でも、lock の取得で `managed/v1` の directory と空の `run.lock` はできる。「何も書かない」の試験は、設定と baseline について行う。
-- WU-607-docs: `agy_run_lock_unavailable` の回復（置き場の所有者・権限・空き容量を直してから依頼し直す）を troubleshooting に足す。
+- WU-607-docs: `agy_run_lock_unavailable` の回復を troubleshooting に足す。主な原因は次の2つで、どちらも直してから依頼し直す。
+  - 置き場の所有者・権限・空き容量の問題: それを直す。
+  - passwd に実行 UID の entry が無く、置き場を決められない（05c）: 利用者情報の照会を直し、`getent passwd "$(id -u)"` が entry を返すことを確かめる。同じ原因で出る他の失敗は UT-TD-607-managed の 9.。

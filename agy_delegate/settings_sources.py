@@ -20,7 +20,7 @@ def resolve_candidate_sources(executable: Path) -> SettingsResolution:
         if not executable.is_absolute() or ".." in executable.parts:
             raise ValueError("settings_executable_layout_unsupported")
         if executable.is_symlink():
-            if executable != Path.home() / ".local/bin/agy":
+            if executable != _resolvable_alias():
                 raise ValueError("settings_executable_symlink_unsupported")
             before = executable.lstat()
             try:
@@ -52,3 +52,11 @@ def resolve_candidate_sources(executable: Path) -> SettingsResolution:
         SettingsLayer("shared_user", root / "config/config.json"),
         SettingsLayer("admin", None),
     ), UNVERIFIED)
+
+
+def _resolvable_alias() -> Path:
+    """解決を許す唯一の symlink の path。HOME も passwd の entry も無く home を引けなければ ValueError。"""
+    try:
+        return Path.home() / ".local/bin/agy"
+    except RuntimeError:
+        raise ValueError("settings_executable_home_unavailable") from None
