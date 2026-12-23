@@ -2,7 +2,15 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
+
+
+class SettingsFiles(NamedTuple):
+    """設定の3層の file。並びは baseline の記録と照合の引数と同じ。"""
+
+    global_file: Path
+    project_file: Path
+    shared_file: Path
 
 
 @dataclass(frozen=True)

@@ -1,9 +1,13 @@
 """git を起動せずに、git の管理 file から linked worktree の管理 directory と登録済み worktree の root を読む。
 
 管理 file の相対 path は、git と同じくその file の置き場から解決する。読めない管理 file の OSError は呼出し元
-（managed_workspace）が path を含めない理由へ変える。
+（managed_workspace）が path を含めない理由へ変える。.git の種別は lstat で決める（Path.is_dir などは、辿れない path で
+例外を出すかが Python の版で変わる）。
 """
 
+import errno
+import os
+import stat
 from pathlib import Path
 
 LINK_PREFIX = b"gitdir: "
@@ -12,19 +16,17 @@ UNREADABLE = "worktree_metadata_unreadable"
 
 def is_main_worktree(directory: Path) -> bool:
     """directory/.git が symlink でない directory（本体の作業ツリーの root）か。"""
-    marker = directory / ".git"
-    return marker.is_dir() and not marker.is_symlink()
+    return stat.S_ISDIR(_marker_mode(directory))
 
 
 def linked_admin_directory(directory: Path) -> Path | None:
     """directory/.git が「gitdir: 」で始まる通常 file なら、その指す管理 directory。そうでなければ None。"""
-    marker = directory / ".git"
-    if marker.is_symlink() or not marker.is_file():
+    if not stat.S_ISREG(_marker_mode(directory)):
         return None
-    content = marker.read_bytes()
+    content = (directory / ".git").read_bytes()
     if not content.startswith(LINK_PREFIX):
         return None
-    return (directory / _decoded_line(content[len(LINK_PREFIX):])).resolve()
+    return _resolved(directory / _decoded_line(content[len(LINK_PREFIX):]))
 
 
 def common_git_directory(directory: Path) -> Path | None:
@@ -32,7 +34,7 @@ def common_git_directory(directory: Path) -> Path | None:
     for candidate in (directory, *directory.parents):
         admin = linked_admin_directory(candidate)
         if admin is not None:
-            common = (admin / _decoded_line((admin / "commondir").read_bytes())).resolve()
+            common = _resolved(admin / _decoded_line((admin / "commondir").read_bytes()))
             if not common.is_dir():
                 raise ValueError(UNREADABLE)
             return common
@@ -58,7 +60,26 @@ def registered_worktree_root(administration: Path) -> Path | None:
         content = (administration / "gitdir").read_bytes()
     except (FileNotFoundError, NotADirectoryError):
         return None
-    return (administration / _decoded_line(content)).resolve().parent
+    return _resolved(administration / _decoded_line(content)).parent
+
+
+def _marker_mode(directory: Path) -> int:
+    """directory/.git の種別（symlink を辿らない）。無ければ 0。無いと確かめられない失敗は OSError のまま返す。"""
+    try:
+        return os.lstat(directory / ".git").st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return 0
+
+
+def _resolved(path: Path) -> Path:
+    """symlink を辿った path。指す先は無くてもよいが、循環する symlink で決まらなければ OSError。"""
+    resolved = os.path.realpath(path)
+    try:
+        os.stat(resolved)
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            raise
+    return Path(resolved)
 
 
 def _decoded_line(raw: bytes) -> str:

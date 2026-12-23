@@ -4,7 +4,7 @@ import stat
 from pathlib import Path
 
 from .settings_decoders import decode_global_permissions
-from .settings_layer_types import SettingsLayer, SettingsResolution
+from .settings_layer_types import SettingsFiles, SettingsLayer, SettingsResolution
 
 UNVERIFIED = (
     "settings_global_binding_unverified",
@@ -14,8 +14,17 @@ UNVERIFIED = (
 )
 
 
+def settings_files(executable: Path) -> SettingsFiles:
+    """canonical な実行ファイルの配置から、設定の3層の file を決める。決まらなければ、配置の理由の ValueError。"""
+    resolution = resolve_candidate_sources(executable)
+    unsupported = [reason for reason in resolution.reasons if reason not in UNVERIFIED]
+    if unsupported:
+        raise ValueError(*unsupported)
+    return SettingsFiles(*(layer.path for layer in resolution.layers if layer.path))
+
+
 def resolve_candidate_sources(executable: Path) -> SettingsResolution:
-    """aliasや未知配置は探索せず停止。cache・別UUID・Request.settingsへfallbackしない。"""
+    """aliasや未知配置は探索せず停止。cache・別UUIDへfallbackしない。"""
     try:
         if not executable.is_absolute() or ".." in executable.parts:
             raise ValueError("settings_executable_layout_unsupported")

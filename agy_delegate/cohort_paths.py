@@ -1,6 +1,5 @@
-"""passwd home から固定の private directory（cohort と managed の置き場）を記述子で辿る。"""
+"""passwd home から固定の private directory（baseline と run lock の置き場）を記述子で辿る。"""
 
-import hashlib
 import os
 import pwd
 import stat
@@ -10,19 +9,6 @@ from pathlib import Path
 from .image_source import held_directory
 
 PRIVATE_STATE_PARENTS = (".local", "state", "agy-delegate")
-COHORT_LEAF = ("cohorts", "v1")
-
-
-def workspace_id(workspace: Path) -> str:
-    """WSL canonical absolute workspace を index 名用 hash へ変換する。"""
-    try:
-        if not workspace.is_absolute() or workspace != workspace.resolve(strict=True):
-            raise ValueError("cohort_workspace_invalid")
-        if not workspace.is_dir():
-            raise ValueError("cohort_workspace_invalid")
-    except OSError:
-        raise ValueError("cohort_workspace_invalid") from None
-    return hashlib.sha256(str(workspace).encode("utf-8")).hexdigest()
 
 
 def passwd_home() -> Path:
@@ -31,12 +17,6 @@ def passwd_home() -> Path:
         return Path(pwd.getpwuid(os.getuid()).pw_dir)
     except KeyError:
         raise ValueError("passwd_home_unavailable") from None
-
-
-def held_cohort_directory(*, create: bool = False):
-    """cohorts/v1 の記述子を渡す context manager。"""
-    return held_private_state_directory(COHORT_LEAF, create=create, home_invalid="cohort_home_invalid",
-                                        unavailable="cohort_directory_unavailable")
 
 
 @contextmanager

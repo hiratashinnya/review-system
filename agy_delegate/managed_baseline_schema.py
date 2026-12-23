@@ -1,6 +1,6 @@
 """baseline の記録の形（protocol 1 の5鍵と、project・shared 層ごとの exists・sha256）を検査する。
 
-鍵の完全一致と SHA-256 の形の検査は cohort_validation を使う。protocol の版は cohort の proof とは別に数える。
+鍵の完全一致と SHA-256 の形の検査は cohort_validation を使う。
 """
 
 from .cohort_validation import checked_hash, exact_object

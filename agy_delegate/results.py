@@ -3,10 +3,13 @@
 import re
 
 from .output_contract import contract_reasons, validated_usage
+from .recorded_text import recordable_value
 from .strict_json import load_json
 from .types import Result
 
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\Z")
+REPLY_FIELDS = ("classification", "reasons", "agy_exit_code", "status", "conversation_id", "response", "error",
+                "denied_actions", "truncated", "stderr_length", "usage")
 
 
 KNOWN_STATUSES = {"SUCCESS", "ERROR"}  # agy 1.3.3 実測で観測した status のみ公開する。
@@ -41,7 +44,7 @@ def normalize(run_id: str, stdout: str, stderr: str, code: int) -> Result:
     if code != 0:
         result.reasons.append("nonzero_exit")
     try:
-        data = load_json(stdout)
+        data = recordable_value(load_json(stdout))
     except ValueError:
         data = None
     if not isinstance(data, dict):
@@ -52,6 +55,12 @@ def normalize(run_id: str, stdout: str, stderr: str, code: int) -> Result:
     if any(reason.startswith("d0_") for reason in result.reasons):
         result.classification = "denied"
     return result
+
+
+def adopt_reply(result: Result, reply: Result) -> None:
+    """normalize が決めた欄だけを写し、run の観測の欄を残す。"""
+    for name in REPLY_FIELDS:
+        setattr(result, name, getattr(reply, name))
 
 
 def _inspect_fields(data: dict, result: Result) -> None:
