@@ -8,7 +8,7 @@ overridden_role = "main-thread"
 divergence = "widening"
 confidence_of_inference = "high"
 recorded_by = "Claude Code (AI)"
-affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md", "agy_delegate/cohort_calibration.py", "agy_delegate/native_policy.py"]
+affected_assets = [".ai/agents/agy-delegate.md", "agy_delegate/README.md"]
 supersedes = ""
 
 [[source]]
