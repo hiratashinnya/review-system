@@ -1,4 +1,4 @@
-"""passwd の home の .local/state/agy-delegate/managed/v1（baseline の置き場）。
+"""passwd の home の .local/state/agy-delegate/managed/v1（baseline と run lock の置き場）。
 
 辿り方と検査（祖先 symlink・所有者・mode の拒否。直さない）は cohort_paths の held_private_state_directory で、末尾の2要素だけが違う。
 """
