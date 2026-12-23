@@ -87,7 +87,7 @@ CP は module と関数の名前を決めていないので、ここで固定す
 
 ## 6. 引き継ぎ
 
-- 2b: `managed_state_directory.py` の docstring は置き場を「baseline の置き場」とだけ書いているので、run lock も置くことを足す。`run_lock.py` は Python 3.10 で import できる形に保つ（UT-TD-607-managed の 9.）。
+- 後続 WU 共通: `run_lock.py` と、支援 `run_lock_case.py` が収集時に読む `managed_state_directory.py` は、Python 3.10 で import できる形に保つ（UT-TD-607-managed の 9.）。
 - WU-607-flow の 2a:
   - workspace lock の後に `with held_run_lock():` に入り、版照会・Windows helper・設定の書込・agy の起動・実行記録の書込をその中に置く。取れなかったときに workspace lock を放し、記録を書かず、設定と agy に触れないことを試験する（CP の「WU-607-flow の 2a」の (1)）。
   - `lock_attempts` は、この関数からは分からない。CP は「各試行の呼出しの箇所で1要素を足す」とするので、`held_run_lock` に試行を記録する先を渡す引数を足し、flock を呼ぶ所で足すのがよい。引数の無い呼出しの振る舞いは、ここの試験のまま保つ。
