@@ -24,23 +24,23 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | `guidance` | apply | 依頼元の案内（`workspace_guidance` の値）。無ければ空 |
 | `backup_path`・`sha256`・`created_utc` | backup | 保全物の絶対 path、そこへ写した bytes の SHA-256、作った時刻 |
 | `applied_utc` | apply | 読み直しまで済んだ時刻。成功のときだけ持つ |
-| `settings_sha256_before`・`settings_sha256_after` | apply | 適用の前（保全物と同じ値）と、lock を放す前に最後に見た global の SHA-256。成功なら、後の値は 7. の照合を通った中身のもの |
+| `settings_sha256_before`・`settings_sha256_after` | apply | 適用の前（保全物と同じ値）と、書込を終えた後に見た global の SHA-256。成功なら、後の値は 7. の照合を通った中身のもの |
 | `baseline` | apply | 記録した baseline の中身 |
 
 - 時刻は UTC の ISO 8601（`+00:00`）。得られなかった値は null。
-- **何も書かずに断ったときは、値の欄がすべて null。** 逆に apply の `baseline` が null でなければ、baseline は書いてある（1.2 の 5. から先で失敗した）。
-- 設定の中身と、`backup_path` 以外の path は出さない。例外は、どの引数・環境でも外へ出さない。子プロセスは起動しない。
+- **何も書かずに断ったときは、値の欄がすべて null。** 逆に apply の `baseline` が null でなければ、baseline は書いてある（断ったのなら、1.2 の 5. から先）。
+- 設定の中身と、`backup_path` 以外の path は出さない。例外は外へ出さない。子プロセスは起動しない。
 
 ### 1.2 検査と書込の順序
 
-番号の順に行い、理由が出た段で止まる。同じ段で当たる理由は全部返す。
+番号の順に行い、理由が出た段で止まる。同じ段で当たる理由は全部返す。ただし、実行ファイルの配置は、依頼元と実行ファイルの有無に理由が無いときだけ見る（run と同じ）。
 
 `setup backup`:
 
 | 段 | 行うこと | 理由 |
 |---|---|---|
-| 1 | 実行ファイルの配置から global の file を決め、bytes を読む（解釈しない） | run と同じ `executable_unavailable`・`settings_executable_*` など、`settings_global_unreadable_or_invalid` |
-| 2 | 置き場 `~/.local/share/agy-delegate/backup` と、その全ての祖先に `.git`（種別を問わない）が無いことを見る | `settings_backup_inside_git_worktree` |
+| 1 | 実行ファイルの有無と配置を run と同じく確かめて global の file を決め、bytes を読む（解釈しない） | `executable_unavailable`・`executable_identity_unverified`・`settings_executable_*`・`settings_profile_layout_unsupported`、`settings_global_unreadable_or_invalid` |
+| 2 | 置き場 `~/.local/share/agy-delegate/backup` と、その全ての祖先に `.git`（種別を問わない）が無いことを見る | `settings_backup_unwritable`（home を引けない）・`settings_backup_inside_git_worktree` |
 | 3 | 置き場を（無ければ 0700 で作って）baseline と同じ検査で辿り、新しい file（0600）を作って書く | `settings_backup_exists`・`settings_backup_unwritable` |
 
 - 名前は `settings-<created_utc の YYYYMMDDTHHMMSS とマイクロ秒6桁>Z.json`。在る file は、どの場合も変えない。書込の途中で失敗したら、作った file を消す。
@@ -50,18 +50,18 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 
 | 段 | 行うこと | 理由 |
 |---|---|---|
-| 1 | 依頼元 W（run と同じ `workspace_reasons`）と実行ファイル | `workspace_*`・`permission_path_invalid` など、`executable_unavailable`・`settings_executable_*` など |
+| 1 | 依頼元 W（run と同じ `requester_reasons`）と、実行ファイルの有無と配置 | `workspace_*`・`permission_path_invalid`・`worktree_metadata_unreadable`、`setup backup` の 1. の実行ファイルの理由 |
 | 2 | run lock を1回だけ試みる。3.〜7. は lock の中で行う | `agy_run_lock_busy`・`agy_run_lock_unavailable` |
 | 3 | 保全物・global・2つの層を読む。保全物の SHA-256 が、引数とも global とも同じか | `settings_backup_unreadable`・`settings_backup_sha256_mismatch`・`settings_global_differs_from_backup` |
-| 同 | global が JSON object で、`useG1Credits` が欠落か厳密な false か | `settings_global_unreadable_or_invalid`・`settings_global_credits_not_disabled` |
+| 同 | global が、baseline の指紋を作れる JSON object で、`useG1Credits` が欠落か厳密な false か | `settings_global_unreadable_or_invalid`・`settings_global_credits_not_disabled` |
 | 同 | project・shared が無いか、空でない許可のメンバを持たない JSON object か | `settings_project_permissions_present`・`settings_shared_permissions_present`・`settings_project_layer_unreadable_or_invalid`・`settings_shared_layer_unreadable_or_invalid` |
 | 4 | baseline を、3. の照合を通った中身そのものから作って書く。設定も層も読み直さない | `settings_baseline_unwritable` |
 | 5 | 読み直して、3. の照合をもう一度全部行う | 3. と同じ |
 | 6 | W の管理形を書き、読み直す（`write_managed_permissions`） | `settings_global_write_failed`・`settings_global_write_unverified` |
-| 7 | 読み直して、W の管理形のままかと、ほかのメンバと層が baseline と同じか（`baseline_reasons`） | `settings_global_write_unverified`・`settings_global_other_members_changed`・`settings_project_layer_changed`・`settings_shared_layer_changed` |
+| 7 | 読み直して、W の管理形のままかと、ほかのメンバと層が baseline と同じか（`baseline_reasons`） | `settings_global_write_unverified`・`settings_global_unreadable_or_invalid`・`settings_global_other_members_changed`・`settings_project_layer_changed`・`settings_shared_layer_changed`・`settings_baseline_missing` |
 
 - 保全物か global を読めなければ、その比較の理由（`mismatch`・`differs`）は付けない。
-- **照合を通っていない中身を認める baseline を、一時でも置かない。** そのため、途中のどの時点で層か global のほかのメンバが変わっても、どの書込の直後に異常終了しても、変化が残る間は、次の run が baseline との照合で止まる（run が層と `useG1Credits` を見るのは、この照合だけである）。
+- **照合を通っていない中身を認める baseline を、一時でも置かない。** そのため、どの適用の 3. も通っていない中身が層か global のほかのメンバに残る間は、それが途中のどの時点で入っても、どの書込の直後に異常終了しても、次の run が baseline の指紋との照合で止まる（run が層と `useG1Credits` を見るのは、この照合だけである）。
 - 5. から先で失敗しても、baseline は戻しも消しもせず、設定も戻さない。次の適用は、1. から全部確かめ直す。
 
 ### 1.3 試験が前提にする production の名前
@@ -69,15 +69,15 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 外れると試験が失敗する。baseline を渡した中身から書く関数の名前と、module の分け方は固定しない。
 
 - `agy_delegate.cli` の `main(argv)`。
-- `agy_delegate.setup_backup`: `backup_directory()`（置き場の path を返す。`passwd_home` を使い、`HOME` を使わない。試験は書く前にこれで書き先を確かめる）と、module 属性 `utc_now`（`run_observations.utc_now` を import した名前。1回だけ呼び、`created_utc` と file の名前の両方に使う）。
+- `agy_delegate.setup_backup`: `backup_directory()`（置き場の path を返す。`passwd_home` を使い、`HOME` を使わない。試験は書く前にこれで書き先を確かめる）と、module 属性 `utc_now`（`run_observations.utc_now` を import した名前。`created_utc` と file の名前の両方に使う）。
 - `agy_delegate.setup_apply`: apply の処理を置く module。中の関数の名前は固定しない。
 - module 属性として呼ぶもの: `pwd.getpwuid`・`fcntl.flock`・`os.replace`（baseline と設定の置換）・`cohort_paths._check_directory`。
 - 支援が使う既存の公開名と、試験が直接呼ぶ `workspace_guidance`・`record_baseline`・`classify_global_permissions`・`runner.run` は、UT-TD-607-managed の 2.、UT-TD-607-lock の 1.、UT-TD-607-flow の 1.1 の形のまま使う。
 
 ## 2. 試験の一覧
 
-番号は `UT-TC-607-setup-` に続く部分。種類は、正=正常、境=境界、失=失敗、回=回復。どの試験も CLI の `main` を通し、production の検査を差し替えない（差し替えるのは時計・割込み・書込の失敗だけ）。
-どの呼出しも、1行の JSON・終了コード・欄・秘匿・子プロセス0を確かめ、断る試験は、依頼元・設定・一時 home の全ての file・directory と mode が変わらないことを確かめる（apply が作る空の `run.lock` と、その置き場は除く）。
+番号は `UT-TC-607-setup-` に続く部分。種類は、正=正常、境=境界、失=失敗、回=回復。どの試験も CLI の `main` を通す。production の検査は、一時 home より上の directory の所有者と mode の検査（`private_home.py` が外す）のほかは差し替えない。
+引数の誤り（06d）のほかの呼出しは、1行の JSON・終了コード・欄・秘匿・子プロセス0を確かめる。何も書かずに断る試験は、依頼元・設定・一時 home の全ての file・directory と mode が変わらないことも確かめる（apply が作る空の `run.lock` と、その置き場は除く）。例外は2つで、07a は file の中身だけを比べ、05c の深い入れ子は理由だけを見る（同じ段で断る 05a と、05c のほかの入力が、全部を比べる）。
 
 | 番号 | 種類 | 確かめること | CP の根拠 | file |
 |---|---|---|---|---|
@@ -96,11 +96,11 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | 06a・06b | 失 | 依頼元の条件と案内、辿れない path・長すぎる名前・配置の違う実行ファイル | 「W が依頼元の条件を満たさない」 | `test_setup_inputs.py` |
 | 06c | 失・回 | run lock の busy（1回の試行。保持者の lock を残す）と、置き場の不備 | I5・「待たない」 | 同上 |
 | 06d | 失 | 操作か必須の引数の欠落、設定の path を渡す引数 | CLI | 同上 |
-| 07a・07b | 失 | lock を取る直前と、照合の後に変わった設定を、上書きしない。照合の後に層へ許可が足されたら、設定を書かない | I3・「一致するときだけ」 | `test_setup_apply_disturbed.py` |
+| 07a・07b | 失 | lock を取る直前か、baseline を書いた直後に変わった設定を、上書きしない。baseline を書いた直後に層へ許可が足されたら、設定を書かない | I3・「一致するときだけ」 | `test_setup_apply_disturbed.py` |
 | 07c | 失・回 | baseline か設定を書けないとき、設定は元の bytes のままで、baseline は CP のとおり残る。同じ保全物でやり直せる | 「baseline を書いた後に設定の書込が失敗したとき」 | 同上 |
 | 07d | 失 | 書いた直後に permissions・ほかのメンバ・層が変わったら、成功と報告しない | I3 の読み直し | 同上 |
 | 07e | 失 | 管理形の global と記録済みの baseline から始める。project・shared への許可か、global のほかのメンバ（`useG1Credits` の true など）が、どの時点で変わっても、その後のどの書込の直後に異常終了しても、次の run は、変わった所の理由だけで、子プロセスを起動せずに止まる | I1・I8・「一致するときだけ」 | `test_setup_apply_changes.py` |
-| 07f | 失 | permissions かほかのメンバが、どの時点で変わっても、前の SHA-256 は保全物のもの、成功なら後の SHA-256 は適用が書いた中身のもの | JSON の SHA-256（ST-TC-607-12 の (4)） | 同上 |
+| 07f | 失 | permissions かほかのメンバが、どの時点で変わっても、前の SHA-256 は（null のほかは）保全物のもの、成功なら後の SHA-256 は適用が書いた中身のもの | JSON の SHA-256（ST-TC-607-12 の (4)） | 同上 |
 
 03 は欠番。
 
@@ -126,7 +126,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 
 ## 4. 環境
 
-- `setup_case.py`（共通の前提と CLI の呼出し）を足した。土台は `run_flow_case.py` の合成のマシンで、一時の passwd home から baseline と置き場を消した状態から始める。書く前に、保全の置き場が一時 home の下であることを確かめる。断った前後は `directory_entries.py` で、directory と mode も含めて比べる。
+- `setup_case.py`（共通の前提と CLI の呼出し）を足した。土台は `run_flow_case.py` の合成のマシンで、一時の passwd home から baseline と置き場を消した状態から始める。書く前に、保全の置き場が一時 home の下であることを確かめる。断った前後（2.）は `directory_entries.py` で比べる。
 - `temporary_place.py` は、祖先に `.git` の無い一時 directory の置き場を選ぶ。`/tmp/.git` が残っているマシンでは、一時 home を `/var/tmp` か `/dev/shm` に作る。どれも使えなければ `environment_precondition_unmet` で失敗する。
 - 途中の変化（01d・07e・07f）は、変える file を production が開く直前に差し込む（`file_open_moments.py`。Python の audit event の `open`）。開く回を1回ずつずらして全部試すので、関数の名前・読む回数・開き方に依らない。異常終了した後の中身は、`os.replace` の直後に写しておく。
 - 容量の不足は、書ける file の大きさの上限（`RLIMIT_FSIZE`）で起こす。書き方に依らず、途中まで書いて失敗する。
@@ -154,6 +154,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 
 - WU-607-setup の 2b:
   - 今の `record_baseline` は、path を受けて読み直すので、setup から呼ばない（1.2 の 4.）。`managed_baseline.py` に、読み終えた中身の指紋を受けて書く関数を足し、`record_baseline` は読んでからそれを呼ぶ形にする。指紋の計算（`managed_settings_fingerprints.py`）も、中身を受ける部分を分ける。`record_baseline`・`global_other_sha256`・`layer_fingerprint` の引数・戻り値・例外は変えない（managed の試験と支援 `synthetic_machine.py` の前提）。UT-TD-607-managed の 1. と 9. の「setup apply は `record_baseline` を使う」は、これに合わせて直す。
+  - 対の無い surrogate か、無限大になる数（`1e999`）を含む global は、JSON object として読めても、指紋を作るときに `ValueError` になる（文面は理由の名前でない）。1.2 の 3. の理由 `settings_global_unreadable_or_invalid` にする。試験は無いので、2b の審査が code で確かめる。
   - 置き場の辿り方は `cohort_paths.held_private_state_directory` を、親の directory（`.local/share/agy-delegate`）を渡せる形にして使う。第1引数に末尾の要素を渡す今の呼出しは変えない（UT-TC-607-managed-33a・33b）。
   - `write_managed_permissions` は、`OSError`・`ValueError` のほか、深すぎる入れ子で `RecursionError` も出す。どれも `settings_global_write_failed` にする。層の入れ子を再帰で調べるなら、同じ例外を層の理由にする（05c）。
   - `inspect` と `run` の引数と振る舞い、agy-delegate 担当の command gate（`inspect` と `run` だけ）は変えない。
@@ -161,17 +162,17 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 - WU-607-docs: README の初回の設定適用に、1.1 のコマンドと欄を書く。troubleshooting に、1.2 の全ての理由の回復を置く。次のものは、挙げた所に回復がある。残りは、すべて下に挙げる。
   - 葉 CP の failure_behavior: `agy_run_lock_busy`。出力の `guidance`: `workspace_is_main_worktree`・`workspace_not_linked_worktree`。UT-TD-607-flow の 7.・UT-TD-607-lock の 6.・UT-TD-607-managed の 9.（run と共通）: `executable_unavailable`・`permission_path_invalid`・`workspace_path_unstable_on_windows`・`worktree_metadata_unreadable`・`agy_run_lock_unavailable`。
   - `workspace_missing`・`workspace_contains_other_worktree`: 在る path か、内側に別の worktree を含まない worktree を渡す。
-  - `settings_executable_*`・`settings_profile_layout_unsupported`・`executable_identity_unverified`: Windows の利用者 directory の `AppData/Local/agy/bin/agy.exe` を、symlink を通らない path で渡す（許す symlink は `~/.local/bin/agy` だけ）。`settings_executable_home_unavailable` は利用者情報を直す。
-  - `settings_global_unreadable_or_invalid`: global が無いか、通常の file でないか、解釈できない。agy の画面で設定を直してから、保全からやり直す（壊れた JSON でも保全は成功し、適用が断る）。
+  - `settings_executable_*`・`settings_profile_layout_unsupported`・`executable_identity_unverified`: Windows の利用者 directory の `AppData/Local/agy/bin/agy.exe` を、symlink を通らない path で渡す（許す symlink は `~/.local/bin/agy` だけで、home を引けなければそれも断る）。その途中の directory が symlink なら、symlink でない directory に戻す。
+  - `settings_global_unreadable_or_invalid`: global が無いか、中身を使えない（一意に解釈できる JSON object でない、baseline の指紋を作れない）なら、agy の画面で設定を保存し直すか、file を直す。通常の file でない、1 MiB を超える、読む権限が無い、file か途中の directory が symlink（WSL では Windows の junction も symlink に見える）のどれかなら、その file か directory を直す。読む間か書いた後に、別のプログラムが変えたときも出る。どれも、保全からやり直す（中身を使えないだけなら、保全は成功し、適用が断る）。
   - `settings_global_credits_not_disabled`: agy の設定の `useG1Credits`（`/config` で見える）を false にしてから、保全からやり直す。
   - `settings_backup_inside_git_worktree`: 置き場の祖先（home とその上を含む）の `.git` を、不要なら除き、使っているなら置き場を含まない所へ移す。置き場は引数では変えられない。
   - `settings_backup_exists`: 在る保全物は変えていない。もう一度保全する。
   - `settings_backup_unreadable`・`settings_backup_sha256_mismatch`: 保全の報告の `backup_path` と `sha256` を、そのまま渡す。それでも出れば、保全物が失われたか変わっているので、使わずに保全からやり直す。
   - `settings_global_differs_from_backup`: 設定が保全の後に変わった。変化が許可を広げないことを確かめ、`setup backup` からやり直す。成功した適用の後に同じ保全物でもう一度適用したときも出る。
-  - `settings_backup_unwritable`・`settings_baseline_unwritable`: 置き場の所有者・mode・symlink・空き容量か、利用者情報を直す。
-  - `settings_*_permissions_present`・`settings_*_layer_unreadable_or_invalid`: project か shared に許可がある、または中を確かめられない。ラッパーは直さないので、agy の画面で許可を消すか、file を直してから保全からやり直す。
-  - `settings_global_write_failed`: 設定は元のまま。空き容量・directory の権限・`WSL_DISTRO_NAME`・依頼元（消したか動かしたとき）を直し、同じ保全物で適用し直す。
-  - `settings_global_write_unverified`・`settings_global_other_members_changed`・`settings_project_layer_changed`・`settings_shared_layer_changed`: 書いた後に、別のプログラムが変えた。変化が残る間は、次の run も止まる。変化が許可を広げないことを確かめ、保全からやり直す。
+  - `settings_backup_unwritable`・`settings_baseline_unwritable`・`settings_baseline_missing`: 置き場とその祖先の種別・symlink・所有者・mode、空き容量、利用者情報のうち、原因になっているものを直し、保全からやり直す。`settings_baseline_missing` は、書いた baseline が消えたか、中身や mode などが変わったときに出る。ほかに原因が無ければ、そのままやり直す。
+  - `settings_*_permissions_present`・`settings_*_layer_unreadable_or_invalid`: project か shared に許可がある、または中を確かめられない（JSON object でないか、global と同じ理由で読めない）。ラッパーは直さないので、agy の画面で許可を消すか、file か途中の directory を直してから、保全からやり直す。
+  - `settings_global_write_failed`: 設定は書き換えていない。空き容量・directory の権限・`WSL_DISTRO_NAME`・依頼元（消したか動かしたとき）を直し、同じ保全物で適用し直す。設定の入れ子が深すぎて書けないとき（Python 3.12 では約1000段）は、設定を直し、保全からやり直す。
+  - `settings_global_write_unverified`・`settings_global_other_members_changed`・`settings_project_layer_changed`・`settings_shared_layer_changed`: 5. の照合の後に、別のプログラムが変えた。`settings_global_write_unverified` は、書き直した global が 1 MiB を超えたときも出る。global が管理形でないか、global か層が baseline と違う間は、次の run も止まる。変化が許可を広げないことを確かめ、保全からやり直す。
 - WU-607-st（実施者は主文脈）:
   - 手順2の前に、`ls -ld ~/.local/share/agy-delegate ~/.local/share/agy-delegate/backup` で mode を見る。在って 0700 でなければ `settings_backup_unwritable` になりうるので、`chmod 700` で直してから保全する。無ければ、そのままでよい。
   - ST-TC-607-12 の (4) と「最初の変更の時刻」は、apply の `settings_sha256_before` と `applied_utc` を使う。apply が 5. から先で失敗したときも、その報告を記録に残す。設定が変わっていれば、最初の変更はその時である（`applied_utc` は null なので、`baseline.recorded_utc` より後と読む）。
