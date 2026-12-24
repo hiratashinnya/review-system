@@ -1,0 +1,61 @@
+test_backup_that_is_not_the_current_settings_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_backup_that_is_not_the_current_settings_is_refused)
+UT-TC-607-setup-05a: 保全物が、渡した SHA-256 か今の設定と違うか、読めなければ断る。揃えば、同じ保全物で適用できる。 ... FAIL
+test_every_reason_is_reported (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_every_reason_is_reported)
+UT-TC-607-setup-05d: 保全物・global・2つの層の理由を、1回で全部返す。 ... FAIL
+test_layer_with_its_own_permissions_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_layer_with_its_own_permissions_is_refused)
+UT-TC-607-setup-05c: project か shared が、どの深さでも空でない permissions・allow・ask・deny を持つか、中を確かめられない。 ... FAIL
+test_unusable_global_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_unusable_global_is_refused)
+UT-TC-607-setup-05b: useG1Credits が欠落でも厳密な false でもない、または解釈できないか、保全の後に読めなくなった global。 ... FAIL
+
+======================================================================
+FAIL: test_backup_that_is_not_the_current_settings_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_backup_that_is_not_the_current_settings_is_refused)
+UT-TC-607-setup-05a: 保全物が、渡した SHA-256 か今の設定と違うか、読めなければ断る。揃えば、同じ保全物で適用できる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_every_reason_is_reported (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_every_reason_is_reported)
+UT-TC-607-setup-05d: 保全物・global・2つの層の理由を、1回で全部返す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_layer_with_its_own_permissions_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_layer_with_its_own_permissions_is_refused)
+UT-TC-607-setup-05c: project か shared が、どの深さでも空でない permissions・allow・ask・deny を持つか、中を確かめられない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_unusable_global_is_refused (tests.agy_delegate.test_setup_apply_refusals.SetupApplyRefusalTest.test_unusable_global_is_refused)
+UT-TC-607-setup-05b: useG1Credits が欠落でも厳密な false でもない、または解釈できないか、保全の後に読めなくなった global。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.044s
+
+FAILED (failures=4)

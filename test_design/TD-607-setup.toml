@@ -1,0 +1,76 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "TD-607-setup"
+producer = "test-writer"
+phase = "test_design"
+artifact_type = "TestDesign"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-ac-designer-1a-v2"
+input_refs = ["CP-607-agy-delegate"]
+input_digest = "7ef7e752767a9edf8d6ef66b10b10857e3884bf79dfe1007508c83d40502d8cb"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = ["Red の理由は全試験とも implementation_missing だけ。最小の実装での確認と変異の結果は UT-TD の 5.、選んだ読みは 3.、後続への引き継ぎは 6. にある。", "著作は test-writer の代行（Claude）。Codex は起動していない。"]
+unresolved_findings = []
+owner_decisions = ["FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する", "FBK-20261208-多wuは代行で通しハーネス修正を待たない", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+work_unit = "WU-607-setup"
+ut_td = ["agy_delegate/verify/designs/UT-TD-607-setup.md"]
+ut_tc = ["tests/agy_delegate/test_setup_apply.py", "tests/agy_delegate/test_setup_apply_disturbed.py", "tests/agy_delegate/test_setup_apply_refusals.py", "tests/agy_delegate/test_setup_backup.py", "tests/agy_delegate/test_setup_backup_place.py", "tests/agy_delegate/test_setup_inputs.py"]
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_apply.py"
+tc_sha256 = "52279ac20150f78da85d3bf829349f62c30e6da9c452b3b4f49084be204178c3"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_apply.txt"
+log_sha256 = "62a41ec0f976ab4831d093263c75923bab5418759e59b7fae20a2adcc87e5181"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_apply -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_apply_disturbed.py"
+tc_sha256 = "a15fa5277280cc536325b950724400badf318c23548e0e1308d15e7e3381f33d"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_apply_disturbed.txt"
+log_sha256 = "8b8af45b923edd8dadd09ce685bdaa39a91edcd274fa54bcb7d9facbefbe4a49"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_apply_disturbed -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_apply_refusals.py"
+tc_sha256 = "4670135dde3bef19def207c98f7e1c0e3671dd40287379bbd9895d4ff5202d4b"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_apply_refusals.txt"
+log_sha256 = "b7f7fed512358bf5a48b04e331a2ccafd6ccdb3dce69eb34717851ba15246e89"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_apply_refusals -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_backup.py"
+tc_sha256 = "14246050d27345b0314520f0e2ee8bf855fa9598310ec5063923cc9e65910632"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_backup.txt"
+log_sha256 = "a6b6416740664767ae951515ae6e987c73cd1dc446484ad480b94e46d033c610"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_backup -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_backup_place.py"
+tc_sha256 = "34c1323fd9b92c87b67ba80abc39358ce1ec113ee78fbea45fd8872574e241d2"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_backup_place.txt"
+log_sha256 = "6ff58ed9d0752b2121ab1a4c8b9cfee56e2f8178bc8e0ab1e88992f2a44915fd"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_backup_place -v"
+exit_code = 1
+failure_reason = "implementation_missing"
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_setup_inputs.py"
+tc_sha256 = "891c8a755db3983846338f140f3939d7d17f301ed4af67ca1c784a2835e9d4e3"
+log = "agy_delegate/verify/logs/UT-RED-607-setup-test_setup_inputs.txt"
+log_sha256 = "d06d1fd848cd29632f070c7e3b03e0847a0dc348440784e9988ccb0ee2aee491"
+command = "python3 -B -m unittest tests.agy_delegate.test_setup_inputs -v"
+exit_code = 1
+failure_reason = "implementation_missing"

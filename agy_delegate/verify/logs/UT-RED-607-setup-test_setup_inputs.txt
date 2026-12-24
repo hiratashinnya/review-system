@@ -1,0 +1,61 @@
+test_busy_or_unusable_run_lock_is_refused_without_waiting (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_busy_or_unusable_run_lock_is_refused_without_waiting)
+UT-TC-607-setup-06c: 別の run が run lock を持つなら1回の試行で断り、保持者の lock を残す。放された後は適用できる。 ... FAIL
+test_missing_argument_is_an_argument_error (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_missing_argument_is_an_argument_error)
+UT-TC-607-setup-06d: 操作か必須の引数が欠けるか、設定の path を渡す引数があれば、終了コード 2 で何も書かない。 ... FAIL
+test_path_that_cannot_be_reached_is_refused (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_path_that_cannot_be_reached_is_refused)
+UT-TC-607-setup-06b: 辿る権限の無い directory の下の path と、配置の違う実行ファイル。backup と apply で同じ。 ... FAIL
+test_workspace_that_is_not_a_requester_is_refused (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_workspace_that_is_not_a_requester_is_refused)
+UT-TC-607-setup-06a: run と同じ条件と理由で断る。本体の作業ツリーと root でない directory には、同じ案内を付ける。 ... FAIL
+
+======================================================================
+FAIL: test_busy_or_unusable_run_lock_is_refused_without_waiting (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_busy_or_unusable_run_lock_is_refused_without_waiting)
+UT-TC-607-setup-06c: 別の run が run lock を持つなら1回の試行で断り、保持者の lock を残す。放された後は適用できる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_missing_argument_is_an_argument_error (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_missing_argument_is_an_argument_error)
+UT-TC-607-setup-06d: 操作か必須の引数が欠けるか、設定の path を渡す引数があれば、終了コード 2 で何も書かない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_path_that_cannot_be_reached_is_refused (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_path_that_cannot_be_reached_is_refused)
+UT-TC-607-setup-06b: 辿る権限の無い directory の下の path と、配置の違う実行ファイル。backup と apply で同じ。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_workspace_that_is_not_a_requester_is_refused (tests.agy_delegate.test_setup_inputs.SetupInputTest.test_workspace_that_is_not_a_requester_is_refused)
+UT-TC-607-setup-06a: run と同じ条件と理由で断る。本体の作業ツリーと root でない directory には、同じ案内を付ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.043s
+
+FAILED (failures=4)

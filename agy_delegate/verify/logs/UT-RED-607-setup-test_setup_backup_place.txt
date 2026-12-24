@@ -1,0 +1,47 @@
+test_place_inside_a_git_worktree_is_refused (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_place_inside_a_git_worktree_is_refused)
+UT-TC-607-setup-02a: 置き場か、home の上を含む祖先に .git（directory か file）が在れば断る。無くなれば写せる。 ... FAIL
+test_symlink_into_a_worktree_is_not_followed (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_symlink_into_a_worktree_is_not_followed)
+UT-TC-607-setup-02b: 置き場の途中の symlink を辿らない（作業ツリーの中に directory も作らない）。 ... FAIL
+test_unusable_place_is_refused_without_a_partial_file (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_unusable_place_is_refused_without_a_partial_file)
+UT-TC-607-setup-02c: 容量の不足・決められない home・他の利用者が読める directory。途中の file を残さず、mode を直さない。 ... FAIL
+
+======================================================================
+FAIL: test_place_inside_a_git_worktree_is_refused (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_place_inside_a_git_worktree_is_refused)
+UT-TC-607-setup-02a: 置き場か、home の上を含む祖先に .git（directory か file）が在れば断る。無くなれば写せる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_symlink_into_a_worktree_is_not_followed (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_symlink_into_a_worktree_is_not_followed)
+UT-TC-607-setup-02b: 置き場の途中の symlink を辿らない（作業ツリーの中に directory も作らない）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_unusable_place_is_refused_without_a_partial_file (tests.agy_delegate.test_setup_backup_place.SetupBackupPlaceTest.test_unusable_place_is_refused_without_a_partial_file)
+UT-TC-607-setup-02c: 容量の不足・決められない home・他の利用者が読める directory。途中の file を残さず、mode を直さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.033s
+
+FAILED (failures=3)
