@@ -72,6 +72,14 @@ CP が決めた名前と欄はそのまま使う。CP が決めていない名�
 
 `cohort_paths` の `workspace_id`・`held_cohort_directory`・`COHORT_LEAF`、`cohort_private_io` の `require_no_marker` と `private_file_bytes` の引数 `sync`、`native_paths` の `os_binding`・`wsl_user_binding`、`permission_rules.expected_path_rules`、`cohort_validation` の `checked_protocol`・`checked_lifetime`・`_utc_time`、`cohort_fields` の proof の定数、`process.execute`（校正用の入口）、`workspace_batch.wait_budget`、CP が名指しする関数。`settings_decoders` は、削除の一覧に無く試験も残るので消さない。
 
+### 1.5 CLI が stdout に書く文字（2b の審査 round 65 で足した。8.）
+
+- `inspect`・`run`・`setup` の報告は、どれも `command_output.report_line` で1行の JSON にする。操作ごとに書き方を分けない。
+- 文字はそのまま書く。stdout の符号化で元のまま伝わらない文字が1つでもあれば、その行の全体を ASCII だけで書く（JSON の escape）。表せない文字のほか、符号化はできても読むと別の文字になるもの（cp932 の「〜」U+301C、shift_jis の U+00A5 など）も含む。どちらの行も、JSON として読めば同じ値に戻る。
+- `--help` は、stdout に書けないときだけ、表せない文字を escape（Python の backslashreplace）にして書き直す。
+- stdout が閉じていれば（shell の `>&-`。`sys.stdout` は None）、報告は書かず、終了コードは理由だけで決まる。`--help` は argparse が stderr に出す。
+- 報告の書込の失敗（読み手が先に閉じた pipe、空きの無い disk）は、Python の既定のままにする。届かなかった報告を成功と読ませないためで、終了コードは 0 にならない（終了時の書出しなら 120、buffer しない stdout なら traceback と 1）。試験では固定しない。
+
 ## 2. 新しい試験の一覧
 
 file は `tests/agy_delegate/`。番号は `UT-TC-607-flow-` に続く部分。種類は、正=正常、境=境界、失=失敗、回=回復、冪=冪等。どの試験も検査を差し替えず、起動（`subprocess.run`）と、失敗や割込みを起こす file の操作だけを差し替えて、production の run を通す。例外は 14 で、`Path` の照会を新しい版の形に差し替え、14a・14b は `workspace_reasons` を直接呼ぶ。
@@ -93,9 +101,10 @@ file は `tests/agy_delegate/`。番号は `UT-TC-607-flow-` に続く部分。�
 | 13a〜13d | 正・失 | UTF-8 で表せない文字を持つ file と画像の名前・agy の応答、長すぎる会話 ID、起動に渡せない依頼、印の直前に壊れた旧会話記録 | interfaces「Python API」（どの理由でも実行記録を書く）・「CLI」（JSON の行） | `test_run_recorded_text.py` |
 | 14a〜14c | 失 | .git を読めない依頼元、その先を読めない symlink の .git、循環する symlink を通る登録で、理由が Python の版で変わらない | I2・failure_behavior の `workspace_not_linked_worktree` | `test_requester_path_queries.py` |
 | 15a・15b | 失 | 再帰の上限より深い依頼元と、深い入れ子の応答 | 13 と同じ | `test_run_deep_inputs.py` |
+| 16a〜16d | 正・失 | stdout が日本語を表せないか、別の文字に変えても、inspect と run（理由と案内、変わった file の名前）は読めば同じ値に戻る JSON を、`--help` は使い方を返す。表せる文字はそのまま出す。stdout が閉じていても、終了コードは同じ | interfaces「CLI」（JSON の行と終了コード）・failure_behavior（依頼元の理由と案内） | `test_command_output.py`（8.） |
 | IT-TC-607-01 | 失 | 停止中の呼出元では何も起動せず、同じ依頼が ready では agy に渡る | VD の IT-TD-607-01・I2 | `test_caller_stopped.py` |
 
-支援: `synthetic_machine.py`（依頼元・設定の3層・baseline の配置）、`child_boundary.py`（起動の差替えと helper の偽の応答）、`run_flow_case.py`（lock と記録の観測）。既存の支援は変えていない。
+支援: `synthetic_machine.py`（依頼元・設定の3層・baseline の配置）、`child_boundary.py`（起動の差替えと helper の偽の応答）、`run_flow_case.py`（lock と記録の観測）、`encoded_output.py`（表せない文字を書くと、実際の stdout と同じく失敗する出力先。16 と UT-TC-607-setup-08 が使う）。既存の支援は変えていない。
 配置は一時 directory と一時の passwd home の中だけに作る。実時間の待機は無い。
 
 ## 3. 改訂した残す試験
@@ -747,3 +756,12 @@ main()
     ```
     応答の JSON の `ok` と `agy_process_running` がどちらも true なら合格。`ok` が false か、実行の前後の UTC の時刻が P の `agy_started_utc` から `agy_finished_utc` までに入らなければ判定不能とし、もう一方の (A)・(B) で行う（P の依頼は、これに足りる時間続く内容にする）。時刻が入っていて `agy_process_running` が false なら、残った agy を見落とすので、以後の run を止めて script を直す。
 - 後続 WU 共通: 新しい支援 `synthetic_machine.py`・`child_boundary.py`・`run_flow_case.py` と、`tests/unit/agy_delegate_fixtures.py`・`agy_runtime_cohort_fixture.py` を使うと、正常な環境から1か所だけ崩した run を試せる。
+
+## 8. 2b 審査の是正で足した試験（Python 3.12.3）
+
+round 65（F-607-162）: 日本語を表せない stdout では、inspect と run の報告（依頼元の案内、変わった file の日本語の名前）と `--help` の説明文が `UnicodeEncodeError` になり、理由・結果・使い方を返さなかった。setup の報告だけが持っていた書き方を `command_output.py` に移して、inspect・run にも使い、`--help` の書き直しを足した（1.5）。setup の側の是正（F-607-163）は UT-TD-607-setup の 7.。
+
+- 足したのは 16a〜16d の4試験。TestDesign の `ut_tc` には入れない（理由は UT-TD-607-managed の J29 と同じ）。
+- 直す前（4c724a14）は、16a の2つの操作、16b の「ASCII」と「cp932 で別の文字になる名前」、16c の「ASCII」が失敗する（cp932 は、別の名前で報告される。ほかは `UnicodeEncodeError`）。16b の残る2つ（表せる名前）と 16c の「UTF-8」は変えてはいけない出力を、16d は変えてはいけない終了コードを固定するので、直す前も通る。直した後は、すべて通る。
+- 変異: 常に ASCII で書く → 16b／常にそのまま書く・表せない文字を `?` に替える → 16a・16b／符号化できるかだけを見る → 16b／stdout が在ることを前提にする → 16d／`--help` を書き直さない・常に escape にする・書けなければ黙る → 16c。
+- Python 3.10 では、足した4試験も `environment_precondition_unmet` になる見込み（実測ではない）。

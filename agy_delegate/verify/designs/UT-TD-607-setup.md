@@ -28,9 +28,9 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | `baseline` | apply | 記録した baseline の中身 |
 
 - 時刻は UTC の ISO 8601（`+00:00`）。得られなかった値は null。
-- 文字はそのまま書く。stdout の符号化で表せない文字が1つでもあれば（UTF-8 でない byte を含む home の path など）、全体を ASCII だけで書く（`\udcff` のような JSON の escape）。どちらでも、JSON として読んだ `backup_path` と `sha256` を `setup apply` に渡せる。
+- stdout への書き方は inspect・run と同じで、UT-TD-607-flow の 1.5 が決める。文字はそのまま書き、stdout で元のまま伝わらない文字が1つでもあれば（UTF-8 でない byte を含む home の path など）、全体を ASCII だけで書く（`\udcff` のような JSON の escape）。どちらでも、JSON として読んだ `backup_path` と `sha256` を `setup apply` に渡せる。stdout が閉じていれば、報告は書かず、終了コードだけを返す。
 - **何も書かずに断ったときは、値の欄がすべて null。** 逆に apply の `baseline` が null でなければ、baseline は書いてある（断ったのなら、1.2 の 5. から先）。
-- 設定の中身と、`backup_path` 以外の path は出さない。例外は外へ出さない。子プロセスは起動しない。
+- 設定の中身と、`backup_path` 以外の path は出さない。例外は外へ出さない（報告を stdout に書き込めなかったときを除く。UT-TD-607-flow の 1.5）。子プロセスは起動しない。
 
 ### 1.2 検査と書込の順序
 
@@ -78,7 +78,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 ## 2. 試験の一覧
 
 番号は `UT-TC-607-setup-` に続く部分。種類は、正=正常、境=境界、失=失敗、回=回復。どの試験も CLI の `main` を通す。production の検査は、一時 home より上の directory の所有者と mode の検査（`private_home.py` が外す）のほかは差し替えない。
-引数の誤り（06d）のほかの呼出しは、1行の JSON・終了コード・欄・秘匿・子プロセス0を確かめる。何も書かずに断る試験は、依頼元・設定・一時 home の全ての file・directory と mode が変わらないことも確かめる（apply が作る空の `run.lock` と、その置き場は除く）。例外は2つで、07a は file の中身だけを比べ、05c の深い入れ子は理由だけを見る（同じ段で断る 05a と、05c のほかの入力が、全部を比べる）。
+引数の誤り（06d）のほかの呼出しは、1行の JSON・終了コード・欄・秘匿・子プロセス0を確かめる（stdout を閉じる 08c は、終了コードと子プロセス0だけ）。何も書かずに断る試験は、依頼元・設定・一時 home の全ての file・directory と mode が変わらないことも確かめる（apply が作る空の `run.lock` と、その置き場は除く）。例外は2つで、07a は file の中身だけを比べ、05c の深い入れ子は理由だけを見る（同じ段で断る 05a と、05c のほかの入力が、全部を比べる）。
 
 | 番号 | 種類 | 確かめること | CP の根拠 | file |
 |---|---|---|---|---|
@@ -102,8 +102,9 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | 07d | 失 | 書いた直後に permissions・ほかのメンバ・層が変わったら、成功と報告しない | I3 の読み直し | 同上 |
 | 07e | 失 | 管理形の global と記録済みの baseline から始める。project・shared への許可か、global のほかのメンバ（`useG1Credits` の true など）が、どの時点で変わっても、その後のどの書込の直後に異常終了しても、次の run は、変わった所の理由だけで、子プロセスを起動せずに止まる | I1・I8・「一致するときだけ」 | `test_setup_apply_changes.py` |
 | 07f | 失 | permissions かほかのメンバが、どの時点で変わっても、前の SHA-256 は（null のほかは）保全物のもの、成功なら後の SHA-256 は適用が書いた中身のもの | JSON の SHA-256（ST-TC-607-12 の (4)） | 同上 |
-| 08a | 正・境 | home の名前に UTF-8 でない byte があるか、stdout が日本語を表せなくても、保全の報告が返り、その path と SHA-256 で適用できる。stdout で表せる path は、そのまま出す | CLI の setup backup と setup apply・I8 | `test_setup_report_encoding.py`（7.） |
+| 08a | 正・境 | home の名前に UTF-8 でない byte があるか、stdout が日本語を表せないか、名前の文字を別の文字に変えても、保全の報告が返り、その path と SHA-256 で適用できる。stdout で表せる path は、そのまま出す | CLI の setup backup と setup apply・I8 | `test_setup_report_encoding.py`（7.） |
 | 08b | 失 | stdout が日本語を表せなくても、依頼元で断った apply が、理由と案内を返す | 「W が依頼元の条件を満たさない」 | 同上 |
+| 08c | 正・失 | stdout が閉じていても、保全と適用は終了コード 0、断った適用は 1 で返り、設定は適用したとおりになる | CLI の終了コード | 同上 |
 
 03 は欠番。
 
@@ -133,7 +134,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 - `temporary_place.py` は、祖先に `.git` の無い一時 directory の置き場を選ぶ。`/tmp/.git` が残っているマシンでは、一時 home を `/var/tmp` か `/dev/shm` に作る。どれも使えなければ `environment_precondition_unmet` で失敗する。
 - 途中の変化（01d・07e・07f）は、変える file を production が開く直前に差し込む（`file_open_moments.py`。Python の audit event の `open`）。開く回を1回ずつずらして全部試すので、関数の名前・読む回数・開き方に依らない。異常終了した後の中身は、`os.replace` の直後に写しておく。
 - 容量の不足は、書ける file の大きさの上限（`RLIMIT_FSIZE`）で起こす。書き方に依らず、途中まで書いて失敗する。
-- 08 は、CLI の出力先を、表せない文字を書くと実際の stdout と同じく失敗するもの（`test_setup_report_encoding.py` の `EncodedOutput`）に替える。ほかの試験の `StringIO` は、どの文字も受ける。UTF-8 でない byte を含む home は、一時 home の名前を変えて作る。
+- 08a・08b は、CLI の出力先を、表せない文字を書くと実際の stdout と同じく失敗するもの（`encoded_output.py`）に替え、08c は `sys.stdout` を None にする。ほかの試験の `StringIO` は、どの文字も受ける。UTF-8 でない byte などを含む home は、一時 home の名前を変えて作る。
 - 実時間の待機は無い。実際の home・Windows 側の設定・agy・PowerShell に触れない。
 
 ## 5. 2a の結果（Python 3.12.3）
@@ -183,9 +184,16 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 
 ## 7. 2b 審査の是正で足した試験（Python 3.12.3）
 
-round 64（F-607-161）: `setup backup` が、保全物を書いた後に、報告の出力の `UnicodeEncodeError` で終わりえた。home の path は、UTF-8 でない byte を対の無い surrogate で持つので、UTF-8 の stdout に書けない。日本語を表せない stdout では、日本語の path と `guidance` でも同じ失敗になる。報告の1行を作る `setup_command.report_line` を足して、1.1 の形にした。
+round 64（F-607-161）: `setup backup` が、保全物を書いた後に、報告の出力の `UnicodeEncodeError` で終わりえた。home の path は、UTF-8 でない byte を対の無い surrogate で持つので、UTF-8 の stdout に書けない。日本語を表せない stdout では、日本語の path と `guidance` でも同じ失敗になる。報告の1行を作る `report_line` を足して、1.1 の形にした。
 
 - 足したのは 08a・08b の2試験。2a の7 file と `setup_case.py` は変えていない。TestDesign の `ut_tc` には入れない（理由は UT-TD-607-managed の J29 と同じ）。
-- 直す前（a311509d）は、08a の3つの入力のうち「UTF-8 でない byte を含む home」・「ASCII の stdout」と、08b が、`UnicodeEncodeError` で失敗する。08a の残る1つ（日本語の home と UTF-8 の stdout）は、変えてはいけない出力を固定するので、直す前も通る。直した後は、すべて通る。
+- 直す前（a311509d）は、その時の 08a の3つの入力のうち「UTF-8 でない byte を含む home」・「ASCII の stdout」と、08b が、`UnicodeEncodeError` で失敗する。08a の残る1つ（日本語の home と UTF-8 の stdout）は、変えてはいけない出力を固定するので、直す前も通る。直した後は、すべて通る。
 - 変異: 常に ASCII で書く → 08a／surrogate だけを escape する → 08a・08b／実行記録と同じく、値の中の文字を `\udcff` の形の6文字に替える（読んでも元の path に戻らない）→ 08a・08b。
 - `discover -s tests/agy_delegate` は228件 OK（足す前は226件）。Python 3.10 では、足した2試験も `environment_precondition_unmet` になる見込み（実測ではない）。
+
+round 65（F-607-163）: round 64 の `report_line` は、stdout が在ることを前提にし、閉じていると `AttributeError` になった。適用が済んだ後でも、終了コード 1 と traceback で終わる。符号化できるかだけを見るので、読むと別の文字になる path（shift_jis の stdout と、U+00A5 を含む home）も、そのまま書いた。判定を「符号化して戻すと同じ文字列か」に改め、stdout が無くても動くようにした。同じ round の F-607-162 で inspect と run も同じ関数を使うので、`setup_command.py` から `command_output.py` へ移した（6. が `inspect` と `run` の振る舞いを変えないとするのは、その前の、setup の 2b への約束）。
+
+- 足したのは 08c と、08a の入力1つ（U+00A5 を含む home と shift_jis の stdout）。出力先の class は `encoded_output.py` へ移した。
+- 直す前（4c724a14）は、08c が `AttributeError` で、08a の足した入力が、報告の path に保全物が無いことで失敗する。直した後は、すべて通る。
+- 変異: 符号化できるかだけを見る → 08a／stdout が在ることを前提にする → 08c。
+- `discover -s tests/agy_delegate` は233件 OK（足す前は228件。UT-TD-607-flow の 16a〜16d を含む）。Python 3.10 の見込みは、上と同じ。

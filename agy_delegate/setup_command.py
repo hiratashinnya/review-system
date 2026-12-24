@@ -1,7 +1,5 @@
-"""CLI の setup（変更前の設定の保全と、初回の設定適用）の引数・操作ごとの処理・報告の1行。主文脈だけが使う。"""
+"""CLI の setup（変更前の設定の保全と、初回の設定適用）の引数と、操作ごとの処理。主文脈だけが使う。"""
 
-import json
-import sys
 from pathlib import Path
 
 from .setup_apply import apply_report
@@ -24,16 +22,3 @@ def add_setup_parser(commands) -> None:
 
 def setup_report(action: str, **arguments) -> dict:
     return REPORTS[action](**arguments)
-
-
-def report_line(report: dict) -> str:
-    """報告の JSON。stdout の符号化で表せない文字があれば、全体を ASCII だけで書く（JSON として読めば同じ値に戻る）。
-
-    home の path は、UTF-8 でない byte を対の無い surrogate で持つので、UTF-8 の stdout でも表せないことがある。
-    """
-    line = json.dumps(report, ensure_ascii=False)
-    try:
-        line.encode(sys.stdout.encoding or "utf-8")
-    except UnicodeEncodeError:
-        return json.dumps(report)
-    return line

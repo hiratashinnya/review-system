@@ -1,19 +1,18 @@
 """書かない診断（inspect）と、検査省略のない直接実行入口（run）と、設定の保全と初回の適用（setup）。"""
 
-import argparse
-import json
 from dataclasses import asdict
 from pathlib import Path
 
+from .command_output import CommandParser, report_line
 from .results import public_identifier, public_status
 from .runner import run, run_in_order
 from .settings_inspection import inspection_report
-from .setup_command import add_setup_parser, report_line, setup_report
+from .setup_command import add_setup_parser, setup_report
 from .types import Request
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="agy を、設定と実行環境を検査してから起動する")
+    parser = CommandParser(description="agy を、設定と実行環境を検査してから起動する")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("inspect", "run"):
         command = commands.add_parser(name)
@@ -31,7 +30,7 @@ def main(argv=None) -> int:
     command = args.pop("command")
     if command != "run":
         report = inspection_report(**args) if command == "inspect" else setup_report(**args)
-        print(json.dumps(report, ensure_ascii=False) if command == "inspect" else report_line(report))
+        print(report_line(report))
         return int(bool(report["reasons"]))
     prompts = args.pop("prompt")
     if len(prompts) > 1 and args["conversation"] is not None:
@@ -51,4 +50,4 @@ def _print_result(result):
     public["error"] = "[redacted: local result.json]" if result.error is not None else None
     public["denied_actions"] = ["[redacted]" for action in result.denied_actions]
     public["artifacts"] = ["[local artifact]" for artifact in result.artifacts]
-    print(json.dumps(public, ensure_ascii=False))
+    print(report_line(public))
