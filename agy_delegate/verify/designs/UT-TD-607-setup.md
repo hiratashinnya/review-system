@@ -28,6 +28,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | `baseline` | apply | 記録した baseline の中身 |
 
 - 時刻は UTC の ISO 8601（`+00:00`）。得られなかった値は null。
+- 文字はそのまま書く。stdout の符号化で表せない文字が1つでもあれば（UTF-8 でない byte を含む home の path など）、全体を ASCII だけで書く（`\udcff` のような JSON の escape）。どちらでも、JSON として読んだ `backup_path` と `sha256` を `setup apply` に渡せる。
 - **何も書かずに断ったときは、値の欄がすべて null。** 逆に apply の `baseline` が null でなければ、baseline は書いてある（断ったのなら、1.2 の 5. から先）。
 - 設定の中身と、`backup_path` 以外の path は出さない。例外は外へ出さない。子プロセスは起動しない。
 
@@ -101,6 +102,8 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 | 07d | 失 | 書いた直後に permissions・ほかのメンバ・層が変わったら、成功と報告しない | I3 の読み直し | 同上 |
 | 07e | 失 | 管理形の global と記録済みの baseline から始める。project・shared への許可か、global のほかのメンバ（`useG1Credits` の true など）が、どの時点で変わっても、その後のどの書込の直後に異常終了しても、次の run は、変わった所の理由だけで、子プロセスを起動せずに止まる | I1・I8・「一致するときだけ」 | `test_setup_apply_changes.py` |
 | 07f | 失 | permissions かほかのメンバが、どの時点で変わっても、前の SHA-256 は（null のほかは）保全物のもの、成功なら後の SHA-256 は適用が書いた中身のもの | JSON の SHA-256（ST-TC-607-12 の (4)） | 同上 |
+| 08a | 正・境 | home の名前に UTF-8 でない byte があるか、stdout が日本語を表せなくても、保全の報告が返り、その path と SHA-256 で適用できる。stdout で表せる path は、そのまま出す | CLI の setup backup と setup apply・I8 | `test_setup_report_encoding.py`（7.） |
+| 08b | 失 | stdout が日本語を表せなくても、依頼元で断った apply が、理由と案内を返す | 「W が依頼元の条件を満たさない」 | 同上 |
 
 03 は欠番。
 
@@ -130,6 +133,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 - `temporary_place.py` は、祖先に `.git` の無い一時 directory の置き場を選ぶ。`/tmp/.git` が残っているマシンでは、一時 home を `/var/tmp` か `/dev/shm` に作る。どれも使えなければ `environment_precondition_unmet` で失敗する。
 - 途中の変化（01d・07e・07f）は、変える file を production が開く直前に差し込む（`file_open_moments.py`。Python の audit event の `open`）。開く回を1回ずつずらして全部試すので、関数の名前・読む回数・開き方に依らない。異常終了した後の中身は、`os.replace` の直後に写しておく。
 - 容量の不足は、書ける file の大きさの上限（`RLIMIT_FSIZE`）で起こす。書き方に依らず、途中まで書いて失敗する。
+- 08 は、CLI の出力先を、表せない文字を書くと実際の stdout と同じく失敗するもの（`test_setup_report_encoding.py` の `EncodedOutput`）に替える。ほかの試験の `StringIO` は、どの文字も受ける。UTF-8 でない byte を含む home は、一時 home の名前を変えて作る。
 - 実時間の待機は無い。実際の home・Windows 側の設定・agy・PowerShell に触れない。
 
 ## 5. 2a の結果（Python 3.12.3）
@@ -167,7 +171,7 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
   - `settings_global_credits_not_disabled`: agy の設定の `useG1Credits`（`/config` で見える）を false にしてから、保全からやり直す。
   - `settings_backup_inside_git_worktree`: 置き場の祖先（home とその上を含む）の `.git` を、不要なら除き、使っているなら置き場を含まない所へ移す。置き場は引数では変えられない。
   - `settings_backup_exists`: 在る保全物は変えていない。もう一度保全する。
-  - `settings_backup_unreadable`・`settings_backup_sha256_mismatch`: 保全の報告の `backup_path` と `sha256` を、そのまま渡す。それでも出れば、保全物が失われたか変わっているので、使わずに保全からやり直す。
+  - `settings_backup_unreadable`・`settings_backup_sha256_mismatch`: 保全の報告の `backup_path` と `sha256` を、そのまま渡す。`backup_path` に `\u` の escape があれば、画面の文字でなく、JSON として読んだ値を渡す（1.1）。それでも出れば、保全物が失われたか変わっているので、使わずに保全からやり直す。
   - `settings_global_differs_from_backup`: 設定が保全の後に変わった。変化が許可を広げないことを確かめ、`setup backup` からやり直す。成功した適用の後に同じ保全物でもう一度適用したときも出る。
   - `settings_backup_unwritable`・`settings_baseline_unwritable`・`settings_baseline_missing`: 置き場とその祖先の種別・symlink・所有者・mode、空き容量、利用者情報のうち、原因になっているものを直し、保全からやり直す。`settings_baseline_missing` は、書いた baseline が消えたか、中身や mode などが変わったときに出る。ほかに原因が無ければ、そのままやり直す。
   - `settings_*_permissions_present`・`settings_*_layer_unreadable_or_invalid`: project か shared に許可がある、または中を確かめられない（JSON object でないか、global と同じ理由で読めない）。ラッパーは直さないので、agy の画面で許可を消すか、file か途中の directory を直してから、保全からやり直す。
@@ -176,3 +180,12 @@ python3 -m agy_delegate setup apply --executable PATH --workspace W --backup PAT
 - WU-607-st（実施者は主文脈）:
   - 手順2の前に、`ls -ld ~/.local/share/agy-delegate ~/.local/share/agy-delegate/backup` で mode を見る。在って 0700 でなければ `settings_backup_unwritable` になりうるので、`chmod 700` で直してから保全する。無ければ、そのままでよい。
   - ST-TC-607-12 の (4) と「最初の変更の時刻」は、apply の `settings_sha256_before` と `applied_utc` を使う。apply が 5. から先で失敗したときも、その報告を記録に残す。設定が変わっていれば、最初の変更はその時である（`applied_utc` は null なので、`baseline.recorded_utc` より後と読む）。
+
+## 7. 2b 審査の是正で足した試験（Python 3.12.3）
+
+round 64（F-607-161）: `setup backup` が、保全物を書いた後に、報告の出力の `UnicodeEncodeError` で終わりえた。home の path は、UTF-8 でない byte を対の無い surrogate で持つので、UTF-8 の stdout に書けない。日本語を表せない stdout では、日本語の path と `guidance` でも同じ失敗になる。報告の1行を作る `setup_command.report_line` を足して、1.1 の形にした。
+
+- 足したのは 08a・08b の2試験。2a の7 file と `setup_case.py` は変えていない。TestDesign の `ut_tc` には入れない（理由は UT-TD-607-managed の J29 と同じ）。
+- 直す前（a311509d）は、08a の3つの入力のうち「UTF-8 でない byte を含む home」・「ASCII の stdout」と、08b が、`UnicodeEncodeError` で失敗する。08a の残る1つ（日本語の home と UTF-8 の stdout）は、変えてはいけない出力を固定するので、直す前も通る。直した後は、すべて通る。
+- 変異: 常に ASCII で書く → 08a／surrogate だけを escape する → 08a・08b／実行記録と同じく、値の中の文字を `\udcff` の形の6文字に替える（読んでも元の path に戻らない）→ 08a・08b。
+- `discover -s tests/agy_delegate` は228件 OK（足す前は226件）。Python 3.10 では、足した2試験も `environment_precondition_unmet` になる見込み（実測ではない）。

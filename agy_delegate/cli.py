@@ -8,7 +8,7 @@ from pathlib import Path
 from .results import public_identifier, public_status
 from .runner import run, run_in_order
 from .settings_inspection import inspection_report
-from .setup_command import add_setup_parser, setup_report
+from .setup_command import add_setup_parser, report_line, setup_report
 from .types import Request
 
 
@@ -31,7 +31,7 @@ def main(argv=None) -> int:
     command = args.pop("command")
     if command != "run":
         report = inspection_report(**args) if command == "inspect" else setup_report(**args)
-        print(json.dumps(report, ensure_ascii=False))
+        print(json.dumps(report, ensure_ascii=False) if command == "inspect" else report_line(report))
         return int(bool(report["reasons"]))
     prompts = args.pop("prompt")
     if len(prompts) > 1 and args["conversation"] is not None:
