@@ -1,11 +1,11 @@
 """実測型に沿う合成データと fake agy。実測 JSON 自体は fixtures に置く。"""
 
 import json
-import tempfile
-from pathlib import Path
+from unittest.mock import patch
 
-from agy_delegate.permissions import expected_rules
-from agy_delegate.types import Request
+from tests.agy_delegate.child_boundary import ChildBoundary
+from tests.agy_delegate.private_home import PrivateHomeCase
+from tests.agy_delegate.synthetic_machine import SyntheticMachine, new_request
 
 FAKE = '''#!/usr/bin/env python3
 import json, pathlib, sys
@@ -34,34 +34,33 @@ def synthetic_success(identity="conversation-1", response="result"):
 
 
 class FakeWorkspace:
+    """TestCase を継承しない試験から使う合成のマシン。workspace は run が止まらない依頼元で、close が差替えを戻す。"""
+
     def __init__(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.workspace = Path(self.temp.name) / "空白 日本語"
-        self.workspace.mkdir()
-        self.executable = self.workspace / "fake-agy"
-        self.executable.write_text(FAKE, encoding="utf-8")
-        self.executable.chmod(0o700)
-        self.settings = self.workspace / "settings.json"
-        self.settings.write_text(json.dumps({"permissions": expected_rules(self.workspace)}))
+        self._home = PrivateHomeCase()
+        try:
+            self._home.setUp()
+            self.machine = SyntheticMachine(self._home, FAKE)
+        except BaseException:
+            self.close()
+            raise
+        self.workspace, self.executable = self.machine.workspace, self.machine.executable
+        self.state_directory = self._home.state_dir
         self.brain = self.workspace / "brain"
         self.brain.mkdir()
 
     def request(self, output=None, **kwargs):
         payload = {"output": output or synthetic_success()}
         kwargs.setdefault("caller_state", "ready")
-        return Request(self.workspace, self.settings, self.executable,
-                       json.dumps(payload), print_timeout=1, **kwargs)
+        return new_request(workspace=self.workspace, executable=self.executable, prompt=json.dumps(payload),
+                           print_timeout=1, **kwargs)
 
     def close(self):
-        self.temp.cleanup()
+        self._home.doCleanups()
 
 
-def synthetic_runtime(request):
-    return []
-
-
-def run_synthetic(request):
-    from unittest.mock import patch
+def run_synthetic(request, boundary=None):
+    """検査を差し替えずに run し、子プロセスの起動だけを差し替える。boundary で起動の前後に割り込める。"""
     from agy_delegate.runner import run
-    with patch("agy_delegate.runner.verify_runtime", synthetic_runtime):
+    with patch("subprocess.run", side_effect=boundary or ChildBoundary(request.executable)):
         return run(request)

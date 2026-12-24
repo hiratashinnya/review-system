@@ -1,17 +1,23 @@
-"""同UID・nlink・同じfile descriptor内でのfingerprint変化を検査する。"""
+"""同UIDと、同じfile descriptor内でのfingerprint変化を検査する。"""
 
 import os
 import stat
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from agy_delegate.cohort_storage import read_cohort
-from tests.unit.test_agy_delegate_cohort_fixtures import CohortStoreFixture, NOW
+from tests.unit.test_agy_delegate_cohort_fixtures import CohortStoreFixture
+
+NAME = "baseline.json"
 
 
 class CohortPrivateIOTests(CohortStoreFixture):
+    def setUp(self):
+        super().setUp()
+        self.private_write(self.store / NAME, b"synthetic")
+
     def test_foreign_file_owner_is_rejected_without_child_or_detail_leak(self):
         real_fstat = os.fstat
+
         def foreign(fd):
             info = real_fstat(fd)
             if stat.S_ISREG(info.st_mode):
@@ -21,13 +27,14 @@ class CohortPrivateIOTests(CohortStoreFixture):
         with patch("agy_delegate.cohort_private_io.os.fstat", side_effect=foreign), patch(
             "subprocess.run"
         ) as child:
-            with self.assertRaisesRegex(ValueError, "cohort_file_owner_or_mode_invalid"):
-                read_cohort(self.workspace, now=NOW)
+            with self.assertRaisesRegex(ValueError, "^cohort_file_owner_or_mode_invalid$"):
+                self.private_read(NAME)
         child.assert_not_called()
 
     def test_file_stat_change_on_same_descriptor_is_rejected(self):
         real_fstat = os.fstat
         calls = 0
+
         def changed(fd):
             nonlocal calls
             info = real_fstat(fd)
@@ -41,10 +48,5 @@ class CohortPrivateIOTests(CohortStoreFixture):
                 return SimpleNamespace(**fields)
             return info
         with patch("agy_delegate.cohort_private_io.os.fstat", side_effect=changed):
-            with self.assertRaisesRegex(ValueError, "cohort_file_changed"):
-                read_cohort(self.workspace, now=NOW)
-
-    def test_dangling_symlink_marker_blocks_even_with_valid_old_index(self):
-        (self.store / f"{self.wid}.publishing").symlink_to(self.home / "missing")
-        with self.assertRaisesRegex(ValueError, "cohort_publication_pending"):
-            read_cohort(self.workspace, now=NOW)
+            with self.assertRaisesRegex(ValueError, "^cohort_file_changed$"):
+                self.private_read(NAME)

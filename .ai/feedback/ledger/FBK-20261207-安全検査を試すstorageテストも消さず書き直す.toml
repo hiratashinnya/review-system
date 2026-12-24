@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261207-安全検査を試すstorageテストも消さず書き直す"
+topic = "安全検査を試すstorageテストも消さず書き直す"
+theme = "検証・追跡"
+occurred_at = 2026-12-07
+decision_point = "review-finding"
+overridden_role = "plan-reviewer"
+divergence = "alternative-means"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 12
+finding_ids = ["F-607-42"]
+
+[narrative]
+background = '''
+#607 工程1b の独立審査 round 12 が、削除予定の tests/unit/test_agy_delegate_cohort_storage.py は、残す cohort_private_io の private_file_bytes が行う file の検査（0600 以外・hardlink・symlink・directory・FIFO・上限超過の拒否）を試験する唯一の file だと指摘した（F-607-42）。
+'''
+recommendation = '''
+案a（審査担当の推奨）：storage 試験の該当ケースを、書き直す test_agy_delegate_cohort_private_io.py へ移し、storage 試験の file は削除する。
+'''
+recommendation_reason = '''
+read_cohort を通さず private_file_bytes を直接試せるため。
+'''
+uncertainty = '''
+storage 試験から read_cohort への依存を外す作業量は見積もっていない。
+'''
+owner_verbatim = '''
+案 b：消さず書き直す（推奨）
+'''
+inferred_reason = '''
+推測：主文脈は FBK-20261207-残す挙動を試すテストは消さず書き直す との一貫を理由に案b を推奨し、オーナーはそれを選んだ。残す挙動を試すテストは file ごと残して書き直す、という原則を個別の移設より優先したと読める。
+'''

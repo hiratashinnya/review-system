@@ -1,0 +1,53 @@
+test_validation_creates_nothing_and_launches_nothing (tests.agy_delegate.test_managed_workspace_preconditions.NoSideEffectTest.test_validation_creates_nothing_and_launches_nothing)
+UT-TC-607-managed-06a: 検証の前後で配置の木が同じ（W/tmp・lock・記録を作らない）。子プロセスなし。 ... FAIL
+test_inputs_outside_the_precondition_are_not_accepted (tests.agy_delegate.test_managed_workspace_preconditions.UncheckedInputTest.test_inputs_outside_the_precondition_are_not_accepted)
+UT-TC-607-managed-05a: 相対・存在しない・symlink の別名・.. を含む path は受け付けない。 ... FAIL
+test_unsafe_characters_are_not_accepted (tests.agy_delegate.test_managed_workspace_preconditions.UncheckedInputTest.test_unsafe_characters_are_not_accepted)
+UT-TC-607-managed-05b: 祖先・中間・root に字種 S の外の文字を含む W を拒否する。 ... FAIL
+
+======================================================================
+FAIL: test_validation_creates_nothing_and_launches_nothing (tests.agy_delegate.test_managed_workspace_preconditions.NoSideEffectTest.test_validation_creates_nothing_and_launches_nothing)
+UT-TC-607-managed-06a: 検証の前後で配置の木が同じ（W/tmp・lock・記録を作らない）。子プロセスなし。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_workspace_preconditions.py", line 39, in test_validation_creates_nothing_and_launches_nothing
+    require_attr(MODULE, "workspace_reasons")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_workspace
+
+======================================================================
+FAIL: test_inputs_outside_the_precondition_are_not_accepted (tests.agy_delegate.test_managed_workspace_preconditions.UncheckedInputTest.test_inputs_outside_the_precondition_are_not_accepted)
+UT-TC-607-managed-05a: 相対・存在しない・symlink の別名・.. を含む path は受け付けない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_workspace_preconditions.py", line 19, in test_inputs_outside_the_precondition_are_not_accepted
+    require_attr(MODULE, "workspace_reasons")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_workspace
+
+======================================================================
+FAIL: test_unsafe_characters_are_not_accepted (tests.agy_delegate.test_managed_workspace_preconditions.UncheckedInputTest.test_unsafe_characters_are_not_accepted)
+UT-TC-607-managed-05b: 祖先・中間・root に字種 S の外の文字を含む W を拒否する。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_workspace_preconditions.py", line 29, in test_unsafe_characters_are_not_accepted
+    require_attr(MODULE, "workspace_reasons")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_workspace
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.010s
+
+FAILED (failures=3)

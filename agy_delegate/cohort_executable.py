@@ -1,4 +1,4 @@
-"""校正済み実行fileを、版照会より前にbounded descriptorで照合する。"""
+"""実行fileのSHA-256を、bounded descriptorから計算する。"""
 
 import hashlib
 import os

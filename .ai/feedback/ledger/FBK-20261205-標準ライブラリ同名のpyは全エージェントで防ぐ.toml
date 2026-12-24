@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ"
+topic = "標準ライブラリ同名のpyは全エージェントで防ぐ"
+theme = "品質原則"
+occurred_at = 2026-12-05
+decision_point = "review-finding"
+overridden_role = "main-thread"
+divergence = "widening"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".claude/hooks/issue-start-gate.sh", ".claude/hooks/karte-stop-once.sh", "change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 9
+finding_ids = ["F-607-32"]
+
+[narrative]
+background = '''
+#607 工程1b の F-607-32 の是正（案1：実行に効く場所への agy の書込を deny で列挙する）の改訂中に、change-planner 代行が、agy が依頼元 worktree の直下に標準ライブラリと同名の file（json.py 等）を作れることを報告した。hook の起動口は PYTHONPATH の先頭に作業ツリーのルートを置くため（.claude/hooks/issue-start-gate.sh:5-7、karte-stop-once.sh:3-5）、その file がラッパー・gitgate・hook の gate に標準ライブラリより先に import される。
+'''
+recommendation = '''
+agy の書込の allow を、依頼元 worktree 全体から worktree 内の専用ディレクトリに狭める（案 (b)）。#607 の 1b を再改訂する。
+'''
+recommendation_reason = '''
+案1 の目的（毎 run の検査を agy が書き換えられない）を構造で満たせるのは書込範囲の縮小だけで、agy の想定用途（調査・素案・画像）は専用ディレクトリで足りると見たため。
+'''
+uncertainty = '''
+汎用対策の形（起動口での同名 file の拒否か、sys.path の順序変更か）は未設計。他エージェントでの差し替えは実機で未確認。
+'''
+owner_verbatim = '''
+？？agyに限った話ではなく、そもそも標準ライブラリと同じ名前のPythonスクリプトを作れないようにすべきでは？気づいたのがたまたま今回だっただけで
+'''
+inferred_reason = '''
+推測：穴は agy 固有ではなく全エージェント・全 hook／ツールに共通なので、agy の書込範囲を狭める局所策ではなく、汎用ハーネス側で一律に防ぐべきという趣旨と読める。続く回答で、汎用対策は別 Issue とし #607 は進めてその Issue で塞ぐと明記する方針が選ばれた。
+'''

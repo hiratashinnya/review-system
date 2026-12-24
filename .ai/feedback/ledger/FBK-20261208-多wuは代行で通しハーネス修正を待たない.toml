@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261208-多wuは代行で通しハーネス修正を待たない"
+topic = "多WUは代行で通しハーネス修正を待たない"
+theme = "開発工程"
+occurred_at = 2026-12-08
+decision_point = "triage-order"
+overridden_role = "main-thread"
+divergence = "alternative-means"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 15
+finding_ids = ["F-607-46"]
+
+[narrative]
+background = '''
+#607 工程1b の CP を F-607-46（案A）で改訂した代行が、継続検査（issue_start/author_continuation.py:12・:29-37）のため、1本の branch で作業単位5つ（managed・lock・flow・setup・docs）の 2a/2b を順に dispatch できないこと、2a の指摘を issue-fixer で直すと最新の台帳 entry が issue-fixer になり 2b の issue-implementer を dispatch できないことを報告した。主文脈はコードで事実を確かめた。既存の #662 は 1a の是正だけを扱う。
+'''
+recommendation = '''
+案X（主文脈の推奨）：#607 をいったん止め、継続検査の制約をハーネス側で先に直す（#662 を広げるか新しい Issue）。
+'''
+recommendation_reason = '''
+このまま進めると #607 の各所で gate の迂回が要り、そのたびにオーナー承認を重ねることになるため。リポジトリの目的（D-001）がハーネスの改善にあるため。
+'''
+uncertainty = '''
+ハーネス修正の工数と、#607 が止まる期間は見積もっていない。2a の審査で指摘が出るかは未確定。
+'''
+owner_verbatim = '''
+案Z：5 つのまま代行で通す
+'''
+inferred_reason = '''
+推測：オーナーは承認済みの作業単位の構成を保ち、#607 の進行を優先した。継続検査で止まる箇所は、オーナー承認つきの代行（#662 と同種の迂回）で個別に通せばよいと判断し、ハーネス修正を #607 の前提にしなかったと読める。
+'''

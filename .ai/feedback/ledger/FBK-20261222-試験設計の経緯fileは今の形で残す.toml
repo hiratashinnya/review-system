@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261222-試験設計の経緯fileは今の形で残す"
+topic = "試験設計の経緯fileは今の形で残す"
+theme = "記録管理"
+occurred_at = 2026-12-22
+decision_point = "other"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = [".claude/rules/01-principles.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 44
+finding_ids = ["F-607-112"]
+
+[narrative]
+background = '''
+Issue #607 WU-607-managed の工程2a で、round 43 の手直しが `.claude/rules/01-principles.md`「PR8「消さない」の適用範囲」（今の内容を書く文書は経緯を積み上げず、経緯は本文から分けて保持する）を当てはめ、UT-TD 本文から round ごとの経緯を経緯 file（agy_delegate/verify/designs/UT-TD-607-managed-history.md、620行、過去の文面の逐語の写し）へ移した。round 44 の審査は、その写しの中で本文側では直した誤りに訂正の印が無いこと（F-607-112）などを指摘し、写しと本文のずれを指摘する種類が続くおそれが出た。主文脈は経緯 file の扱いを3案（A: 経緯 file をやめ git の過去の commit を参照する、B: 今の形で直し続ける、C: 経緯 file を審査の対象外にする）で尋ねた。
+'''
+recommendation = '''
+A: 経緯 file をやめ、本文に「経緯は git の過去の commit の UT-TD を見る」1段落と主な commit の一覧を置き、審査は本文だけを照らす。
+'''
+recommendation_reason = '''
+過去の文面は commit に元のまま残るので失われず、写しと本文がずれる種類の指摘が構造的に無くなり、審査が収束しやすくなるため。ただし規約が経緯の残し方に git 履歴を明記していない点はオーナーの判断に委ねた。
+'''
+uncertainty = '''
+同じ問いで、round 44 の3件（F-607-111〜113）はオーナーが「直さずに進める」を選んでいる。そのため「直し続ける」は、今回の3件を直すことではなく、経緯 file を今の形で残し、今後この形で食い違いが出たら直していく、という意味と主文脈は読んだ。規約（PR8 区分1 の残し方）に沿った形を保つことを優先した可能性もある。
+'''
+owner_verbatim = '''
+B: 今の形で直し続ける
+'''
+inferred_reason = '''
+推測：規約が挙げる経緯の残し方（本文と分けた記録として保持する）に沿う今の形を崩さず、git の履歴だけに頼る形へ変えることは選ばなかった、と読める。
+'''

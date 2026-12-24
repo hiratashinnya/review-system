@@ -1,5 +1,6 @@
 """継続開始前に旧成功記録を継続不可へ原子的に更新する（成否は起動条件）。"""
 
+import errno
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,12 @@ def mark_continuation_started(root: Path, request: Request) -> None:
     record = root / f"conversation-{request.conversation}.json"
     if record.is_symlink():
         raise ValueError("conversation_record_symlink")
-    data = load_json(record.read_text(encoding="utf-8"))
-    data["classification"] = "failed"
-    data["reasons"] = list(data["reasons"]) + [IN_PROGRESS_REASON]
-    _atomic_private_write(record, json.dumps(data, ensure_ascii=False))
+    try:
+        data = load_json(record.read_text(encoding="utf-8"))
+    except ValueError:
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("reasons"), list):
+        # 検証（records.check_conversation）の後に、別の書き手が記録を壊した。
+        raise OSError(errno.EIO, "conversation_record_changed")
+    marked = data | {"classification": "failed", "reasons": [*data["reasons"], IN_PROGRESS_REASON]}
+    _atomic_private_write(record, json.dumps(marked, ensure_ascii=False))

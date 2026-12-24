@@ -1,8 +1,16 @@
-"""内部 adapter が返す層構成。CLI/設定ファイルからの自己申告入口はない。"""
+"""設定の層の型。層の file は settings_sources が実行ファイルの配置から決め、CLI や設定ファイルで直接指定する入口は無い。"""
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
+
+
+class SettingsFiles(NamedTuple):
+    """設定の3層の file。並びは baseline の記録と照合の引数と同じ。"""
+
+    global_file: Path
+    project_file: Path
+    shared_file: Path
 
 
 @dataclass(frozen=True)

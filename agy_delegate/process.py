@@ -5,19 +5,10 @@ import subprocess
 from .results import normalize
 from .launch_profile import child_environment, native_arguments
 from .types import Request, Result
-from .version import verified_version
 
 
-def execute(request: Request, run_id: str):
-    try:
-        version = verified_version(request)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return Result(run_id, reasons=["agy_version_unverified_or_mismatch"])
-    return _execute_prompt(request, run_id, version)
-
-
-def _execute_prompt(request: Request, run_id: str, version: str) -> Result:
-    """校正用低層入口と、通常runの再照合済入口から共用する。"""
+def execute_prompt(request: Request, run_id: str) -> Result:
+    """依頼を渡す agy を起動し、応答から決まる欄だけを持つ Result を返す。照合と観測は呼出元が行う。"""
     argv = native_arguments(request.executable, "--output-format", "json",
                             "--print-timeout", f"{request.print_timeout}s")
     if request.conversation is not None:
@@ -27,14 +18,11 @@ def _execute_prompt(request: Request, run_id: str, version: str) -> Result:
         child = subprocess.run(argv, cwd=request.workspace.resolve(), capture_output=True,
                                encoding="utf-8", errors="replace", check=False,
                                timeout=request.print_timeout + 10, env=child_environment())
-        result = normalize(run_id, child.stdout, child.stderr, child.returncode)
-        result.agy_version = version
-        return result
+        return normalize(run_id, child.stdout, child.stderr, child.returncode)
     except subprocess.TimeoutExpired as exc:
         stdout = _captured_text(exc.stdout)
         stderr = _captured_text(exc.stderr)
         result = normalize(run_id, stdout, stderr + "\nprint timeout", -1)
-        result.agy_version = version
         result.reasons.append("process_timeout")
         return result
 

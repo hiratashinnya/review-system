@@ -1,0 +1,77 @@
+test_each_child_starts_after_its_preconditions (tests.agy_delegate.test_run_order.RunOrderTest.test_each_child_starts_after_its_preconditions)
+UT-TC-607-flow-01a: helper は設定を書く前、版照会と依頼を渡す起動は W の管理形を書いた後。どれも2つの lock の保持中。 ... FAIL
+test_record_is_written_while_the_run_lock_is_held (tests.agy_delegate.test_run_order.RunOrderTest.test_record_is_written_while_the_run_lock_is_held)
+UT-TC-607-flow-01c: 実行記録は run lock の解放前に書く（起動した run も、分類で止まった run も）。 ... 
+  test_record_is_written_while_the_run_lock_is_held (tests.agy_delegate.test_run_order.RunOrderTest.test_record_is_written_while_the_run_lock_is_held) (ask=[])
+UT-TC-607-flow-01c: 実行記録は run lock の解放前に書く（起動した run も、分類で止まった run も）。 ... FAIL
+test_record_is_written_while_the_run_lock_is_held (tests.agy_delegate.test_run_order.RunOrderTest.test_record_is_written_while_the_run_lock_is_held)
+UT-TC-607-flow-01c: 実行記録は run lock の解放前に書く（起動した run も、分類で止まった run も）。 ... FAIL
+test_settings_already_managed_for_the_requester_are_not_rewritten (tests.agy_delegate.test_run_order.RunOrderTest.test_settings_already_managed_for_the_requester_are_not_rewritten)
+UT-TC-607-flow-01b: 既に W の管理形なら書かない（2回目も）。 ... FAIL
+
+======================================================================
+FAIL: test_each_child_starts_after_its_preconditions (tests.agy_delegate.test_run_order.RunOrderTest.test_each_child_starts_after_its_preconditions)
+UT-TC-607-flow-01a: helper は設定を書く前、版照会と依頼を渡す起動は W の管理形を書いた後。どれも2つの lock の保持中。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_order.py", line 20, in test_each_child_starts_after_its_preconditions
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_record_is_written_while_the_run_lock_is_held (tests.agy_delegate.test_run_order.RunOrderTest.test_record_is_written_while_the_run_lock_is_held) (ask=[])
+UT-TC-607-flow-01c: 実行記録は run lock の解放前に書く（起動した run も、分類で止まった run も）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_order.py", line 49, in test_record_is_written_while_the_run_lock_is_held
+    self.run_request(prompt=self.new_conversation_prompt())
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_record_is_written_while_the_run_lock_is_held (tests.agy_delegate.test_run_order.RunOrderTest.test_record_is_written_while_the_run_lock_is_held)
+UT-TC-607-flow-01c: 実行記録は run lock の解放前に書く（起動した run も、分類で止まった run も）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_order.py", line 50, in test_record_is_written_while_the_run_lock_is_held
+    self.assertIn(("result.json", True), held)
+AssertionError: ('result.json', True) not found in []
+
+======================================================================
+FAIL: test_settings_already_managed_for_the_requester_are_not_rewritten (tests.agy_delegate.test_run_order.RunOrderTest.test_settings_already_managed_for_the_requester_are_not_rewritten)
+UT-TC-607-flow-01b: 既に W の管理形なら書かない（2回目も）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_order.py", line 35, in test_settings_already_managed_for_the_requester_are_not_rewritten
+    self.assertEqual(self.run_request(prompt=self.new_conversation_prompt()).exit_code, 0)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.035s
+
+FAILED (failures=4)

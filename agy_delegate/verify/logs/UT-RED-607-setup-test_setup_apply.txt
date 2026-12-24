@@ -1,0 +1,33 @@
+test_stopped_machine_is_recovered (tests.agy_delegate.test_setup_apply.SetupApplyTest.test_stopped_machine_is_recovered)
+UT-TC-607-setup-04b: 適用の後に設定か層が変わって run が止まっても、保全からやり直せば、また動く。 ... FAIL
+test_user_settings_become_the_managed_form (tests.agy_delegate.test_setup_apply.SetupApplyTest.test_user_settings_become_the_managed_form)
+UT-TC-607-setup-04a: 何も無いマシンで、run lock の中で baseline、設定の順に書く。変えるのは permissions だけで、次の run がそのまま動く。 ... FAIL
+
+======================================================================
+FAIL: test_stopped_machine_is_recovered (tests.agy_delegate.test_setup_apply.SetupApplyTest.test_stopped_machine_is_recovered)
+UT-TC-607-setup-04b: 適用の後に設定か層が変わって run が止まっても、保全からやり直せば、また動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_user_settings_become_the_managed_form (tests.agy_delegate.test_setup_apply.SetupApplyTest.test_user_settings_become_the_managed_form)
+UT-TC-607-setup-04a: 何も無いマシンで、run lock の中で baseline、設定の順に書く。変えるのは permissions だけで、次の run がそのまま動く。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.026s
+
+FAILED (failures=2)

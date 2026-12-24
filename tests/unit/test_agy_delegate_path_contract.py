@@ -1,22 +1,11 @@
-"""path_contract の契約検査。"""
+"""path_contract の契約検査（管理形の規則に入れる path の字種 S）。"""
 
-import inspect
-import io
-import json
-import os
-import threading
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
-from dataclasses import fields, replace
-from unittest.mock import patch
+from dataclasses import replace
 
-from agy_delegate.cli import main
-from agy_delegate.process import execute
-from agy_delegate.records import execution_lock, save_record, state_root
-from agy_delegate.results import normalize
-from agy_delegate.runner import run, run_parallel
-from agy_delegate.types import Request, Result
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_success
+from agy_delegate.managed_permissions import managed_form
+from tests.agy_delegate.settings_fixtures import native_root
+from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic
 
 
 class PathContractTests(unittest.TestCase):
@@ -24,13 +13,14 @@ class PathContractTests(unittest.TestCase):
         self.fake = FakeWorkspace()
         self.addCleanup(self.fake.close)
 
-    def args(self):
-        return ["run", "--workspace", str(self.fake.workspace), "--settings", str(self.fake.settings),
-                "--executable", str(self.fake.executable), "--prompt", "text", "--print-timeout", "1"]
-
     def test_path_allowlist_rejects_unicode_quotes_tabs_and_shell_characters(self):
-        from agy_delegate.permissions import expected_rules
-        for character in ('"', "\t", "\u2019", "\u2018", "\u201c", "\u201d", "(", ")", "%", "\\"):
+        for character in ('"', "\t", "’", "‘", "“", "”", "(", ")", "%", "\\"):
             with self.subTest(character=character), self.assertRaises(ValueError):
-                expected_rules(self.fake.workspace / ("bad" + character + "path"))
-        self.assertTrue(expected_rules(self.fake.workspace)["allow"])
+                managed_form(native_root(self.fake.workspace / ("bad" + character + "path")))
+        self.assertTrue(managed_form(native_root(self.fake.workspace))["allow"])
+
+    def test_requester_with_an_unsafe_path_never_runs(self):
+        requester = self.fake.machine.add_worktree("bad(path)")
+        result = run_synthetic(replace(self.fake.request(), workspace=requester))
+        self.assertEqual((result.reasons, result.agy_launches), (["permission_path_invalid"], 0))
+        self.assertFalse((requester / "tmp").exists())
