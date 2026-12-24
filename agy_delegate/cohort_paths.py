@@ -1,4 +1,4 @@
-"""passwd home から固定の private directory（baseline と run lock の置き場）を記述子で辿る。"""
+"""passwd home から固定の private directory（baseline と run lock の置き場、設定の保全の置き場）を記述子で辿る。"""
 
 import os
 import pwd
@@ -20,9 +20,11 @@ def passwd_home() -> Path:
 
 
 @contextmanager
-def held_private_state_directory(leaf: tuple[str, str], *, create: bool, home_invalid: str, unavailable: str):
-    """home の .local/state/agy-delegate/<leaf> の記述子を渡す。create なら無い directory を 0700 で作る。
+def held_private_state_directory(leaf: tuple[str, ...], *, create: bool, home_invalid: str, unavailable: str,
+                                 parents: tuple[str, str, str] = PRIVATE_STATE_PARENTS):
+    """home の <parents>/<leaf> の記述子を渡す。create なら無い directory を 0700 で作る。
 
+    parents の先の2要素（.local/state など）は他のプログラムと共有しうる directory、3つ目から下は 0700 を求める directory。
     ancestor symlink、異なる owner、不適切な mode を修正せず ValueError で拒否する。mkdir の失敗は OSError のまま返す。
     """
     home = passwd_home()
@@ -32,7 +34,7 @@ def held_private_state_directory(leaf: tuple[str, str], *, create: bool, home_in
     with ExitStack() as stack:
         descriptor = stack.enter_context(held_directory("/", unavailable))
         _check_directory(os.fstat(descriptor), "ancestor")
-        for position, component in enumerate((*home_parts, *PRIVATE_STATE_PARENTS, *leaf)):
+        for position, component in enumerate((*home_parts, *parents, *leaf)):
             policy = ("ancestor" if position < len(home_parts) - 1 else
                       "shared" if position < len(home_parts) + 2 else "private")
             if create and position >= len(home_parts):

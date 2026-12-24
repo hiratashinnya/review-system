@@ -25,7 +25,7 @@ Issue #607 の work unit **WU-607-managed** の単体テスト設計（工程2a�
 |---|---|---|
 | run lock の取得と解放（`agy_run_lock_busy`） | WU-607-lock | 葉 CP の work unit の範囲 |
 | runner・runtime・verified_process・cli・types・records・workspace_batch への組込み、`run`/`inspect` の CLI、`run_in_order`、workspace lock の待機の廃止、実行記録の欄、会話の継続の印、実行ファイルの同一性、Windows helper（`agy_process_still_running`）、既存テストの改訂、校正 proof の削除、IT-TC-607-01 | WU-607-flow | 同上。葉 CP の failure_behavior の「W/.git が directory の W で run と inspect を呼ぶ 2a の UT」（終了コード 1・子プロセス0・設定と baseline の bytes の不変・実行記録の不在）も、CLI と runner の組込みを伴うのでここ（主文脈が確認済みの読み）。この WU では判定の元の `workspace_reasons`・`workspace_guidance` で固定する |
-| setup backup・setup apply の CLI | WU-607-setup | 同上。この WU の `write_managed_permissions`・`record_baseline` を使う |
+| setup backup・setup apply の CLI | WU-607-setup | 同上。この WU の `write_managed_permissions` と、`record_baseline` から分けた `write_baseline`（読み終えた中身の指紋を受けて書く）を使う。`record_baseline` は設定と層を読み直すので使わない（UT-TD-607-setup の 1.2 の 4.・6.） |
 | README・`.ai/agents/agy-delegate.md` の一覧（E・G・許可コマンド）と実装の定数の照合 | WU-607-docs | ルート CP の interfaces。照合の元の定数はこの WU が固定する（3. の表） |
 | 実機の確認（ST）と、CI の log での step の実行の観測 | WU-607-st・この WU の 2b の独立レビュー | ルート CP。CI の観測は葉 CP の operational_verification（9.） |
 
@@ -843,11 +843,13 @@ baseline の3 file（15試験）を走らせた。書き先の確認があると
   `cohort_paths.held_cohort_directory` は、呼び手の `cohort_publication.py`・`cohort_storage.py` が消えたので、flow の 2b で消した。
   `held_private_state_directory` と `passwd_home` は baseline が使うので残す。
   支援 module（`worktree_layouts.py`・`settings_fixtures.py`・`private_home.py`・`managed_support.py`・`*_case.py`）は再利用できる。
-- WU-607-setup の 2a: setup apply は `write_managed_permissions` と `record_baseline` を使う前提で書ける。baseline を書く試験は `BaselineCase.guarded_record_baseline` か
-  `PrivateHomeCase.assert_private_destination` で書き先を確かめてから書く。setup apply は、baseline を書く前に `workspace_reasons` で W を検査する
+- WU-607-setup: setup apply は `write_managed_permissions` と、`record_baseline` から分けた `write_baseline`（読み終えた中身の指紋を受けて書く）を使う。
+  `record_baseline` は設定と層を読み直すので、照合を通っていない中身を baseline が認めうる。setup apply からは呼ばない（UT-TD-607-setup の 1.2 の 4.・6.）。
+  baseline を書く試験は `BaselineCase.guarded_record_baseline` か `PrivateHomeCase.assert_private_destination` で書き先を確かめてから書く。
+  setup apply は、baseline を書く前に、run と同じ `request_preflight.requester_reasons`（`workspace_reasons` の理由と、その `ValueError` を理由の名前に直したもの）で W を検査する
   （`write_managed_permissions` は不正な W を `ValueError` で断るが、その時点では baseline を書いた後で、葉 CP の「何も書かずに理由を返す」に反するため。J32）。
-  permissions の形の違う global（run が分類で止まった状態）にも、記録と書込はできる（J13・J33）。project・shared が読めないときは `record_baseline` が `ValueError` で書かない（J35）。
-  書込の失敗は、`record_baseline` では `ValueError`（既存の記録を保つ。36a〜36d・38b）、`write_managed_permissions` では `OSError`（元の設定を保つ。J13）になる。setup apply はどちらも外へ出さず、失敗として返す。
+  permissions の形の違う global（run が分類で止まった状態）にも、記録と書込はできる（J13・J33）。project・shared が読めないときは、setup apply が baseline を書く前の照合で断る（UT-TD-607-setup の 1.2 の 3.）。
+  書込の失敗は、`write_baseline` では `ValueError`（既存の記録を保つ。36a〜36d・38b）、`write_managed_permissions` では `OSError`（元の設定を保つ。J13）になる。setup apply はどちらも外へ出さず、失敗として返す。
 - WU-607-docs の 2a: README の一覧 E・G・許可コマンドを `EXECUTION_SURFACE_PATHS`・`AGENT_INSTRUCTION_PATHS`・`READ_ONLY_COMMAND_NAMES` と照合する。
   利用者向け文書には、CP の項目に加えて次の3つを書く。
   - 依頼元にできる path の条件: linked worktree の root でも、path に字種 S（英数字・半角空白・`/`・`_`・`.`・`:`・`-`・ひらがな・カタカナ・漢字）の外の文字があるか、末尾が点か半角空白の要素があれば

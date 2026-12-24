@@ -1,4 +1,4 @@
-"""書かない診断（inspect）と、検査省略のない直接実行入口（run）。"""
+"""書かない診断（inspect）と、検査省略のない直接実行入口（run）と、設定の保全と初回の適用（setup）。"""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 from .results import public_identifier, public_status
 from .runner import run, run_in_order
 from .settings_inspection import inspection_report
+from .setup_command import add_setup_parser, setup_report
 from .types import Request
 
 
@@ -25,9 +26,11 @@ def main(argv=None) -> int:
             command.add_argument("--images", action="store_true")
             command.add_argument("--brain", type=Path)
             command.add_argument("--caller-state", choices=("ready", "stopped"), required=True)
+    add_setup_parser(commands)
     args = vars(parser.parse_args(argv))
-    if args.pop("command") == "inspect":
-        report = inspection_report(**args)
+    command = args.pop("command")
+    if command != "run":
+        report = inspection_report(**args) if command == "inspect" else setup_report(**args)
         print(json.dumps(report, ensure_ascii=False))
         return int(bool(report["reasons"]))
     prompts = args.pop("prompt")
