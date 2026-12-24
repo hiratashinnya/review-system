@@ -1,5 +1,7 @@
 test_existing_backup_is_never_overwritten (tests.agy_delegate.test_setup_backup.SetupBackupTest.test_existing_backup_is_never_overwritten)
 UT-TC-607-setup-01b: file の名前は created_utc で決まる。同じ名前の file が在れば変えずに断り、日時が進めば別の file に写す。 ... FAIL
+test_reported_sha256_is_that_of_the_backup (tests.agy_delegate.test_setup_backup.SetupBackupTest.test_reported_sha256_is_that_of_the_backup)
+UT-TC-607-setup-01d: 設定を開くどの回の直前に別のプログラムが設定を変えても、報告する SHA-256 は、写した file の bytes のもの。 ... FAIL
 test_settings_are_copied_to_a_new_private_file (tests.agy_delegate.test_setup_backup.SetupBackupTest.test_settings_are_copied_to_a_new_private_file)
 UT-TC-607-setup-01a: umask に依らず 0700 の directory の 0600 の file に、解釈せず同じ bytes を写す。増えるのはその file だけ。 ... FAIL
 test_unreadable_settings_are_refused_before_anything_is_created (tests.agy_delegate.test_setup_backup.SetupBackupTest.test_unreadable_settings_are_refused_before_anything_is_created)
@@ -10,10 +12,22 @@ FAIL: test_existing_backup_is_never_overwritten (tests.agy_delegate.test_setup_b
 UT-TC-607-setup-01b: file の名前は created_utc で決まる。同じ名前の file が在れば変えずに断り、日時が進めば別の file に写す。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
     backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
     ^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_reported_sha256_is_that_of_the_backup (tests.agy_delegate.test_setup_backup.SetupBackupTest.test_reported_sha256_is_that_of_the_backup)
+UT-TC-607-setup-01d: 設定を開くどの回の直前に別のプログラムが設定を変えても、報告する SHA-256 は、写した file の bytes のもの。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.setup_backup
 
@@ -22,10 +36,10 @@ FAIL: test_settings_are_copied_to_a_new_private_file (tests.agy_delegate.test_se
 UT-TC-607-setup-01a: umask に依らず 0700 の directory の 0600 の file に、解釈せず同じ bytes を写す。増えるのはその file だけ。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
     backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
     ^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.setup_backup
 
@@ -34,14 +48,14 @@ FAIL: test_unreadable_settings_are_refused_before_anything_is_created (tests.agy
 UT-TC-607-setup-01c: 設定が無い・directory・symlink なら、置き場も作らずに断る。
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/setup_case.py", line 40, in setUp
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
     backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
     ^^^^^^^^^^^^^
-  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a78b48a21fc682469/tests/agy_delegate/managed_support.py", line 30, in require_module
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
     raise AssertionError(f"implementation_missing: {name}") from None
 AssertionError: implementation_missing: agy_delegate.setup_backup
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.047s
+Ran 4 tests in 0.046s
 
-FAILED (failures=3)
+FAILED (failures=4)

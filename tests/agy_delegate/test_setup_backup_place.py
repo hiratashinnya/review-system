@@ -24,10 +24,15 @@ class SetupBackupPlaceTest(SetupCase):
     def refused(self, reason: str) -> None:
         self.assert_nothing_written({reason}, self.setup_command, "backup")
 
+    def make_backup_dir(self) -> None:
+        for directory in (".local", ".local/share", ".local/share/agy-delegate", self.backup_dir):
+            (self.home / directory).mkdir(mode=0o700)
+
     def test_place_inside_a_git_worktree_is_refused(self):
-        """UT-TC-607-setup-02a: 置き場か、home の上を含む祖先に .git（directory か file）が在れば断る。無くなれば写せる。"""
-        self.make_backup_dir()
-        for place in (self.backup_dir, self.home, self.home.parent):
+        """UT-TC-607-setup-02a: 置き場か、home の上を含む祖先に .git（directory か file）が在れば断る。置き場が無ければ作らない。無くなれば写せる。"""
+        for place in (self.home, self.home.parent, self.backup_dir):
+            if place == self.backup_dir:
+                self.make_backup_dir()
             marker = place / ".git"
             for create, remove in ((marker.mkdir, marker.rmdir), (marker.touch, marker.unlink)):
                 with self.subTest(place=place.name, create=create.__name__):

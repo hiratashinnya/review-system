@@ -71,13 +71,13 @@ class SetupInputTest(SetupCase):
             return [part for name in names for part in (name, str(self.exe))]
         cases = [[], ["backup"], ["backup", *pairs(["--executable", "--settings"])]]
         cases += [["apply", *pairs(name for name in APPLY_ARGUMENTS if name != missing)] for missing in APPLY_ARGUMENTS]
-        before = self.machine_files()
+        before = self.machine_entries()
         for arguments in cases:
             with self.subTest(arguments=arguments), redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()):
                 with self.assertRaises(SystemExit) as caught:
                     cli.main(["setup", *arguments])
                 self.assertEqual((caught.exception.code, output.getvalue()), (2, ""))
-        self.assertEqual(self.machine_files(), before)
+        self.assertEqual(self.machine_entries(), before)
 
 
 if __name__ == "__main__":

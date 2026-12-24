@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+from tests.agy_delegate.file_open_moments import opens_of
 from tests.agy_delegate.global_settings_cases import UNREADABLE_CASES, file_state, stage_global
 from tests.agy_delegate.setup_case import USER_PERMISSIONS, SetupCase, sha256
 
@@ -42,6 +43,19 @@ class SetupBackupTest(SetupCase):
                          {first["backup_path"]: original, second["backup_path"]: changed})
         self.assertEqual([Path(report["backup_path"]).name for report in (first, second)],
                          ["settings-20261224T010203000004Z.json", "settings-20261224T010203000005Z.json"])
+
+    def test_reported_sha256_is_that_of_the_backup(self):
+        """UT-TC-607-setup-01d: 設定を開くどの回の直前に別のプログラムが設定を変えても、報告する SHA-256 は、写した file の bytes のもの。"""
+        original = self.global_file.read_bytes()
+        with opens_of(self.global_file) as undisturbed:
+            self.back_up()
+        for moment in range(1, len(undisturbed) + 1):
+            with self.subTest(moment=moment):
+                self.global_file.write_bytes(original)
+                with opens_of(self.global_file, moment, lambda: self.machine.write_global(USER_PERMISSIONS, model="並行")):
+                    report = self.setup_command("backup")
+                if not report["reasons"]:
+                    self.assertEqual(report["sha256"], sha256(Path(report["backup_path"]).read_bytes()))
 
     def test_unreadable_settings_are_refused_before_anything_is_created(self):
         """UT-TC-607-setup-01c: 設定が無い・directory・symlink なら、置き場も作らずに断る。"""
