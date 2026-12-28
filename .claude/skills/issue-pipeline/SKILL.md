@@ -22,6 +22,8 @@ worktree／handoff の回復手順は [issue-pipeline の troubleshooting](../..
 
 ### `ac-designer` dispatch（`ISSUE_START_BINDING_V1` marker ＋ `isolation: "worktree"`）
 
+この dispatch の前に、主文脈は共通本文の「作成工程（1a/1b/2a）」に従って AC の点検記録を照合する。独立点検が必要なら [gh-create-issue の「AC の独立点検を依頼する」](../gh-create-issue/SKILL.md#ac-の独立点検を依頼する) の `Explore` 起動手順を使う。
+
 `Task`/`Agent` dispatch の `tool_input.prompt` に、次の marker 行をちょうど1つ含める。欠落・重複・値の不正はいずれも hook が dispatch そのものを deny する。
 
 ```

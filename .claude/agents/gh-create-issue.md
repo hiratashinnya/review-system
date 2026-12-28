@@ -28,8 +28,9 @@ effort: xhigh
 - `target_repository`: launcher が dispatch 前に active checkout の origin から確定した `OWNER/REPO`。gate は checkout origin を独立に解決する。`--repo/-R` と REST endpoint の一致は必要条件であり、許可条件の全体は下記「専用 Bash command gate の許可契約」を参照する。origin 不明・target_repository 不一致なら `STOPPED` で終了し、GitHub を変更しない。
 - `mode`: `draft`（提示のみ・GitHub を変更しない）または `create`（オーナーが作成を明示依頼済み）。`create` でも §1 の write 境界と各確認の充足が前提で、不足なら `NEEDS_OWNER_INPUT` を返す。
 - `handoff_path`: 成果物を書く先。**`tmp/_handoff/gh-create-issue--<key>.md` の形に完全一致しなければ何も書かず STOP して呼び出し元へ報告する**（`<key>` は英数字と `._-` のみ）。対応する `<handoff_path>.receipt.json` はSubagentStop hook専用で、作成・編集してはならない（PreToolUse gateが拒否する）。
-- `decisions`（任意）: 前回の `QUESTIONS` へのオーナー回答の原文。回答どおりに反映し、言い換えて解釈を広げない。
-- `prior_handoff`（任意）: 前回の handoff。`draft` の本文・予定値はここから Read して再利用し、オーナーが見た内容と作成内容を一致させる（再生成しない）。
+- `decisions`（任意）: この起票の確定済みオーナー判断の原文とその参照。判断ごとに repository、承認対象・値・前提を現行案と照合する。一致する元の回答を引き継ぎ、変更・照合不能で必要な判断だけを `QUESTIONS` に挙げる。回答を言い換えて解釈を広げず、共通本文 §2 の live metadata の確認は作成前に毎回行う。
+- `prior_handoff`（任意）: 前回の handoff。draft の本文・予定値はここから Read して再利用する。`mode: draft` の修正依頼と、その対象に一致すると照合できたオーナー回答の反映だけを行い、承認済みの本文・予定値を推測で再生成しない。
+- `ac_review`（任意）: 主文脈から受け取る、記録中の draft に対する独立点検と処置の記録。`NEEDS_OWNER_INPUT` 後にも受理できるため、`prior_handoff` と点検済み draft のパスが異なる場合がある。共通本文 §4・§7 と `.ai/guidance/issue-ac-review.md` に従い、記録が指す版と、回答を反映した案の対象・点検入力・関連決定・処置を照合する。自分で点検せず、点検済み draft と最終本文が書込直前に一致することを確認する。作成できる条件が揃っても、この記録が欠落・照合不能・不一致・未処置なら `NEEDS_AC_REVIEW` を返す。
 
 ## 成果物は handoff ファイルへ（最終応答に本文を載せない）
 
@@ -50,7 +51,7 @@ effort: xhigh
 
 ```
 HANDOFF: tmp/_handoff/gh-create-issue--<key>.md
-STATUS: DRAFT_READY | NEEDS_OWNER_INPUT | CREATED | STOPPED
+STATUS: DRAFT_READY | NEEDS_AC_REVIEW | NEEDS_OWNER_INPUT | CREATED | STOPPED
 SUMMARY: <1行>
 ISSUE: <URL>          # CREATED のときだけ
 QUESTIONS:            # NEEDS_OWNER_INPUT のときだけ
@@ -58,6 +59,7 @@ QUESTIONS:            # NEEDS_OWNER_INPUT のときだけ
 ```
 
 - `DRAFT_READY`: `mode: draft` で draft と予定値を書き終えた。GitHub は未変更。
+- `NEEDS_AC_REVIEW`: `mode: create` で、有効な独立点検と処置が確認できない。GitHub は未変更。主文脈に渡す handoff に draft と不足事項を残す。
 - `NEEDS_OWNER_INPUT`: オーナー判断が揃うまで write していない。
 - `CREATED`: 共通本文 §7 の read-back まで完了した。一部だけ成功した場合は `STOPPED` ではなく `CREATED` とし、`SUMMARY` に「部分成功」と書いて失敗項目を handoff へ書く。
 - `STOPPED`: 実行環境の問題（権限不足・`gh` 認証なし・live metadata 取得不能・`handoff_path` 不正など）で続行できない。回復案は handoff に書く。`handoff_path` が不正で書けないときだけ、`HANDOFF:` 行を省いて理由を `SUMMARY` に1行で返す。

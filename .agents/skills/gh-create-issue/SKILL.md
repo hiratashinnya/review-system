@@ -11,3 +11,4 @@ description: GitHub Issue の draft または作成を依頼された時に、�
 
 - GitHub 操作は connector-first とし、利用可能な GitHub connector/tool を先に使い、不足する機能だけ `gh` CLI で補う。
 - Issue 本文の冒頭 attribution は `Codex AI agent が起票しました。` とする。
+- 主文脈は [AC の目的適合性点検](../../../.ai/guidance/issue-ac-review.md) を読み、固定した入力を案の作成者とは別の subagent に渡す。読み取り専用の点検と結果の返却を依頼し、主文脈が版と処置の照合および記録を担う。

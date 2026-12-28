@@ -84,6 +84,8 @@ root cause が異なっていても、**以下の2条件を両方満たす**既�
 
 新規 draft または既存 Issue の AC 追加・書き換えを提案する担当は、各 AC と全 AC の組合せが1 PR で満たせる粒度かを preview／更新提案前に確認する。満たせない場合は `.ai/skills/issue-pipeline/SKILL.md`「AC の PR 割り当てと closure 宣言」に従い、子 Issue 案（title・移す AC・依存）と原案・比較・理由付き推奨を preview／更新提案に添える。既存 FBK の例外範囲と §1 の write 境界を維持し、既存 Issue の AC 文言の追加・変更・削除は `.ai/guidance/common.md` の事前確認を得るまで実行しない。
 
+起票案または AC 文言の追加・変更・削除案ができたら、主文脈が [AC の目的適合性点検](../../guidance/issue-ac-review.md) に従い別文脈へ点検を依頼し、結果と処置を記録する。点検途中の案を表示する場合は未点検・未処置の状態を明示する。
+
 本文には必ず次を入れる。
 
 1. 冒頭: 使用する実行環境が定める AI attribution 文。
@@ -166,6 +168,8 @@ parent と blocker を同義に扱わない。既存 relation を読み、self r
 ## 7. 作成して read-back する
 
 §1 の依頼範囲・対象とその他の判断・権限条件を満たした場合、追加の実行確認を求めず次の順序で行う。
+
+手順 1 の直前に、§4 の [AC の目的適合性点検](../../guidance/issue-ac-review.md) の対象版、結果、処置を確認する。§5 の「Project へ書き込めない実行環境での代替」にも適用する。
 
 1. title/body/labels を指定して Issue を1件作成する。
 2. 短時間 poll/read-back し、選択した Project の confirmed Project item として auto-add されたか確認する。

@@ -109,6 +109,17 @@ class StopHookTests(_Workspace):
         receipt = json.loads((self.root / (REL + handoff.RECEIPT_SUFFIX)).read_text("utf-8"))
         self.assertEqual(receipt["status"], "displayed")
 
+    def test_displays_draft_waiting_for_acceptance_criteria_review(self):
+        self.write_handoff("# gh-create-issue（NEEDS_AC_REVIEW）\n起票案の本文")
+        payload = self.payload(
+            last_assistant_message=f"HANDOFF: {REL}\nSTATUS: NEEDS_AC_REVIEW\nSUMMARY: 未作成"
+        )
+        code, out, _ = self.run_hook(stop, payload)
+        self.assertEqual(code, 0)
+        self.assertIn("起票案の本文", json.loads(out)["systemMessage"])
+        receipt = json.loads((self.root / (REL + handoff.RECEIPT_SUFFIX)).read_text("utf-8"))
+        self.assertEqual(receipt["status"], "displayed")
+
     def test_other_agent_type_is_silent(self):
         self.write_handoff()
         for agent in ("pr-reviewer", "", None):
