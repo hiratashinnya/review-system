@@ -198,3 +198,85 @@ r3は全層監査の合成境界と理由別STOPを追加し、関連57件PASS�
 F-606-04 案A: Issue #606 §5 の書込限定直列化とは異なり、内部書込を識別できないため同workspace全件を入力順の順次バッチとする。待機は当該件と先行各件のprint_timeout＋10秒の総和で有限化する。10秒超の偽プロセス2件で完走を検査する。別workspaceはAPIで有限並列、stale lockを自動除去しない。前記r4の10秒固定待機は履歴である。
 
 F-606-17 案(a): inspect|run のgateを広げずgit依存なしのwrapper前後差分を返却する。変更のagyへの帰属は同時他者変更があるため識別不能。除外/未観測/検査不能を結果に明記する。担当のコード検証不能は「未確認」で呼出元へ返す。
+
+## #607 で利用者向け文書から外した記述（2026-12-28）
+
+仕組みを替えた理由の正本は [ADR-20261205](../../agy_delegate/adr/ADR-20261205-agy常用化のため安全設計を7点見直す.toml) です。以下は置き換え前の仕組みと当時の実測の記録です。
+
+### `agy_delegate/README.md` から
+
+#### 現在の停止境界
+
+`inspect` は#575の `settings.json` のpermissions.allow/ask/denyをread-only検査する。適用はオーナーが手で行う。
+
+#### 設定層の根拠と限定cohort（§6）
+
+通常runは、内部校正workerが発行したprivate cohort proofと同じsnapshotだけを受理する。globalは公式optional schemaを厳密にdecodeし、project/sharedは一般schemaを推測せず、明示default-cli-projectの3scope表示で空を確認した全file fingerprintへ限定する。変更・未知snapshot・不正JSON・symlink・追加allow/askは停止する。Request.settingsは人工の論理templateであり、実globalへの束縛やproofの代わりにならない。
+
+`Request.permission_root`は省略時workspace。明示する場合もcanonicalな非symlink directory配下のworkspaceだけを受け、内部校正proofがworkspaceとrootを別々に束縛する。論理templateは同じraw bytesのSHA-256で独立束縛し、native globalのhashで代用しない。論理allow/ask/commandはrootのexact集合を維持し、追加denyはroot内の既知literal子corpusだけを認める。実nativeはfile-onlyの2allow・ask空・各corpusと固定全command denyを同一生成元で検査する。
+
+異なるworkspaceが祖先関係なら全件未起動で拒否し、非重複子だけ既存poolで並列実行する。会話summaryのroot欠落・不一致は推定移行せず拒否する。
+
+支持する実globalはfile-onlyである。native表記のread_file/write_fileだけをallowし、corpus writeと全commandをdenyする。論理templateの限定Get-ChildItem allowより厳しいsubsetであり、一覧commandが実機で許可済みとは宣言しない。未知native ruleを既知として受理せず、file-onlyの制約を越えるUCは成功扱いしない。
+
+proofは固定UID homeの0700/0600内部stateに保存し、期限・source集合・OS/user/home・canonical exe/hash・workspace入力projection・明示selector・global/project/shared bytes/ACL/ownerを照合する。通常runにproof path/manifest/verified flagを注入する入口は無い。Windowsのread-only helper子とagy子を区別し、proof欠落やoffline不正は全子0、Windows事実の差異はagy version/model0で停止する。排他待機後と版照会後にも再照合する。
+
+native cwdの根拠は、本番WSL Pythonから同exeを起動して相対secret anchorを取得したwitnessである。PS Get-Location等の値で代用しない。native path欄は実入力の射影であり、新たなOS cwd観測を装わない。
+
+ProgramDataのadmin gateway candidate不存在と、ownerが証言する個人/組織accountの適用範囲を分ける。認証fileからaccount変更を検出しない。account変更時の再校正はownerの運用契約であり、未回答や未支持の管理policyを空と推測して発行しない。
+
+既定の校正/5UCは承認済みtemporary保全sessionでsafe設定を保持し、その間だけproofを発行・使用してfinally元へ復元する。元snapshotへ戻ればproofはhash不一致で自然失効する。恒久設定変更や原rawの新永続backupを前提にしない。出版のcommitpointとdurability warning、残余制約は[cohort判断](agy-runtime-cohort-628.md)を参照する。
+
+#### 許可テンプレート
+
+`permissions.expected_rules(Path(workspace))` が単一のレビュー対象テンプレートを返す。read_file/write_fileはresolved workspace全体、denyは `workspace/doc-system-v2/nodes` のディレクトリ指定（globなし）。commandは `Get-ChildItem -Name '<workspace>'` の厳密全文一致だけ。
+
+空白/日本語pathは合成テストで確認済み。テンプレート正規表現の実機エンジン互換性、設定層、path別名/symlinkのagy内部保護は未検証。
+
+#### 会話・並列・成果
+
+CLIで --prompt TEXT を複数指定し、--max-concurrency 1..8 を必須指定する。API run_parallel も同じ有限上限を使う。各件のロック待機上限は当該件のprint_timeout＋10秒と先行各件のprint_timeout＋10秒の総和。別workspaceの制御APIは有限並列だが、現在の支持cohortは単一Wであり、別W同時実行はまだ実機認定していない。競合時のtimeoutは workspace_lock_timeout。Issue #606 の並列契約 の書込限定直列化との差分は rationale に記録する。
+
+成果の採用判断は呼出agentの契約として実施する。未接続の公開 adoption API は撤去し、期待アンカー・内容・成果物の検証は agent 正本に従う。
+
+全層監査は runtime.verify_runtime から呼ばれ、支持cohortが発行されていない場合は未確認理由を保持する。
+
+デフォルトClaude Sonnet 4.6 (Thinking)で実file読取/許可先writeとactualWSL相対解決を観測した。保護file不変は確認したがengine write試行/拒否は直接未観測であり、拒否成功と偽認定しない。現版5UC完了は別途実機検証する。
+
+### `.ai/agents/agy-delegate.md` から
+
+#### 実行前と権限境界
+
+実行ファイル、実在 workspace と子プロセス cwd、実効設定の全層・合成規則を特定でき、read-only 検査に合格することが必要。`inspect` は単独の静的診断であり、合格しても層合成やログインの確認とは表示しない。設定はオーナーが手で適用し、担当が許可を拡大しない。
+
+設定は workspace ディレクトリへの read_file/write_file allow と `doc-system-v2/nodes` ディレクトリへの再帰 write_file deny を必要とする。`**` は説明用で設定へ転記しない。優先順位は deny > ask > allow、競合する ask/deny と制限を無効化する広い allow を拒否する。command はレビュー済み全文一致テンプレートのみで、任意 regex の安全性を推定しない。
+
+#### 起動契約
+
+ラッパーは引数配列で起動し、`--output-format json`・有限 `--print-timeout`・必要時 `--conversation` を `-p` より前に置く。任意フラグ透過、`--dangerously-skip-permissions`、`--sandbox` は使わない。WSL/Windows のパス変換と cwd はラッパーの責務であり、旧 workspace の Windows 形式限定を caller に課さない。
+
+#### 現在の利用制約（運用状態の正本）
+
+agy 1.3.3 の成功・拒否・print-timeout・クォータERRORの出力型は提供済み実測で固定した。全設定層の場所・形式・permissions配列合成、WSL→Windows 起動環境が未確認のため、通常 run は子プロセス未起動で停止する。解禁には根拠に限定した resolver / decoder / merge / 起動 adapter と独立検証が必要である。静的 inspect・合成試験はこの停止を解除しない。
+
+#### 継続・並列・画像
+
+独立タスクごとに ID・出力・回収先を分け、CLI の複数 `--prompt` と `--max-concurrency 1..8` で並列要求を渡す。同 workspace の複数 prompt は入力順に完走する順次バッチであり、内部書込の自己申告に依存しない。各件のロック待機上限は当該件の print_timeout＋10秒と先行各件の print_timeout＋10秒の総和。別呼出元とのロック競合はこの有限上限で workspace_lock_timeout とし、stale lock を自動除去しない。別 workspace の独立タスクは API で並列化する。4件中1件 ERROR の実測を安全上限の根拠にしない。
+
+#### 返却
+
+実機・層合成・symlink 等の未確認事項を明示する。#607 の撤去前には使用版/環境/設定条件と UC 実測記録を引き渡す。
+
+### `.ai/skills/agy-delegate/SKILL.md` から
+
+呼出元はタスク、workspace、実行ファイル、適用設定の根拠、有限の timeout、期待する成果、変更してよい範囲、既存停止条件を担当へ渡す。設定検査は省略不可で設定を変更しない。
+
+agy の設定上の書込許可は workspace 全体、`doc-system-v2/nodes` の再帰 `write_file` deny で corpus を除外する。
+
+### `.ai/troubleshooting/agy-delegate.md` から
+
+事前検査の失敗は agy 未起動として、分類と秘匿済み理由を返す。設定欠落・競合はオーナーが手で修正する。層別のbinding/schema/location/admin理由と settings_permission_merge_unverified / launch_environment_unverified は根拠不足であり、inspect 合格や fake 合格を実機実行許可に置換しない。
+
+#607 の引渡しは [r4 合成最終成績書](../../tests/reports/TR-agy-delegate-606-synthetic-final-r4.md) の結果・未検証事項を参照する。agy 1.3.3 の4ケースのJSON型・判別は実測fixtureで固定済み。全設定層と合成規則、WSL/Windows cwd、symlink/alias、画像、各 UC の実機記録は未取得であり、bridge 撤去前の確認項目として残る。
+
+実測条件・設定層の根拠・r3引渡し結果は [rationale](#r4-の直列化判断実測条件引渡し根拠) に追跡保存する。現行運用状態は agent 正本のみを参照する。
