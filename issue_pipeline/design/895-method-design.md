@@ -84,7 +84,7 @@ flowchart LR
 ### Runの由来・成果受理・停止と再開の境界契約
 
 工程の順序・状態別条件はtransition/だけが定義する。本節は、その規範へ渡す入力と、方式側が成果を受理するための契約を定める。
-参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.3.0（`draft-ai-proposal-r2`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
+参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.3.0（`draft-ai-proposal-r3`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
 
 #### 実行の由来と実行先契約（R-33/R-34）
 
@@ -467,7 +467,7 @@ AC3の全owner判断母集団と元記録参照の一覧はWU-Cで関連Issue現
 |---|---|---|---|
 | 1C Claude上限 | 公式文書と記録調査。Claude Code 2.1.358の非対話runを8回行い、8回とも `rate_limit_event` のstatusは `allowed` だった。別の対話CLI履歴では2.1.296〜2.1.337の実停止116件を特定し、全件に `usage_limit_reached`、429/rate_limit、rejected、rate limit typeとreset時刻があった。WU-G limits-r1のH6旧結論はobservations-r1のこの116件で訂正済み。 | 通常run中の `allowed` は上限停止の証拠ではない。2.1.358の `claude -p` が本物の上限時に出すterminal event/result/exitは未確認。 | 部分。実上限の終端判別は未達。 |
 | 1X Codex上限 | Codex CLI 0.180.0のsourceを読取調査。利用上限と一時rate limitは内部で別分類だが、`codex exec --json` の `turn.failed`/`error` にはtyped分類がなくmessageだけ。調べた履歴から採用できる実上限停止記録は得ていない。 | exit 1は中断でも起きる。message文言はsource由来の候補であり、実停止出力として固定しない。 | 部分。実上限message/terminal/hookは未確認。 |
-| 2 PC停止・再起動 | 実機試験対象。 | 再起動前後のprocess/receipt/boot識別子の挙動は未観測。オーナー操作が要るため今回は行っていない。 | 未確認。 |
+| 2 PC停止・再起動 | 実機試験対象。Claude Code 2.1.358、WSLの停止と再開を1回（2026-12-29）。 | boot識別子（`/proc/sys/kernel/random/boot_id`）が変わり、OSの起動時刻は実行の開始時刻より後になった。前の実行のprocessは残らなかった。実行の開始時にboot識別子を記録しておけば、再起動の有無を判定できる。 | 一部確認。対象の実行は再起動の前に`result`を返していたため、途中で切れた出力の形は未観測。出力の形に頼らず、boot識別子の変化と終端の記録の欠落で判定し、外部影響の照合へ送る。Windows自体の再起動は試していない。 |
 | 3 会話を閉じた後の継続 | 実機試験対象。試験用の対話を使い、毎秒時刻を書くだけのprocessで4通りを各1回確認した。 | `run_in_background`で`/exit`した場合は停止/背後へ移す/待機の選択が表示され、選択するまでは会話も処理も続いた。画面を閉じた場合はSIGTERMを受けて1秒以内に停止した。`setsid`で切り離したRunは`/exit`後も画面を閉じた後も続いた。次の会話は `conversation_started` を契機にRun終了と外部影響を確認し、不明ならRECOVERYへ送る。 | 観測あり・範囲限定。Windowsの全ウィンドウ終了と「背後へ移す」選択後は未確認。 |
 | 4 二重起動防止 | 設計で自前に防ぐ。 | Claude session資料は同じsessionを同時に2つのterminal/`claude -p`で再開すると共有transcriptに影響し得ると説明するが、自動拒否機構は示していない。オーケストレーター側のsingle-writerと重複要求拒否を候補とする。 | 設計候補。具体方式と実行証拠は後続設計/実装待ち。 |
 | 5 別folderからの再開 | 公式文書参照。 | Claudeの公式資料は別directoryからのconversation再開と、session ID検索の条件を説明する。Codexの参照元は要約で、元資料の説明を引用せず、resume時のoriginal folder/permissionsとoverride optionを記録している。handoff commitと次Run starting commitの一致、承認target/rangeを受理条件にする。 | 文書根拠を記載。Codex資料は要約として扱い、実機試験はしていない。 |
@@ -509,6 +509,7 @@ PoCは主要4項目を条件付き、または複数層の組合せで通した�
 - 50遷移のAI案と根拠は `issue_pipeline/transition/` にある。WU-F初回再生後に、AI案をowner決定と混同せずOD-Bへ渡す。
 - 「通す」全IDの経路traceと最終区分は、OD-B後のWU-I/WU-Cで作る。AC3のowner判断母集合も関連Issue現行本文からWU-Cが固定する。
 - 全遷移回帰、禁止遷移とAC6制約の負例、検証単位と実装順の割当はWU-C/WU-D/WU-I/WU-Jの後続成果であり、本書は実施済みと主張しない。
-- PC停止・再起動はowner操作が必要で、ここでは行っていない。課金や外部書込みを伴う実機確認も行っていない。
+- WSLの停止と再開は1回だけ確かめた。実行の途中で切れた出力は未観測である。課金や外部書込みを伴う実機確認は行っていない。
+- `claude -p`は、長い処理を背後に回し、その処理が終わる前に`result`（`success`）を返すことがある（同日に1回観測。`result`の後もprocessは残っていた）。`result`だけで作業の完了や実行の終了としない。
 - この版の著作者による読み合わせは独立レビューではない。次の独立レビューは別の実行文脈で行う。候補3文書はこのWU-Bで編集しない。
 

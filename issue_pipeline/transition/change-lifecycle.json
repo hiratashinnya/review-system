@@ -2,8 +2,8 @@
   "meta": {
     "id": "ISSUE-895-CHANGE-LIFECYCLE",
     "version": "0.3.0",
-    "status": "draft-ai-proposal-r2",
-    "authority": "唯一の機械可読な遷移規範候補・第2版。所有者のOD-B最終区分承認前であり、未決値は未確定のまま保持する。",
+    "status": "draft-ai-proposal-r3",
+    "authority": "唯一の機械可読な遷移規範候補・第3版。所有者のOD-B最終区分承認前であり、未決値は未確定のまま保持する。",
     "scope": "一つのChangeの開始要求から統合・完了または取消までの制御判断。外部状態・時刻・AI結果は入力snapshotとして受け、定義はサービス・時計・CLI・GitHub・DB・AIを呼ばない。",
     "sources": [
       "issue_pipeline/change_plan/CP-895.md §1.1-1.4, §2 WU-B/WU-F/WU-I/WU-J, §3, §4, §5, §6, §8",
@@ -5827,9 +5827,9 @@
     {
       "id": "OP-2",
       "input": "OS boot time after Run start",
-      "unverified_part": "How restart is distinguished from process loss and how residual work/effects are reconciled.",
+      "unverified_part": "実行の途中で再起動したときに残る出力の形と、残った作業・外部効果の照合。",
       "replacement_point": "Use pc_restart_confirmed only after the required observations are available; otherwise use unknown.",
-      "observed": "No PC/WSL stop/restart observation was run."
+      "observed": "Claude Code 2.1.358、WSLの停止と再開を1回。boot識別子が変わり、OSの起動時刻は実行の開始時刻より後になり、前の実行のprocessは残らなかった。対象の実行は再起動の前にresultを返していたため、途中で切れた出力は観測していない。"
     },
     {
       "id": "OP-3",
