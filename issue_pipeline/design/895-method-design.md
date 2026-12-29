@@ -1,12 +1,12 @@
 # Issue #895 WU-B 方式比較と設計案
 
-**状態：中間独立レビューへ渡す第4版。採否はOD-Bで判断する。** 方式の比較、責務境界、観測・受理・失敗時の契約を記した。50遷移の最終区分、正式採用、テスト専用NuGet依存、AC3でowner判断を求める全項目、全通過IDの経路traceは未決または未作成である。
+**状態：中間独立レビュー是正後の第5版。採否はOD-Bで判断する。** 方式の比較、責務境界、観測・受理・失敗時の契約を記した。50遷移の最終区分、正式採用、テスト専用NuGet依存、AC3でowner判断を求める全項目、全通過IDの経路traceは未決または未作成である。
 
 ## 1. 範囲と根拠
 
 本書は issue_pipeline/change_plan/CP-895.md §1.1、§2 WU-B、§2.2、§3、§4、§5、§6、§9、§10 の入力に基づく方式比較である。判定条件の正本は issue_pipeline/verification_design/VD-895.md。設計文書候補のarchitecture_v0.9.5.md、architecture_v0.9.5_records.md、handoff-895.mdは候補であり、2026-12-28の判断記録が示すとおり設計正本として承認されていない。
 
-transition定義の参照先は `issue_pipeline/transition/change-lifecycle.json` v0.3.0 である。最終再読ではJSON parseとreplay-cases.jsonのdefinition binding一致を確認した。定義・case資料の意味と検証範囲の差は記録に残している。定義とケースはWU-Bでは編集しない。
+遷移規範の参照先は `issue_pipeline/transition/change-lifecycle.json` v0.4.0 である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。総当たり・再生を行う担当は定義と全caseのbindingを照合してから実行する。
 
 既存の比較を作り直さず、次を引用して今回の新しい比較へ接続する。
 
@@ -84,22 +84,25 @@ flowchart LR
 ### Runの由来・成果受理・停止と再開の境界契約
 
 工程の順序・状態別条件はtransition/だけが定義する。本節は、その規範へ渡す入力と、方式側が成果を受理するための契約を定める。
-参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.3.0（`draft-ai-proposal-r3`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
+参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.4.0（`draft-ai-proposal-r3`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
 
 #### 実行の由来と実行先契約（R-33/R-34）
 
 - **受け取る観測値**
   - 要求ID、Run/attempt ID、Issue、phase、WU、target、role。
-  - executor、版、mode、cwd、worktree、branch。
+  - `facts.run.executor_binding` のexecutor ID・版・mode・contract record ID/digestと、同じ束縛を持つ検証済み版別契約記録。
+  - 契約記録の許可操作、hook、出力形、終端信号の証拠。cwd、worktree、branch。
   - 入力snapshot、digest、鮮度、起動結果。
 - **受理する条件**
   - オーケストレーターが起動したRunと返された結果が一致する。
   - target、role、worktree、入力digestが起動時の束縛と一致する。
-  - そのexecutorの版とmodeで必要な出力・hook・停止信号を観測できる。
+  - executor、版、mode、契約記録ID/digestが照合され、起動前に記録済み版の許可操作と必要なhook・出力形・終端信号を確認できる。
 - **受理しないとき**
   - 由来、束縛、鮮度、呼出し契約が証明できなければ成果を受理しない。
   - 外部影響が不明なら、影響を照合するまで同じ操作を再送しない。
   - 強制する起動信頼境界は#893、actor/target/OID bindingは#826等へ渡す。
+
+この契約の規範入力とguard適用条件はtransition/にだけ定義する。本節は方式側がR-33の契約記録をどの値として渡すかを示し、guard条件を再定義しない。
 
 #### 終了と停止確認（R-18/R-29）
 
@@ -255,6 +258,8 @@ flowchart LR
   - 効果、scope、in-flight状態、承認、旧手順/値がunknown/欠落なら、新規writeや推測rollbackをしない。
   - receiptを保持してrecoveryへ送る。control-plane、rollback保存・read-back・idempotencyは後続設計へ渡す。
 
+受理結果の`next_policy_profile_id`と`next_policy_snapshot`は組として後続の通常評価へ引き渡す。通常評価はそのsnapshotを本番policy入力として読み、テスト専用の`policy_overrides`とは別に扱う。境界確認や具体的な値解決はchange-lifecycle.jsonの規範に従う。
+
 2026-12-24のowner decisionは次のように引き継ぐ。停止原因を機械で確かめられ、Run終了と外部影響なし/照合済みがそろう場合は自動再開の候補とする。再開回数には有限の上限を置き、model tierとreasoning budgetを下げず、定期起動は設けない。基盤故障時は故障1件につき一度の認可とし、故障・対象・代替手段・終了条件に束縛する。新工程へ移るまで既存のFBK-20261208代行は維持する。これらは既決事項で、数値だけをOD-Bへ渡す。記録先は `tmp/issue-895/owner-decision-refs.md` と `tmp/issue-895/owner-decisions-20261228.md` である。本人性の機械的な証明は未提供である。
 
 ## 5. 既存Python資産と移行の候補
@@ -323,6 +328,10 @@ AC9の代表経路候補はtmp/issue-895/arch-v095/handoff-895.mdにあるWF-01�
 | C895-7 | 2026-12-23。上記 2026-12-23T23:05:39Z | feedback_ledger記録のaffected_assets先を後から削除/改名すると、main上の記録を訂正できず検査が恒久失敗する。記録時の実在確認と、後日の参照先変更を両立する契約を再生する。 |
 
 CP-895 §1.3の分類を保つ。C895-1、2、3b、3d、3e、4、5は工程進行に関わる。C895-3a/3c、C895-6、C895-7は道具・入力・台帳契約であり、遷移規則に埋め込まず、同じ再生表で受持ち契約と期待結果を記録する。再生入力・実結果はWU-Fの成果であり、本書は再生済みと主張しない。
+
+### CMT-07の台帳参照寿命
+
+`affected_assets` の参照先は台帳entryを作成・更新する時点で存在確認する。entryがmainへ記録された後の参照先削除・改名だけで履歴全体の検査を恒久失敗にせず、過去entryを壊さない訂正・移行経路を用意する。具体的な検査方式は未決であり、書込時だけの存在確認とGit履歴にある参照先を許容する案をownerへ諮る。CMT-07のpersistence replayはこの結果契約を照合する。
 
 ## 8. 意図的設計・安全境界との関係
 
