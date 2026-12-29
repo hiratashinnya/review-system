@@ -1,7 +1,7 @@
 {
   "meta": {
     "id": "ISSUE-895-CHANGE-LIFECYCLE",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "status": "draft-ai-proposal-r3",
     "authority": "唯一の機械可読な遷移規範候補・第3版。所有者のOD-B最終区分承認前であり、未決値は未確定のまま保持する。",
     "scope": "一つのChangeの開始要求から統合・完了または取消までの制御判断。外部状態・時刻・AI結果は入力snapshotとして受け、定義はサービス・時計・CLI・GitHub・DB・AIを呼ばない。",
@@ -26,7 +26,11 @@
       "unknown Run isolation requires all three separate proofs; repair counters are defined as durable input observations.",
       "automatic-resume input, output delta/reset, completed-repair observation, and total-return increment sources share explicit counter bindings.",
       "F-07: initial base-current guard, exact role/phase evidence, WU-bound prerequisite receipt, and same-role/new-Run identity inputs were connected to lifecycle rules.",
-      "F-10: allowed trigger/subevent validation precedes policy control; unsupported trigger inputs use G-INPUT, while valid-trigger unknown control facts use PC-CONTROL-UNKNOWN."
+      "F-10: allowed trigger/subevent validation precedes policy control; unsupported trigger inputs use G-INPUT, while valid-trigger unknown control facts use PC-CONTROL-UNKNOWN.",
+      "F-895-10/11: global guard、transition、policy-control acceptance ruleの全selector pathを一つのG-FACT-BINDINGで元記録へ束縛し、値の収集主体と定義の照合責務を分けた。",
+      "F-895-12/13: nonterminal stateのstop requestを永続stop latchへ束縛し、Run終了・評価・自動再開・quota回復・会話再開・別owner判断で latch を解除しない。owner認可済みresumeだけが解除する。",
+      "F-895-06: invalid stop artifactを通常起動の失敗条件に保ちつつ、同じartifactだけを直すowner認可済みrepair operationの限定起動と、修復後の再bind経路を追加した。",
+      "Stopのeffectが未照合でもRun終了確認後はPAUSEDにできる。effectの照合はowner認可済みresume後のwrite/retry guardで続ける。"
     ],
     "normative_boundary": "This JSON file alone defines transition behavior. review-cases.md and replay-cases.json are non-normative explanations/inputs/expected outputs; neither contains a second transition definition."
   },
@@ -63,7 +67,7 @@
     },
     {
       "id": "PAUSED",
-      "meaning": "停止要求とRun終了の両方を確認した明示中断",
+      "meaning": "有効な停止要求が保持され、当該Changeに実行中Runがない。owner認可済みresumeだけで解除できる",
       "terminal": false
     },
     {
@@ -159,7 +163,8 @@
       "state",
       "position",
       "event",
-      "facts"
+      "facts",
+      "selector_bindings"
     ],
     "conditional_top_level_requirements": [
       {
@@ -285,6 +290,15 @@
       "effective_policy_values": {
         "type": "derived view",
         "meaning": "policy_profile_idで選んだbase profileへ、検査時だけpolicy_overridesを適用し、その後にpolicy_snapshot.path_overridesを重ねた値。policy_values.*のcondition pathはこのviewを読む"
+      },
+      "selector_bindings": {
+        "type": "object",
+        "required": [
+          "definition_binding",
+          "event_sequence",
+          "projections"
+        ],
+        "meaning": "決定論的collectorが正本recordから作ったselector pathごとのsource ref/digest/path/value projection。AIやrule callerが自由記述で作るclassificationではない。"
       }
     },
     "known_fact_paths": {
@@ -356,6 +370,7 @@
         null
       ],
       "facts.plan.next_position": "approved position object {phase,work_unit_id,segment} or null",
+      "facts.plan.approved_positions": "ordered array of every position in the currently approved plan, each exactly {phase,work_unit_id,segment}, or null when no current plan can be verified",
       "facts.plan.review_boundaries": "approved array of {phase,work_unit_id,reviewer_role,required} records or null",
       "facts.base.current": [
         true,
@@ -900,6 +915,53 @@
         true,
         false,
         null
+      ],
+      "facts.run.execution_status": [
+        "absent",
+        "active",
+        "terminated",
+        "unknown"
+      ],
+      "facts.stop.latched": [
+        true,
+        false
+      ],
+      "facts.stop.target_match_status": [
+        "matched",
+        "outside_scope",
+        "unresolved"
+      ],
+      "facts.input.stop_artifact_binding_failure": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.stop_artifact_ref": "stable artifact reference or null",
+      "facts.repair.stop_artifact_digest": "sha256 string or null",
+      "facts.repair.stop_artifact_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.stop_artifact_target_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.stop_artifact_operation_only": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.stop_artifact_receipt_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.stop_artifact_correction_verified": [
+        true,
+        false,
+        null
       ]
     },
     "fact_semantics": {
@@ -923,7 +985,7 @@
       "facts.evaluation.disposition_authorized": "このfindingに対するfix_here/owner_fix等の処置が、現行の認可原本と対象版に結び付いていること",
       "facts.evaluation.plan_change_required": "原因を直すため承認済みplanを変更する必要があるか",
       "facts.evaluation.range_change_required": "原因を直すため承認済み変更範囲を変更する必要があるか",
-      "facts.wait.kind": "WAITING entryからdecision.wait_kindを永続化した値。generic condition satisfied経路ではautomatic_resumeを除外し、専用resume ruleだけが再試行できる",
+      "facts.wait.kind": "永続化したWAITING entryのkindをそのまま投影する。automatic_resume等への再分類をAIやcallerが行わない。",
       "facts.wait.condition": "待ち条件の観測結果。satisfiedは条件成立、impossibleは取消等により成立不能、pendingは今後成立可能、unknownは証拠不足",
       "facts.wait.auto_resume_authorized": "その原因・対象・Runに対する再開が現在有効なowner policy/認可で許されているか",
       "facts.wait.observed_elapsed_seconds": "元イベント時刻と今回の観測時刻から呼出側が算出した経過秒数。定義内で時刻を読むことはない",
@@ -976,9 +1038,314 @@
       "facts.run.requested_operation": "このRunで許可を照合する操作名。",
       "facts.stop.requested_scope": "停止要求の範囲。run、change、globalのいずれか。本人性とaction/target bindingはauthorization factsで検証する。",
       "facts.stop.requested_target_id": "stop要求に含まれる対象ID。scopeとIDの対応、およびglobal時の表現はQ-STOP-TARGET-MATCHで未決。",
-      "facts.stop.request_applies_to_current_run": "scopeとtargetが現在のRunに適用されることをadapterが要求・Runへ束縛して観測した証拠。trueは適用、falseは対象外、nullは不明。照合方式はQ-STOP-TARGET-MATCHで未決。"
+      "facts.stop.request_applies_to_current_run": "stop target match statusから得た互換観測値。true/false/nullはmatched/outside_scope/unresolvedに対応し、selector bindingで一致を確認する。",
+      "facts.run.execution_status": "永続Run recordからcollectorが求める現在の実行状態。absent/terminatedは実行なし、active/unknownは停止確認が必要。stateと矛盾する場合は安全側へRECOVERY。",
+      "facts.stop.latched": "認可済みstop requestを受理したことがChangeの永続状態に残っているか。trueは通常の工程遷移を抑止し、owner認可済みresumeだけがclearできる。",
+      "facts.stop.target_match_status": "認可原本のscope/targetと永続Change/Run記録をcollectorが照合した結果。matched/outside_scope/unresolved。具体的なmatching方式は未決。",
+      "facts.authorization.kind": "認可原本のrecord kindをそのまま投影する。fault_substituteかordinaryかをAIやcallerが付け替えない。",
+      "facts.input.stop_artifact_binding_failure": "通常起動のsource-binding拒否が修復対象のstop artifactに由来するか。artifact recordと拒否recordの結び付きからcollectorが出す。",
+      "facts.repair.stop_artifact_ref": "owner認可が対象とする停止成果物の固定ref。",
+      "facts.repair.stop_artifact_digest": "修復前の停止成果物のdigest。repair operationは同じref/digestへ束縛する。",
+      "facts.repair.stop_artifact_authorized": "認可原本が専用repair_stop_artifact operationを許すか。",
+      "facts.repair.stop_artifact_target_matches": "owner認可、失敗したartifact、repair operationの対象が一致するか。",
+      "facts.repair.stop_artifact_operation_only": "repair Runの許可operationが停止成果物の訂正と必要な再照合準備だけに限定されているか。",
+      "facts.repair.stop_artifact_receipt_valid": "専用repair receiptが対象artifact・operation・Runに結び付くか。",
+      "facts.repair.stop_artifact_correction_verified": "修復後のartifactがsource-binding再照合に通ったことを正本recordで確認できたか。"
     },
-    "missing_value": "欠落とnullはUNKNOWNとして評価する。UNKNOWNをfalseや合格へ読み替えない。"
+    "missing_value": "pathの欠落・解決不能はUNKNOWNであり、UNKNOWNをfalseや合格へ読み替えない。明示nullはis_nullでTRUE、is_not_nullでFALSEとし、通常比較でのnullはUNKNOWNとして扱う。",
+    "selector_binding_contract": {
+      "mechanism": "G-FACT-BINDING is the sole common check for every selector in global-guard applies_when/pass_when, transition-rule from/when, and policy-control common requirements/acceptance rules. The catalog is exhaustive: a selector path absent from it is an invalid definition.",
+      "path_catalog": [
+        {
+          "source_kind": "accepted_policy_snapshot_or_test_only_fixture",
+          "paths": [
+            "policy_overrides",
+            "policy_overrides_test_only",
+            "policy_profile_id",
+            "policy_snapshot.accepted_control_request_id",
+            "policy_snapshot.path_overrides",
+            "policy_snapshot.revision",
+            "policy_snapshot.snapshot_digest",
+            "policy_values.automatic_resume_by_cause.output_unreceivable.value",
+            "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+            "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+            "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+            "policy_values.change_limits.automatic_resume_attempt_limit.value",
+            "policy_values.change_limits.max_unfinished_changes.value",
+            "policy_values.change_limits.mechanical_result_wait_deadline_seconds.value",
+            "policy_values.change_limits.stop_effect_deadline_seconds.value",
+            "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value",
+            "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "policy_values.post_merge.automatic_deploy_after_acceptance.value",
+            "policy_values.post_merge.owner_can_omit_deployment.value",
+            "policy_values.unattended_action_scope.allowed_disposition_severities.value"
+          ]
+        },
+        {
+          "source_kind": "approved_plan_and_persisted_position",
+          "paths": [
+            "facts.base.current",
+            "facts.plan.active_unfinished_changes",
+            "facts.plan.approved_positions",
+            "facts.plan.dependencies",
+            "facts.plan.is_wait_resolver",
+            "facts.plan.next_position",
+            "facts.plan.status",
+            "facts.plan.wait_resolver_target_matches",
+            "facts.plan.waited_on_change_deferred",
+            "position.phase",
+            "position.segment",
+            "position.work_unit_id"
+          ]
+        },
+        {
+          "source_kind": "authenticated_policy_control_request_snapshot_and_consumption_ledger",
+          "paths": [
+            "facts.control.active_policy_override_value",
+            "facts.control.active_policy_profile",
+            "facts.control.active_policy_revision",
+            "facts.control.active_policy_snapshot_matches_request",
+            "facts.control.active_policy_value_matches_profile",
+            "facts.control.assessment",
+            "facts.control.inflight_change_handling",
+            "facts.control.observed_prior_revision",
+            "facts.control.paused_policy_path",
+            "facts.control.policy_change_authorized",
+            "facts.control.policy_change_effective",
+            "facts.control.request_base_revision",
+            "facts.control.request_consumption_count",
+            "facts.control.request_id",
+            "facts.control.requested_action",
+            "facts.control.requested_policy_revision",
+            "facts.control.rollback_target_profile",
+            "facts.control.target_policy_path",
+            "facts.control.target_scope"
+          ]
+        },
+        {
+          "source_kind": "authorization_original",
+          "paths": [
+            "facts.authorization.action_matches",
+            "facts.authorization.fault.alternative_matches",
+            "facts.authorization.fault.consumption_count",
+            "facts.authorization.fault.end_condition_matches",
+            "facts.authorization.fault.end_condition_reached",
+            "facts.authorization.fault.id",
+            "facts.authorization.fault.target_matches",
+            "facts.authorization.issued_after_owner_decision",
+            "facts.authorization.kind",
+            "facts.authorization.role_phase_binding_valid",
+            "facts.authorization.status",
+            "facts.authorization.target_matches"
+          ]
+        },
+        {
+          "source_kind": "bound_evaluation_evidence_and_approved_target",
+          "paths": [
+            "facts.evaluation.ac_review_status",
+            "facts.evaluation.cause_position",
+            "facts.evaluation.cause_in_approved_scope",
+            "facts.evaluation.disposition",
+            "facts.evaluation.disposition_authorized",
+            "facts.evaluation.disposition_severity",
+            "facts.evaluation.plan_change_required",
+            "facts.evaluation.principle_conclusions_complete",
+            "facts.evaluation.product_node_change_valid",
+            "facts.evaluation.range_change_required",
+            "facts.evaluation.required_checks_complete",
+            "facts.evaluation.required_review",
+            "facts.evaluation.required_review_slices_complete",
+            "facts.evaluation.result",
+            "facts.evaluation.reusable_terminal_evidence_complete",
+            "facts.evaluation.reused_evidence_target_digest_matches",
+            "facts.evaluation.ripple_conclusions_complete",
+            "facts.evaluation.target_digest_matches"
+          ]
+        },
+        {
+          "source_kind": "event_stream_and_persisted_change_state",
+          "paths": [
+            "event.kind",
+            "event.sequence",
+            "event.trigger",
+            "state"
+          ]
+        },
+        {
+          "source_kind": "execution_ledger_and_guardrail_evidence",
+          "paths": [
+            "facts.security.execution_ledger_status",
+            "facts.security.source_provenance_valid",
+            "facts.security.trusted_run",
+            "facts.security.unknown_run_branch_disjoint",
+            "facts.security.unknown_run_exists",
+            "facts.security.unknown_run_is_disjoint",
+            "facts.security.unknown_run_operation_disjoint",
+            "facts.security.unknown_run_work_area_disjoint",
+            "facts.security.work_area_isolated"
+          ]
+        },
+        {
+          "source_kind": "external_result_and_owner_authorization_record",
+          "paths": [
+            "facts.completion.acceptance_target_matches",
+            "facts.completion.close_authorized",
+            "facts.completion.close_status",
+            "facts.deployment.late_owner_request",
+            "facts.deployment.late_request_change_identity",
+            "facts.deployment.omitted_by_owner",
+            "facts.deployment.required",
+            "facts.deployment.result",
+            "facts.integration.base_refresh_status",
+            "facts.integration.return_position",
+            "facts.merge.actor_is_owner",
+            "facts.merge.candidate_digest_matches",
+            "facts.merge.status"
+          ]
+        },
+        {
+          "source_kind": "owner_decision_original",
+          "paths": [
+            "facts.owner_decision.kind",
+            "facts.owner_decision.return_position"
+          ]
+        },
+        {
+          "source_kind": "persisted_repair_receipt_and_counter_record",
+          "paths": [
+            "facts.repair.attempt_class",
+            "facts.repair.completed_attempt_count",
+            "facts.repair.completed_correction_run",
+            "facts.repair.mechanical_recheck_complete",
+            "facts.repair.same_cause_streak",
+            "facts.repair.stop_artifact_authorized",
+            "facts.repair.stop_artifact_correction_verified",
+            "facts.repair.stop_artifact_digest",
+            "facts.repair.stop_artifact_operation_only",
+            "facts.repair.stop_artifact_receipt_valid",
+            "facts.repair.stop_artifact_ref",
+            "facts.repair.stop_artifact_target_matches",
+            "facts.repair.total_return_count"
+          ]
+        },
+        {
+          "source_kind": "persisted_run_record_receipt_and_executor_contract",
+          "paths": [
+            "facts.run.bound_operation_id",
+            "facts.run.cause_signal_verified",
+            "facts.run.current_run_id",
+            "facts.run.current_run_role",
+            "facts.run.execution_status",
+            "facts.run.executor_binding.contract_digest",
+            "facts.run.executor_binding.contract_record_id",
+            "facts.run.executor_binding.executor_id",
+            "facts.run.executor_binding.mode",
+            "facts.run.executor_binding.version",
+            "facts.run.executor_contract.allowed_operations",
+            "facts.run.executor_contract.allowed_operations_verified",
+            "facts.run.executor_contract.executor_id",
+            "facts.run.executor_contract.mode",
+            "facts.run.executor_contract.output_shape_verified",
+            "facts.run.executor_contract.record_id",
+            "facts.run.executor_contract.required_hooks_verified",
+            "facts.run.executor_contract.sha256_raw_bytes",
+            "facts.run.executor_contract.status",
+            "facts.run.executor_contract.terminal_signal_verified",
+            "facts.run.executor_contract.version",
+            "facts.run.external_effect",
+            "facts.run.external_operation_id_matches",
+            "facts.run.failure_class",
+            "facts.run.handover.change_is_in_approved_range",
+            "facts.run.handover.output_is_new_run",
+            "facts.run.handover.starting_commit_matches",
+            "facts.run.handover.status",
+            "facts.run.output_receipt",
+            "facts.run.output_schema_valid",
+            "facts.run.previous_run_id",
+            "facts.run.previous_run_role",
+            "facts.run.receipt_terminal_state_consistent",
+            "facts.run.requested_operation",
+            "facts.run.resume_model_tier_not_lower",
+            "facts.run.resume_policy_scope_satisfied",
+            "facts.run.resume_reasoning_budget_not_lower",
+            "facts.run.termination",
+            "facts.run.termination_evidence_matches_run",
+            "facts.run.writer_separation_valid"
+          ]
+        },
+        {
+          "source_kind": "persisted_stop_request_and_run_record",
+          "paths": [
+            "facts.stop.automatic_resume_retry_count",
+            "facts.stop.cause_class",
+            "facts.stop.external_effect_absent_or_reconciled",
+            "facts.stop.latched",
+            "facts.stop.request_applies_to_current_run",
+            "facts.stop.requested_scope",
+            "facts.stop.target_match_status",
+            "facts.stop.termination_confirmed"
+          ]
+        },
+        {
+          "source_kind": "persisted_wait_entry_and_current_observation",
+          "paths": [
+            "facts.wait.auto_resume_authorized",
+            "facts.wait.condition",
+            "facts.wait.condition_changed",
+            "facts.wait.kind",
+            "facts.wait.observed_elapsed_seconds"
+          ]
+        },
+        {
+          "source_kind": "post_merge_remediation_record",
+          "paths": [
+            "facts.post_merge.open_remediation_change_count",
+            "facts.post_merge.remediation_change_authorized"
+          ]
+        },
+        {
+          "source_kind": "shared_executor_observation",
+          "paths": [
+            "facts.runtime.shared_executor_available"
+          ]
+        },
+        {
+          "source_kind": "source_artifact_and_binding_records",
+          "paths": [
+            "facts.input.freshness",
+            "facts.input.interface_contract_valid",
+            "facts.input.policy_snapshot_digest_verified",
+            "facts.input.prerequisite_receipt_valid",
+            "facts.input.source_bindings_complete",
+            "facts.input.source_digest_verified",
+            "facts.input.stop_artifact_binding_failure"
+          ]
+        }
+      ],
+      "binding_entry_fields": [
+        "path",
+        "source_kind",
+        "source_record_ref",
+        "source_record_digest",
+        "source_path",
+        "event_sequence",
+        "projected_value"
+      ],
+      "candidate_coverage": "After G-DEF and before any other guard applicability/pass condition, transition condition, or policy-control common requirement/acceptance rule is evaluated, bind all structural selectors and every selector operand for the input event. Also bind every dynamic position target that a candidate rule can return (facts.plan.next_position, facts.evaluation.cause_position, facts.integration.return_position, facts.owner_decision.return_position) and facts.plan.approved_positions used to verify membership. Explicitly absent values are represented as null with a source record proving absence; a missing projection is not absence.",
+      "definition_checks": [
+        "definition_binding and event_sequence match the lifecycle input",
+        "each required selector or dynamic-position path has exactly one binding entry and its source_kind equals the catalog",
+        "source_record_ref, source_record_digest, source_path and event_sequence are present and well-typed",
+        "projected_value equals the selector value in the lifecycle input, including explicit null",
+        "duplicate, missing, extra-unmapped, mismatched, or unverifiable entries fail closed before any selector is evaluated"
+      ],
+      "collector_guarantees": [
+        "A deterministic program, not an AI classification, reads the authoritative records and builds facts and binding entries together.",
+        "The collector verifies original-record identity, digest, freshness, authorization, approved-plan scope, and target binding before projecting values. For position targets, it compares the exact {phase,work_unit_id,segment} tuple from the source record with the ordered approved-position list in the same verified plan snapshot; it does not infer membership from the current position or phase names.",
+        "The pure definition does not fetch or authenticate external records; it checks binding structure and equality only."
+      ],
+      "failure_output": "BLOCKED/SELECTOR_INPUT_UNVERIFIABLE"
+    }
   },
   "condition_language": {
     "path_roots": [
@@ -996,9 +1363,17 @@
         "op": "input_schema_valid"
       },
       {
+        "op": "is_null",
+        "path": "facts.path or policy.path"
+      },
+      {
+        "op": "is_not_null",
+        "path": "facts.path or policy.path"
+      },
+      {
         "op": "eq",
         "path": "facts.path or policy.path",
-        "value": "JSON scalar"
+        "value": "non-null JSON scalar"
       },
       {
         "op": "in",
@@ -1030,7 +1405,7 @@
       {
         "op": "ne",
         "path": "facts or policy path",
-        "value": "JSON scalar"
+        "value": "non-null JSON scalar"
       },
       {
         "op": "all",
@@ -1047,23 +1422,28 @@
       {
         "op": "not",
         "condition": "condition expression"
+      },
+      {
+        "op": "selector_bindings_match_input",
+        "catalog_ref": "#/input_contract/selector_binding_contract"
       }
     ],
-    "truth_table": "3値論理。欠落/nullはUNKNOWN。allはFALSEがあればFALSE、FALSEなしでUNKNOWNがあればUNKNOWN。anyはTRUEがあればTRUE、TRUEなしでUNKNOWNがあればUNKNOWN。not UNKNOWNはUNKNOWN。UNKNOWNは条件成立ではない。",
-    "value_rules": "value、value_from、values、values_fromは同じ式で一種類だけ使う。value_fromの右辺が欠落/null/利用不能ならUNKNOWN。values_fromの右辺がJSON arrayでない・未確定ならUNKNOWN。比較の型が一致しない場合は定義入力エラーとしてBLOCKEDにする。pathはpath_roots配下のJSON pointer風ドット区切りで解決し、存在しない中間要素はUNKNOWNとする。policy_values.* pathはbase profileに検査専用overrideと受理済みpolicy_snapshot.path_overridesを適用した有効値を指す。definition_binding_matches_currentは入力bindingのid/versionとこの規範のmeta値、およびraw-byte SHA-256を照合する。input_schema_validはrequired_top_level_fields、event.kindに基づくconditional_top_level_requirements、fact型、およびprohibited_applicability_declarationsの不在を検証する。stop_requestedではpolicy入力を要求しないが、event・position・target・authorizationの識別に必要な入力shapeは検証する。",
+    "truth_table": "3値論理。pathの欠落・解決不能はUNKNOWN。明示nullに対するis_nullはTRUE、is_not_nullはFALSE。明示nullを通常のeq/ne等値比較で使う場合、その比較はUNKNOWN（nullを欠落として読み替えない）。非null値に対するis_nullはFALSE、is_not_nullはTRUE。allはFALSEがあればFALSE、FALSEなしでUNKNOWNがあればUNKNOWN。anyはTRUEがあればTRUE、TRUEなしでUNKNOWNがあればUNKNOWN。not UNKNOWNはUNKNOWN。UNKNOWNは条件成立ではない。",
+    "value_rules": "value、value_from、values、values_fromは同じ式で一種類だけ使う。eq/neのliteral valueは非null JSON scalarに限る。pathが欠落・解決不能ならUNKNOWN。pathまたはvalue_from右辺が明示nullなら通常比較はUNKNOWNとし、nullの有無はis_null/is_not_nullだけで判定する。value_fromの右辺が欠落・利用不能ならUNKNOWN。values_fromの右辺がJSON arrayでない・未確定ならUNKNOWN。比較の型が一致しない場合は定義入力エラーとしてBLOCKEDにする。pathはpath_roots配下のJSON pointer風ドット区切りで解決し、存在しない中間要素はUNKNOWNとする。policy_values.* pathはbase profileに検査専用overrideと受理済みpolicy_snapshot.path_overridesを適用した有効値を指す。definition_binding_matches_currentは入力bindingのid/versionとこの規範のmeta値、およびraw-byte SHA-256を照合する。input_schema_validはrequired_top_level_fields、event.kindに基づくconditional_top_level_requirements、fact型、およびprohibited_applicability_declarationsの不在を検証する。stop_requestedではpolicy入力を要求しないが、event・position・target・authorizationの識別に必要な入力shapeは検証する。selector_bindings_match_input is a deterministic, pure check of input binding envelope shape, candidate-path coverage, catalog source kind, exact projected-value equality, record references/digests and event/definition binding; it does not fetch external records.",
     "values_from_semantics": "values_fromの右辺はJSON array。左辺scalarがそのarrayの要素と等しい場合だけTRUE。arrayでない、または未確定ならUNKNOWN。",
     "type_mismatch": "条件式の型がpath定義と合わない場合はUNKNOWNではなく定義入力エラーとしてBLOCKEDにする。"
   },
   "selection_semantics": {
-    "scope": "stateが一致し、event.kindがrule.event文字列と一致するかrule.event配列の要素に含まれるruleだけを候補にする。",
+    "scope": "from.stateは完全一致、from.state_inは列挙stateのいずれかに一致し、event.kindがrule.event文字列または配列の要素と一致するruleだけを候補にする。",
     "priority": "全候補のwhenを評価する。TRUEのうちpriorityが最小のruleを選ぶ。",
     "unknown_precedence": "選択候補より小さいpriorityのrule、または同じpriorityのruleにUNKNOWNがあれば、安全側に倒してBLOCKED/UNKNOWN_GUARDとする。",
     "tie": "最小priorityでTRUEが複数ならBLOCKED/AMBIGUOUS_RULEとし、rule配列順で決めない。",
     "no_match": "TRUEのruleがなく、候補ruleにUNKNOWNが1つでもあればBLOCKED/UNKNOWN_GUARD。候補ruleがすべてFALSEなら該当fallbackを使う。fallbackが無ければBLOCKED/NO_RULE。",
     "evaluation_order": [
-      "definition binding and input shape",
-      "outer trigger/subevent compatibility",
-      "global safety guards",
+      "G-DEF validates the definition binding",
+      "G-FACT-BINDING validates the selector binding envelope and binds selector and dynamic-position inputs before any other guard applicability, policy-control acceptance, or transition rule condition is evaluated",
+      "G-INPUT validates input shape, event/state-dependent interface and receipt requirements, and outer trigger/subevent compatibility",
+      "remaining global safety guards in global_guard_order",
       "unless event.kind=stop_requested, resolve policy profile and activation status, then evaluate observed policy-control request if requested_action is non-null; stop_requested requires requested_action=null and skips policy resolution because its stop intent reads no policy value",
       "candidate rule guards",
       "priority and overlap resolution",
@@ -1087,6 +1467,7 @@
     "side_effect_boundary": "intentは宣言値であり、外部操作を実行しない。counter_updates/state/accepted event sequenceは一つのdecisionとして高々一度だけ永続化し、同sequence再送では以前のdecisionを返してdeltaを再適用しない。呼出側は別の認可・実体照合・安全境界を満たすまでintentを実行してはならない。",
     "global_guard_order": [
       "G-DEF",
+      "G-FACT-BINDING",
       "G-INPUT",
       "G-AUTH",
       "G-ROLE",
@@ -1116,15 +1497,24 @@
       "G-INPUT-FRESHNESS": "INPUT_SNAPSHOT_NOT_CURRENT",
       "G-HANDOVER": "HANDOVER_NOT_VALIDATED",
       "G-PROVENANCE": "SOURCE_PROVENANCE_INVALID",
-      "G-ROLE": "ROLE_PHASE_MISMATCH"
+      "G-ROLE": "ROLE_PHASE_MISMATCH",
+      "G-FACT-BINDING": "SELECTOR_INPUT_UNVERIFIABLE"
     },
     "decision_output_contract": {
-      "selected_rule": "rule_id is selected; fallback_id and blocked_by_guard are null. Copy state, intent, reason_code, wait_kind and explicit counter_updates from the selected rule. Missing counter_updates becomes {}. Resolve position using position_resolution before returning.",
+      "selected_rule": "rule_id is selected; fallback_id and blocked_by_guard are null. Copy state, intent, reason_code, wait_kind and explicit counter_updates from the selected rule. Missing counter_updates becomes {}. Resolve position using position_resolution before returning. stop latch persistence/clear semantics are defined by the selected TR-STOP-* or TR-PAUSE-RESUME rule intent and must be committed atomically with state and event sequence.",
       "fallback": "fallback_id is selected; rule_id and blocked_by_guard are null. Keep the input position unless the fallback explicitly has a position target. Missing wait_kind and counter_updates become null and {}.",
       "global_guard_block": "blocked_by_guard is the first failing guard in global_guard_order; rule_id and fallback_id are null; state=BLOCKED; position=input position; wait_kind=null; counter_updates={}; intent=none; owner_notification_required=false; reason_code=guard_failure_reason_codes[blocked_by_guard].",
       "unknown_rule_guard_block": "When no candidate rule is TRUE and at least one candidate guard is UNKNOWN, blocked_by_guard=UNKNOWN_GUARD; rule_id/fallback_id=null; state=BLOCKED; position=input position; wait_kind=null; counter_updates={}; intent=none; owner_notification_required=false; reason_code=UNKNOWN_GUARD.",
       "notification": "owner_notification_required=true exactly when intent=notify_owner_and_wait. It records a requirement for the caller to persist/perform the notification before another retry/correction; the evaluator does not send it. All other intents return false.",
       "binding_and_sequence": "Return the exact input definition_binding and event.sequence; do not synthesize or read a clock."
+    },
+    "stop_latch_precedence": {
+      "when": "facts.stop.latched=true is read from the persisted Change state",
+      "effect": "Ordinary lifecycle rules cannot start a Run, accept evaluation, advance position, retry, or clear the latch. TR-STOP-LATCH-* holds the current state or routes an unconfirmed execution to RECOVERY.",
+      "allowed_release": "Only PAUSED + resume_requested + G-AUTH valid/action_matches/target_matches may select TR-PAUSE-RESUME and clear the latch.",
+      "run_completion": "run_finished/run_stop_confirmed can select a PAUSED transition only with same-Run termination evidence; incomplete evidence keeps the latch and cannot release normal result evaluation.",
+      "idempotency": "A repeated accepted stop request does not clear or replace the latch.",
+      "terminal_states": "COMPLETED and CANCELLED are excluded."
     }
   },
   "policy_control_contract": {
@@ -1146,9 +1536,10 @@
     ],
     "pure_boundary": "Control evaluation reads only this invocation's observed request and active-policy snapshot. It does not call a service, read a clock, edit policy, stop a process, mutate Change state/position, or emit a lifecycle intent. A valid result approves the observed snapshot for callers to use in later lifecycle evaluations.",
     "snapshot_update_semantics": {
-      "pause_path": "Copy the input policy_snapshot; set path_overrides[target_policy_path]=false; set revision=requested_policy_revision and accepted_control_request_id=request_id; derive a new snapshot_digest from the complete resulting object. next_policy_profile_id remains the input policy_profile_id.",
-      "reenable_path": "Copy the input policy_snapshot; set path_overrides[target_policy_path]=true; set revision=requested_policy_revision and accepted_control_request_id=request_id; derive a new snapshot_digest from the complete resulting object. next_policy_profile_id remains the input policy_profile_id.",
-      "rollback_profile": "Return next_policy_profile_id=current and a snapshot with revision=requested_policy_revision, path_overrides={}, accepted_control_request_id=request_id, and a digest of that complete object.",
+      "snapshot_digest": "After applying the operation-specific updates to a copy of policy_snapshot, canonicalize that entire pre-replacement object (including its existing snapshot_digest) as UTF-8 JSON with ensure_ascii=false, keys sorted lexicographically, and separators ',' and ':' without whitespace. Set snapshot_digest to lowercase hexadecimal SHA-256 of those bytes. The new digest replaces the prior digest after hashing.",
+      "pause_path": "Copy the input policy_snapshot; set path_overrides[target_policy_path]=false; set revision=requested_policy_revision and accepted_control_request_id=request_id; then apply snapshot_digest semantics. next_policy_profile_id remains the input policy_profile_id.",
+      "reenable_path": "Copy the input policy_snapshot; set path_overrides[target_policy_path]=true; set revision=requested_policy_revision and accepted_control_request_id=request_id; then apply snapshot_digest semantics. next_policy_profile_id remains the input policy_profile_id.",
+      "rollback_profile": "Return next_policy_profile_id=current and a snapshot with revision=requested_policy_revision, path_overrides={}, accepted_control_request_id=request_id, then apply snapshot_digest semantics.",
       "caller_binding": "Persist the accepted next_policy_profile_id and next_policy_snapshot together. Pass them unchanged as policy_profile_id and policy_snapshot on the next ordinary lifecycle evaluation. A control decision alone does not alter the snapshot already supplied to the same invocation."
     },
     "accepted_output_resolution": "For accepted rules, resolve output.snapshot_update through snapshot_update_semantics and return the resulting policy_profile_id as next_policy_profile_id and object as next_policy_snapshot. Keep policy_profile as the observed control mode (current/new/partial). For rejection, return next_policy_profile_id equal to input policy_profile_id, next_policy_snapshot=null, and keep the input snapshot unchanged.",
@@ -1312,12 +1703,26 @@
   },
   "position_resolution": {
     "same": "入力positionを変更せず引き継ぐ",
-    "next_in_approved_sequence": "facts.plan.next_position object {phase,work_unit_id,segment}をそのまま採用する。S6で同一work_unit_idのS7、S7の全承認作業単位完了後にS8、S8からS9へ進むかは承認済み計画が返す。欠落/null/position schema外/承認順にない値ならBLOCKED/INVALID_NEXT_POSITION。実装側で順番を推測しない",
-    "facts.evaluation.cause_position": "facts.evaluation.cause_position object {phase,work_unit_id,segment}を使う。同じpre_integration segment内の承認済みpositionに限る。現在位置より後ろ、S9、欠落/nullはBLOCKED/INVALID_CORRECTION_TARGET",
+    "approved_position_membership": "facts.plan.approved_positionsは、同じ承認済みplan recordから決定的collectorが読み取った、順序付きの全position object {phase,work_unit_id,segment}である。dynamic targetはphase/work_unit_id/segmentの3値を正規化や補完なしで完全一致させ、配列内にちょうど1件ある場合だけapprovedとする。plan recordとtarget recordの同一plan ID/revision、record ref/digest、鮮度をcollectorが確認する。listまたはtargetが欠落・null・不正・重複・未所属・同じplanへ束縛できない場合は、それぞれのtarget固有のBLOCKED理由を返す。現在positionからの前後関係はこのmembershipとは別に各target規則で確認する。",
+    "next_in_approved_sequence": "facts.plan.next_position object {phase,work_unit_id,segment}をそのまま採用し、approved_position_membershipを適用する。S6で同一work_unit_idのS7、S7の全承認作業単位完了後にS8、S8からS9へ進むかは承認済み計画が返す。欠落/null/position schema外/承認順にない値ならBLOCKED/INVALID_NEXT_POSITION。実装側で順番を推測しない",
+    "facts.evaluation.cause_position": "facts.evaluation.cause_position object {phase,work_unit_id,segment}を使い、approved_position_membershipを適用する。同じpre_integration segment内の承認済みpositionに限る。現在位置より後ろ、S9、欠落/nullはBLOCKED/INVALID_CORRECTION_TARGET",
     "literal_object": "phase/work_unit_id/segmentをすべて指定し、position schemaに合わない値ならBLOCKED/INVALID_TARGET_POSITION",
-    "facts.integration.return_position": "base conflictから戻る承認済み位置。pre_integration内で計画に含まれていない値はBLOCKED/INVALID_INTEGRATION_RETURN_POSITION。",
-    "facts.owner_decision.return_position": "reject_plan/reject_prと同時に示された承認済み是正位置。欠落/null/scope外はBLOCKED/INVALID_OWNER_RETURN_POSITION。",
+    "facts.integration.return_position": "base conflictから戻る承認済み位置。approved_position_membershipに一致し、pre_integration内であること。計画に含まれていない値はBLOCKED/INVALID_INTEGRATION_RETURN_POSITION。",
+    "facts.owner_decision.return_position": "reject_plan/reject_prと同時に示された承認済み是正位置。approved_position_membershipに一致し、欠落/null/scope外ならBLOCKED/INVALID_OWNER_RETURN_POSITION。",
     "fallback_position": "Unless a fallback declares an explicit position, preserve the exact input position object even when fallback changes state."
+  },
+  "inter_invocation_contract": {
+    "persisted_values": [
+      "state",
+      "position",
+      "facts.stop.latched",
+      "facts.stop.automatic_resume_retry_count",
+      "facts.repair.completed_attempt_count",
+      "facts.repair.total_return_count",
+      "facts.repair.same_cause_streak"
+    ],
+    "commit": "前回decisionのstate/position、stop latchの更新、counter_updatesとcallerが観測した修復counterをevent_sequenceと原子的に一度だけ永続化し、次の評価はその永続値から始める。同じevent_sequenceの再送は保存済みdecisionを返し、counterを再適用しない。",
+    "other_inputs": "次のeventでは、event、policy snapshot、および上記persisted_values以外のfactsを、決定的collectorが各pathの現在の正本記録から毎回再観測・再束縛する。正本が変わっていなければ同じ値を返してよい。前回の入力値を状態として黙って再利用しない。観測値が得られないpathは欠落のまま、正本が明示的にnullを記録している場合だけnullとして渡す。pending stop requestのscope/target等はstop request記録から再読する。"
   },
   "accounting": {
     "automatic_resume_retry_count": "Confirmed eligible automatic retry only; increment when returning a new-run intent for a machine-confirmed cause (including unreceivable output); reset only after a valid output and passing evaluation. An unreceivable-output retry also increments total_return_count exactly once. Base refresh, review repetition, owner-directed correction, and a no-attempt interruption do not increment.",
@@ -1407,6 +1812,25 @@
           },
           "pass_when": {
             "op": "definition_binding_matches_current"
+          }
+        }
+      ],
+      "failure_output_ref": "#/selection_semantics/decision_output_contract/global_guard_block"
+    },
+    {
+      "id": "G-FACT-BINDING",
+      "rule": "あらゆるguard applicabilityとtransition ruleのselector値を、path catalogが指定する元記録へ一括束縛してから評価する。",
+      "checks": [
+        {
+          "id": "all-current-selector-values-bound-to-authoritative-records",
+          "applies_when": {
+            "op": "eq",
+            "path": "event.sequence",
+            "value_from": "event.sequence"
+          },
+          "pass_when": {
+            "op": "selector_bindings_match_input",
+            "catalog_ref": "#/input_contract/selector_binding_contract"
           }
         }
       ],
@@ -1632,17 +2056,77 @@
             ]
           },
           "pass_when": {
-            "op": "all",
+            "op": "any",
             "conditions": [
               {
-                "op": "eq",
-                "path": "facts.input.prerequisite_receipt_valid",
-                "value": true
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.input.prerequisite_receipt_valid",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.input.source_bindings_complete",
+                    "value": true
+                  }
+                ]
               },
               {
-                "op": "eq",
-                "path": "facts.input.source_bindings_complete",
-                "value": true
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "event.kind",
+                    "value": "start_requested"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "state",
+                    "value": "BLOCKED"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.run.requested_operation",
+                    "value": "repair_stop_artifact"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.input.source_bindings_complete",
+                    "value": false
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.input.stop_artifact_binding_failure",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.input.interface_contract_valid",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.repair.stop_artifact_authorized",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.repair.stop_artifact_target_matches",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.repair.stop_artifact_operation_only",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.repair.stop_artifact_receipt_valid",
+                    "value": true
+                  }
+                ]
               }
             ]
           }
@@ -1668,16 +2152,16 @@
               },
               {
                 "op": "in",
-                "path": "facts.stop.request_applies_to_current_run",
+                "path": "facts.stop.target_match_status",
                 "values": [
-                  true,
-                  false
+                  "matched",
+                  "outside_scope",
+                  "unresolved"
                 ]
               },
               {
-                "op": "eq",
-                "path": "facts.control.requested_action",
-                "value": null
+                  "op": "is_null",
+                  "path": "facts.control.requested_action"
               }
             ]
           }
@@ -1711,9 +2195,8 @@
                 "value": "owner_response"
               },
               {
-                "op": "ne",
-                "path": "facts.control.requested_action",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.control.requested_action"
               }
             ]
           },
@@ -1763,7 +2246,7 @@
     },
     {
       "id": "G-RUN",
-      "rule": "Run start/restart前はtrusted_runとwork_area_isolatedを確認するが、stop_requestedはここで遮らない。Run結果の受理・解放時だけRun identity、終端証拠、receipt整合を要求する。自動retry/restart contextはcallerの申告flagでなくstate/eventから決め、終端証拠と品質非低下を要求する。executor/version/modeに一致する検証済みcontract recordが無ければ起動・結果受理をしない。",
+      "rule": "Run start/restart前はtrusted_runとwork_area_isolatedを確認するが、stop_requestedはここで遮らない。通常のRun結果受理・解放にはRun identity、終端証拠、receipt整合を要求する。受取不能な出力は成果として受理せず、TR-RUN-OUTPUT-UNRECEIVABLE-*が終端・品質証拠を評価してRECOVERYまたは適格なretryへ送る。WAITINGのautomatic_resumeもG-RUNの事前信頼・isolation・executor contract・新Run identityを通した後、TR-WAIT-AUTO-RESUME*が終端・品質・原因・回数を評価する。executor/version/modeに一致する検証済みcontract recordが無ければ起動・結果受理をしない。",
       "checks": [
         {
           "id": "run-preflight-trust-and-isolation",
@@ -1955,6 +2438,46 @@
           }
         },
         {
+          "id": "latched-stop-same-run-termination-confirmation",
+          "applies_when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.stop.latched",
+                "value": true
+              },
+              {
+                "op": "in",
+                "path": "event.kind",
+                "values": [
+                  "run_finished",
+                  "run_stop_confirmed"
+                ]
+              }
+            ]
+          },
+          "pass_when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "is_not_null",
+                "path": "facts.run.current_run_id"
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.execution_status",
+                "value": "terminated"
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.termination_evidence_matches_run",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
           "id": "run-result-and-release-terminal-evidence",
           "applies_when": {
             "op": "all",
@@ -1963,6 +2486,19 @@
                 "op": "ne",
                 "path": "event.kind",
                 "value": "stop_requested"
+              },
+              {
+                "op": "eq",
+                "path": "facts.stop.latched",
+                "value": false
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "eq",
+                  "path": "facts.run.output_receipt",
+                  "value": "unreceivable"
+                }
               },
               {
                 "op": "any",
@@ -1988,9 +2524,8 @@
             "op": "all",
             "conditions": [
               {
-                "op": "ne",
-                "path": "facts.run.current_run_id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.current_run_id"
               },
               {
                 "op": "eq",
@@ -2071,9 +2606,8 @@
             "op": "all",
             "conditions": [
               {
-                "op": "ne",
-                "path": "facts.run.current_run_id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.current_run_id"
               },
               {
                 "op": "not",
@@ -2084,9 +2618,8 @@
                 }
               },
               {
-                "op": "ne",
-                "path": "facts.run.previous_run_role",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.previous_run_role"
               },
               {
                 "op": "eq",
@@ -2107,28 +2640,13 @@
                 "value": "stop_requested"
               },
               {
+                "op": "eq",
+                "path": "facts.stop.latched",
+                "value": false
+              },
+              {
                 "op": "any",
                 "conditions": [
-                  {
-                    "op": "all",
-                    "conditions": [
-                      {
-                        "op": "eq",
-                        "path": "state",
-                        "value": "WAITING"
-                      },
-                      {
-                        "op": "eq",
-                        "path": "facts.wait.kind",
-                        "value": "automatic_resume"
-                      },
-                      {
-                        "op": "eq",
-                        "path": "facts.wait.condition",
-                        "value": "satisfied"
-                      }
-                    ]
-                  },
                   {
                     "op": "all",
                     "conditions": [
@@ -2172,9 +2690,8 @@
                 "value": "confirmed"
               },
               {
-                "op": "ne",
-                "path": "facts.run.current_run_id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.current_run_id"
               },
               {
                 "op": "eq",
@@ -2311,9 +2828,8 @@
             "op": "all",
             "conditions": [
               {
-                "op": "ne",
-                "path": "facts.run.bound_operation_id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.bound_operation_id"
               },
               {
                 "op": "eq",
@@ -2407,9 +2923,8 @@
             "op": "all",
             "conditions": [
               {
-                "op": "ne",
-                "path": "facts.run.bound_operation_id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.run.bound_operation_id"
               },
               {
                 "op": "eq",
@@ -2484,9 +2999,8 @@
             "op": "all",
             "conditions": [
               {
-                "op": "ne",
-                "path": "facts.authorization.fault.id",
-                "value": null
+                "op": "is_not_null",
+                "path": "facts.authorization.fault.id"
               },
               {
                 "op": "eq",
@@ -3031,6 +3545,75 @@
   },
   "transition_rules": [
     {
+      "id": "TR-BLOCKED-STOP-ARTIFACT-REPAIR-START",
+      "from": {
+        "state": "BLOCKED"
+      },
+      "event": "start_requested",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.input.source_bindings_complete",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.stop_artifact_binding_failure",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.requested_operation",
+            "value": "repair_stop_artifact"
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.stop_artifact_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.stop_artifact_target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.stop_artifact_operation_only",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.stop_artifact_receipt_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "intent": "start_scoped_stop_artifact_repair_run",
+      "reason_code": "AUTHORIZED_REPAIR_OF_BLOCKING_STOP_ARTIFACT"
+    },
+    {
       "id": "TR-READY-START",
       "from": {
         "state": "READY"
@@ -3219,6 +3802,35 @@
       "reason_code": "SHARED_EXECUTOR_UNAVAILABLE"
     },
     {
+      "id": "TR-STOP-ARTIFACT-REPAIR-FINISHED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.requested_operation",
+            "value": "repair_stop_artifact"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "revalidate_repaired_stop_artifact_before_normal_start",
+      "reason_code": "REPAIR_RUN_CANNOT_ADVANCE_NORMAL_PHASE"
+    },
+    {
       "id": "TR-RUN-FINISHED-VALID",
       "from": {
         "state": "RUNNING"
@@ -3317,8 +3929,13 @@
         "conditions": [
           {
             "op": "eq",
-            "path": "facts.stop.request_applies_to_current_run",
-            "value": true
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.execution_status",
+            "value": "active"
           }
         ]
       },
@@ -3326,62 +3943,64 @@
         "state": "RUNNING",
         "position": "same"
       },
-      "intent": "request_run_stop",
-      "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+      "intent": "persist_stop_latch_and_request_run_stop",
+      "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
     },
     {
       "id": "TR-STOP-REQUEST-OUTSIDE-SCOPE",
       "from": {
-        "state": "RUNNING"
+        "state_in": [
+          "READY",
+          "RUNNING",
+          "EVALUATING",
+          "WAITING",
+          "RECOVERY",
+          "BLOCKED",
+          "PAUSED"
+        ]
       },
       "event": "stop_requested",
       "priority": 10,
       "when": {
-        "op": "all",
-        "conditions": [
-          {
-            "op": "eq",
-            "path": "facts.stop.request_applies_to_current_run",
-            "value": false
-          }
-        ]
+        "op": "eq",
+        "path": "facts.stop.target_match_status",
+        "value": "outside_scope"
       },
       "to": {
-        "state": "RUNNING",
+        "state": "same",
         "position": "same"
       },
       "intent": "none",
       "reason_code": "STOP_REQUEST_OUTSIDE_CURRENT_SCOPE"
     },
     {
-      "id": "TR-STOP-CONFIRMED",
+      "id": "TR-STOP-REQUEST-NO-LIVE-RUN",
       "from": {
-        "state": "RUNNING"
+        "state_in": [
+          "READY",
+          "EVALUATING",
+          "WAITING",
+          "BLOCKED",
+          "PAUSED"
+        ]
       },
-      "event": "run_stop_confirmed",
-      "priority": 10,
+      "event": "stop_requested",
+      "priority": 1,
       "when": {
         "op": "all",
         "conditions": [
           {
             "op": "eq",
-            "path": "facts.stop.request_applies_to_current_run",
-            "value": true
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
           },
           {
-            "op": "eq",
-            "path": "facts.stop.termination_confirmed",
-            "value": true
-          },
-          {
-            "op": "eq",
-            "path": "facts.stop.external_effect_absent_or_reconciled",
-            "value": true
-          },
-          {
-            "op": "lte",
-            "path": "facts.wait.observed_elapsed_seconds",
-            "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "absent",
+              "terminated"
+            ]
           }
         ]
       },
@@ -3389,11 +4008,365 @@
         "state": "PAUSED",
         "position": "same"
       },
-      "intent": "record_paused",
-      "reason_code": "STOP_AND_TERMINATION_CONFIRMED"
+      "intent": "persist_stop_latch_and_pause_without_run",
+      "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
     },
     {
-      "id": "TR-STOP-EFFECT-UNRESOLVED",
+      "id": "TR-STOP-REQUEST-LIVE-RUN-IN-WRONG-STATE",
+      "from": {
+        "state_in": [
+          "READY",
+          "EVALUATING",
+          "WAITING",
+          "BLOCKED",
+          "PAUSED"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 2,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "active",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_request_run_stop",
+      "reason_code": "STOP_REQUEST_ACCEPTED_RUN_STATE_UNVERIFIED"
+    },
+    {
+      "id": "TR-STOP-REQUEST-RUN-TERMINATED",
+      "from": {
+        "state_in": [
+          "RUNNING"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.execution_status",
+            "value": "terminated"
+          }
+        ]
+      },
+      "to": {
+        "state": "PAUSED",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_pause_without_run",
+      "reason_code": "STOP_REQUEST_ACCEPTED_RUN_ALREADY_TERMINATED"
+    },
+    {
+      "id": "TR-STOP-REQUEST-RUN-UNKNOWN",
+      "from": {
+        "state_in": [
+          "RUNNING"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 2,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.execution_status",
+            "value": "unknown"
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_request_run_stop",
+      "reason_code": "STOP_REQUEST_ACCEPTED_RUN_TERMINATION_UNKNOWN"
+    },
+    {
+      "id": "TR-STOP-REQUEST-RECOVERY",
+      "from": {
+        "state_in": [
+          "RECOVERY"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "absent",
+              "terminated"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "PAUSED",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_pause_without_run",
+      "reason_code": "STOP_REQUEST_ACCEPTED_RUN_ALREADY_TERMINATED"
+    },
+    {
+      "id": "TR-STOP-REQUEST-RECOVERY-UNCONFIRMED",
+      "from": {
+        "state_in": [
+          "RECOVERY"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 2,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "active",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_request_run_stop",
+      "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
+    },
+    {
+      "id": "TR-STOP-REQUEST-TARGET-UNRESOLVED",
+      "from": {
+        "state_in": [
+          "READY",
+          "RUNNING",
+          "EVALUATING",
+          "WAITING",
+          "RECOVERY",
+          "BLOCKED",
+          "PAUSED"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 0,
+      "when": {
+        "op": "eq",
+        "path": "facts.stop.target_match_status",
+        "value": "unresolved"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "persist_stop_latch_and_block_unresolved_target",
+      "reason_code": "STOP_TARGET_MATCH_UNRESOLVED"
+    },
+    {
+      "id": "TR-STOP-LATCH-RUN-TERMINATED",
+      "from": {
+        "state_in": [
+          "RUNNING",
+          "RECOVERY"
+        ]
+      },
+      "event": [
+        "run_finished",
+        "run_stop_confirmed"
+      ],
+      "priority": 0,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.latched",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "absent",
+              "terminated"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination_evidence_matches_run",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "PAUSED",
+        "position": "same"
+      },
+      "intent": "record_paused_keep_stop_latch",
+      "reason_code": "STOP_LATCH_RUN_TERMINATED"
+    },
+    {
+      "id": "TR-STOP-LATCH-RUN-UNCONFIRMED",
+      "from": {
+        "state_in": [
+          "RUNNING",
+          "RECOVERY"
+        ]
+      },
+      "event": [
+        "run_finished",
+        "run_stop_confirmed",
+        "run_ended_unknown"
+      ],
+      "priority": 0,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.latched",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "active",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "keep_stop_latch_and_reconcile_run_termination",
+      "reason_code": "STOP_LATCH_TERMINATION_UNCONFIRMED"
+    },
+    {
+      "id": "TR-STOP-LATCH-HOLD",
+      "from": {
+        "state_in": [
+          "READY",
+          "RUNNING",
+          "EVALUATING",
+          "WAITING",
+          "RECOVERY",
+          "BLOCKED",
+          "PAUSED"
+        ]
+      },
+      "event": [
+        "start_requested",
+        "run_finished",
+        "run_ended_unknown",
+        "observations_updated",
+        "owner_decision_observed",
+        "stop_requested",
+        "run_stop_confirmed",
+        "resume_requested",
+        "cancel_requested",
+        "merge_result_observed",
+        "deployment_result_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 0,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.latched",
+            "value": true
+          },
+          {
+            "op": "not",
+            "condition": {
+              "op": "in",
+              "path": "event.kind",
+              "values": [
+                "run_finished",
+                "run_ended_unknown",
+                "run_stop_confirmed"
+              ]
+            }
+          },
+          {
+            "op": "not",
+            "condition": {
+              "op": "all",
+              "conditions": [
+                {
+                  "op": "eq",
+                  "path": "state",
+                  "value": "PAUSED"
+                },
+                {
+                  "op": "eq",
+                  "path": "event.kind",
+                  "value": "resume_requested"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "to": {
+        "state": "same",
+        "position": "same"
+      },
+      "intent": "none",
+      "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+    },
+    {
+      "id": "TR-STOP-CONFIRMED",
       "from": {
         "state": "RUNNING"
       },
@@ -3404,42 +4377,60 @@
         "conditions": [
           {
             "op": "eq",
-            "path": "facts.stop.request_applies_to_current_run",
+            "path": "facts.stop.latched",
             "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.execution_status",
+            "values": [
+              "absent",
+              "terminated"
+            ]
           },
           {
             "op": "eq",
             "path": "facts.stop.termination_confirmed",
             "value": true
-          },
-          {
-            "op": "eq",
-            "path": "facts.stop.external_effect_absent_or_reconciled",
-            "value": false
           }
         ]
       },
       "to": {
-        "state": "RECOVERY",
+        "state": "PAUSED",
         "position": "same"
       },
-      "intent": "reconcile_stopped_run_effect",
-      "reason_code": "STOPPED_RUN_EFFECT_UNRESOLVED"
+      "intent": "record_paused_keep_stop_latch",
+      "reason_code": "STOP_AND_TERMINATION_CONFIRMED"
     },
     {
-      "id": "TR-STOP-CONFIRMED-LATE",
+      "id": "TR-STOP-EFFECT-UNRESOLVED",
       "from": {
         "state": "RUNNING"
       },
       "event": "run_stop_confirmed",
-      "priority": 6,
+      "priority": 4,
       "when": {
         "op": "all",
         "conditions": [
           {
             "op": "eq",
-            "path": "facts.stop.request_applies_to_current_run",
+            "path": "facts.stop.latched",
             "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.target_match_status",
+            "value": "matched"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.execution_status",
+            "value": "terminated"
           },
           {
             "op": "eq",
@@ -3448,22 +4439,17 @@
           },
           {
             "op": "eq",
-            "path": "facts.stop.external_effect_absent_or_reconciled",
-            "value": true
-          },
-          {
-            "op": "gt",
-            "path": "facts.wait.observed_elapsed_seconds",
-            "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+            "path": "facts.run.external_effect",
+            "value": "unknown"
           }
         ]
       },
       "to": {
-        "state": "RECOVERY",
+        "state": "PAUSED",
         "position": "same"
       },
-      "intent": "record_late_stop_and_escalate",
-      "reason_code": "STOP_EFFECT_CONFIRMED_AFTER_LIMIT"
+      "intent": "record_paused_with_effect_unresolved",
+      "reason_code": "STOPPED_RUN_EFFECT_REMAINS_UNRESOLVED"
     },
     {
       "id": "TR-STOP-DEADLINE-EXCEEDED",
@@ -3471,7 +4457,7 @@
         "state": "RUNNING"
       },
       "event": "wait_deadline_observed",
-      "priority": 10,
+      "priority": -1,
       "when": {
         "op": "all",
         "conditions": [
@@ -3484,6 +4470,11 @@
             "op": "gte",
             "path": "facts.wait.observed_elapsed_seconds",
             "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.latched",
+            "value": true
           }
         ]
       },
@@ -3491,7 +4482,7 @@
         "state": "RECOVERY",
         "position": "same"
       },
-      "intent": "escalate_stop_without_starting_another_run",
+      "intent": "keep_stop_latch_and_escalate_without_starting_another_run",
       "reason_code": "STOP_EFFECT_NOT_CONFIRMED_WITHIN_LIMIT"
     },
     {
@@ -3869,10 +4860,9 @@
             "path": "facts.evaluation.target_digest_matches",
             "value": true
           },
-          {
-            "op": "ne",
-            "path": "facts.plan.next_position",
-            "value": null
+            {
+              "op": "is_not_null",
+              "path": "facts.plan.next_position"
           },
           {
             "op": "in",
@@ -4951,10 +5941,9 @@
             "path": "facts.authorization.target_matches",
             "value": true
           },
-          {
-            "op": "ne",
-            "path": "facts.owner_decision.return_position",
-            "value": null
+              {
+                "op": "is_not_null",
+                "path": "facts.owner_decision.return_position"
           }
         ]
       },
@@ -5476,6 +6465,11 @@
             "op": "eq",
             "path": "facts.evaluation.target_digest_matches",
             "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.latched",
+            "value": true
           }
         ]
       },
@@ -5483,8 +6477,57 @@
         "state": "READY",
         "position": "same"
       },
-      "intent": "resume_from_durable_position",
-      "reason_code": "RESUME_AUTHORIZED"
+      "intent": "clear_owner_approved_stop_latch_and_resume",
+      "reason_code": "OWNER_AUTHORIZED_RESUME_CLEARS_STOP_LATCH"
+    },
+    {
+      "id": "TR-BLOCKED-STOP-ARTIFACT-REPAIRED",
+      "from": {
+        "state": "BLOCKED"
+      },
+      "event": "owner_decision_observed",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.repair.stop_artifact_correction_verified",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.source_bindings_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.status",
+            "value": "approved_current"
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "same"
+      },
+      "intent": "continue_after_verified_stop_artifact_repair",
+      "reason_code": "STOP_ARTIFACT_REPAIRED_AND_REBOUND"
     },
     {
       "id": "TR-BLOCKED-OWNER-RESOLVED",
@@ -6353,10 +7396,9 @@
             "path": "facts.run.termination",
             "value": "confirmed"
           },
-          {
-            "op": "ne",
-            "path": "facts.integration.return_position",
-            "value": null
+              {
+                "op": "is_not_null",
+                "path": "facts.integration.return_position"
           }
         ]
       },
@@ -6824,6 +7866,28 @@
       },
       "intent": "create_fresh_binding_and_re_evaluate_without_reusing_old_evidence",
       "reason_code": "WAIT_INPUT_OR_TARGET_CHANGED"
+    },
+    {
+      "id": "TR-TERMINAL-STOP-IGNORED",
+      "from": {
+        "state_in": [
+          "COMPLETED",
+          "CANCELLED"
+        ]
+      },
+      "event": "stop_requested",
+      "priority": 1,
+      "when": {
+        "op": "eq",
+        "path": "facts.stop.target_match_status",
+        "value": "matched"
+      },
+      "to": {
+        "state": "same",
+        "position": "same"
+      },
+      "intent": "none",
+      "reason_code": "TERMINAL_STATE_HAS_NO_STOP_TRANSITION"
     }
   ],
   "fallbacks": [
@@ -7076,7 +8140,6 @@
         "TR-STOP-REQUESTED",
         "TR-STOP-REQUEST-OUTSIDE-SCOPE",
         "TR-STOP-CONFIRMED",
-        "TR-STOP-CONFIRMED-LATE",
         "TR-STOP-DEADLINE-EXCEEDED"
       ]
     },
@@ -7281,5 +8344,64 @@
     },
     "wait_deadline": "期限超過は許可された4契機で受け取った観測時刻から呼出側が算出し、subeventとして渡す。定義はtimerを起動しない。",
     "merge_and_ci": "merge、CI、統合先の観測はowner_responseまたはconversation_startedで渡す。定期的な状態取得を定義に含めない。"
+  },
+  "stop_latch_contract": {
+    "durable_path": "facts.stop.latched",
+    "set_on": "Every owner-authenticated stop_requested whose target is matched or unresolved is persisted before any ordinary transition can run. The current target matcher is owner-undecided; unresolved status is fail-closed and cannot advance.",
+    "state_matrix": [
+      {
+        "state": "READY",
+        "live_run": "none by state invariant; if source evidence contradicts, RECOVERY",
+        "rule": "TR-STOP-REQUEST-NO-LIVE-RUN",
+        "destination": "PAUSED",
+        "later_events": "held by TR-STOP-LATCH-HOLD; only owner-authorized resume clears"
+      },
+      {
+        "state": "RUNNING",
+        "live_run": "active",
+        "rule": "TR-STOP-REQUESTED",
+        "destination": "RUNNING until same-Run termination; then PAUSED",
+        "later_events": "run completion is intercepted; other events held"
+      },
+      {
+        "state": "EVALUATING",
+        "live_run": "none because output evaluation follows a terminal Run",
+        "rule": "TR-STOP-REQUEST-NO-LIVE-RUN",
+        "destination": "PAUSED",
+        "later_events": "evaluation/next-phase events held"
+      },
+      {
+        "state": "WAITING",
+        "live_run": "none; auto-resume is not yet started",
+        "rule": "TR-STOP-REQUEST-NO-LIVE-RUN",
+        "destination": "PAUSED",
+        "later_events": "condition, auto-resume, quota, conversation and owner events held"
+      },
+      {
+        "state": "RECOVERY",
+        "live_run": "active/unknown stays RECOVERY; absent/terminated becomes PAUSED",
+        "rule": "TR-STOP-REQUEST-RECOVERY or TR-STOP-REQUEST-RECOVERY-UNCONFIRMED",
+        "destination": "RECOVERY until termination; then PAUSED",
+        "later_events": "only same-Run termination observations can settle; otherwise held"
+      },
+      {
+        "state": "BLOCKED",
+        "live_run": "none by state invariant; contradictory execution evidence routes RECOVERY",
+        "rule": "TR-STOP-REQUEST-NO-LIVE-RUN",
+        "destination": "PAUSED",
+        "later_events": "owner decisions and all other events held"
+      },
+      {
+        "state": "PAUSED",
+        "live_run": "none",
+        "rule": "TR-STOP-REQUEST-NO-LIVE-RUN",
+        "destination": "PAUSED (idempotent)",
+        "later_events": "held except owner-authorized resume"
+      }
+    ],
+    "outside_scope": "A source-bound outside_scope result does not latch this Change. The exact scope/target matching method and global target representation remain undecided.",
+    "target_unresolved": "Persist the request/latch and block new work; do not send a stop signal to an unverified target. Matching method remains an owner question.",
+    "release_condition": "The latch is cleared only by TR-PAUSE-RESUME after a valid owner-authorized resume request. Quota recovery, ordinary owner decision, run completion, evaluation, conversation start, policy change, or automatic resume cannot clear it.",
+    "run_termination": "Run termination evidence is bound to the exact current Run. External-effect uncertainty can remain recorded in PAUSED and is checked before any later retry/write; it does not make an already terminated Run active."
   }
 }

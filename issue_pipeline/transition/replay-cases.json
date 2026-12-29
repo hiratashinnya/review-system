@@ -4,22 +4,23 @@
   "normative_definition": {
     "path": "change-lifecycle.json",
     "id": "ISSUE-895-CHANGE-LIFECYCLE",
-    "version": "0.4.0",
-    "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+    "version": "0.5.0",
+    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
   },
   "purpose": "検査担当が著作者への質問なしで入力を完全に合成できる固定fixture。期待値は検査結果ではなく未実行の予測。",
   "synthesis": {
     "base": "input_defaults",
     "per_case": "apply set JSON Pointer assignments to a deep copy of input_defaults; then apply each variant set to a fresh copy of the parent case input_defaults plus the parent set. Arrays/scalars/null replace; no implicit truthiness or clock lookup.",
     "policy": "input_defaultsはnew profileにtest-only有限overrideを付ける。current/new比較は各caseのpolicy_profile_idとoverrideを明示的に置換し、partial pauseはnew profileから一つのpolicy pathだけfalseにする。",
-    "binding": "definition_binding.sha256_raw_bytes must equal raw SHA-256 of the referenced change-lifecycle.json bytes; update this field whenever the normative file bytes change.",
-    "expected_shape": "decision cases compare rule_id or fallback_id, output state, position, intent, reason_code, and counter_updates exactly. Guard cases compare blocked_by_guard and BLOCKED. expected_effect cases compare that no named repair counter changes."
+    "binding": "definition_binding.sha256_raw_bytes must equal raw SHA-256 of change-lifecycle.json; all normative_version and expected decision bindings are 0.5.0.",
+    "expected_shape": "decision cases compare rule_id or fallback_id, output state, position, intent, reason_code, and counter_updates exactly. Guard cases compare blocked_by_guard and BLOCKED. expected_effect cases compare that no named repair counter changes.",
+    "selector_bindings": "After applying a case set, the deterministic fixture materializer constructs selector_bindings from synthetic source records for every candidate path. Each patched selector value is projected from its synthetic source record; binding_overrides in selector_binding_cases alter only that source record projection to test mismatch/unverifiable input. Synthetic fixture records are test inputs, never production authority; production collection is performed by the deterministic adapter described in the definition."
   },
   "input_defaults": {
     "definition_binding": {
       "id": "ISSUE-895-CHANGE-LIFECYCLE",
-      "version": "0.4.0",
-      "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+      "version": "0.5.0",
+      "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
     },
     "policy_profile_id": "new",
     "policy_snapshot": {
@@ -95,6 +96,78 @@
         "is_wait_resolver": false,
         "wait_resolver_target_matches": false,
         "waited_on_change_deferred": false,
+        "approved_positions": [
+          {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S1",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S2",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S3",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S4",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S5",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S6",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S7",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S8",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S9",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S9",
+            "work_unit_id": "WU-1",
+            "segment": "post_integration"
+          },
+          {
+            "phase": "S6",
+            "work_unit_id": "WU-2",
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S8",
+            "work_unit_id": null,
+            "segment": "pre_integration"
+          },
+          {
+            "phase": "S9",
+            "work_unit_id": null,
+            "segment": "pre_integration"
+          }
+        ],
         "next_position": {
           "phase": "S1",
           "work_unit_id": "WU-1",
@@ -111,7 +184,8 @@
         "policy_snapshot_digest_verified": true,
         "interface_contract_valid": true,
         "prerequisite_receipt_valid": true,
-        "source_bindings_complete": true
+        "source_bindings_complete": true,
+        "stop_artifact_binding_failure": false
       },
       "base": {
         "current": true
@@ -164,7 +238,8 @@
           "required_hooks_verified": true,
           "output_shape_verified": true,
           "terminal_signal_verified": true
-        }
+        },
+        "execution_status": "terminated"
       },
       "evaluation": {
         "result": "passed",
@@ -218,7 +293,14 @@
         "completed_correction_run": false,
         "mechanical_recheck_complete": false,
         "attempt_class": "none",
-        "finding_identity": "finding-1"
+        "finding_identity": "finding-1",
+        "stop_artifact_ref": null,
+        "stop_artifact_digest": null,
+        "stop_artifact_authorized": false,
+        "stop_artifact_target_matches": false,
+        "stop_artifact_operation_only": false,
+        "stop_artifact_receipt_valid": false,
+        "stop_artifact_correction_verified": false
       },
       "post_merge": {
         "open_remediation_change_count": 0,
@@ -239,7 +321,9 @@
         "external_effect_absent_or_reconciled": true,
         "requested_scope": null,
         "requested_target_id": null,
-        "request_applies_to_current_run": null
+        "request_applies_to_current_run": null,
+        "latched": false,
+        "target_match_status": "unresolved"
       },
       "integration": {
         "base_refresh_status": "not_requested",
@@ -272,6 +356,15 @@
         "rollback_target_profile": null,
         "inflight_change_handling": "keep_durable_position"
       }
+    },
+    "selector_bindings": {
+      "definition_binding": {
+        "id": "ISSUE-895-CHANGE-LIFECYCLE",
+        "version": "0.5.0",
+        "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+      },
+      "event_sequence": 1,
+      "projections": []
     }
   },
   "policy_control_defaults": {
@@ -322,8 +415,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-START",
@@ -353,8 +446,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -398,8 +491,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -443,8 +536,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -489,8 +582,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -521,15 +614,19 @@
             "/facts/run/termination": null,
             "/facts/run/termination_evidence_matches_run": null,
             "/facts/run/receipt_terminal_state_consistent": null,
-            "/facts/stop/request_applies_to_current_run": true
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/stop/requested_scope": "run",
+            "/facts/stop/requested_target_id": "run-stop-target",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/run/execution_status": "active"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUESTED",
@@ -543,9 +640,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_request_run_stop",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
             }
           }
         },
@@ -562,8 +659,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -593,8 +690,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -623,15 +720,17 @@
         "/event/trigger": "run_finished",
         "/event/kind": "run_finished",
         "/position/phase": "S7",
-        "/facts/run/output_schema_valid": false
+        "/facts/run/output_schema_valid": false,
+        "/facts/run/previous_run_id": "run-unreceivable-prior",
+        "/facts/run/previous_run_role": "issue-implementer"
       },
       "expected": {
         "result_kind": "selected_rule",
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-RUN-FINISHED-MALFORMED",
@@ -663,8 +762,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
@@ -698,8 +797,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RUN-TERMINATION-UNKNOWN",
@@ -746,8 +845,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -785,8 +884,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
@@ -819,18 +918,18 @@
             "/facts/stop/cause_class": "output_unreceivable"
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
-              "state": "BLOCKED",
+              "blocked_by_guard": null,
+              "state": "RECOVERY",
               "position": {
                 "phase": "S7",
                 "work_unit_id": "WU-1",
@@ -838,9 +937,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
+              "intent": "reconcile_run_and_effect",
               "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -857,18 +956,18 @@
             "/facts/stop/cause_class": "output_unreceivable"
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
-              "state": "BLOCKED",
+              "blocked_by_guard": null,
+              "state": "RECOVERY",
               "position": {
                 "phase": "S7",
                 "work_unit_id": "WU-1",
@@ -876,9 +975,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
+              "intent": "reconcile_run_and_effect",
               "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -899,8 +998,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
@@ -937,8 +1036,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
@@ -975,18 +1074,18 @@
             "/facts/stop/cause_class": "output_unreceivable"
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
-              "state": "BLOCKED",
+              "blocked_by_guard": null,
+              "state": "RECOVERY",
               "position": {
                 "phase": "S7",
                 "work_unit_id": "WU-1",
@@ -994,9 +1093,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
+              "intent": "reconcile_run_and_effect",
               "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -1014,12 +1113,12 @@
             "/facts/stop/cause_class": "output_unreceivable"
           },
           "expected": {
-            "result_kind": "unknown_guard_block",
+            "result_kind": "unknown_rule_guard_block",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1057,8 +1156,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-FAIL-OUT-OF-SCOPE",
@@ -1090,8 +1189,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -1125,8 +1224,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1160,8 +1259,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1198,8 +1297,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-BLOCKED-OWNER-RESOLVED",
@@ -1238,8 +1337,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -1271,8 +1370,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -1304,8 +1403,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -1337,8 +1436,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -1370,8 +1469,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -1403,8 +1502,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -1440,8 +1539,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-RECOVERY-UNRESOLVED",
@@ -1473,8 +1572,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RECOVERY-ABSENT",
@@ -1506,8 +1605,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RECOVERY-APPLIED",
@@ -1537,8 +1636,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-RECOVERY-UNRESOLVED",
@@ -1571,8 +1670,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1605,8 +1704,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1639,8 +1738,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1673,8 +1772,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1707,8 +1806,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1745,8 +1844,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1780,8 +1879,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -1817,8 +1916,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-RUN-TERMINATION-UNKNOWN",
@@ -1852,8 +1951,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -1888,8 +1987,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-BASE-ADVANCED",
@@ -1921,8 +2020,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -1954,8 +2053,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -1987,8 +2086,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2022,8 +2121,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -2054,8 +2153,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2086,8 +2185,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2118,8 +2217,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2155,8 +2254,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -2186,8 +2285,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2217,8 +2316,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2248,8 +2347,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -2290,8 +2389,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-PASS-NEXT",
@@ -2328,8 +2427,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-PASS-NEXT",
@@ -2366,8 +2465,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-PASS-NEXT",
@@ -2404,8 +2503,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-PASS-NEXT",
@@ -2456,8 +2555,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-PASS-NEXT",
@@ -2493,8 +2592,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -2528,8 +2627,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-RECOVERY-UNRESOLVED",
@@ -2564,8 +2663,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-STOP-UNKNOWN-BLOCK",
@@ -2600,8 +2699,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-AUTO-WAIT",
@@ -2643,8 +2742,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-INPUT-CHANGED",
@@ -2670,18 +2769,18 @@
             "/facts/run/current_run_id": "run-previous-17"
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-WAIT-INPUT-CHANGED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
-              "state": "BLOCKED",
+              "blocked_by_guard": null,
+              "state": "READY",
               "position": {
                 "phase": "S8",
                 "work_unit_id": "WU-1",
@@ -2689,9 +2788,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
+              "intent": "create_fresh_binding_and_re_evaluate_without_reusing_old_evidence",
               "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "reason_code": "WAIT_INPUT_OR_TARGET_CHANGED"
             }
           }
         },
@@ -2701,18 +2800,18 @@
             "/facts/run/current_run_id": null
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-WAIT-INPUT-CHANGED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
-              "state": "BLOCKED",
+              "blocked_by_guard": null,
+              "state": "READY",
               "position": {
                 "phase": "S8",
                 "work_unit_id": "WU-1",
@@ -2720,9 +2819,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
+              "intent": "create_fresh_binding_and_re_evaluate_without_reusing_old_evidence",
               "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "reason_code": "WAIT_INPUT_OR_TARGET_CHANGED"
             }
           }
         }
@@ -2737,6 +2836,9 @@
         "/position/phase": "S7",
         "/facts/wait/kind": "automatic_resume",
         "/facts/run/failure_class": "quota_confirmed",
+        "/facts/run/previous_run_id": "run-quota-stopped",
+        "/facts/run/previous_run_role": "issue-implementer",
+        "/facts/run/current_run_id": "run-quota-resumed",
         "/facts/stop/cause_class": "quota_confirmed",
         "/facts/wait/condition": "satisfied"
       },
@@ -2745,8 +2847,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-RESUME",
@@ -2778,8 +2880,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
@@ -2805,17 +2907,17 @@
             "/facts/run/termination_evidence_matches_run": false
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
+              "blocked_by_guard": null,
               "state": "BLOCKED",
               "position": {
                 "phase": "S7",
@@ -2824,9 +2926,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
-              "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "intent": "notify_owner_and_wait",
+              "owner_notification_required": true,
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -2836,17 +2938,17 @@
             "/facts/run/receipt_terminal_state_consistent": false
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
+              "blocked_by_guard": null,
               "state": "BLOCKED",
               "position": {
                 "phase": "S7",
@@ -2855,9 +2957,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
-              "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "intent": "notify_owner_and_wait",
+              "owner_notification_required": true,
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -2871,8 +2973,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
@@ -2902,8 +3004,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
@@ -2933,17 +3035,17 @@
             "/facts/run/resume_reasoning_budget_not_lower": null
           },
           "expected": {
-            "result_kind": "global_guard_block",
+            "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": null,
+              "rule_id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
               "fallback_id": null,
-              "blocked_by_guard": "G-RUN",
+              "blocked_by_guard": null,
               "state": "BLOCKED",
               "position": {
                 "phase": "S7",
@@ -2952,9 +3054,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "none",
-              "owner_notification_required": false,
-              "reason_code": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED"
+              "intent": "notify_owner_and_wait",
+              "owner_notification_required": true,
+              "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED"
             }
           }
         },
@@ -2965,12 +3067,12 @@
             "/facts/run/resume_reasoning_budget_not_lower": null
           },
           "expected": {
-            "result_kind": "unknown_guard_block",
+            "result_kind": "unknown_rule_guard_block",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3008,8 +3110,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-AUTO-RESUME",
@@ -3049,8 +3151,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3088,8 +3190,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3119,15 +3221,20 @@
         "/event/kind": "observations_updated",
         "/position/phase": "S7",
         "/facts/stop/automatic_resume_retry_count": 1,
-        "/facts/evaluation/result": "passed"
+        "/facts/evaluation/result": "passed",
+        "/facts/plan/next_position": {
+          "phase": "S8",
+          "work_unit_id": "WU-1",
+          "segment": "pre_integration"
+        }
       },
       "expected": {
         "result_kind": "selected_rule",
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-PASS-NEXT",
@@ -3135,7 +3242,7 @@
           "blocked_by_guard": null,
           "state": "READY",
           "position": {
-            "phase": "S7",
+            "phase": "S8",
             "work_unit_id": "WU-1",
             "segment": "pre_integration"
           },
@@ -3168,8 +3275,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-PASS-NEXT",
@@ -3195,15 +3302,16 @@
           "id": "separate-unapproved-pr-for-next-unit",
           "set": {
             "/facts/authorization/target_matches": false,
-            "/event/kind": "start_requested"
+            "/event/kind": "start_requested",
+            "/event/trigger": "owner_response"
           },
           "expected": {
             "result_kind": "global_guard_block",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3237,8 +3345,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-CAPACITY-BLOCK",
@@ -3269,8 +3377,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -3306,8 +3414,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-CONDITION-SATISFIED",
@@ -3337,8 +3445,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3372,8 +3480,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3403,15 +3511,16 @@
         "/event/kind": "observations_updated",
         "/position/phase": "S9",
         "/position/segment": "post_integration",
-        "/facts/deployment/required": false
+        "/facts/deployment/required": false,
+        "/facts/merge/status": "applied"
       },
       "expected": {
         "result_kind": "selected_rule",
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-NO-DEPLOY",
@@ -3445,8 +3554,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-MERGE-UNKNOWN",
@@ -3470,15 +3579,16 @@
           "id": "base-advanced-while-not-merged",
           "set": {
             "/facts/merge/status": "pending",
-            "/facts/base/current": false
+            "/facts/base/current": false,
+            "/event/kind": "observations_updated"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-BASE-ADVANCED",
@@ -3510,8 +3620,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-MERGE-APPLIED",
@@ -3549,8 +3659,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-FAIL-POST-INTEGRATION-OPEN-REMEDIATION",
@@ -3581,8 +3691,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-POST-INTEGRATION",
@@ -3612,8 +3722,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-POST-INTEGRATION-MULTIPLE-REMEDIATIONS",
@@ -3656,8 +3766,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -3687,8 +3797,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-OUT-OF-SCOPE",
@@ -3718,8 +3828,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -3753,8 +3863,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -3788,8 +3898,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -3823,8 +3933,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -3861,8 +3971,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-S9-READY-FOR-MERGE",
@@ -3894,15 +4004,18 @@
         "/facts/run/current_run_id": "run-target-a",
         "/facts/stop/requested_scope": "run",
         "/facts/stop/requested_target_id": "run-target-a",
-        "/facts/stop/request_applies_to_current_run": true
+        "/facts/stop/request_applies_to_current_run": true,
+        "/facts/run/execution_status": "active",
+        "/facts/stop/latched": false,
+        "/facts/stop/target_match_status": "matched"
       },
       "expected": {
         "result_kind": "selected_rule",
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-STOP-REQUESTED",
@@ -3916,9 +4029,9 @@
           },
           "wait_kind": null,
           "counter_updates": {},
-          "intent": "request_run_stop",
+          "intent": "persist_stop_latch_and_request_run_stop",
           "owner_notification_required": false,
-          "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+          "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
         }
       },
       "variants": [
@@ -3930,18 +4043,21 @@
             "/facts/stop/termination_confirmed": true,
             "/facts/stop/external_effect_absent_or_reconciled": true,
             "/facts/wait/observed_elapsed_seconds": 1,
-            "/facts/stop/request_applies_to_current_run": true
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/stop/latched": true,
+            "/facts/run/execution_status": "terminated",
+            "/facts/stop/target_match_status": "matched"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": "TR-STOP-CONFIRMED",
+              "rule_id": "TR-STOP-LATCH-RUN-TERMINATED",
               "fallback_id": null,
               "blocked_by_guard": null,
               "state": "PAUSED",
@@ -3952,9 +4068,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "record_paused",
+              "intent": "record_paused_keep_stop_latch",
               "owner_notification_required": false,
-              "reason_code": "STOP_AND_TERMINATION_CONFIRMED"
+              "reason_code": "STOP_LATCH_RUN_TERMINATED"
             }
           }
         },
@@ -3964,15 +4080,18 @@
             "/event/trigger": "conversation_started",
             "/event/kind": "wait_deadline_observed",
             "/facts/wait/observed_elapsed_seconds": 2,
-            "/facts/stop/request_applies_to_current_run": true
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/stop/latched": true,
+            "/facts/run/execution_status": "active",
+            "/facts/stop/target_match_status": "matched"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-DEADLINE-EXCEEDED",
@@ -3986,7 +4105,7 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "escalate_stop_without_starting_another_run",
+              "intent": "keep_stop_latch_and_escalate_without_starting_another_run",
               "owner_notification_required": false,
               "reason_code": "STOP_EFFECT_NOT_CONFIRMED_WITHIN_LIMIT"
             }
@@ -3997,15 +4116,16 @@
           "set": {
             "/facts/stop/requested_scope": "change",
             "/facts/stop/requested_target_id": "change-target-a",
-            "/facts/stop/request_applies_to_current_run": true
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/stop/target_match_status": "matched"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUESTED",
@@ -4019,9 +4139,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_request_run_stop",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
             }
           }
         },
@@ -4030,15 +4150,16 @@
           "set": {
             "/facts/stop/requested_scope": "global",
             "/facts/stop/requested_target_id": null,
-            "/facts/stop/request_applies_to_current_run": true
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/stop/target_match_status": "matched"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUESTED",
@@ -4052,9 +4173,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_request_run_stop",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
             }
           }
         },
@@ -4063,15 +4184,16 @@
           "set": {
             "/facts/stop/requested_scope": "run",
             "/facts/stop/requested_target_id": "run-target-other",
-            "/facts/stop/request_applies_to_current_run": false
+            "/facts/stop/request_applies_to_current_run": false,
+            "/facts/stop/target_match_status": "outside_scope"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUEST-OUTSIDE-SCOPE",
@@ -4094,15 +4216,17 @@
         {
           "id": "untrusted-run-still-accepts-stop-request",
           "set": {
-            "/facts/security/trusted_run": false
+            "/facts/security/trusted_run": false,
+            "/facts/stop/target_match_status": "matched",
+            "/facts/run/execution_status": "active"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUESTED",
@@ -4116,24 +4240,26 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_request_run_stop",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
             }
           }
         },
         {
           "id": "unisolated-work-area-still-accepts-stop-request",
           "set": {
-            "/facts/security/work_area_isolated": false
+            "/facts/security/work_area_isolated": false,
+            "/facts/stop/target_match_status": "matched",
+            "/facts/run/execution_status": "active"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-STOP-REQUESTED",
@@ -4147,9 +4273,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_request_run_stop",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
             }
           }
         },
@@ -4163,8 +4289,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4206,21 +4332,24 @@
             "/facts/input/prerequisite_receipt_valid": false,
             "/facts/input/source_bindings_complete": false,
             "/facts/input/freshness": "stale",
-            "/facts/input/source_digest_verified": false
+            "/facts/input/source_digest_verified": false,
+            "/facts/stop/latched": false,
+            "/facts/stop/target_match_status": "matched",
+            "/facts/run/execution_status": "absent"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": "TR-STOP-REQUESTED",
+              "rule_id": "TR-STOP-REQUEST-NO-LIVE-RUN",
               "fallback_id": null,
               "blocked_by_guard": null,
-              "state": "WAITING",
+              "state": "PAUSED",
               "position": {
                 "phase": "S7",
                 "work_unit_id": "WU-1",
@@ -4228,9 +4357,9 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_pause_without_run",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
             }
           }
         },
@@ -4244,21 +4373,24 @@
             "/facts/run/termination_evidence_matches_run": false,
             "/facts/run/receipt_terminal_state_consistent": false,
             "/facts/input/freshness": "stale",
-            "/facts/input/source_digest_verified": false
+            "/facts/input/source_digest_verified": false,
+            "/facts/stop/latched": false,
+            "/facts/stop/target_match_status": "matched",
+            "/facts/run/execution_status": "absent"
           },
           "expected": {
             "result_kind": "selected_rule",
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
-              "rule_id": "TR-STOP-REQUESTED",
+              "rule_id": "TR-STOP-REQUEST-NO-LIVE-RUN",
               "fallback_id": null,
               "blocked_by_guard": null,
-              "state": "EVALUATING",
+              "state": "PAUSED",
               "position": {
                 "phase": "S7",
                 "work_unit_id": "WU-1",
@@ -4266,11 +4398,704 @@
               },
               "wait_kind": null,
               "counter_updates": {},
-              "intent": "request_run_stop",
+              "intent": "persist_stop_latch_and_pause_without_run",
               "owner_notification_required": false,
-              "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+              "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
             }
           }
+        },
+        {
+          "id": "ready-state-stop-pauses",
+          "set": {
+            "/state": "READY",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/run/execution_status": "absent"
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-REQUEST-NO-LIVE-RUN",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "PAUSED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "persist_stop_latch_and_pause_without_run",
+              "owner_notification_required": false,
+              "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
+            }
+          }
+        },
+        {
+          "id": "blocked-state-stop-pauses",
+          "set": {
+            "/state": "BLOCKED",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/run/execution_status": "absent"
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-REQUEST-NO-LIVE-RUN",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "PAUSED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "persist_stop_latch_and_pause_without_run",
+              "owner_notification_required": false,
+              "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
+            }
+          }
+        },
+        {
+          "id": "recovery-live-run-stays-pending",
+          "set": {
+            "/state": "RECOVERY",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/run/execution_status": "unknown",
+            "/facts/run/termination": "unknown"
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-REQUEST-RECOVERY-UNCONFIRMED",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "RECOVERY",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "persist_stop_latch_and_request_run_stop",
+              "owner_notification_required": false,
+              "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
+            }
+          }
+        },
+        {
+          "id": "recovery-terminated-run-pauses",
+          "set": {
+            "/state": "RECOVERY",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/run/execution_status": "terminated",
+            "/facts/run/termination": "confirmed"
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-REQUEST-RECOVERY",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "PAUSED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "persist_stop_latch_and_pause_without_run",
+              "owner_notification_required": false,
+              "reason_code": "STOP_REQUEST_ACCEPTED_RUN_ALREADY_TERMINATED"
+            }
+          }
+        },
+        {
+          "id": "paused-state-stop-is-idempotent",
+          "set": {
+            "/state": "PAUSED",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true,
+            "/facts/run/execution_status": "absent",
+            "/facts/stop/latched": true
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-LATCH-HOLD",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "PAUSED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "none",
+              "owner_notification_required": false,
+              "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+            }
+          }
+        },
+        {
+          "id": "unresolved-target-latches-and-blocks",
+          "set": {
+            "/state": "WAITING",
+            "/facts/stop/target_match_status": "unresolved",
+            "/facts/stop/request_applies_to_current_run": null,
+            "/facts/run/execution_status": "absent"
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-STOP-REQUEST-TARGET-UNRESOLVED",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "BLOCKED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "persist_stop_latch_and_block_unresolved_target",
+              "owner_notification_required": false,
+              "reason_code": "STOP_TARGET_MATCH_UNRESOLVED"
+            }
+          }
+        },
+        {
+          "id": "completed-state-stop-is-ignored",
+          "set": {
+            "/state": "COMPLETED",
+        "/facts/merge/status": "applied",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-TERMINAL-STOP-IGNORED",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "COMPLETED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "none",
+              "owner_notification_required": false,
+              "reason_code": "TERMINAL_STATE_HAS_NO_STOP_TRANSITION"
+            }
+          }
+        },
+        {
+          "id": "cancelled-state-stop-is-ignored",
+          "set": {
+            "/state": "CANCELLED",
+            "/facts/stop/target_match_status": "matched",
+            "/facts/stop/request_applies_to_current_run": true
+          },
+          "expected": {
+            "result_kind": "selected_rule",
+            "decision": {
+              "definition_binding": {
+                "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+              },
+              "event_sequence": 1,
+              "rule_id": "TR-TERMINAL-STOP-IGNORED",
+              "fallback_id": null,
+              "blocked_by_guard": null,
+              "state": "CANCELLED",
+              "position": {
+                "phase": "S7",
+                "work_unit_id": "WU-1",
+                "segment": "pre_integration"
+              },
+              "wait_kind": null,
+              "counter_updates": {},
+              "intent": "none",
+              "owner_notification_required": false,
+              "reason_code": "TERMINAL_STATE_HAS_NO_STOP_TRANSITION"
+            }
+          }
+        }
+      ],
+      "event_sequences": [
+        {
+          "id": "stop-run-finish-evaluation-and-explicit-resume",
+          "initial": {
+            "set": {
+              "/state": "RUNNING",
+              "/event/trigger": "owner_response",
+              "/event/kind": "stop_requested",
+              "/event/sequence": 1,
+              "/facts/run/current_run_id": "run-target-a",
+              "/facts/run/execution_status": "active",
+              "/facts/stop/requested_scope": "run",
+              "/facts/stop/requested_target_id": "run-target-a",
+              "/facts/stop/request_applies_to_current_run": true,
+              "/facts/stop/target_match_status": "matched",
+              "/facts/stop/latched": false
+            },
+            "expected": {
+              "result_kind": "selected_rule",
+              "decision": {
+                "definition_binding": {
+                  "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                  "version": "0.5.0",
+                  "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                },
+                "event_sequence": 1,
+                "rule_id": "TR-STOP-REQUESTED",
+                "fallback_id": null,
+                "blocked_by_guard": null,
+                "state": "RUNNING",
+                "position": {
+                  "phase": "S7",
+                  "work_unit_id": "WU-1",
+                  "segment": "pre_integration"
+                },
+                "wait_kind": null,
+                "counter_updates": {},
+                "intent": "persist_stop_latch_and_request_run_stop",
+                "owner_notification_required": false,
+                "reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
+              }
+            }
+          },
+          "steps": [
+            {
+              "id": "run-finished-pauses-before-evaluation",
+              "set": {
+                "/event/trigger": "run_finished",
+                "/event/kind": "run_finished",
+                "/event/sequence": 2,
+                "/facts/stop/latched": true,
+                "/facts/run/execution_status": "terminated",
+                "/facts/run/termination": "confirmed",
+                "/facts/run/termination_evidence_matches_run": true,
+                "/facts/run/output_receipt": "received",
+                "/facts/run/output_schema_valid": true
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 2,
+                  "rule_id": "TR-STOP-LATCH-RUN-TERMINATED",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "record_paused_keep_stop_latch",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_RUN_TERMINATED"
+                }
+              }
+            },
+            {
+              "id": "evaluation-result-cannot-advance",
+              "set": {
+                "/event/trigger": "owner_response",
+                "/event/kind": "observations_updated",
+                "/event/sequence": 3,
+                "/facts/stop/latched": true,
+                "/facts/evaluation/result": "passed"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 3,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "quota-recovery-cannot-auto-resume",
+              "set": {
+                "/event/trigger": "quota_recovered",
+                "/event/kind": "quota_recovered",
+                "/event/sequence": 4,
+                "/facts/stop/latched": true,
+                "/facts/wait/kind": "automatic_resume",
+                "/facts/wait/condition": "satisfied"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 4,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "conversation-reopen-cannot-auto-resume",
+              "set": {
+                "/event/trigger": "conversation_started",
+                "/event/kind": "conversation_started",
+                "/event/sequence": 5,
+                "/facts/stop/latched": true,
+                "/facts/wait/kind": "automatic_resume",
+                "/facts/wait/condition": "satisfied"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 5,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "different-owner-decision-cannot-clear-stop",
+              "set": {
+                "/event/trigger": "owner_response",
+                "/event/kind": "owner_decision_observed",
+                "/event/sequence": 6,
+                "/facts/stop/latched": true,
+                "/facts/owner_decision/kind": "accept"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 6,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "owner-authorized-resume-clears-stop",
+              "set": {
+                "/event/trigger": "owner_response",
+                "/event/kind": "resume_requested",
+                "/event/sequence": 7,
+                "/facts/stop/latched": true,
+                "/facts/authorization/status": "valid",
+                "/facts/authorization/action_matches": true,
+                "/facts/authorization/target_matches": true,
+                "/facts/evaluation/target_digest_matches": true,
+                "/facts/run/previous_run_id": "run-target-a",
+                "/facts/run/current_run_id": "run-target-b",
+                "/facts/run/previous_run_role": "issue-implementer",
+                "/facts/run/current_run_role": "issue-implementer"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 7,
+                  "rule_id": "TR-PAUSE-RESUME",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "READY",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "clear_owner_approved_stop_latch_and_resume",
+                  "owner_notification_required": false,
+                  "reason_code": "OWNER_AUTHORIZED_RESUME_CLEARS_STOP_LATCH"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "wait-stop-auto-resume-and-other-events-held",
+          "initial": {
+            "set": {
+              "/state": "WAITING",
+              "/event/trigger": "owner_response",
+              "/event/kind": "stop_requested",
+              "/event/sequence": 1,
+              "/facts/wait/kind": "automatic_resume",
+              "/facts/wait/condition": "satisfied",
+              "/facts/run/execution_status": "absent",
+              "/facts/stop/requested_scope": "change",
+              "/facts/stop/requested_target_id": "change-target-a",
+              "/facts/stop/request_applies_to_current_run": true,
+              "/facts/stop/target_match_status": "matched",
+              "/facts/stop/latched": false
+            },
+            "expected": {
+              "result_kind": "selected_rule",
+              "decision": {
+                "definition_binding": {
+                  "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                  "version": "0.5.0",
+                  "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                },
+                "event_sequence": 1,
+                "rule_id": "TR-STOP-REQUEST-NO-LIVE-RUN",
+                "fallback_id": null,
+                "blocked_by_guard": null,
+                "state": "PAUSED",
+                "position": {
+                  "phase": "S7",
+                  "work_unit_id": "WU-1",
+                  "segment": "pre_integration"
+                },
+                "wait_kind": null,
+                "counter_updates": {},
+                "intent": "persist_stop_latch_and_pause_without_run",
+                "owner_notification_required": false,
+                "reason_code": "STOP_REQUEST_ACCEPTED_NO_ACTIVE_RUN"
+              }
+            }
+          },
+          "steps": [
+            {
+              "id": "automatic-resume-event-held",
+              "set": {
+                "/event/trigger": "quota_recovered",
+                "/event/kind": "quota_recovered",
+                "/event/sequence": 2,
+                "/facts/stop/latched": true
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 2,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "conversation-reopen-event-held",
+              "set": {
+                "/event/trigger": "conversation_started",
+                "/event/kind": "conversation_started",
+                "/event/sequence": 3,
+                "/facts/stop/latched": true
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 3,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            },
+            {
+              "id": "non-resume-owner-judgment-held",
+              "set": {
+                "/event/trigger": "owner_response",
+                "/event/kind": "owner_decision_observed",
+                "/event/sequence": 4,
+                "/facts/stop/latched": true,
+                "/facts/owner_decision/kind": "reject_pr"
+              },
+              "expected": {
+                "result_kind": "selected_rule",
+                "decision": {
+                  "definition_binding": {
+                    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+                    "version": "0.5.0",
+                    "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+                  },
+                  "event_sequence": 4,
+                  "rule_id": "TR-STOP-LATCH-HOLD",
+                  "fallback_id": null,
+                  "blocked_by_guard": null,
+                  "state": "PAUSED",
+                  "position": {
+                    "phase": "S7",
+                    "work_unit_id": "WU-1",
+                    "segment": "pre_integration"
+                  },
+                  "wait_kind": null,
+                  "counter_updates": {},
+                  "intent": "none",
+                  "owner_notification_required": false,
+                  "reason_code": "STOP_LATCH_BLOCKS_FURTHER_PROGRESS"
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -4286,8 +5111,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-SHARED-EXECUTOR-WAIT",
@@ -4321,8 +5146,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-START",
@@ -4361,8 +5186,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-OWNER-REJECTS-PLAN-OR-PR",
@@ -4394,8 +5219,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-WAIT-MERGE-CLOSED",
@@ -4429,8 +5254,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-EVAL-FAIL-POST-INTEGRATION",
@@ -4474,8 +5299,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-START",
@@ -4507,8 +5332,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4543,15 +5368,16 @@
         "/facts/run/termination": null,
         "/facts/run/termination_evidence_matches_run": null,
         "/facts/run/receipt_terminal_state_consistent": null,
-        "/facts/input/source_bindings_complete": false
+        "/facts/input/source_bindings_complete": false,
+        "/facts/input/stop_artifact_binding_failure": true
       },
       "expected": {
         "result_kind": "global_guard_block",
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -4580,7 +5406,8 @@
             "/event/kind": "start_requested",
             "/facts/input/source_bindings_complete": false,
             "/facts/run/start_status": "not_started",
-            "/facts/run/current_run_id": null
+            "/facts/run/current_run_id": null,
+            "/facts/input/stop_artifact_binding_failure": true
           },
           "expected": {
             "rule_id": null,
@@ -4602,13 +5429,106 @@
             "/facts/authorization/target_matches": true,
             "/facts/authorization/issued_after_owner_decision": true,
             "/facts/plan/status": "approved_current",
-            "/facts/evaluation/target_digest_matches": true
+            "/facts/evaluation/target_digest_matches": true,
+            "/facts/repair/stop_artifact_correction_verified": true,
+            "/facts/input/stop_artifact_binding_failure": false,
+            "/facts/repair/stop_artifact_ref": "artifact-test-design-1",
+            "/facts/repair/stop_artifact_digest": "sha256:stopped-artifact-2"
           },
           "expected": {
-            "rule_id": "TR-BLOCKED-OWNER-RESOLVED",
+            "rule_id": "TR-BLOCKED-STOP-ARTIFACT-REPAIRED",
             "state": "READY",
-            "intent": "continue_after_authorized_decision",
-            "reason_code": "BLOCKER_RESOLVED_AND_CURRENT"
+            "intent": "continue_after_verified_stop_artifact_repair",
+            "reason_code": "STOP_ARTIFACT_REPAIRED_AND_REBOUND"
+          }
+        },
+        {
+          "id": "scoped-stop-artifact-repair-run-starts",
+          "set": {
+            "/state": "BLOCKED",
+            "/event/trigger": "owner_response",
+            "/event/kind": "start_requested",
+            "/facts/input/source_bindings_complete": false,
+            "/facts/input/stop_artifact_binding_failure": true,
+            "/facts/run/start_status": "not_started",
+            "/facts/run/current_run_id": null,
+            "/facts/run/execution_status": "absent",
+            "/facts/run/requested_operation": "repair_stop_artifact",
+            "/facts/run/executor_contract/allowed_operations": [
+              "repair_stop_artifact"
+            ],
+            "/facts/run/executor_binding/executor_id": "codex-cli",
+            "/facts/run/executor_binding/version": "codex-fixture-1",
+            "/facts/run/executor_binding/mode": "native",
+            "/facts/run/executor_binding/contract_record_id": "contract-codex-fixture-1-native",
+            "/facts/run/executor_binding/contract_digest": "sha256:fixture-contract-1",
+            "/facts/run/executor_contract/executor_id": "codex-cli",
+            "/facts/run/executor_contract/version": "codex-fixture-1",
+            "/facts/run/executor_contract/mode": "native",
+            "/facts/run/executor_contract/record_id": "contract-codex-fixture-1-native",
+            "/facts/run/executor_contract/sha256_raw_bytes": "sha256:fixture-contract-1",
+            "/facts/input/interface_contract_valid": true,
+            "/facts/input/prerequisite_receipt_valid": true,
+            "/facts/repair/stop_artifact_ref": "artifact-test-design-1",
+            "/facts/repair/stop_artifact_digest": "sha256:stopped-artifact-1",
+            "/facts/repair/stop_artifact_authorized": true,
+            "/facts/repair/stop_artifact_target_matches": true,
+            "/facts/repair/stop_artifact_operation_only": true,
+            "/facts/repair/stop_artifact_receipt_valid": true,
+            "/facts/authorization/status": "valid",
+            "/facts/authorization/action_matches": true,
+            "/facts/authorization/target_matches": true,
+            "/facts/plan/status": "approved_current"
+          },
+          "expected": {
+            "rule_id": "TR-BLOCKED-STOP-ARTIFACT-REPAIR-START",
+            "blocked_by_guard": null,
+            "state": "RUNNING",
+            "intent": "start_scoped_stop_artifact_repair_run",
+            "reason_code": "AUTHORIZED_REPAIR_OF_BLOCKING_STOP_ARTIFACT"
+          }
+        },
+        {
+          "id": "repair-run-finished-stays-blocked-for-rebind",
+          "set": {
+            "/state": "RUNNING",
+            "/event/trigger": "run_finished",
+            "/event/kind": "run_finished",
+            "/facts/run/requested_operation": "repair_stop_artifact",
+            "/facts/run/execution_status": "terminated",
+            "/facts/run/termination": "confirmed",
+            "/facts/run/termination_evidence_matches_run": true,
+            "/facts/run/receipt_terminal_state_consistent": true,
+            "/facts/run/output_receipt": "received",
+            "/facts/run/output_schema_valid": true,
+            "/facts/repair/stop_artifact_correction_verified": true,
+            "/facts/stop/latched": false,
+            "/facts/run/current_run_id": "repair-run-1",
+            "/facts/run/executor_binding/executor_id": "codex-cli",
+            "/facts/run/executor_binding/version": "codex-fixture-1",
+            "/facts/run/executor_binding/mode": "native",
+            "/facts/run/executor_binding/contract_record_id": "contract-codex-fixture-1-native",
+            "/facts/run/executor_binding/contract_digest": "sha256:fixture-contract-1",
+            "/facts/run/executor_contract/status": "verified",
+            "/facts/run/executor_contract/executor_id": "codex-cli",
+            "/facts/run/executor_contract/version": "codex-fixture-1",
+            "/facts/run/executor_contract/mode": "native",
+            "/facts/run/executor_contract/record_id": "contract-codex-fixture-1-native",
+            "/facts/run/executor_contract/sha256_raw_bytes": "sha256:fixture-contract-1",
+            "/facts/run/executor_contract/allowed_operations": [
+              "repair_stop_artifact"
+            ],
+            "/facts/run/executor_contract/allowed_operations_verified": true,
+            "/facts/run/executor_contract/required_hooks_verified": true,
+            "/facts/run/executor_contract/output_shape_verified": true,
+            "/facts/run/executor_contract/terminal_signal_verified": true
+          },
+          "expected": {
+            "rule_id": "TR-STOP-ARTIFACT-REPAIR-FINISHED",
+            "blocked_by_guard": null,
+            "state": "BLOCKED",
+            "intent": "revalidate_repaired_stop_artifact_before_normal_start",
+            "reason_code": "REPAIR_RUN_CANNOT_ADVANCE_NORMAL_PHASE"
           }
         },
         {
@@ -4622,7 +5542,9 @@
             "/facts/run/current_run_id": null,
             "/facts/run/termination": null,
             "/facts/run/termination_evidence_matches_run": null,
-            "/facts/run/receipt_terminal_state_consistent": null
+            "/facts/run/receipt_terminal_state_consistent": null,
+            "/facts/input/stop_artifact_binding_failure": false,
+            "/facts/run/execution_status": "terminated"
           },
           "expected": {
             "rule_id": "TR-READY-START",
@@ -4650,8 +5572,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4682,8 +5604,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4714,8 +5636,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4750,8 +5672,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4785,8 +5707,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": null,
@@ -4829,8 +5751,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-REPAIR-NOT-COUNTED",
@@ -4847,9 +5769,9 @@
           "intent": "retain_evaluation_without_counting_return",
           "owner_notification_required": false,
           "reason_code": "REPAIR_ATTEMPT_NOT_COMPLETED"
-        },
-        "assertion": "A planned residual finding is not a returned correction attempt; no count changes."
-      }
+        }
+      },
+      "assertion": "A planned residual finding is not a returned correction attempt; no count changes."
     },
     {
       "id": "CMT-05",
@@ -4871,8 +5793,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-EVAL-REPAIR-NOT-COUNTED",
@@ -4889,9 +5811,9 @@
           "intent": "retain_evaluation_without_counting_return",
           "owner_notification_required": false,
           "reason_code": "REPAIR_ATTEMPT_NOT_COMPLETED"
-        },
-        "assertion": "An external interruption alone is not a completed correction/recheck return and does not saturate the return limit."
-      }
+        }
+      },
+      "assertion": "An external interruption alone is not a completed correction/recheck return and does not saturate the return limit."
     },
     {
       "id": "CMT-06",
@@ -4906,8 +5828,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -4943,8 +5865,8 @@
             "decision": {
               "definition_binding": {
                 "id": "ISSUE-895-CHANGE-LIFECYCLE",
-                "version": "0.4.0",
-                "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+                "version": "0.5.0",
+                "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
               },
               "event_sequence": 1,
               "rule_id": "TR-READY-START",
@@ -5050,8 +5972,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -5119,8 +6041,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5225,8 +6147,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5280,8 +6202,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5322,8 +6244,8 @@
             "result_kind": "fallback",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -5377,8 +6299,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5432,8 +6354,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -5489,8 +6411,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -5546,8 +6468,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -5603,8 +6525,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5658,8 +6580,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -5713,8 +6635,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -5771,8 +6693,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-MERGE-APPLIED",
@@ -5813,8 +6735,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-POST-MERGE-PASS-NO-DEPLOY",
@@ -5868,8 +6790,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -5925,8 +6847,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -6031,8 +6953,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6086,8 +7008,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -6141,8 +7063,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-INPUT-CHANGED",
@@ -6196,8 +7118,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6251,8 +7173,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6306,8 +7228,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -6363,8 +7285,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6418,8 +7340,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -6473,8 +7395,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6528,8 +7450,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-INPUT-CHANGED",
@@ -6583,8 +7505,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-OUT-OF-SCOPE",
@@ -6638,8 +7560,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6694,8 +7616,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6736,8 +7658,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -6778,8 +7700,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6820,8 +7742,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6862,8 +7784,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-FAIL-IN-SCOPE",
@@ -6917,8 +7839,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RUN-FINISHED-MALFORMED",
@@ -6959,8 +7881,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
@@ -7004,8 +7926,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RUN-TERMINATION-UNKNOWN",
@@ -7110,8 +8032,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -7152,8 +8074,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -7194,8 +8116,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-REPAIR-LIMIT-REACHED",
@@ -7250,8 +8172,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-AUTO-RESUME",
@@ -7294,8 +8216,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-AUTO-DENIED",
@@ -7349,8 +8271,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -7404,8 +8326,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RUN-TERMINATION-UNKNOWN",
@@ -7459,8 +8381,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-AUTO-WAIT",
@@ -7515,8 +8437,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-AUTO-RESUME",
@@ -7559,8 +8481,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -7568,7 +8490,7 @@
             "expected_blocked_by_guard": null,
             "expected_state": "READY",
             "expected_position": {
-              "phase": "S7",
+              "phase": "S8",
               "work_unit_id": "WU-1",
               "segment": "pre_integration"
             },
@@ -7616,8 +8538,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-BLOCKED-OWNER-RESOLVED",
@@ -7671,8 +8593,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-REQUESTED",
@@ -7686,9 +8608,9 @@
             },
             "expected_wait_kind": null,
             "expected_counter_updates": {},
-            "expected_intent": "request_run_stop",
+            "expected_intent": "persist_stop_latch_and_request_run_stop",
             "expected_owner_notification_required": false,
-            "expected_reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+            "expected_reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
           },
           "proposal_fit_rationale": "stop requestだけではRUNNINGを保つdecisionを照合する。",
           "proposal_fit_status": "supports",
@@ -7713,11 +8635,11 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
-            "expected_rule_id": "TR-STOP-CONFIRMED",
+            "expected_rule_id": "TR-STOP-LATCH-RUN-TERMINATED",
             "expected_fallback_id": null,
             "expected_blocked_by_guard": null,
             "expected_state": "PAUSED",
@@ -7728,9 +8650,9 @@
             },
             "expected_wait_kind": null,
             "expected_counter_updates": {},
-            "expected_intent": "record_paused",
+            "expected_intent": "record_paused_keep_stop_latch",
             "expected_owner_notification_required": false,
-            "expected_reason_code": "STOP_AND_TERMINATION_CONFIRMED"
+            "expected_reason_code": "STOP_LATCH_RUN_TERMINATED"
           },
           "proposal_fit_rationale": "stopとtermination確認後だけPAUSEDにするdecisionを照合する。",
           "proposal_fit_status": "supports",
@@ -7755,8 +8677,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-DEADLINE-EXCEEDED",
@@ -7770,7 +8692,7 @@
             },
             "expected_wait_kind": null,
             "expected_counter_updates": {},
-            "expected_intent": "escalate_stop_without_starting_another_run",
+            "expected_intent": "keep_stop_latch_and_escalate_without_starting_another_run",
             "expected_owner_notification_required": false,
             "expected_reason_code": "STOP_EFFECT_NOT_CONFIRMED_WITHIN_LIMIT"
           },
@@ -7797,8 +8719,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-REQUESTED",
@@ -7812,9 +8734,9 @@
             },
             "expected_wait_kind": null,
             "expected_counter_updates": {},
-            "expected_intent": "request_run_stop",
+            "expected_intent": "persist_stop_latch_and_request_run_stop",
             "expected_owner_notification_required": false,
-            "expected_reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+            "expected_reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
           },
           "proposal_fit_rationale": "Change scopeと対象一致のときstop requestを受ける。",
           "proposal_fit_status": "supports",
@@ -7839,8 +8761,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-REQUESTED",
@@ -7854,9 +8776,9 @@
             },
             "expected_wait_kind": null,
             "expected_counter_updates": {},
-            "expected_intent": "request_run_stop",
+            "expected_intent": "persist_stop_latch_and_request_run_stop",
             "expected_owner_notification_required": false,
-            "expected_reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+            "expected_reason_code": "STOP_REQUEST_LATCHED_AWAITING_RUN_TERMINATION"
           },
           "proposal_fit_rationale": "global scopeのstop requestを受ける提案入力を照合する。",
           "proposal_fit_status": "supports",
@@ -7881,8 +8803,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-STOP-REQUEST-OUTSIDE-SCOPE",
@@ -7936,8 +8858,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -7991,8 +8913,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8046,8 +8968,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8101,8 +9023,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-CONDITION-SATISFIED",
@@ -8156,8 +9078,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-READY-START",
@@ -8211,8 +9133,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RECOVERY-UNRESOLVED",
@@ -8266,8 +9188,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RECOVERY-ABSENT",
@@ -8324,8 +9246,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-EVAL-PASS-NEXT",
@@ -8333,7 +9255,7 @@
             "expected_blocked_by_guard": null,
             "expected_state": "READY",
             "expected_position": {
-              "phase": "S7",
+              "phase": "S8",
               "work_unit_id": "WU-1",
               "segment": "pre_integration"
             },
@@ -8368,8 +9290,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8423,8 +9345,8 @@
             "result_kind": "fallback",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8478,8 +9400,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8520,8 +9442,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8562,8 +9484,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8617,8 +9539,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-RUN-TERMINATION-UNKNOWN",
@@ -8672,8 +9594,8 @@
             "result_kind": "selected_rule",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": "TR-WAIT-AUTO-RESUME",
@@ -8716,8 +9638,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -8758,8 +9680,8 @@
             "result_kind": "global_guard_block",
             "definition_binding": {
               "id": "ISSUE-895-CHANGE-LIFECYCLE",
-              "version": "0.4.0",
-              "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+              "version": "0.5.0",
+              "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
             },
             "event_sequence": 1,
             "expected_rule_id": null,
@@ -9699,8 +10621,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-PAUSE-PATH",
@@ -9713,10 +10635,10 @@
           "next_policy_snapshot": {
             "revision": "ctl-r2",
             "path_overrides": {
-              "automatic_resume_by_cause.transient_confirmed.value": false
+              "policy_values.automatic_resume_by_cause.transient_confirmed.value": false
             },
             "accepted_control_request_id": "pc-pause-1",
-            "snapshot_digest": "fixture-policy-snapshot-ctl-r2-pause"
+            "snapshot_digest": "fcac360e50febccd7ac21e598a91570c2a42cd81a851816d8df1fd515ff71575"
           },
           "active_policy_revision": "ctl-r2",
           "target_policy_path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
@@ -9754,8 +10676,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-REENABLE-PATH",
@@ -9768,10 +10690,10 @@
           "next_policy_snapshot": {
             "revision": "ctl-r3",
             "path_overrides": {
-              "automatic_resume_by_cause.transient_confirmed.value": true
+              "policy_values.automatic_resume_by_cause.transient_confirmed.value": true
             },
             "accepted_control_request_id": "pc-enable-1",
-            "snapshot_digest": "fixture-policy-snapshot-ctl-r3-enable"
+            "snapshot_digest": "554da840b9ea812c6e1cd50d3faa56995b8646e40e61156963690713d3bad252"
           },
           "active_policy_revision": "ctl-r3",
           "target_policy_path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
@@ -9813,8 +10735,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-WHOLE-ROLLBACK",
@@ -9828,7 +10750,7 @@
             "revision": "ctl-r4",
             "path_overrides": {},
             "accepted_control_request_id": "pc-rollback-1",
-            "snapshot_digest": "fixture-policy-snapshot-ctl-r4-rollback"
+            "snapshot_digest": "dd4685f8f981eed1627410cd37857106da5ecad3c5fba23179d9842b483059ee"
           },
           "active_policy_revision": "ctl-r4",
           "target_policy_path": null,
@@ -9862,8 +10784,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-CONTROL-UNKNOWN",
@@ -9905,8 +10827,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-CONTROL-STALE-REVISION",
@@ -9948,8 +10870,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-CONTROL-DUPLICATE",
@@ -9991,8 +10913,8 @@
         "control_decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "control_rule_id": "PC-CONTROL-CONTRADICTORY",
@@ -10034,8 +10956,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -10186,6 +11108,24 @@
       ],
       "owner_rule": "Every as_is_transition_proposals entry stays owner_classification_approved=false until OD-B; fixture expected output is a proposed assertion, never replay evidence.",
       "input_case_ids": "Display-only case-ID summary; machine selectors are fixture_bindings[].selector and expected_pointer."
+    },
+    "selector_binding_materialization": {
+      "order": "Apply input_defaults, parent set, variant/subcase set, then materialize selector_bindings from the resulting structural selectors and candidate rules before evaluation.",
+      "authority": "Use synthetic source records named by source_kind in input_contract.selector_binding_contract.path_catalog; derive record refs/digests deterministically from fixture ID and source kind.",
+      "mismatch_case": "selector_binding_cases.binding_overrides replace only the projected value or record metadata for the named path; all other paths remain correctly bound."
+    },
+    "event_sequences": {
+      "meaning": "Each sequence has an initial input/expected decision followed by ordered steps. A step starts from the previous decision state/position, persisted stop latch, and persisted counters, then applies its set. For other facts and policy inputs, an unpatched value means the next event freshly observes the same value from the fixture's synthetic authoritative record; a set replaces it with that step's new observation. The fixture is sparse, but retained values are explicit unchanged observations rather than lifecycle state. Each step has its explicit event.sequence and rematerializes selector bindings. In production, the collector re-reads every non-persisted fact and policy input from current authoritative records on each event; it does not carry a prior invocation's observations as state. No other case carries lifecycle state.",
+      "minimum": "Sequences with a stop request include at least two later event steps so latch behavior is checked after acceptance."
+    },
+    "selector_binding_case": {
+      "fields": [
+        "id",
+        "set",
+        "binding_overrides",
+        "expected"
+      ],
+      "meaning": "A positive source-bound classification or a caller projection that disagrees with its authoritative synthetic source record. The expected result is a lifecycle decision envelope."
     }
   },
   "scope_cases": [
@@ -10289,8 +11229,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-RESUME",
@@ -10343,8 +11283,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-DENIED",
@@ -10401,8 +11341,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-RESUME",
@@ -10461,8 +11401,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-DENIED",
@@ -10520,8 +11460,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-DENIED",
@@ -10579,8 +11519,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-WAIT-AUTO-DENIED",
@@ -10634,8 +11574,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-RUN-OUTPUT-UNRECEIVABLE-DENIED",
@@ -10689,8 +11629,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -10744,8 +11684,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-NO-DEPLOY-WAIT-CLOSE",
@@ -10801,8 +11741,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-DEPLOY-MANUAL-WAIT",
@@ -10851,8 +11791,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": null,
@@ -10901,8 +11841,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-NO-DEPLOY-WAIT-CLOSE",
@@ -10951,8 +11891,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-NO-DEPLOY",
@@ -11003,8 +11943,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-DEPLOY-MANUAL-WAIT",
@@ -11055,8 +11995,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-POST-MERGE-PASS-DEPLOY",
@@ -11109,8 +12049,8 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-CAPACITY-BLOCK",
@@ -11163,8 +12103,220 @@
         "decision": {
           "definition_binding": {
             "id": "ISSUE-895-CHANGE-LIFECYCLE",
-            "version": "0.4.0",
-            "sha256_raw_bytes": "d6a493e009e0e228fdf6e68dd9f2e92338e0ab42deb5ceb45b91dd2b562b199d"
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+          },
+          "event_sequence": 1,
+          "rule_id": "TR-READY-START",
+          "fallback_id": null,
+          "blocked_by_guard": null,
+          "state": "RUNNING",
+          "position": {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          "wait_kind": null,
+          "counter_updates": {},
+          "intent": "start_position_run",
+          "owner_notification_required": false,
+          "reason_code": "ENTRY_GATES_SATISFIED"
+        }
+      }
+    }
+  ],
+  "selector_binding_cases": [
+    {
+      "id": "wait-auto-resume-kind-cannot-be-reclassified",
+      "set": {
+        "/state": "WAITING",
+        "/event/kind": "observations_updated",
+        "/facts/wait/kind": "other",
+        "/facts/wait/condition": "satisfied"
+      },
+      "binding_overrides": [
+        {
+          "path": "facts.wait.kind",
+          "source_kind": "persisted_wait_entry_and_current_observation",
+          "source_record_ref": "wait-entry-a",
+          "source_record_digest": "sha256:wait-a",
+          "source_path": "wait.kind",
+          "projected_value": "automatic_resume",
+          "event_sequence": 1
+        }
+      ],
+      "expected": {
+        "result_kind": "global_guard_block",
+        "decision": {
+          "definition_binding": {
+            "id": "ISSUE-895-CHANGE-LIFECYCLE",
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+          },
+          "event_sequence": 1,
+          "rule_id": null,
+          "fallback_id": null,
+          "blocked_by_guard": "G-FACT-BINDING",
+          "state": "BLOCKED",
+          "position": {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          "wait_kind": null,
+          "counter_updates": {},
+          "intent": "none",
+          "owner_notification_required": false,
+          "reason_code": "SELECTOR_INPUT_UNVERIFIABLE"
+        }
+      }
+    },
+    {
+      "id": "fault-substitute-authorization-cannot-be-called-ordinary",
+      "set": {
+        "/state": "READY",
+        "/event/kind": "start_requested",
+        "/facts/authorization/kind": "ordinary"
+      },
+      "binding_overrides": [
+        {
+          "path": "facts.authorization.kind",
+          "source_kind": "authorization_original",
+          "source_record_ref": "authorization-a",
+          "source_record_digest": "sha256:auth-a",
+          "source_path": "kind",
+          "projected_value": "fault_substitute",
+          "event_sequence": 1
+        }
+      ],
+      "expected": {
+        "result_kind": "global_guard_block",
+        "decision": {
+          "definition_binding": {
+            "id": "ISSUE-895-CHANGE-LIFECYCLE",
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+          },
+          "event_sequence": 1,
+          "rule_id": null,
+          "fallback_id": null,
+          "blocked_by_guard": "G-FACT-BINDING",
+          "state": "BLOCKED",
+          "position": {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          "wait_kind": null,
+          "counter_updates": {},
+          "intent": "none",
+          "owner_notification_required": false,
+          "reason_code": "SELECTOR_INPUT_UNVERIFIABLE"
+        }
+      }
+    },
+    {
+      "id": "approved-plan-selector-must-match-plan-record",
+      "set": {
+        "/state": "READY",
+        "/event/kind": "start_requested",
+        "/facts/plan/status": "changed"
+      },
+      "binding_overrides": [
+        {
+          "path": "facts.plan.status",
+          "source_kind": "approved_plan_and_persisted_position",
+          "source_record_ref": "plan-a",
+          "source_record_digest": "sha256:plan-a",
+          "source_path": "status",
+          "projected_value": "approved_current",
+          "event_sequence": 1
+        }
+      ],
+      "expected": {
+        "result_kind": "global_guard_block",
+        "decision": {
+          "definition_binding": {
+            "id": "ISSUE-895-CHANGE-LIFECYCLE",
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+          },
+          "event_sequence": 1,
+          "rule_id": null,
+          "fallback_id": null,
+          "blocked_by_guard": "G-FACT-BINDING",
+          "state": "BLOCKED",
+          "position": {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          "wait_kind": null,
+          "counter_updates": {},
+          "intent": "none",
+          "owner_notification_required": false,
+          "reason_code": "SELECTOR_INPUT_UNVERIFIABLE"
+        }
+      }
+    },
+    {
+      "id": "missing-selector-source-digest-fails-closed",
+      "set": {
+        "/state": "READY",
+        "/event/kind": "start_requested"
+      },
+      "binding_overrides": [
+        {
+          "path": "facts.plan.status",
+          "source_kind": "approved_plan_and_persisted_position",
+          "source_record_ref": "plan-a",
+          "source_record_digest": null,
+          "source_path": "status",
+          "projected_value": "approved_current",
+          "event_sequence": 1
+        }
+      ],
+      "expected": {
+        "result_kind": "global_guard_block",
+        "decision": {
+          "definition_binding": {
+            "id": "ISSUE-895-CHANGE-LIFECYCLE",
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
+          },
+          "event_sequence": 1,
+          "rule_id": null,
+          "fallback_id": null,
+          "blocked_by_guard": "G-FACT-BINDING",
+          "state": "BLOCKED",
+          "position": {
+            "phase": "S0",
+            "work_unit_id": "WU-1",
+            "segment": "pre_integration"
+          },
+          "wait_kind": null,
+          "counter_updates": {},
+          "intent": "none",
+          "owner_notification_required": false,
+          "reason_code": "SELECTOR_INPUT_UNVERIFIABLE"
+        }
+      }
+    },
+    {
+      "id": "valid-fault-substitute-is-bound-to-original",
+      "set": {
+        "/state": "READY",
+        "/event/kind": "start_requested",
+        "/facts/authorization/kind": "fault_substitute"
+      },
+      "binding_overrides": [],
+      "expected": {
+        "result_kind": "selected_rule",
+        "decision": {
+          "definition_binding": {
+            "id": "ISSUE-895-CHANGE-LIFECYCLE",
+            "version": "0.5.0",
+            "sha256_raw_bytes": "cb491deeffd99a758d78535af70d6e3b769c40f6e6a339079362a0ae4047773f"
           },
           "event_sequence": 1,
           "rule_id": "TR-READY-START",

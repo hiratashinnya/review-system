@@ -1,12 +1,12 @@
 # Issue #895 WU-B 方式比較と設計案
 
-**状態：中間独立レビュー是正後の第5版。採否はOD-Bで判断する。** 方式の比較、責務境界、観測・受理・失敗時の契約を記した。50遷移の最終区分、正式採用、テスト専用NuGet依存、AC3でowner判断を求める全項目、全通過IDの経路traceは未決または未作成である。
+**状態：中間独立レビュー是正後の第6版。採否はOD-Bで判断する。** 方式の比較、責務境界、観測・受理・失敗時の契約を記した。50遷移の最終区分、正式採用、テスト専用NuGet依存、AC3でowner判断を求める全項目、全通過IDの経路traceは未決または未作成である。
 
 ## 1. 範囲と根拠
 
 本書は issue_pipeline/change_plan/CP-895.md §1.1、§2 WU-B、§2.2、§3、§4、§5、§6、§9、§10 の入力に基づく方式比較である。判定条件の正本は issue_pipeline/verification_design/VD-895.md。設計文書候補のarchitecture_v0.9.5.md、architecture_v0.9.5_records.md、handoff-895.mdは候補であり、2026-12-28の判断記録が示すとおり設計正本として承認されていない。
 
-遷移規範の参照先は `issue_pipeline/transition/change-lifecycle.json` v0.4.0 である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。総当たり・再生を行う担当は定義と全caseのbindingを照合してから実行する。
+遷移規範の参照先は `issue_pipeline/transition/change-lifecycle.json` v0.5.0 である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。総当たり・再生を行う担当は定義と全caseのbindingを照合してから実行する。
 
 既存の比較を作り直さず、次を引用して今回の新しい比較へ接続する。
 
@@ -84,7 +84,30 @@ flowchart LR
 ### Runの由来・成果受理・停止と再開の境界契約
 
 工程の順序・状態別条件はtransition/だけが定義する。本節は、その規範へ渡す入力と、方式側が成果を受理するための契約を定める。
-参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.4.0（`draft-ai-proposal-r3`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
+参照する唯一の遷移規範は `issue_pipeline/transition/change-lifecycle.json` v0.5.0（`draft-ai-proposal-r3`）である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認ケースであり、規範ではない。定義本文には同じPR内の改訂でずれるhashを置かず、正本のファイル位置と版で参照する。
+
+#### 規則選択値の束縛（G-FACT-BINDING）
+
+`global_guards[*].checks[*].applies_when` / `pass_when`、`transition_rules[*].from` / `when`、`policy_control_contract` の共通要件・acceptance rule が読む全 selector path、および遷移結果に使う動的position target pathは、規範定義の `input_contract.selector_binding_contract.path_catalog` に列挙する。`state`・`position`・`event`、待ち・認可・計画・Run・評価・policy・外部結果の分類値を個別の呼出側フラグで判定しない。各値は、そのpathに指定された正本記録のref・digest・record path・event sequenceを持つbinding entryと一組で渡す。
+
+| 境界 | 担い手と責務 |
+|---|---|
+| 定義が確かめること | G-FACT-BINDING が、候補guard/ruleのselectorと動的position targetに必要なpathのbindingが一件ずつ存在すること、source kindがcatalogと一致すること、record ref/digest/path/sequenceが欠けないこと、bindingのprojected valueと入力値が一致することを確認する。欠落・重複・不一致・照合不能は `BLOCKED/SELECTOR_INPUT_UNVERIFIABLE`。個別guardは値の由来を再解釈せず、その照合後の値を読む。 |
+| 値を集める側が保証すること | 決定論的adapterが永続化状態、認可の原本、承認済み計画、Run receipt、評価結果、policy snapshot、policy-control要求と消費記録、外部操作結果から値を収集する。値をAIの説明・分類・要求パラメーターから作らず、元記録の正当性・digest・鮮度・対象束縛を確認してからbinding entryを作る。 |
+
+`facts.wait.kind` は永続化した WAITING entry、`facts.authorization.kind` は認可原本、`facts.plan.*` は承認済み計画、`facts.control.*` は認証済みpolicy-control要求・有効snapshot・消費記録、`policy_values.*` は選択済みprofileと受理済みpolicy snapshot、`facts.run.*` / `facts.stop.*` / `facts.repair.*` は永続Run・停止・修復記録へ結ぶ。ほかの source family は path catalog の `source_kind` を使う。定義は外部正本を直接読み込めないため、adapterが正本から値を集めた事実そのものはG-FACT-BINDINGの責務にしない。
+
+動的positionは承認済み計画の全位置を順序付き `facts.plan.approved_positions` として束縛し、`facts.plan.next_position`、`facts.evaluation.cause_position`、`facts.integration.return_position`、`facts.owner_decision.return_position` の各target objectを `{phase, work_unit_id, segment}` の完全一致で照合する。collectorはtargetの元記録と同じplan ID・revisionに束縛し、欠落・重複・未所属・計画の同一性を確かめられないtargetを通さない。局所的な前後関係やsegment制約は、このmembershipとは別に遷移定義が検査する。
+
+次のeventを評価するとき、永続state・position・stop latch・counterは前decisionから一度だけ引き継ぐ。それ以外のfactsとpolicy inputは、adapterが各eventで正本から再観測してbindingし直す。値が変わらなければ同じ値を渡せるが、前回のsnapshot自体は状態として再利用しない。
+
+`G-RUN` は新Runの信頼性・隔離・executor contract・Run IDの境界を確かめる。受取不能な出力は成果として受理せず、終端・品質証拠が不足または矛盾する場合も `TR-RUN-OUTPUT-UNRECEIVABLE-*` が `RECOVERY` へ送る。`WAITING/automatic_resume` は `G-RUN` の起動前提と新Run IDの照合後、`TR-WAIT-AUTO-RESUME*` が原因、終端、外部影響、品質、回数を判定する。原因を機械で確かめた停止は、owner確認を挟まずこの条件が満たされれば自動再開できる。不確かな証拠は通知付き `BLOCKED` またはUNKNOWNで止める。
+
+#### 停止成果物の限定修復経路（AC15(2)）
+
+通常の起動は `facts.input.source_bindings_complete=false` で拒否する。失敗原因が修復対象の stop artifact に結び付いた場合だけ、owner認可・修復対象ref/digest・修復対象とoperationの一致・専用receiptがそろえば、同じartifactを直す `repair_stop_artifact` operation のRunをBLOCKEDから開始できる。G-RUNのtrusted/isolation・executor contract、G-AUTH、role、source provenanceは残し、例外は問題のartifactそのものに対する起動前binding条件だけとする。
+
+修復Runの終了はその場で通常工程へ進めずBLOCKEDに戻し、修復後のsource bindingを再照合する。修復完了とowner認可の照合が通った後に限り通常のREADY startへ進む。他のwork unit・operation・次工程の起動を許さない。この限定修復経路は、ownerの明示的なstop requestで立ったstop latchを解除しない。
 
 #### 実行の由来と実行先契約（R-33/R-34）
 
@@ -111,13 +134,16 @@ flowchart LR
   - 終端record、exit code、process tree、子processの状態。
   - 最後の外部操作IDと結果、停止要求からの経過時間。
 - **受理する条件**
-  - 停止要求、実プロセスの終了、外部影響の照合結果を別々に確認する。
-  - 3つを同一Runに結び付け、partial/all scopeのどこまで効いたか記録する。
-  - 停止完了がpolicy deadline内で確認できた場合だけPAUSED相当として受理する。
+  - 有効なowner stop requestを受けた時点で、`facts.stop.latched=true` を永続状態に残す。RUNNINGなら終了確認までRUNNINGを保ち、stop signalを出す。実行が無い状態では同じ決定でPAUSEDにする。
+  - PAUSEDへ移る条件は当該Runの終了確認。外部影響の未照合は再送・再開のguardで扱い、停止要求自体を消さない。
+  - 停止要求、実プロセスの終了、外部影響の照合結果を別々に記録し、停止対象scope/targetとRunの結び付きを保つ。
+  - stop latchは、PAUSEDからのowner認可済み `resume_requested` だけで解除する。
 - **受理しないとき**
   - stop requestだけ、exit codeだけ、出力fileの存在だけでは終了確定としない。
-  - 終端recordの欠落・矛盾、子process残留、外部影響不明、scope不一致はRECOVERYへ送る。
-  - 期限内に停止を確認できない場合もRECOVERYにし、新Runを始めない。
+  - 終端recordの欠落・矛盾、子process残留、scope/targetの照合不能はstop latchを維持し、RECOVERYまたはBLOCKEDに留める。
+  - RUNNING/RECOVERYで終了未確認のまま届く `run_finished`、評価、automatic resume、quota recovery、conversation start、別のowner decisionは通常規則へ渡さず、stop latchを維持する。新Run・次工程へ進めない。
+
+停止状態の一覧は transition 定義の `stop_latch_contract` と対応する `TR-STOP-*` 規則を正とする。READY・EVALUATING・WAITING・BLOCKED・PAUSEDではRunが無いため即時PAUSED、RUNNINGでは停止要求を保留して終了確認後にPAUSED、RECOVERYでは終了未確認中はRECOVERYのまま停止を保留する。
 
 #### 出力とschema（R-17）
 
