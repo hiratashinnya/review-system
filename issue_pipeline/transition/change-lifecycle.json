@@ -1,0 +1,5992 @@
+{
+  "meta": {
+    "id": "ISSUE-895-CHANGE-LIFECYCLE",
+    "version": "0.3.0",
+    "status": "draft-ai-proposal-r2",
+    "authority": "唯一の機械可読な遷移規範候補・第2版。所有者のOD-B最終区分承認前であり、未決値は未確定のまま保持する。",
+    "scope": "一つのChangeの開始要求から統合・完了または取消までの制御判断。外部状態・時刻・AI結果は入力snapshotとして受け、定義はサービス・時計・CLI・GitHub・DB・AIを呼ばない。",
+    "sources": [
+      "issue_pipeline/change_plan/CP-895.md §1.1-1.4, §2 WU-B/WU-F/WU-I/WU-J, §3, §4, §5, §6, §8",
+      "issue_pipeline/verification_design/VD-895.md AC4, AC9, AC14-17",
+      "tmp/issue-895/issue-895-body-live-20261228.md AC14-17",
+      "tmp/issue-895/arch-v095/handoff-895.md R-01-R-34, Appendix A",
+      "tmp/issue-895/arch-v095/architecture_v0.9.5.md §8, §12.2, Appendix A WF/TB, IV-01-IV-12 (candidate, not owner-approved)",
+      "issue_pipeline/as-is-pfd-gap.md §3.1-3.3 and §10 interpretation recorded by issue_pipeline/README.md",
+      "tmp/issue-895/owner-decision-refs.md",
+      "tmp/issue-895/owner-decisions-20261228.md",
+      "tmp/issue-895/2b-wug-observations-r1.md",
+      "tmp/issue-895/2b-wub-main-check-r1.md §1-§4"
+    ],
+    "input_snapshot": "All source documents are read-only design inputs. This draft uses no authority beyond CP-895 and the explicit owner decisions recorded in tmp/issue-895/owner-decisions-20261228.md.",
+    "revision_notes": [
+      "owner既決値を未決に戻さずpolicy profileへ配置した。",
+      "4つの起動契機と各契機内で届く観測種別を分離し、定期起動を除いた。",
+      "出力を受け取れない場合と、受け取った出力が検査に落ちる場合を分離した。",
+      "引継ぎ、依存輪、取込み、評価結果の再利用、残留Runの分離証明、部分policy停止、故障承認の入力を追加した。",
+      "unknown Run isolation requires all three separate proofs; repair counters are defined as durable input observations.",
+      "automatic-resume input, output delta/reset, completed-repair observation, and total-return increment sources share explicit counter bindings.",
+      "F-07: initial base-current guard, exact role/phase evidence, WU-bound prerequisite receipt, and same-role/new-Run identity inputs were connected to lifecycle rules.",
+      "F-10: allowed trigger/subevent validation precedes policy control; unsupported trigger inputs use G-INPUT, while valid-trigger unknown control facts use PC-CONTROL-UNKNOWN."
+    ],
+    "normative_boundary": "This JSON file alone defines transition behavior. review-cases.md and replay-cases.json are non-normative explanations/inputs/expected outputs; neither contains a second transition definition."
+  },
+  "states": [
+    {
+      "id": "READY",
+      "meaning": "次の工程または操作の入口を評価できる",
+      "terminal": false
+    },
+    {
+      "id": "RUNNING",
+      "meaning": "開始済みRunまたは宣言済み外部操作が終了確認待ち",
+      "terminal": false
+    },
+    {
+      "id": "EVALUATING",
+      "meaning": "終了済みRunの成果、対象版、必須確認を評価中",
+      "terminal": false
+    },
+    {
+      "id": "WAITING",
+      "meaning": "条件成立または本人の判断を待つ。待つ理由で状態を増やさない",
+      "terminal": false
+    },
+    {
+      "id": "RECOVERY",
+      "meaning": "終了不明または外部副作用不明の実体照合待ち",
+      "terminal": false
+    },
+    {
+      "id": "BLOCKED",
+      "meaning": "安全な自動継続条件を満たさず、本人の処置または不足情報を要する",
+      "terminal": false
+    },
+    {
+      "id": "PAUSED",
+      "meaning": "停止要求とRun終了の両方を確認した明示中断",
+      "terminal": false
+    },
+    {
+      "id": "COMPLETED",
+      "meaning": "統合後の検証、必要な配備受入、残存義務の照合まで完了",
+      "terminal": true
+    },
+    {
+      "id": "CANCELLED",
+      "meaning": "統合前に権限者が取消を選んだ",
+      "terminal": true
+    }
+  ],
+  "position_model": {
+    "phases": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9"
+    ],
+    "meanings": {
+      "S0": "変更定義・調査",
+      "S1": "要求・仕様設計",
+      "S2": "仕様・結合の検証設計",
+      "S3": "構造化分析",
+      "S4": "アーキテクチャ設計",
+      "S5": "実現計画",
+      "S6": "作業単位ごとの検証手段の実現",
+      "S7": "作業単位ごとの製品実現",
+      "S8": "候補版の検証・独立レビュー",
+      "S9": "統合・統合後検証・必要な配備受入・完了"
+    },
+    "sequence": [
+      {
+        "phase": "S0"
+      },
+      {
+        "phase": "S1"
+      },
+      {
+        "phase": "S2"
+      },
+      {
+        "phase": "S3"
+      },
+      {
+        "phase": "S4"
+      },
+      {
+        "phase": "S5"
+      },
+      {
+        "repeat_for_each_approved_work_unit": [
+          "S6",
+          "S7"
+        ]
+      },
+      {
+        "phase": "S8"
+      },
+      {
+        "phase": "S9"
+      }
+    ],
+    "review_boundary_source": "facts.plan.review_boundaries (承認済み計画の観測値)。未記入または不明なら工程を飛ばさずBLOCKEDにする。S7ごとの独立レビューを常に行うかはQ-08の不足として初版では固定しない。",
+    "integrated_position_rule": "統合観測後はpositionをS0-S8へ戻さない。統合後の不足は別の是正Changeを待つ。"
+  },
+  "events": [
+    "start_requested",
+    "run_finished",
+    "run_ended_unknown",
+    "observations_updated",
+    "owner_decision_observed",
+    "stop_requested",
+    "run_stop_confirmed",
+    "resume_requested",
+    "cancel_requested",
+    "merge_result_observed",
+    "deployment_result_observed",
+    "conversation_started",
+    "quota_recovered",
+    "wait_deadline_observed"
+  ],
+  "input_contract": {
+    "required_top_level_fields": [
+      "definition_binding",
+      "policy_profile_id",
+      "policy_overrides",
+      "policy_overrides_test_only",
+      "state",
+      "position",
+      "event",
+      "facts"
+    ],
+    "fields": {
+      "definition_binding": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "sha256_raw_bytes"
+        ],
+        "meaning": "Executionが使う規範ファイルのID・版・保存バイト列のSHA-256。版またはdigestが不一致なら停止"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "READY",
+          "RUNNING",
+          "EVALUATING",
+          "WAITING",
+          "RECOVERY",
+          "BLOCKED",
+          "PAUSED",
+          "COMPLETED",
+          "CANCELLED"
+        ]
+      },
+      "position": {
+        "type": "object",
+        "required": [
+          "phase",
+          "work_unit_id",
+          "segment"
+        ],
+        "phase_enum": [
+          "S0",
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "segment_enum": [
+          "pre_integration",
+          "post_integration",
+          "deployment"
+        ]
+      },
+      "event": {
+        "type": "object",
+        "required": [
+          "trigger",
+          "kind",
+          "observed_at",
+          "source",
+          "sequence"
+        ],
+        "kind_enum": "events restricted by trigger_contract.allowed_subevents_by_trigger",
+        "observed_at": "UTC timestamp string or null; it is supplied data, not a clock read",
+        "source": "observation provenance label; descriptive only",
+        "sequence": "non-negative unique integer per Change event stream. An exact replay of the same sequence reuses the already persisted decision; a changed payload with the same sequence is invalid. The evaluator itself does not read storage.",
+        "trigger_enum": "triggers",
+        "meaning": "triggerは外部の起動契機、kindはその契機で受けた観測種別。observed_atはUTC文字列またはnullで呼出側が供給し、sequenceはChange内の一意な非負整数。定義は時計や耐久状態を読み書きしない。"
+      },
+      "facts": {
+        "type": "object",
+        "meaning": "呼出側がすでに観測・収集したスナップショット。規範評価はこの値を読むだけで、外部取得をしない"
+      },
+      "policy_profile_id": {
+        "type": "string",
+        "enum": [
+          "current",
+          "new"
+        ],
+        "meaning": "policy_values.profilesから選ぶ値集合。遷移はprofile名でなく解決後の値を読む"
+      },
+      "policy_overrides": {
+        "type": "object",
+        "meaning": "profileに適用するtest-only差分。objects merge、array/scalar/null replace。"
+      },
+      "policy_overrides_test_only": {
+        "type": "boolean",
+        "meaning": "trueなら全overrideと結果は検査専用。falseならpolicy_overridesは空object"
+      },
+      "policy_snapshot": {
+        "type": "derived view",
+        "meaning": "policy_profile_idで選びpolicy_overridesを適用した値。policy_values.*のcondition pathはこのviewを読む"
+      }
+    },
+    "known_fact_paths": {
+      "facts.authorization.status": [
+        "valid",
+        "absent",
+        "invalid",
+        "unknown"
+      ],
+      "facts.authorization.action_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.authorization.target_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.trusted_run": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.work_area_isolated": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.unknown_run_is_disjoint": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.unknown_run_exists": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.execution_ledger_status": [
+        "clean",
+        "residue",
+        "ledger_error",
+        "unknown",
+        null
+      ],
+      "facts.plan.status": [
+        "approved_current",
+        "changed",
+        "missing",
+        "unknown"
+      ],
+      "facts.plan.dependencies": [
+        "met",
+        "pending",
+        "impossible",
+        "cycle",
+        "unknown"
+      ],
+      "facts.plan.active_unfinished_changes": "non-negative integer or null",
+      "facts.plan.is_wait_resolver": [
+        true,
+        false,
+        null
+      ],
+      "facts.runtime.shared_executor_available": [
+        true,
+        false,
+        null
+      ],
+      "facts.plan.next_position": "approved position object {phase,work_unit_id,segment} or null",
+      "facts.plan.review_boundaries": "approved array of {phase,work_unit_id,reviewer_role,required} records or null",
+      "facts.base.current": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.termination": [
+        "confirmed",
+        "unknown",
+        null
+      ],
+      "facts.run.output_schema_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.writer_separation_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.failure_class": [
+        "none",
+        "quota_confirmed",
+        "transient_confirmed",
+        "pc_restart_confirmed",
+        "output_unreceivable",
+        "permission_or_scope",
+        "unknown"
+      ],
+      "facts.run.external_effect": [
+        "none",
+        "confirmed_applied",
+        "confirmed_absent",
+        "unknown"
+      ],
+      "facts.run.external_operation_id_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.bound_operation_id": "non-empty string or null",
+      "facts.evaluation.result": [
+        "passed",
+        "failed",
+        "unknown"
+      ],
+      "facts.evaluation.required_checks_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.required_review": [
+        "passed",
+        "not_required_by_approved_plan",
+        "missing",
+        "failed",
+        "unknown"
+      ],
+      "facts.evaluation.ac_review_status": [
+        "passed",
+        "not_required_by_approved_plan",
+        "missing",
+        "failed",
+        "unknown"
+      ],
+      "facts.evaluation.product_node_change_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.principle_conclusions_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.ripple_conclusions_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.target_digest_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.cause_position": "approved position object {phase,work_unit_id,segment} or null",
+      "facts.evaluation.cause_in_approved_scope": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.disposition": [
+        "fix_here",
+        "owner_fix",
+        "defer",
+        "waive",
+        "unknown"
+      ],
+      "facts.evaluation.disposition_severity": [
+        "negligible",
+        "minor",
+        "moderate",
+        "major",
+        "critical",
+        "unknown"
+      ],
+      "facts.evaluation.disposition_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.plan_change_required": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.range_change_required": [
+        true,
+        false,
+        null
+      ],
+      "facts.merge.status": [
+        "not_requested",
+        "pending",
+        "applied",
+        "closed",
+        "unknown"
+      ],
+      "facts.merge.actor_is_owner": [
+        true,
+        false,
+        null
+      ],
+      "facts.merge.candidate_digest_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.deployment.required": [
+        true,
+        false,
+        null
+      ],
+      "facts.deployment.omitted_by_owner": [
+        true,
+        false,
+        null
+      ],
+      "facts.deployment.result": [
+        "passed",
+        "failed",
+        "unknown",
+        "not_started"
+      ],
+      "facts.wait.condition": [
+        "satisfied",
+        "pending",
+        "impossible",
+        "unknown"
+      ],
+      "facts.wait.kind": [
+        "dependency",
+        "capacity",
+        "shared_executor",
+        "automatic_resume",
+        "owner_decision",
+        "merge",
+        "remediation",
+        "deployment",
+        "external_event",
+        "other"
+      ],
+      "facts.wait.condition_changed": [
+        true,
+        false,
+        null
+      ],
+      "facts.wait.observed_elapsed_seconds": "non-negative number or null",
+      "facts.wait.auto_resume_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.completed_attempt_count": "non-negative integer or null",
+      "facts.repair.same_cause_streak": "non-negative integer or null",
+      "facts.repair.total_return_count": "non-negative integer or null",
+      "facts.repair.attempt_class": [
+        "none",
+        "plan_carried_finding",
+        "external_interruption",
+        "completed_correction",
+        "unknown"
+      ],
+      "facts.repair.owner_notified": [
+        true,
+        false,
+        null
+      ],
+      "facts.post_merge.open_remediation_change_count": "non-negative integer or null",
+      "facts.post_merge.remediation_change_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.owner_decision.kind": [
+        "accept",
+        "reject_plan",
+        "reject_pr",
+        "cancel_request",
+        "authorize_remediation",
+        "unknown"
+      ],
+      "facts.stop.requested": [
+        true,
+        false,
+        null
+      ],
+      "facts.stop.termination_confirmed": [
+        true,
+        false,
+        null
+      ],
+      "facts.stop.cause_class": [
+        "none",
+        "quota_confirmed",
+        "transient_confirmed",
+        "pc_restart_confirmed",
+        "output_unreceivable",
+        "output_contract",
+        "unknown"
+      ],
+      "facts.stop.automatic_resume_retry_count": "non-negative integer or null",
+      "facts.stop.external_effect_absent_or_reconciled": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.output_receipt": [
+        "received",
+        "unreceivable",
+        "unknown"
+      ],
+      "facts.plan.wait_resolver_target_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.plan.waited_on_change_deferred": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.handover.status": [
+        "absent",
+        "valid",
+        "out_of_scope",
+        "unverifiable",
+        "unknown"
+      ],
+      "facts.run.handover.starting_commit_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.handover.change_is_in_approved_range": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.handover.output_is_new_run": [
+        true,
+        false,
+        null
+      ],
+      "facts.integration.base_refresh_status": [
+        "not_requested",
+        "applied_clean",
+        "conflict",
+        "failed",
+        "cancelled",
+        "unknown"
+      ],
+      "facts.integration.return_position": "approved position object {phase,work_unit_id,segment} or null",
+      "facts.integration.operation_id_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.unknown_run_work_area_disjoint": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.unknown_run_branch_disjoint": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.unknown_run_operation_disjoint": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.evidence_snapshot_digest": "sha256 string or null",
+      "facts.evaluation.reusable_terminal_evidence_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.reused_evidence_target_digest_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.evaluation.required_review_slices_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.owner_decision.return_position": "approved position object {phase,work_unit_id,segment} or null",
+      "facts.authorization.kind": [
+        "ordinary",
+        "fault_substitute",
+        "unknown"
+      ],
+      "facts.authorization.fault.id": "non-empty stable identifier or null",
+      "facts.authorization.fault.target_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.authorization.fault.alternative_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.authorization.fault.end_condition_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.authorization.fault.consumption_count": "non-negative integer or null",
+      "facts.authorization.fault.end_condition_reached": [
+        true,
+        false,
+        null
+      ],
+      "facts.deployment.late_owner_request": [
+        true,
+        false,
+        null
+      ],
+      "facts.deployment.late_request_change_identity": [
+        "same_change",
+        "new_change",
+        "undecided",
+        null
+      ],
+      "facts.control.active_policy_revision": "non-empty string or null",
+      "facts.control.requested_action": [
+        "pause_path",
+        "reenable_path",
+        "rollback_profile",
+        "unknown",
+        null
+      ],
+      "facts.control.assessment": [
+        "effective",
+        "pending",
+        "rejected",
+        "unknown",
+        null
+      ],
+      "facts.control.target_scope": [
+        "global",
+        null
+      ],
+      "facts.control.request_id": "non-empty stable identifier or null",
+      "facts.control.request_base_revision": "non-empty revision or null",
+      "facts.control.observed_prior_revision": "non-empty revision or null",
+      "facts.control.requested_policy_revision": "non-empty revision or null",
+      "facts.control.target_policy_path": "known policy path or null",
+      "facts.control.active_policy_override_value": [
+        true,
+        false,
+        null
+      ],
+      "facts.control.active_policy_value_matches_profile": [
+        true,
+        false,
+        null
+      ],
+      "facts.control.active_policy_snapshot_matches_request": [
+        true,
+        false,
+        null
+      ],
+      "facts.control.request_consumption_count": "integer 0 or 1 or null",
+      "facts.control.active_policy_profile": [
+        "current",
+        "new",
+        "partial",
+        "unknown"
+      ],
+      "facts.control.paused_policy_path": "policy path or null; path currently paused for pause_path, prior paused path named by a reenable_path request, or null for whole rollback",
+      "facts.control.policy_change_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.control.policy_change_effective": [
+        true,
+        false,
+        null
+      ],
+      "facts.control.rollback_target_profile": [
+        "current",
+        "new",
+        null
+      ],
+      "facts.control.inflight_change_handling": [
+        "keep_durable_position",
+        "block_new_write_until_reconciled",
+        "unknown",
+        null
+      ],
+      "facts.completion.close_status": [
+        "not_started",
+        "owner_closed",
+        "unknown"
+      ],
+      "facts.completion.close_authorized": [
+        true,
+        false,
+        null
+      ],
+      "facts.completion.acceptance_target_matches": [
+        true,
+        false,
+        null
+      ],
+      "facts.input.freshness": [
+        "fresh",
+        "stale",
+        "unknown"
+      ],
+      "facts.input.source_digest_verified": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.cause_signal_verified": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.resume_model_tier_not_lower": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.resume_reasoning_budget_not_lower": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.completed_correction_run": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.mechanical_recheck_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.repair.finding_identity": "non-empty bound identity or null",
+      "facts.input.interface_contract_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.input.prerequisite_receipt_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.input.source_bindings_complete": [
+        true,
+        false,
+        null
+      ],
+      "facts.security.source_provenance_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.termination_evidence_matches_run": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.receipt_terminal_state_consistent": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.resume_policy_scope_satisfied": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.current_run_id": "non-empty stable string or null",
+      "facts.run.previous_run_id": "non-empty stable string or null",
+      "facts.authorization.role_phase_binding_valid": [
+        true,
+        false,
+        null
+      ],
+      "facts.authorization.actor_role": "non-empty role string or null",
+      "facts.authorization.required_role": "non-empty role string or null",
+      "facts.authorization.issued_after_owner_decision": [
+        true,
+        false,
+        null
+      ],
+      "facts.run.current_run_role": "non-empty role string or null",
+      "facts.run.previous_run_role": "non-empty role string or null",
+      "facts.stop.requested_scope": [
+        "run",
+        "change",
+        "global",
+        null
+      ],
+      "facts.stop.requested_target_id": "non-empty string or null",
+      "facts.stop.request_applies_to_current_run": [
+        true,
+        false,
+        null
+      ]
+    },
+    "fact_semantics": {
+      "facts.security.unknown_run_exists": "同じChangeまたは実行基盤上に、終了を確認できないRunがあるか",
+      "facts.security.execution_ledger_status": "呼出側がすでに取得した実行台帳の照合状態。cleanは残留Runなし、residueは未解決Run残留、ledger_errorは台帳読取/整合エラー、unknown/nullは状態を確定できないことを示す。評価器は台帳を読まない。",
+      "facts.security.unknown_run_is_disjoint": "未終了Runと、これから書き込むwork area・branch・外部operationのすべてが別だと証跡付きで確認できたか",
+      "facts.plan.active_unfinished_changes": "WAITING/RECOVERY/BLOCKED/PAUSEDを含み、COMPLETED/CANCELLEDを除く、承認済みで開始済みのChange数。今回のChangeを二重計上しない",
+      "facts.plan.is_wait_resolver": "このChangeを開始すると、現在待たれているChangeの特定blockerを解消することが承認済み計画と観測で確認できるか",
+      "facts.plan.next_position": "現在positionの出口条件がpassした時、承認済みsequenceで次に要求されるphase/work_unit_id/segmentの一組",
+      "facts.plan.review_boundaries": "承認済みreview境界の全件。各recordのphase/work_unit_id/reviewer_role/requiredが評価結果と照合される",
+      "facts.runtime.shared_executor_available": "複数Changeに共通する同じ実行先のcooldown/availability snapshot。falseは全Changeに共通する待ちを示し、Change単位の別判定で上書きしない",
+      "facts.run.writer_separation_valid": "該当する実装成果とその検証設計/検証手段を同じRunまたはその前Runの文脈が両方著作していないことを、Run lineageで検証した結果",
+      "facts.evaluation.required_checks_complete": "承認済みplanが要求する全機械検査の終端結果があり、未実行/unknownがなく、適用外には規則・版・対象・根拠があること",
+      "facts.evaluation.required_review": "承認済みreview boundaryごとに独立review resultがある状態。not_requiredは承認済みplanが要求しないと明記した場合だけ",
+      "facts.evaluation.ac_review_status": "そのChangeのAC独立点検の結果。not_requiredは承認済みplanにAC変更がないと明記された場合だけ",
+      "facts.evaluation.principle_conclusions_complete": "適用される全原則項目に適合/不適合/判断不能/対象外の結論と対象外理由があること",
+      "facts.evaluation.ripple_conclusions_complete": "承認済みcross-cutting対象集合の全行に結論があり、0件の対象位置も明記されていること",
+      "facts.evaluation.product_node_change_valid": "製品ノードがなければ承認済み非該当判定、あれば意味内容と参照先の整合を検査済み。reference version/hashの書換えだけを意味変更として扱わない",
+      "facts.evaluation.target_digest_matches": "evaluation/approvalが指す不変対象digestが今回評価する成果物と一致すること",
+      "facts.evaluation.cause_in_approved_scope": "指摘原因の対象が、現行planの承認範囲・工程・作業単位に含まれると機械照合できたこと",
+      "facts.evaluation.disposition_authorized": "このfindingに対するfix_here/owner_fix等の処置が、現行の認可原本と対象版に結び付いていること",
+      "facts.evaluation.plan_change_required": "原因を直すため承認済みplanを変更する必要があるか",
+      "facts.evaluation.range_change_required": "原因を直すため承認済み変更範囲を変更する必要があるか",
+      "facts.wait.kind": "WAITING entryからdecision.wait_kindを永続化した値。generic condition satisfied経路ではautomatic_resumeを除外し、専用resume ruleだけが再試行できる",
+      "facts.wait.condition": "待ち条件の観測結果。satisfiedは条件成立、impossibleは取消等により成立不能、pendingは今後成立可能、unknownは証拠不足",
+      "facts.wait.auto_resume_authorized": "その原因・対象・Runに対する再開が現在有効なowner policy/認可で許されているか",
+      "facts.wait.observed_elapsed_seconds": "元イベント時刻と今回の観測時刻から呼出側が算出した経過秒数。定義内で時刻を読むことはない",
+      "facts.post_merge.open_remediation_change_count": "統合後の指摘を受け持つ、同じ故障/不適合に結び付いた未完了の是正Change数",
+      "facts.run.external_effect": "このbound operationの外部副作用が未発生/発生済み/発生していない/不明のどれか。unknownは再送不可",
+      "facts.merge.actor_is_owner": "merge事象の実行主体が認証済みownerとして外部証拠で確認できたか。JSON自身は本人性を作らない",
+      "facts.run.output_receipt": "unreceivable means no result object can be safely parsed from the completed Run. received plus output_schema_valid=false is a returned, inspectable nonconformance and MUST enter EVALUATING under R-17/IV-10.",
+      "facts.run.handover": "A handover commit is only a starting point. If status=valid, the next Run must prove exact starting commit, approved-range membership, and output_is_new_run=true. The explicit current_run_id must be non-empty and differ from previous_run_id when a prior identity is supplied. bound_operation_id is a separate external-operation key. The partial commit alone is never a passing result.",
+      "facts.plan.dependencies": "cycle is an explicit requires-cycle and cannot be satisfied. pending is waitable only while the target is not deferred/cancelled.",
+      "facts.plan.wait_resolver_target_matches": "The planned Change resolves the exact currently blocking target. Capacity exception applies only when is_wait_resolver=true and this is true.",
+      "facts.integration.base_refresh_status": "Observed result of bringing in the latest integration base. Conflict, failed, cancelled, and unknown are distinct from product nonconformance and do not increment repair counters. A conflict returns to an approved position and requires relevant stage/review again.",
+      "facts.security.unknown_run_work_area_disjoint / facts.security.unknown_run_branch_disjoint / facts.security.unknown_run_operation_disjoint": "Three separate proof results. If unknown_run_exists=true, all three must be true; absent proof is not disjointness.",
+      "facts.evaluation.reusable_terminal_evidence_complete": "Completed check/review outcomes reusable for this exact target version are available as a durable snapshot. Storage is an implementation responsibility.",
+      "facts.evaluation.reused_evidence_target_digest_matches": "Prior terminal evidence may be reused only for the same immutable target digest. A changed target invalidates cached results.",
+      "facts.authorization.fault": "A broken-platform substitute approval is bound to one fault id, exact target, alternative means, and end condition. It is one use per fault; changed scope, another fault, or reached end condition invalidates it.",
+      "facts.control": "Partial pause, re-enable, and whole rollback are evaluated from owner-authorized requests and observed active-policy snapshots. The evaluator compares request id, prior/requested/active revision, snapshot-match proof, target path, and in-flight handling. It does not edit configuration files, stop processes, or provide a control service.",
+      "facts.control.request_consumption_count": "Same request_id is unconsumed only when count is exactly 0. Duplicate, missing, or unknown consumption fails closed.",
+      "facts.deployment.late_owner_request": "The later request after an omitted deployment is an owner_response. Permission is decided; whether it resumes the same Change or starts a new Change is unresolved.",
+      "facts.completion": "The post-integration accepted target is immutable. Owner close evidence is supplied as an observation. New profile may close after acceptance; current profile waits for owner close. A later deployment request is a separate unresolved identity decision.",
+      "facts.input.freshness": "The adapter supplied a current source snapshot; stale or unknown freshness blocks any pass or write. The transition definition does not refresh input itself.",
+      "facts.run.cause_signal_verified": "The cause classifier has version-bound evidence for this execution path. The ordinary rate_limit_event seen during normal operation is not by itself a confirmed quota stop.",
+      "facts.run.resume_model_tier_not_lower / facts.run.resume_reasoning_budget_not_lower": "Both must be true for automatic resumption. The transition definition never selects or lowers model quality.",
+      "facts.repair.completed_correction_run / facts.repair.mechanical_recheck_complete": "Only the conjunction of a confirmed correction Run and completed mechanical recheck counts as one completed correction attempt. No-attempt stops and integration refreshes do not count.",
+      "facts.repair.finding_identity": "Stable finding/check identity bound to target and evaluator. Similarity or plan-carried persistence is not enough to increment same-cause streak.",
+      "facts.input.interface_contract_valid": "The supplied caller/CLI/tool invocation matches the versioned interface contract; an unsupported argument is invalid input, not a retryable workflow transition.",
+      "facts.input.prerequisite_receipt_valid": "Required previous-role receipt is present, terminal, and bound to expected phase/target; delegated fallback without the required receipt is not a pass.",
+      "facts.input.source_bindings_complete": "All required plan and TestDesign references/digests are present and point at the expected target.",
+      "facts.security.source_provenance_valid": "Every accepted source artifact has a verifiable source/run provenance. A wrapper-created cache artifact cannot be rejected as untrusted solely because it was created by that same trusted wrapper; the detailed runner correction is outside this evaluator.",
+      "facts.run.termination_evidence_matches_run": "The terminal evidence belongs to this run id. An exit code or output file existence alone is insufficient.",
+      "facts.run.receipt_terminal_state_consistent": "The durable run/receipt state agrees that the run is terminal before collection or a next write begins.",
+      "facts.run.resume_policy_scope_satisfied": "True only when this stop satisfies the selected profile's exact scope. Under current profile, quota auto-resume requires the current Codex-limit/handover condition; under new profile, it requires a machine-confirmed eligible cause. It is observed input, not inferred from a quota word.",
+      "facts.stop.automatic_resume_retry_count": "累積値。同一Changeの永続counterで、counter_updates.automatic_resume_retry_countの正delta/resetと同じ値を次の入力snapshotへ返す。正deltaは承認済み自動再開intentを一度永続化するときだけ加え、0は有効出力+評価pass後のresetを表す。",
+      "facts.repair.completed_attempt_count": "累積値。承認済みの是正Runが終端確認済みで、同じattemptに束縛した必須機械再検査が完了した組を一回ずつ数え、同一Run/sequenceの再送は重複計数しない。入力拒否、base取込み、owner指示差戻し、no-change、外部中断だけでは増えない。永続台帳から呼出側が観測して渡す値。",
+      "facts.repair.total_return_count": "累積値。終了確認済みで受取不能だった出力の自動retry、または完了した是正Run+必須機械再検査を各1回ずつ数える。受取不能retry decisionはcounter_updates.total_return_countを一度適用し、完了是正pairは呼出側がcompleted_attempt_countとtotal_return_countを各1増やしてから次のevaluation snapshotを渡す。no-attempt、外部中断、base取込み、owner指示差戻し、重複sequenceは増えない。",
+      "facts.repair.attempt_class": "現在のrepair観測がnone / plan_carried_finding / external_interruption / completed_correction / unknownのいずれか。未試行や外部中断は修正完了を意味しない。",
+      "facts.repair.same_cause_streak": "累積値。同じtarget/finding/check identityの不適合が、完了した是正Runと必須機械再検査の後にも連続して残った回数。finding解決で0へ戻す。計画どおりの残存、並行review、no-attempt/外部中断は増やさない。永続台帳から呼出側が観測して渡す値。",
+      "facts.repair.completed_correction_run": "直近対象Runが認可済み是正Runであり、終了証拠が同じRunへ束縛されている場合だけtrue。",
+      "facts.repair.mechanical_recheck_complete": "同一是正Runの後に、required mechanical checksすべてが終端結果を持つ場合だけtrue。",
+      "facts.run.current_run_id": "Current Run identity from the caller-supplied binding/receipt. It is distinct from facts.run.bound_operation_id, which identifies an external operation and is not a Run identity.",
+      "facts.run.previous_run_id": "Prior Run identity whose result/evidence could otherwise be reused. Null means no prior Run result is being reused. The caller supplies this observed binding field; the evaluator does not look it up.",
+      "facts.authorization.role_phase_binding_valid": "呼出側が現在のactor role・操作・position.phase/work_unit_idと承認済みrole/phase契約を照合した観測値。trueだけを通し、false/null/missing/unknownは役割境界不成立としてfail-closedにする。",
+      "facts.authorization.actor_role": "このeventの操作主体として束縛されたrole名。呼出側が供給し、定義はrole registryを呼ばない。",
+      "facts.authorization.required_role": "現在のphase/操作に対してrole契約が要求するrole名。呼出側が供給し、定義はrole registryを呼ばない。",
+      "facts.authorization.issued_after_owner_decision": "現在の認可が今回観測したowner decisionの後に発行され、そのaction/targetに束縛されていることを呼出側が確認した値。",
+      "facts.run.current_run_role": "current_run_idに対応するrole identity。呼出側のRun binding/receiptから受ける。",
+      "facts.run.previous_run_role": "previous_run_idに対応するrole identity。previous_run_idがある再開ではcurrent_run_roleと完全一致しなければならない。",
+      "facts.stop.requested_scope": "owner-authorized stop要求の範囲。run、change、globalのいずれか。",
+      "facts.stop.requested_target_id": "stop要求に含まれる対象ID。scopeとIDの対応、およびglobal時の表現はQ-STOP-TARGET-MATCHで未決。",
+      "facts.stop.request_applies_to_current_run": "scopeとtargetが現在のRunに適用されることをadapterが要求・Runへ束縛して観測した証拠。trueは適用、falseは対象外、nullは不明。照合方式はQ-STOP-TARGET-MATCHで未決。"
+    },
+    "missing_value": "欠落とnullはUNKNOWNとして評価する。UNKNOWNをfalseや合格へ読み替えない。"
+  },
+  "condition_language": {
+    "forms": [
+      {
+        "op": "eq",
+        "path": "facts.path or policy.path",
+        "value": "JSON scalar"
+      },
+      {
+        "op": "in",
+        "path": "facts.path or policy.path",
+        "values": [
+          "JSON scalars"
+        ]
+      },
+      {
+        "op": "in",
+        "path": "facts.path",
+        "values_from": "policy.path with a JSON array"
+      },
+      {
+        "op": "lt|lte|gt|gte",
+        "path": "numeric facts or policy path",
+        "value": "number"
+      },
+      {
+        "op": "lt|lte|gt|gte",
+        "path": "numeric facts or policy path",
+        "value_from": "facts or policy path"
+      },
+      {
+        "op": "eq",
+        "path": "facts or policy path",
+        "value_from": "facts or policy path"
+      },
+      {
+        "op": "ne",
+        "path": "facts or policy path",
+        "value": "JSON scalar"
+      },
+      {
+        "op": "all",
+        "conditions": [
+          "condition expressions"
+        ]
+      },
+      {
+        "op": "any",
+        "conditions": [
+          "condition expressions"
+        ]
+      },
+      {
+        "op": "not",
+        "condition": "condition expression"
+      }
+    ],
+    "truth_table": "3値論理。欠落/nullはUNKNOWN。allはFALSEがあればFALSE、FALSEなしでUNKNOWNがあればUNKNOWN。anyはTRUEがあればTRUE、TRUEなしでUNKNOWNがあればUNKNOWN。not UNKNOWNはUNKNOWN。UNKNOWNは条件成立ではない。",
+    "value_rules": "value、value_from、values、values_fromは同じ式で一種類だけ使う。value_fromの右辺が欠落/null/利用不能ならUNKNOWN。values_fromの右辺がJSON arrayでない・未確定ならUNKNOWN。比較の型が一致しない場合は定義入力エラーとしてBLOCKEDにする。facts・policyのpathはJSON pointer風のドット区切りで解決し、存在しない中間要素はUNKNOWNとする。 policy_values.* pathはpolicy_profile_idで選んだprofileにpolicy_overridesを適用した有効値を指す。",
+    "values_from_semantics": "values_fromの右辺はJSON array。左辺scalarがそのarrayの要素と等しい場合だけTRUE。arrayでない、または未確定ならUNKNOWN。",
+    "type_mismatch": "条件式の型がpath定義と合わない場合はUNKNOWNではなく定義入力エラーとしてBLOCKEDにする。"
+  },
+  "selection_semantics": {
+    "scope": "stateが一致し、event.kindがrule.event文字列と一致するかrule.event配列の要素に含まれるruleだけを候補にする。",
+    "priority": "全候補のwhenを評価する。TRUEのうちpriorityが最小のruleを選ぶ。",
+    "unknown_precedence": "選択候補より小さいpriorityのrule、または同じpriorityのruleにUNKNOWNがあれば、安全側に倒してBLOCKED/UNKNOWN_GUARDとする。",
+    "tie": "最小priorityでTRUEが複数ならBLOCKED/AMBIGUOUS_RULEとし、rule配列順で決めない。",
+    "no_match": "TRUEのruleがなく、候補ruleにUNKNOWNが1つでもあればBLOCKED/UNKNOWN_GUARD。候補ruleがすべてFALSEなら該当fallbackを使う。fallbackが無ければBLOCKED/NO_RULE。",
+    "evaluation_order": [
+      "definition binding and input shape",
+      "outer trigger/subevent compatibility",
+      "global safety guards",
+      "policy profile resolution and activation status",
+      "observed policy-control request, if requested_action is non-null",
+      "candidate rule guards",
+      "priority and overlap resolution",
+      "resolve symbolic target position",
+      "return one decision object"
+    ],
+    "decision_shape": [
+      "definition_binding {id,version,sha256_raw_bytes}",
+      "event_sequence",
+      "rule_id or null",
+      "fallback_id or null",
+      "blocked_by_guard or null",
+      "state",
+      "position {phase,work_unit_id,segment}",
+      "wait_kind or null",
+      "counter_updates (object; empty when no update)",
+      "intent",
+      "owner_notification_required (boolean)",
+      "reason_code"
+    ],
+    "side_effect_boundary": "intentは宣言値であり、外部操作を実行しない。counter_updates/state/accepted event sequenceは一つのdecisionとして高々一度だけ永続化し、同sequence再送では以前のdecisionを返してdeltaを再適用しない。呼出側は別の認可・実体照合・安全境界を満たすまでintentを実行してはならない。",
+    "global_guard_order": [
+      "G-DEF",
+      "G-INPUT",
+      "G-AUTH",
+      "G-ROLE",
+      "G-RUN",
+      "G-UNKNOWN-RUN",
+      "G-EFFECT",
+      "G-MERGE",
+      "G-FAULT-AUTH",
+      "G-INPUT-FRESHNESS",
+      "G-HANDOVER",
+      "G-PROVENANCE"
+    ],
+    "guard_failure_reason_codes": {
+      "G-DEF": "DEFINITION_BINDING_MISMATCH",
+      "G-INPUT": "INVALID_INPUT",
+      "G-AUTH": "AUTHORIZATION_INVALID",
+      "G-RUN": "RUN_NOT_TRUSTED_OR_RESULT_UNVERIFIED",
+      "G-UNKNOWN-RUN": "UNKNOWN_RUN_NOT_ISOLATED",
+      "G-EFFECT": "EXTERNAL_EFFECT_UNKNOWN",
+      "G-MERGE": "MANUAL_MERGE_ONLY",
+      "G-FAULT-AUTH": "FAULT_AUTHORIZATION_MISMATCH",
+      "G-INPUT-FRESHNESS": "INPUT_SNAPSHOT_NOT_CURRENT",
+      "G-HANDOVER": "HANDOVER_NOT_VALIDATED",
+      "G-PROVENANCE": "SOURCE_PROVENANCE_INVALID",
+      "G-ROLE": "ROLE_PHASE_MISMATCH"
+    },
+    "decision_output_contract": {
+      "selected_rule": "rule_id is selected; fallback_id and blocked_by_guard are null. Copy state, intent, reason_code, wait_kind and explicit counter_updates from the selected rule. Missing counter_updates becomes {}. Resolve position using position_resolution before returning.",
+      "fallback": "fallback_id is selected; rule_id and blocked_by_guard are null. Keep the input position unless the fallback explicitly has a position target. Missing wait_kind and counter_updates become null and {}.",
+      "global_guard_block": "blocked_by_guard is the first failing guard in global_guard_order; rule_id and fallback_id are null; state=BLOCKED; position=input position; wait_kind=null; counter_updates={}; intent=none; owner_notification_required=false; reason_code=guard_failure_reason_codes[blocked_by_guard].",
+      "unknown_rule_guard_block": "When no candidate rule is TRUE and at least one candidate guard is UNKNOWN, blocked_by_guard=UNKNOWN_GUARD; rule_id/fallback_id=null; state=BLOCKED; position=input position; wait_kind=null; counter_updates={}; intent=none; owner_notification_required=false; reason_code=UNKNOWN_GUARD.",
+      "notification": "owner_notification_required=true exactly when intent=notify_owner_and_wait. It records a requirement for the caller to persist/perform the notification before another retry/correction; the evaluator does not send it. All other intents return false.",
+      "binding_and_sequence": "Return the exact input definition_binding and event.sequence; do not synthesize or read a clock."
+    }
+  },
+  "policy_control_contract": {
+    "activation": "After definition/input/global authorization/freshness/trigger-subevent guards and profile resolution, if facts.control.requested_action is not null, evaluate this branch and do not evaluate lifecycle transition_rules for the same invocation. Null means no control request and continues normal lifecycle selection. A trigger or subevent outside trigger_contract.allowed_subevents_by_trigger is rejected earlier as G-INPUT/INVALID_INPUT and cannot reach this branch. This branch accepts only an already observed owner-authorized policy change; it never performs it.",
+    "input_absence_semantics": "Every evaluator input explicitly supplies facts.control.requested_action. Use null when no control request exists. A missing member is invalid input/unknown and never means that the request is absent.",
+    "allowed_observation_triggers": [
+      "owner_response",
+      "conversation_started",
+      "run_finished",
+      "quota_recovered"
+    ],
+    "allowed_target_policy_paths": [
+      "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+      "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+      "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+      "policy_values.automatic_resume_by_cause.output_unreceivable.value",
+      "policy_values.post_merge.automatic_close_after_acceptance.value",
+      "policy_values.post_merge.automatic_deploy_after_acceptance.value"
+    ],
+    "pure_boundary": "Control evaluation reads only this invocation's observed request and active-policy snapshot. It does not call a service, read a clock, edit policy, stop a process, mutate Change state/position, or emit a lifecycle intent. A valid result approves the observed snapshot for callers to use in later lifecycle evaluations.",
+    "request_consumption_boundary": "The evaluator never increments or stores request_consumption_count. The caller records an accepted request id and its decision durably before a later invocation; a subsequent observation with request_consumption_count=1 is rejected as duplicate. Storage and exactly-once persistence are outside this evaluator.",
+    "common_requirements": {
+      "equals": {
+        "facts.control.assessment": "effective",
+        "facts.control.target_scope": "global",
+        "facts.control.policy_change_authorized": true,
+        "facts.control.policy_change_effective": true,
+        "facts.control.active_policy_snapshot_matches_request": true,
+        "facts.control.active_policy_value_matches_profile": true,
+        "facts.control.request_consumption_count": 0,
+        "facts.control.inflight_change_handling": "block_new_write_until_reconciled"
+      },
+      "required_nonempty": [
+        "facts.control.request_id",
+        "facts.control.request_base_revision",
+        "facts.control.observed_prior_revision",
+        "facts.control.requested_policy_revision",
+        "facts.control.active_policy_revision"
+      ],
+      "equal_paths": [
+        [
+          "facts.control.request_base_revision",
+          "facts.control.observed_prior_revision"
+        ],
+        [
+          "facts.control.requested_policy_revision",
+          "facts.control.active_policy_revision"
+        ]
+      ],
+      "revision_change_required": "requested_policy_revision must differ from request_base_revision"
+    },
+    "evaluation_order": [
+      "Check duplicate request consumption first.",
+      "Check supplied revision equality/freshness.",
+      "Check required observed values and action vocabulary.",
+      "Check that explicit common/action-specific observations do not contradict the request.",
+      "Match exactly one acceptance rule; multiple matches are contradictory.",
+      "If no acceptance rule matches, return PC-CONTROL-FAIL-CLOSED."
+    ],
+    "acceptance_rules": [
+      {
+        "id": "PC-PAUSE-PATH",
+        "match": {
+          "facts.control.requested_action": "pause_path",
+          "facts.control.active_policy_profile": "partial",
+          "facts.control.active_policy_override_value": false,
+          "facts.control.target_policy_path": "member of allowed_target_policy_paths",
+          "facts.control.paused_policy_path": "same exact path as target_policy_path"
+        },
+        "output": {
+          "accepted": true,
+          "status": "effective_partial_pause",
+          "policy_profile": "partial",
+          "target_policy_path": "input facts.control.target_policy_path",
+          "effective_override_value": false,
+          "lifecycle_state_and_position": "unchanged"
+        }
+      },
+      {
+        "id": "PC-REENABLE-PATH",
+        "match": {
+          "facts.control.requested_action": "reenable_path",
+          "facts.control.active_policy_profile": "partial",
+          "facts.control.active_policy_override_value": true,
+          "facts.control.target_policy_path": "member of allowed_target_policy_paths",
+          "facts.control.paused_policy_path": "same exact path as target_policy_path"
+        },
+        "output": {
+          "accepted": true,
+          "status": "effective_partial_reenable",
+          "policy_profile": "partial",
+          "target_policy_path": "input facts.control.target_policy_path",
+          "effective_override_value": true,
+          "lifecycle_state_and_position": "unchanged"
+        }
+      },
+      {
+        "id": "PC-WHOLE-ROLLBACK",
+        "match": {
+          "facts.control.requested_action": "rollback_profile",
+          "facts.control.active_policy_profile": "current",
+          "facts.control.rollback_target_profile": "current",
+          "facts.control.target_policy_path": null,
+          "facts.control.active_policy_override_value": null
+        },
+        "output": {
+          "accepted": true,
+          "status": "effective_whole_rollback",
+          "policy_profile": "current",
+          "target_policy_path": null,
+          "effective_override_value": null,
+          "rollback_target_profile": "current",
+          "lifecycle_state_and_position": "unchanged"
+        }
+      }
+    ],
+    "failure_precedence": [
+      "PC-CONTROL-DUPLICATE",
+      "PC-CONTROL-STALE-REVISION",
+      "PC-CONTROL-UNKNOWN",
+      "PC-CONTROL-CONTRADICTORY",
+      "PC-CONTROL-FAIL-CLOSED"
+    ],
+    "failure_semantics": {
+      "PC-CONTROL-DUPLICATE": "request_consumption_count is 1, or request_id is already represented as consumed in the supplied observation. Null/missing consumption is unknown; a value outside the input schema is invalid.",
+      "PC-CONTROL-STALE-REVISION": "request_base_revision differs from observed_prior_revision, active_policy_revision differs from requested_policy_revision, or requested revision equals the base revision. A missing revision is PC-CONTROL-UNKNOWN.",
+      "PC-CONTROL-UNKNOWN": "requested_action/assessment/authorization/effect/snapshot/handling or another required control fact is missing, null, unknown, or not an allowed observed value after the outer trigger/subevent guard has passed.",
+      "PC-CONTROL-CONTRADICTORY": "A common requirement is explicitly false, or the action-specific active profile/value/path/rollback target disagrees with the accepted request.",
+      "PC-CONTROL-FAIL-CLOSED": "Any requested action that matches no acceptance rule and no more specific failure rule is rejected. No profile activation or lifecycle transition is inferred."
+    },
+    "failure_reason_codes": {
+      "PC-CONTROL-DUPLICATE": "POLICY_CONTROL_DUPLICATE_REQUEST",
+      "PC-CONTROL-STALE-REVISION": "POLICY_CONTROL_STALE_REVISION",
+      "PC-CONTROL-UNKNOWN": "POLICY_CONTROL_UNKNOWN",
+      "PC-CONTROL-CONTRADICTORY": "POLICY_CONTROL_SNAPSHOT_CONTRADICTS_REQUEST",
+      "PC-CONTROL-FAIL-CLOSED": "POLICY_CONTROL_REJECTED"
+    },
+    "failure_output": {
+      "accepted": false,
+      "control_rule_id": "the matching failure rule",
+      "status": "rejected",
+      "reason_code": "the reason code mapped to control_rule_id",
+      "policy_profile": "unchanged from input snapshot",
+      "lifecycle_state_and_position": "unchanged",
+      "lifecycle_intent": null,
+      "next_action": "hold new writes and request owner reconciliation",
+      "counter_updates": {}
+    },
+    "decision_shape": [
+      "definition_binding",
+      "event_sequence",
+      "control_rule_id",
+      "accepted",
+      "status",
+      "reason_code or null",
+      "request_id",
+      "policy_profile",
+      "active_policy_revision",
+      "target_policy_path or null",
+      "effective_override_value or null",
+      "rollback_target_profile or null",
+      "lifecycle_state_and_position {state, position} exactly copied from input",
+      "lifecycle_intent null",
+      "counter_updates {}",
+      "next_action null when accepted, otherwise hold new writes and request owner reconciliation"
+    ],
+    "outer_event_contract": "trigger_contract.allowed_subevents_by_trigger is the earlier event-input contract. Unsupported trigger/subevent inputs return the standard G-INPUT lifecycle envelope; they do not produce PC-CONTROL-UNKNOWN or a policy-control envelope."
+  },
+  "position_resolution": {
+    "same": "入力positionを変更せず引き継ぐ",
+    "next_in_approved_sequence": "facts.plan.next_position object {phase,work_unit_id,segment}をそのまま採用する。S6で同一work_unit_idのS7、S7の全承認作業単位完了後にS8、S8からS9へ進むかは承認済み計画が返す。欠落/null/position schema外/承認順にない値ならBLOCKED/INVALID_NEXT_POSITION。実装側で順番を推測しない",
+    "facts.evaluation.cause_position": "facts.evaluation.cause_position object {phase,work_unit_id,segment}を使う。同じpre_integration segment内の承認済みpositionに限る。現在位置より後ろ、S9、欠落/nullはBLOCKED/INVALID_CORRECTION_TARGET",
+    "literal_object": "phase/work_unit_id/segmentをすべて指定し、position schemaに合わない値ならBLOCKED/INVALID_TARGET_POSITION",
+    "facts.integration.return_position": "base conflictから戻る承認済み位置。pre_integration内で計画に含まれていない値はBLOCKED/INVALID_INTEGRATION_RETURN_POSITION。",
+    "facts.owner_decision.return_position": "reject_plan/reject_prと同時に示された承認済み是正位置。欠落/null/scope外はBLOCKED/INVALID_OWNER_RETURN_POSITION。",
+    "fallback_position": "Unless a fallback declares an explicit position, preserve the exact input position object even when fallback changes state."
+  },
+  "accounting": {
+    "automatic_resume_retry_count": "Confirmed eligible automatic retry only; increment when returning a new-run intent for a machine-confirmed cause (including unreceivable output); reset only after a valid output and passing evaluation. An unreceivable-output retry also increments total_return_count exactly once. Base refresh, review repetition, owner-directed correction, and a no-attempt interruption do not increment.",
+    "completed_attempt_count": "Canonical input path is facts.repair.completed_attempt_count. Increment once only after an authorized correction Run terminates and its required mechanical recheck completes. This pair also increments total_return_count exactly once. Input rejection, base refresh/rebase, owner-directed rejection, replay, no-change stop, and external interruption alone do not count. Counter values are supplied as durable observations; this evaluator does not infer the count from prose or call a ledger.",
+    "total_return_count": "Finite total of unique unreceivable-output automatic retries plus completed authorized correction-run/mechanical-recheck pairs. Each subtype also updates its own counter, but contributes only one to this total. It is compared with unattended_fix_and_mechanical_recheck_limit. No-attempt findings, planned residual findings, base refresh, owner-directed rejection, and external interruption do not increment it.",
+    "same_cause_streak": "Increment only when the same bound finding/check identity remains unresolved after a completed correction and mechanical recheck. Plan-carried findings, parallel reviews, and interrupted/no-attempt Runs do not increment. Resolution resets this streak; total_return_count is the finite backstop when identities change. The caller supplies the derived durable count and finding identity; this evaluator does not perform fuzzy similarity matching.",
+    "owner_notification": "when a finite policy limit is reached, persist one notification outcome before another correction or retry can be requested.",
+    "remediation_change_limit": "At most one active remediation Change for the same integrated defect set. If one exists, wait; if none exists, an authorized single Change may be requested; if two or more exist, ask the owner to reconcile. The remediation Change acceptance input names all known integrated defects.",
+    "evidence_reuse": "Completed check/review outcomes are reusable only for the same target digest and complete terminal evidence snapshot. Storage is implementation responsibility; this evaluator receives only the observed snapshot."
+  },
+  "counter_binding": {
+    "state_owner": "The caller persists counters per Change and supplies their durable values as input facts. The evaluator does not call a ledger or infer a prior value.",
+    "decision_application": "Apply a selected decision's counter_updates only once when its event_sequence is first committed. A replay of that sequence returns the saved decision and does not apply a delta again. A positive integer is an increment delta; an explicit zero for automatic_resume_retry_count is an absolute reset; an absent key means no change.",
+    "automatic_resume_retry_count": {
+      "canonical_input_path": "facts.stop.automatic_resume_retry_count",
+      "output_key": "automatic_resume_retry_count",
+      "same_state_counter": true,
+      "increment_source": "A selected decision that returns an eligible automatic new-run intent and emits counter_updates.automatic_resume_retry_count=1, including TR-WAIT-AUTO-RESUME, TR-RECOVERY-ABSENT, and TR-RUN-OUTPUT-UNRECEIVABLE-RETRY.",
+      "reset_source": "TR-EVAL-PASS-NEXT and TR-EVAL-S9-READY-FOR-MERGE emit counter_updates.automatic_resume_retry_count=0 only after valid output and passing evaluation. The caller stores that reset at the same state counter and supplies it on the next snapshot.",
+      "limit_path": "policy_values.change_limits.automatic_resume_attempt_limit.value",
+      "limit_checked_by": [
+        "TR-STOP-AUTO-WAIT",
+        "TR-STOP-LIMIT-REACHED",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-WAIT-AUTO-LIMIT-REACHED",
+        "TR-RECOVERY-ABSENT",
+        "TR-RECOVERY-LIMIT-REACHED",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-LIMIT"
+      ]
+    },
+    "completed_attempt_count": {
+      "canonical_input_path": "facts.repair.completed_attempt_count",
+      "accounting_name": "completed_attempt_count",
+      "output_key": null,
+      "update_source": "caller durable observation",
+      "increment_source": "Increment exactly once when an authorized correction Run has confirmed termination and the mechanical recheck required for that same attempt is complete; persist before the next evaluation snapshot.",
+      "limit_checked_by": [
+        "TR-EVAL-FAIL-IN-SCOPE"
+      ],
+      "no_increment_sources": [
+        "plan_carried_finding",
+        "external_interruption without a completed correction/recheck pair",
+        "no_attempt",
+        "base refresh",
+        "owner-directed rejection",
+        "input rejection"
+      ]
+    },
+    "total_return_count": {
+      "canonical_input_path": "facts.repair.total_return_count",
+      "output_key": "total_return_count",
+      "increment_sources": {
+        "unreceivable_auto_retry": "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY emits delta 1 once; the same decision emits automatic_resume_retry_count delta 1.",
+        "completed_correction_recheck_pair": "Caller durable state adds exactly 1 with the completed_attempt_count increment before the next evaluation snapshot; no evaluator delta is emitted for this source."
+      },
+      "zero_increment_sources": [
+        "external interruption without a completed correction/recheck pair",
+        "no_attempt",
+        "plan_carried_finding",
+        "base refresh",
+        "owner-directed rejection",
+        "replay of an already committed event_sequence"
+      ],
+      "finite_limit_path": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value",
+      "limit_checked_by": [
+        "TR-STOP-AUTO-WAIT",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-LIMIT",
+        "TR-EVAL-FAIL-IN-SCOPE",
+        "TR-EVAL-REPAIR-LIMIT-REACHED"
+      ]
+    }
+  },
+  "global_guards": [
+    {
+      "id": "G-DEF",
+      "rule": "definition_binding.id, version, sha256_raw_bytesがこのファイルと一致しないときは、以降を評価せずBLOCKED/DEFINITION_BINDING_MISMATCH"
+    },
+    {
+      "id": "G-INPUT",
+      "rule": "必須入力欠落、位置不正、イベント語彙外、型不一致はBLOCKED/INVALID_INPUT If the relevant invocation/receipt/source binding observation is supplied, interface_contract_valid, prerequisite_receipt_valid, and source_bindings_complete must be true; otherwise BLOCKED/INVALID_INPUT."
+    },
+    {
+      "id": "G-AUTH",
+      "rule": "要求された操作の認可statusがvalidで、action_matchesとtarget_matchesがtrueでなければ認可済みとして扱わない"
+    },
+    {
+      "id": "G-ROLE",
+      "rule": "role_phase_binding_valid=trueでなければ、役割とphase/work-unit/operationの契約が確認できないためBLOCKED/ROLE_PHASE_MISMATCH。actor_role/required_roleは呼出側のsnapshotであり、定義はrole registryを参照しない。",
+      "pass_when": {
+        "op": "eq",
+        "path": "facts.authorization.role_phase_binding_valid",
+        "value": true
+      }
+    },
+    {
+      "id": "G-RUN",
+      "rule": "trusted_run=true and work_area_isolated=true are required for write intent. A supplied current_run_id must be a non-empty Run identity, and when previous_run_id is non-null it must differ from current_run_id. bound_operation_id is not a Run identity. When previous_run_id is non-null, current_run_role and previous_run_role must also be non-empty and equal. termination_evidence_matches_run=true and receipt_terminal_state_consistent=true are required before accepting a Run result or releasing it. Every automatic retry additionally requires termination=confirmed, resume_model_tier_not_lower=true, and resume_reasoning_budget_not_lower=true. false, null, unknown, or missing evidence fails closed before a retry intent or counter delta is returned.",
+      "pass_when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.security.trusted_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.security.work_area_isolated",
+            "value": true
+          },
+          {
+            "op": "ne",
+            "path": "facts.run.current_run_id",
+            "value": null
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination_evidence_matches_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.receipt_terminal_state_consistent",
+            "value": true
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.run.previous_run_id",
+                "value": null
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "eq",
+                  "path": "facts.run.current_run_id",
+                  "value_from": "facts.run.previous_run_id"
+                }
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.run.previous_run_id",
+                "value": null
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "ne",
+                    "path": "facts.run.previous_run_id",
+                    "value": null
+                  },
+                  {
+                    "op": "ne",
+                    "path": "facts.run.previous_run_role",
+                    "value": null
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.run.current_run_role",
+                    "value_from": "facts.run.previous_run_role"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "G-UNKNOWN-RUN",
+      "rule": "execution_ledger_statusがclean以外（residue/ledger_error/unknown/nullを含む）なら新しい書込intentを返さずBLOCKED/UNKNOWN_RUN_NOT_ISOLATED。cleanならunknown_run_exists=falseを通す。trueの場合はunknown_run_work_area_disjoint、unknown_run_branch_disjoint、unknown_run_operation_disjointが全てtrueでなければ同じBLOCKEDにする。aggregateのunknown_run_is_disjointは3証明の論理積と一致しなければ入力不正。必要な観測や証明が欠落/null/unknownならfail-closed。",
+      "pass_when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.security.execution_ledger_status",
+            "value": "clean"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.security.unknown_run_exists",
+                "value": false
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_exists",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_is_disjoint",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_work_area_disjoint",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_branch_disjoint",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_operation_disjoint",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "failure_reason_code": "UNKNOWN_RUN_NOT_ISOLATED"
+    },
+    {
+      "id": "G-EFFECT",
+      "rule": "external_effectがunknownの操作を送り直さずRECOVERYへ送る"
+    },
+    {
+      "id": "G-MERGE",
+      "rule": "mergeは本人が手で行う外部事象。定義が返せるintentはpresent_merge_requestだけで、merge実行intentを持たない"
+    },
+    {
+      "id": "G-FAULT-AUTH",
+      "rule": "authorization.kind=fault_substituteの場合、fault.idがあり、target_matches、alternative_matches、end_condition_matchesがすべてtrue、consumption_count=0、end_condition_reached=falseを要求する。同じ故障だけに一度適用し、故障・対象・代替・終了条件のどれかが変わればBLOCKED/FAULT_AUTHORIZATION_MISMATCH。"
+    },
+    {
+      "id": "G-INPUT-FRESHNESS",
+      "rule": "facts.input.freshness must be fresh and facts.input.source_digest_verified=true for any write intent or pass result. stale/unknown/missing snapshot => BLOCKED/INPUT_SNAPSHOT_NOT_CURRENT."
+    },
+    {
+      "id": "G-HANDOVER",
+      "rule": "If facts.run.handover.status=absent, use the ordinary path. If it is valid, require starting_commit_matches=true, change_is_in_approved_range=true, output_is_new_run=true. Any out_of_scope, unverifiable, unknown, false, null, or missing field => BLOCKED/HANDOVER_NOT_VALIDATED. A handover commit is only a starting point; only the next Run output can be evaluated as a result."
+    },
+    {
+      "id": "G-PROVENANCE",
+      "rule": "facts.security.source_provenance_valid must be true for an accepted artifact; a failed provenance check is not converted to pass by re-running the same source inspection unchanged."
+    }
+  ],
+  "policy_values": {
+    "profiles": {
+      "current": {
+        "profile_id": "current",
+        "change_limits": {
+          "max_unfinished_changes": {
+            "value": 1,
+            "status": "owner-decided",
+            "source": "2026-12-25 owner decision; R-21 allows only an exact wait-resolver exception"
+          },
+          "automatic_resume_attempt_limit": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-19/R-23 and architecture_v0.9.5.md §12.2/Q-01"
+          },
+          "unattended_fix_and_mechanical_recheck_limit": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-23 and architecture_v0.9.5.md §12.2"
+          },
+          "stop_effect_deadline_seconds": {
+            "value": null,
+            "status": "owner-policy-required-and-long-run-evidence-limited",
+            "source": "handoff-895.md R-18/Q-01; WU-G short sleep observations do not cover long runs or writes"
+          },
+          "mechanical_result_wait_deadline_seconds": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-03/R-25 and architecture_v0.9.5.md §8.5/Q-01"
+          }
+        },
+        "automatic_resume_by_cause": {
+          "quota_confirmed": {
+            "value": true,
+            "status": "current-procedure-narrow-scope",
+            "source": "Only explicit Codex quota stop with validated handover/no-change and same role at equivalent-or-higher quality",
+            "scope": "explicit Codex limit signal, same role at equivalent-or-higher model tier/reasoning budget, and accepted handover commit or verified no-change"
+          },
+          "transient_confirmed": {
+            "value": false,
+            "status": "current-procedure",
+            "source": "Not automatically resumed by current issue-pipeline procedure"
+          },
+          "pc_restart_confirmed": {
+            "value": false,
+            "status": "current-procedure",
+            "source": "Not automatically resumed by current issue-pipeline procedure"
+          },
+          "output_unreceivable": {
+            "value": false,
+            "status": "current-procedure",
+            "source": "Not automatically resumed by current issue-pipeline procedure"
+          },
+          "unknown": {
+            "value": false,
+            "status": "current-procedure",
+            "source": "Unknown cause is escalated"
+          }
+        },
+        "unattended_action_scope": {
+          "allowed_disposition_severities": {
+            "value": [],
+            "status": "current-procedure",
+            "source": "現行手順では自動の軽微修正を許さない"
+          }
+        },
+        "post_merge": {
+          "automatic_close_after_acceptance": {
+            "value": false,
+            "status": "current-procedure"
+          },
+          "automatic_deploy_after_acceptance": {
+            "value": false,
+            "status": "current-procedure"
+          },
+          "owner_can_omit_deployment": {
+            "value": false,
+            "status": "current-procedure"
+          }
+        },
+        "resume_quality": {
+          "preserve_model_tier_and_reasoning_budget": {
+            "value": true,
+            "status": "owner-decided"
+          },
+          "require_confirmed_termination_and_effect_absent_or_reconciled": {
+            "value": true,
+            "status": "owner-decided"
+          }
+        }
+      },
+      "new": {
+        "profile_id": "new",
+        "change_limits": {
+          "max_unfinished_changes": {
+            "value": 1,
+            "status": "owner-decided",
+            "source": "2026-12-25 owner decision; R-21 allows only an exact wait-resolver exception"
+          },
+          "automatic_resume_attempt_limit": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-19/R-23 and architecture_v0.9.5.md §12.2/Q-01"
+          },
+          "unattended_fix_and_mechanical_recheck_limit": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-23 and architecture_v0.9.5.md §12.2"
+          },
+          "stop_effect_deadline_seconds": {
+            "value": null,
+            "status": "owner-policy-required-and-long-run-evidence-limited",
+            "source": "handoff-895.md R-18/Q-01; WU-G short sleep observations do not cover long runs or writes"
+          },
+          "mechanical_result_wait_deadline_seconds": {
+            "value": null,
+            "status": "owner-policy-required",
+            "source": "handoff-895.md R-03/R-25 and architecture_v0.9.5.md §8.5/Q-01"
+          }
+        },
+        "automatic_resume_by_cause": {
+          "quota_confirmed": {
+            "value": true,
+            "status": "owner-decided-scope",
+            "source": "§8.3 1a/1b: machine-confirmed quota; preserve tier and reasoning budget",
+            "scope": "machine-confirmed quota cause, termination confirmed, external effect absent/reconciled, and same-or-higher quality configuration"
+          },
+          "transient_confirmed": {
+            "value": true,
+            "status": "owner-decided-scope",
+            "source": "§8.3 row 2: confirmed transient failure"
+          },
+          "pc_restart_confirmed": {
+            "value": true,
+            "status": "owner-decided-but-signal-unverified",
+            "source": "§8.3 row 3; WU-G PC stop/restart remains unobserved"
+          },
+          "output_unreceivable": {
+            "value": true,
+            "status": "owner-decided-scope",
+            "source": "§8.3 row 4; confirmed termination and no effect, retry counts as return"
+          },
+          "unknown": {
+            "value": false,
+            "status": "owner-decided-scope",
+            "source": "§8.3 row 5: unknown cause escalates"
+          }
+        },
+        "unattended_action_scope": {
+          "allowed_disposition_severities": {
+            "value": [
+              "minor"
+            ],
+            "status": "owner-decided",
+            "source": "minorまで自動で直し、major以上はownerへ"
+          }
+        },
+        "post_merge": {
+          "automatic_close_after_acceptance": {
+            "value": true,
+            "status": "owner-decided"
+          },
+          "automatic_deploy_after_acceptance": {
+            "value": true,
+            "status": "owner-decided-conditionally"
+          },
+          "owner_can_omit_deployment": {
+            "value": true,
+            "status": "owner-decided"
+          }
+        },
+        "resume_quality": {
+          "preserve_model_tier_and_reasoning_budget": {
+            "value": true,
+            "status": "owner-decided"
+          },
+          "require_confirmed_termination_and_effect_absent_or_reconciled": {
+            "value": true,
+            "status": "owner-decided"
+          }
+        }
+      }
+    },
+    "profile_resolution": "Resolve policy_profile_id to one profile before evaluating rules. Apply policy_overrides by recursive object merge only when policy_overrides_test_only=true. Existing rule paths beginning policy_values.* read the resolved profile, not this catalog object.",
+    "override_merge": "Objects merge recursively; arrays, scalars, and null replace; absent keys retain profile values. Unknown paths or schema/type mismatch are INVALID_INPUT. For production policy_overrides must be an empty object and policy_overrides_test_only=false.",
+    "activation_rule": "A rule that needs a null value or a value whose status is owner-policy-required, operational-evidence-required, or owner-decided-but-signal-unverified returns BLOCKED/POLICY_VALUE_UNAVAILABLE in production. A test-only finite override is only for replay and does not supply owner approval or operational evidence.",
+    "test_only_example": {
+      "profile_id": "new",
+      "overrides": {
+        "change_limits.automatic_resume_attempt_limit.value": 2,
+        "change_limits.unattended_fix_and_mechanical_recheck_limit.value": 2,
+        "change_limits.stop_effect_deadline_seconds.value": 2,
+        "change_limits.mechanical_result_wait_deadline_seconds.value": 2
+      },
+      "partial_pause_example": {
+        "automatic_resume_by_cause": {
+          "transient_confirmed": {
+            "value": false
+          }
+        }
+      },
+      "never_production_authorized": true
+    }
+  },
+  "transition_rules": [
+    {
+      "id": "TR-READY-START",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.security.trusted_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.security.work_area_isolated",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.runtime.shared_executor_available",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.status",
+            "value": "approved_current"
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.dependencies",
+            "value": "met"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "lt",
+                "path": "facts.plan.active_unfinished_changes",
+                "value_from": "policy_values.change_limits.max_unfinished_changes.value"
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.plan.is_wait_resolver",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.plan.wait_resolver_target_matches",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.base.current",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.prerequisite_receipt_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.source_bindings_complete",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "intent": "start_position_run",
+      "reason_code": "ENTRY_GATES_SATISFIED"
+    },
+    {
+      "id": "TR-READY-WAIT-DEPENDENCY",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 8,
+      "when": {
+        "op": "eq",
+        "path": "facts.plan.dependencies",
+        "value": "pending"
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "dependency",
+      "intent": "wait_for_dependency",
+      "reason_code": "DEPENDENCY_PENDING"
+    },
+    {
+      "id": "TR-READY-DEPENDENCY-IMPOSSIBLE",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 4,
+      "when": {
+        "op": "eq",
+        "path": "facts.plan.dependencies",
+        "value": "impossible"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_decision",
+      "reason_code": "DEPENDENCY_NO_LONGER_POSSIBLE"
+    },
+    {
+      "id": "TR-READY-CAPACITY-BLOCK",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "gte",
+            "path": "facts.plan.active_unfinished_changes",
+            "value_from": "policy_values.change_limits.max_unfinished_changes.value"
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.is_wait_resolver",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "capacity",
+      "intent": "wait_for_capacity",
+      "reason_code": "UNFINISHED_CHANGE_LIMIT"
+    },
+    {
+      "id": "TR-READY-SHARED-EXECUTOR-WAIT",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 6,
+      "when": {
+        "op": "eq",
+        "path": "facts.runtime.shared_executor_available",
+        "value": false
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "shared_executor",
+      "intent": "wait_for_shared_executor_recovery",
+      "reason_code": "SHARED_EXECUTOR_UNAVAILABLE"
+    },
+    {
+      "id": "TR-RUN-FINISHED-VALID",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_schema_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "received"
+          }
+        ]
+      },
+      "to": {
+        "state": "EVALUATING",
+        "position": "same"
+      },
+      "intent": "evaluate_bound_output",
+      "reason_code": "RUN_TERMINATED_OUTPUT_VALID"
+    },
+    {
+      "id": "TR-RUN-FINISHED-MALFORMED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 3,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_schema_valid",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "received"
+          }
+        ]
+      },
+      "to": {
+        "state": "EVALUATING",
+        "position": "same"
+      },
+      "intent": "classify_as_nonconformance",
+      "reason_code": "RECEIVED_OUTPUT_CONTRACT_FAILED_IS_NONCONFORMANCE"
+    },
+    {
+      "id": "TR-RUN-TERMINATION-UNKNOWN",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_ended_unknown",
+      "priority": 1,
+      "when": {
+        "op": "eq",
+        "path": "facts.run.termination",
+        "value": "unknown"
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_run_and_effect",
+      "reason_code": "RUN_TERMINATION_UNKNOWN"
+    },
+    {
+      "id": "TR-STOP-REQUESTED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "stop_requested",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "intent": "request_run_stop",
+      "reason_code": "STOP_REQUESTED_NOT_YET_CONFIRMED"
+    },
+    {
+      "id": "TR-STOP-REQUEST-OUTSIDE-SCOPE",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "stop_requested",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "intent": "none",
+      "reason_code": "STOP_REQUEST_OUTSIDE_CURRENT_SCOPE"
+    },
+    {
+      "id": "TR-STOP-CONFIRMED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_stop_confirmed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.termination_confirmed",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": true
+          },
+          {
+            "op": "lte",
+            "path": "facts.wait.observed_elapsed_seconds",
+            "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "PAUSED",
+        "position": "same"
+      },
+      "intent": "record_paused",
+      "reason_code": "STOP_AND_TERMINATION_CONFIRMED"
+    },
+    {
+      "id": "TR-STOP-EFFECT-UNRESOLVED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_stop_confirmed",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.termination_confirmed",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_stopped_run_effect",
+      "reason_code": "STOPPED_RUN_EFFECT_UNRESOLVED"
+    },
+    {
+      "id": "TR-STOP-CONFIRMED-LATE",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_stop_confirmed",
+      "priority": 6,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.termination_confirmed",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": true
+          },
+          {
+            "op": "gt",
+            "path": "facts.wait.observed_elapsed_seconds",
+            "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "record_late_stop_and_escalate",
+      "reason_code": "STOP_EFFECT_CONFIRMED_AFTER_LIMIT"
+    },
+    {
+      "id": "TR-STOP-DEADLINE-EXCEEDED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "wait_deadline_observed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.stop.requested",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.request_applies_to_current_run",
+            "value": true
+          },
+          {
+            "op": "gte",
+            "path": "facts.wait.observed_elapsed_seconds",
+            "value_from": "policy_values.change_limits.stop_effect_deadline_seconds.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "escalate_stop_without_starting_another_run",
+      "reason_code": "STOP_EFFECT_NOT_CONFIRMED_WITHIN_LIMIT"
+    },
+    {
+      "id": "TR-STOP-AUTO-WAIT",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.failure_class",
+            "value_from": "facts.stop.cause_class"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.auto_resume_authorized",
+            "value": true
+          },
+          {
+            "op": "lt",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          },
+          {
+            "op": "lt",
+            "path": "facts.repair.total_return_count",
+            "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "automatic_resume",
+      "intent": "wait_until_policy_condition",
+      "reason_code": "CONFIRMED_RETRYABLE_STOP"
+    },
+    {
+      "id": "TR-STOP-LIMIT-REACHED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.failure_class",
+            "values": [
+              "quota_confirmed",
+              "transient_confirmed",
+              "pc_restart_confirmed"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.failure_class",
+            "value_from": "facts.stop.cause_class"
+          },
+          {
+            "op": "gte",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "AUTOMATIC_RESUME_LIMIT_REACHED"
+    },
+    {
+      "id": "TR-STOP-RETRY-NOT-AUTHORIZED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 9,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.failure_class",
+            "values": [
+              "quota_confirmed",
+              "transient_confirmed",
+              "pc_restart_confirmed"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.failure_class",
+            "value_from": "facts.stop.cause_class"
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": true
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.wait.auto_resume_authorized",
+                "value": false
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "RETRY_POLICY_DENIED"
+    },
+    {
+      "id": "TR-STOP-UNKNOWN-BLOCK",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 7,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.output_schema_valid",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.run.failure_class",
+            "values": [
+              "quota_confirmed",
+              "transient_confirmed",
+              "pc_restart_confirmed",
+              "permission_or_scope",
+              "unknown"
+            ]
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.run.failure_class",
+                "value": "unknown"
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.failure_class",
+                "value": "permission_or_scope"
+              },
+              {
+                "op": "eq",
+                "path": "facts.stop.cause_class",
+                "value": "unknown"
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "eq",
+                  "path": "facts.run.failure_class",
+                  "value_from": "facts.stop.cause_class"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_decision",
+      "reason_code": "STOP_NOT_AUTHORIZED_FOR_AUTOMATIC_RESUME"
+    },
+    {
+      "id": "TR-EVAL-PASS-NEXT",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_checks_complete",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.required_review",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.ac_review_status",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.writer_separation_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.product_node_change_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.principle_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.ripple_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "ne",
+            "path": "facts.plan.next_position",
+            "value": null
+          },
+          {
+            "op": "in",
+            "path": "position.phase",
+            "values": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "S5",
+              "S6",
+              "S7",
+              "S8"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.prerequisite_receipt_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.input.source_bindings_complete",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "next_in_approved_sequence"
+      },
+      "intent": "advance_position",
+      "reason_code": "PHASE_EXIT_REQUIREMENTS_SATISFIED",
+      "counter_updates": {
+        "automatic_resume_retry_count": 0
+      }
+    },
+    {
+      "id": "TR-EVAL-REPAIR-NOT-COUNTED",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "in",
+            "path": "facts.repair.attempt_class",
+            "values": [
+              "plan_carried_finding",
+              "external_interruption"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.completed_correction_run",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.repair.mechanical_recheck_complete",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "EVALUATING",
+        "position": "same"
+      },
+      "intent": "retain_evaluation_without_counting_return",
+      "reason_code": "REPAIR_ATTEMPT_NOT_COMPLETED",
+      "counter_updates": {}
+    },
+    {
+      "id": "TR-EVAL-FAIL-IN-SCOPE",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 30,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.cause_in_approved_scope",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.disposition",
+            "values": [
+              "fix_here",
+              "owner_fix"
+            ]
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.disposition_severity",
+            "values_from": "policy_values.unattended_action_scope.allowed_disposition_severities.value"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.disposition_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.plan_change_required",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.range_change_required",
+            "value": false
+          },
+          {
+            "op": "lt",
+            "path": "facts.repair.completed_attempt_count",
+            "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+          },
+          {
+            "op": "lt",
+            "path": "facts.repair.total_return_count",
+            "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+          },
+          {
+            "op": "lt",
+            "path": "facts.repair.same_cause_streak",
+            "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+          },
+          {
+            "op": "in",
+            "path": "position.segment",
+            "values": [
+              "pre_integration"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "facts.evaluation.cause_position"
+      },
+      "intent": "resume_authorized_correction",
+      "reason_code": "PRE_INTEGRATION_NONCONFORMANCE"
+    },
+    {
+      "id": "TR-EVAL-REPAIR-LIMIT-REACHED",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "in",
+            "path": "position.segment",
+            "values": [
+              "pre_integration"
+            ]
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "gte",
+                "path": "facts.repair.total_return_count",
+                "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+              },
+              {
+                "op": "gte",
+                "path": "facts.repair.same_cause_streak",
+                "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "UNATTENDED_REPAIR_LIMIT_REACHED"
+    },
+    {
+      "id": "TR-EVAL-FAIL-OUT-OF-SCOPE",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.cause_in_approved_scope",
+            "value": false
+          },
+          {
+            "op": "in",
+            "path": "position.segment",
+            "values": [
+              "pre_integration"
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "request_plan_change_or_new_change",
+      "reason_code": "NONCONFORMANCE_OUTSIDE_APPROVED_SCOPE"
+    },
+    {
+      "id": "TR-EVAL-FAIL-POST-INTEGRATION",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.post_merge.open_remediation_change_count",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "facts.post_merge.remediation_change_authorized",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "remediation",
+      "intent": "request_single_remediation_change",
+      "reason_code": "INTEGRATED_CHANGE_STAYS_INCOMPLETE"
+    },
+    {
+      "id": "TR-EVAL-FAIL-POST-INTEGRATION-OPEN-REMEDIATION",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.post_merge.open_remediation_change_count",
+            "value": 1
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "remediation",
+      "intent": "wait_for_existing_single_remediation_change",
+      "reason_code": "REMEDIATION_CHANGE_ALREADY_OPEN"
+    },
+    {
+      "id": "TR-EVAL-FAIL-POST-INTEGRATION-MULTIPLE-REMEDIATIONS",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 4,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "gte",
+            "path": "facts.post_merge.open_remediation_change_count",
+            "value": 2
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "ask_owner_to_reconcile_multiple_remediation_changes",
+      "reason_code": "MULTIPLE_REMEDIATION_CHANGES_OPEN"
+    },
+    {
+      "id": "TR-EVAL-FAIL-POST-INTEGRATION-UNAUTHORIZED",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "failed"
+          },
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.post_merge.open_remediation_change_count",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "facts.post_merge.remediation_change_authorized",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "ask_owner_to_authorize_remediation_change",
+      "reason_code": "REMEDIATION_CHANGE_NOT_AUTHORIZED"
+    },
+    {
+      "id": "TR-EVAL-S9-READY-FOR-MERGE",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.phase",
+            "value": "S9"
+          },
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "pre_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_checks_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review",
+            "value": "passed"
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.ac_review_status",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.writer_separation_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.product_node_change_valid",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.principle_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.ripple_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.base.current",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "wait_kind": "merge",
+      "intent": "present_merge_request",
+      "reason_code": "CANDIDATE_READY_OWNER_MERGE_REQUIRED",
+      "counter_updates": {
+        "automatic_resume_retry_count": 0
+      }
+    },
+    {
+      "id": "TR-WAIT-BASE-ADVANCED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "pre_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.base.current",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": {
+          "phase": "S8",
+          "work_unit_id": null,
+          "segment": "pre_integration"
+        }
+      },
+      "intent": "refresh_base_then_reverify",
+      "reason_code": "BASE_ADVANCED_BEFORE_MERGE"
+    },
+    {
+      "id": "TR-WAIT-CONDITION-SATISFIED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 30,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.condition",
+            "value": "satisfied"
+          },
+          {
+            "op": "in",
+            "path": "facts.wait.kind",
+            "values": [
+              "dependency",
+              "capacity",
+              "shared_executor",
+              "owner_decision",
+              "merge",
+              "remediation",
+              "deployment",
+              "external_event",
+              "other"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "same"
+      },
+      "intent": "continue_from_current_position",
+      "reason_code": "WAIT_CONDITION_SATISFIED",
+      "counter_updates": {}
+    },
+    {
+      "id": "TR-WAIT-AUTO-RESUME-UNVERIFIED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 3,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.kind",
+            "value": "automatic_resume"
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.condition",
+            "value": "satisfied"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "ne",
+                "path": "facts.run.termination",
+                "value": "confirmed"
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.termination_evidence_matches_run",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.receipt_terminal_state_consistent",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.resume_model_tier_not_lower",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.resume_reasoning_budget_not_lower",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED",
+      "counter_updates": {}
+    },
+    {
+      "id": "TR-WAIT-AUTO-RESUME",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.kind",
+            "value": "automatic_resume"
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.condition",
+            "value": "satisfied"
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.auto_resume_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.external_effect_absent_or_reconciled",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.base.current",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.security.trusted_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.security.work_area_isolated",
+            "value": true
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.security.unknown_run_exists",
+                "value": false
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_work_area_disjoint",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_branch_disjoint",
+                    "value": true
+                  },
+                  {
+                    "op": "eq",
+                    "path": "facts.security.unknown_run_operation_disjoint",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.runtime.shared_executor_available",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.status",
+            "value": "approved_current"
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.dependencies",
+            "value": "met"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "lt",
+                "path": "facts.plan.active_unfinished_changes",
+                "value_from": "policy_values.change_limits.max_unfinished_changes.value"
+              },
+              {
+                "op": "eq",
+                "path": "facts.plan.is_wait_resolver",
+                "value": true
+              }
+            ]
+          },
+          {
+            "op": "lt",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.cause_signal_verified",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination_evidence_matches_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.receipt_terminal_state_consistent",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_model_tier_not_lower",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_reasoning_budget_not_lower",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "wait_kind": null,
+      "counter_updates": {
+        "automatic_resume_retry_count": 1
+      },
+      "intent": "start_new_bound_run_from_durable_position",
+      "reason_code": "AUTO_RESUME_CONDITIONS_SATISFIED"
+    },
+    {
+      "id": "TR-WAIT-AUTO-DENIED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.kind",
+            "value": "automatic_resume"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.wait.auto_resume_authorized",
+                "value": false
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "AUTO_RESUME_NOT_AUTHORIZED"
+    },
+    {
+      "id": "TR-WAIT-AUTO-LIMIT-REACHED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 4,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.kind",
+            "value": "automatic_resume"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "gte",
+                "path": "facts.stop.automatic_resume_retry_count",
+                "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "AUTO_RESUME_LIMIT_REACHED_WHILE_WAITING"
+    },
+    {
+      "id": "TR-WAIT-CONDITION-IMPOSSIBLE",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered",
+        "wait_deadline_observed"
+      ],
+      "priority": 10,
+      "when": {
+        "op": "eq",
+        "path": "facts.wait.condition",
+        "value": "impossible"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_decision",
+      "reason_code": "WAIT_CONDITION_NO_LONGER_POSSIBLE"
+    },
+    {
+      "id": "TR-WAIT-OWNER-REJECTS-PLAN-OR-PR",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "owner_decision_observed",
+      "priority": 4,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "in",
+            "path": "facts.owner_decision.kind",
+            "values": [
+              "reject_plan",
+              "reject_pr"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "ne",
+            "path": "facts.owner_decision.return_position",
+            "value": null
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "facts.owner_decision.return_position"
+      },
+      "intent": "resume_owner_directed_correction_without_automatic_repair_count",
+      "reason_code": "OWNER_REJECTED_PENDING_ITEM_CORRECTION_AUTHORIZED"
+    },
+    {
+      "id": "TR-WAIT-DEADLINE-EXCEEDED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "wait_deadline_observed",
+      "priority": 4,
+      "when": {
+        "op": "gte",
+        "path": "facts.wait.observed_elapsed_seconds",
+        "value_from": "policy_values.change_limits.mechanical_result_wait_deadline_seconds.value"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_without_repeating_operation",
+      "reason_code": "WAIT_LIMIT_EXCEEDED"
+    },
+    {
+      "id": "TR-WAIT-MERGE-APPLIED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "merge_result_observed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.merge.status",
+            "value": "applied"
+          },
+          {
+            "op": "eq",
+            "path": "facts.merge.actor_is_owner",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.merge.candidate_digest_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "EVALUATING",
+        "position": {
+          "phase": "S9",
+          "work_unit_id": null,
+          "segment": "post_integration"
+        }
+      },
+      "intent": "verify_integrated_version",
+      "reason_code": "OWNER_MERGE_OBSERVED"
+    },
+    {
+      "id": "TR-WAIT-MERGE-UNKNOWN",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "merge_result_observed",
+      "priority": 1,
+      "when": {
+        "op": "eq",
+        "path": "facts.merge.status",
+        "value": "unknown"
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_merge_without_resending",
+      "reason_code": "MERGE_EFFECT_UNKNOWN"
+    },
+    {
+      "id": "TR-WAIT-MERGE-CLOSED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "merge_result_observed",
+      "priority": 5,
+      "when": {
+        "op": "eq",
+        "path": "facts.merge.status",
+        "value": "closed"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "ask_owner_intent_or_cancel",
+      "reason_code": "PR_CLOSED_WITHOUT_INTENT"
+    },
+    {
+      "id": "TR-WAIT-MERGE-INVALID-APPLIED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "merge_result_observed",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.merge.status",
+            "value": "applied"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.merge.actor_is_owner",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.merge.candidate_digest_matches",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "reconcile_merge_authority_and_target",
+      "reason_code": "MERGE_AUTHORITY_OR_TARGET_INVALID"
+    },
+    {
+      "id": "TR-RECOVERY-APPLIED",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "confirmed_applied"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.external_operation_id_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "EVALUATING",
+        "position": "same"
+      },
+      "intent": "accept_observed_effect_and_evaluate",
+      "reason_code": "EFFECT_FOUND_AND_BOUND"
+    },
+    {
+      "id": "TR-RECOVERY-ABSENT",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "confirmed_absent"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.external_operation_id_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination_evidence_matches_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.receipt_terminal_state_consistent",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_model_tier_not_lower",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_reasoning_budget_not_lower",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.failure_class",
+            "value_from": "facts.stop.cause_class"
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.auto_resume_authorized",
+            "value": true
+          },
+          {
+            "op": "lt",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "counter_updates": {
+        "automatic_resume_retry_count": 1
+      },
+      "intent": "retry_same_bound_operation",
+      "reason_code": "EFFECT_CONFIRMED_ABSENT_WITHIN_LIMIT"
+    },
+    {
+      "id": "TR-RECOVERY-RETRY-NOT-AUTHORIZED",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "confirmed_absent"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.wait.auto_resume_authorized",
+                "value": false
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "in",
+                  "path": "facts.run.failure_class",
+                  "values": [
+                    "quota_confirmed",
+                    "transient_confirmed",
+                    "pc_restart_confirmed"
+                  ]
+                }
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "quota_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.quota_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "transient_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.transient_confirmed.value",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "conditions": [
+                  {
+                    "op": "eq",
+                    "path": "facts.stop.cause_class",
+                    "value": "pc_restart_confirmed"
+                  },
+                  {
+                    "op": "eq",
+                    "path": "policy_values.automatic_resume_by_cause.pc_restart_confirmed.value",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_decision",
+      "reason_code": "RETRY_NOT_AUTHORIZED_FOR_CAUSE"
+    },
+    {
+      "id": "TR-RECOVERY-LIMIT-REACHED",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "confirmed_absent"
+          },
+          {
+            "op": "gte",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "RECOVERY_RETRY_LIMIT_REACHED"
+    },
+    {
+      "id": "TR-RECOVERY-UNRESOLVED",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 90,
+      "when": {
+        "op": "eq",
+        "path": "facts.run.external_effect",
+        "value": "unknown"
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "observe_more_without_resending",
+      "reason_code": "EXTERNAL_EFFECT_STILL_UNKNOWN"
+    },
+    {
+      "id": "TR-RECOVERY-OPERATION-ID-MISMATCH",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "eq",
+        "path": "facts.run.external_operation_id_matches",
+        "value": false
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_decision",
+      "reason_code": "EXTERNAL_OPERATION_ID_MISMATCH"
+    },
+    {
+      "id": "TR-RECOVERY-DEADLINE-EXCEEDED",
+      "from": {
+        "state": "RECOVERY"
+      },
+      "event": "wait_deadline_observed",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "unknown"
+          },
+          {
+            "op": "gte",
+            "path": "facts.wait.observed_elapsed_seconds",
+            "value_from": "policy_values.change_limits.mechanical_result_wait_deadline_seconds.value"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait_without_resending",
+      "reason_code": "EXTERNAL_EFFECT_RECONCILIATION_LIMIT_REACHED"
+    },
+    {
+      "id": "TR-PAUSE-RESUME",
+      "from": {
+        "state": "PAUSED"
+      },
+      "event": "resume_requested",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "same"
+      },
+      "intent": "resume_from_durable_position",
+      "reason_code": "RESUME_AUTHORIZED"
+    },
+    {
+      "id": "TR-BLOCKED-OWNER-RESOLVED",
+      "from": {
+        "state": "BLOCKED"
+      },
+      "event": "owner_decision_observed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.status",
+            "value": "approved_current"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.issued_after_owner_decision",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "same"
+      },
+      "intent": "continue_after_authorized_decision",
+      "reason_code": "BLOCKER_RESOLVED_AND_CURRENT"
+    },
+    {
+      "id": "TR-CANCEL-BEFORE-MERGE",
+      "from": {
+        "state": "READY"
+      },
+      "event": "cancel_requested",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.merge.status",
+            "value": "not_requested"
+          }
+        ]
+      },
+      "to": {
+        "state": "CANCELLED",
+        "position": "same"
+      },
+      "intent": "record_owner_cancellation",
+      "reason_code": "OWNER_CANCELLED_BEFORE_MERGE"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-NO-DEPLOY",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_checks_complete",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.required_review",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.ac_review_status",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.principle_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.ripple_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "complete_and_close_change",
+      "reason_code": "POST_INTEGRATION_ACCEPTED_NO_DEPLOYMENT"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-DEPLOY",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 30,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_checks_complete",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.required_review",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.ac_review_status",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.principle_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.ripple_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.omitted_by_owner",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_deploy_after_acceptance.value",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": {
+          "phase": "S9",
+          "work_unit_id": null,
+          "segment": "deployment"
+        }
+      },
+      "intent": "request_deployment_after_acceptance",
+      "reason_code": "DEPLOYMENT_REQUIRED_AND_NOT_OMITTED"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-DEPLOY-OMITTED",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_checks_complete",
+            "value": true
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.required_review",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "in",
+            "path": "facts.evaluation.ac_review_status",
+            "values": [
+              "passed",
+              "not_required_by_approved_plan"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.principle_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.ripple_conclusions_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.omitted_by_owner",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.owner_can_omit_deployment.value",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "complete_with_deployment_deferred",
+      "reason_code": "OWNER_OMITTED_DEPLOYMENT"
+    },
+    {
+      "id": "TR-DEPLOYMENT-PASS",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "deployment_result_observed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.deployment.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reusable_terminal_evidence_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.reused_evidence_target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.required_review_slices_complete",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "complete_and_close_change",
+      "reason_code": "DEPLOYMENT_ACCEPTED"
+    },
+    {
+      "id": "TR-DEPLOYMENT-FAIL",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "deployment_result_observed",
+      "priority": 5,
+      "when": {
+        "op": "eq",
+        "path": "facts.deployment.result",
+        "value": "failed"
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "request_restore_previous_version_and_reconcile",
+      "reason_code": "DEPLOYMENT_REJECTED_OR_NOT_STARTED"
+    },
+    {
+      "id": "TR-TERMINAL-NOOP",
+      "from": {
+        "state": "COMPLETED"
+      },
+      "event": "observations_updated",
+      "priority": 100,
+      "when": {
+        "op": "eq",
+        "path": "facts.evaluation.target_digest_matches",
+        "value": true
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "none",
+      "reason_code": "TERMINAL_STATE"
+    },
+    {
+      "id": "TR-READY-DEPENDENCY-CYCLE",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 2,
+      "when": {
+        "op": "eq",
+        "path": "facts.plan.dependencies",
+        "value": "cycle"
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_dependency_cycle",
+      "reason_code": "REQUIRES_CYCLE"
+    },
+    {
+      "id": "TR-READY-DEPENDENCY-DEFERRED",
+      "from": {
+        "state": "READY"
+      },
+      "event": "start_requested",
+      "priority": 3,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.plan.dependencies",
+            "value": "pending"
+          },
+          {
+            "op": "eq",
+            "path": "facts.plan.waited_on_change_deferred",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_deferred_dependency",
+      "reason_code": "WAITED_ON_CHANGE_DEFERRED"
+    },
+    {
+      "id": "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 3,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unreceivable"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "ne",
+                "path": "facts.run.termination",
+                "value": "confirmed"
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.termination_evidence_matches_run",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.receipt_terminal_state_consistent",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.resume_model_tier_not_lower",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.run.resume_reasoning_budget_not_lower",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_run_and_effect",
+      "reason_code": "AUTO_RETRY_EVIDENCE_UNVERIFIED",
+      "counter_updates": {}
+    },
+    {
+      "id": "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 4,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination_evidence_matches_run",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.receipt_terminal_state_consistent",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unreceivable"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.failure_class",
+            "value": "output_unreceivable"
+          },
+          {
+            "op": "in",
+            "path": "facts.run.external_effect",
+            "values": [
+              "none",
+              "confirmed_absent"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.stop.cause_class",
+            "value": "output_unreceivable"
+          },
+          {
+            "op": "eq",
+            "path": "facts.wait.auto_resume_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.automatic_resume_by_cause.output_unreceivable.value",
+            "value": true
+          },
+          {
+            "op": "lt",
+            "path": "facts.stop.automatic_resume_retry_count",
+            "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+          },
+          {
+            "op": "lt",
+            "path": "facts.repair.total_return_count",
+            "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_policy_scope_satisfied",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_model_tier_not_lower",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.resume_reasoning_budget_not_lower",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "RUNNING",
+        "position": "same"
+      },
+      "counter_updates": {
+        "automatic_resume_retry_count": 1,
+        "total_return_count": 1
+      },
+      "intent": "start_new_bound_run_same_position_same_quality",
+      "reason_code": "UNRECEIVABLE_OUTPUT_RETRY_WITHIN_LIMIT"
+    },
+    {
+      "id": "TR-RUN-OUTPUT-UNRECEIVABLE-LIMIT",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 5,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unreceivable"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "gte",
+                "path": "facts.stop.automatic_resume_retry_count",
+                "value_from": "policy_values.change_limits.automatic_resume_attempt_limit.value"
+              },
+              {
+                "op": "gte",
+                "path": "facts.repair.total_return_count",
+                "value_from": "policy_values.change_limits.unattended_fix_and_mechanical_recheck_limit.value"
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "UNRECEIVABLE_OUTPUT_RETRY_LIMIT_REACHED"
+    },
+    {
+      "id": "TR-RUN-OUTPUT-UNRECEIVABLE-DENIED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 6,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unreceivable"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.wait.auto_resume_authorized",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "policy_values.automatic_resume_by_cause.output_unreceivable.value",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "notify_owner_and_wait",
+      "reason_code": "UNRECEIVABLE_OUTPUT_RETRY_NOT_AUTHORIZED"
+    },
+    {
+      "id": "TR-RUN-OUTPUT-UNRECEIVABLE-EFFECT-UNKNOWN",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unreceivable"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.external_effect",
+            "value": "unknown"
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_effect_before_retry",
+      "reason_code": "UNRECEIVABLE_OUTPUT_WITH_UNKNOWN_EFFECT"
+    },
+    {
+      "id": "TR-RUN-OUTPUT-RECEIPT-UNKNOWN",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 2,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.output_receipt",
+            "value": "unknown"
+          }
+        ]
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_missing_output_observation",
+      "reason_code": "OUTPUT_RECEIPT_UNKNOWN"
+    },
+    {
+      "id": "TR-BASE-REFRESH-CLEAN",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 7,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.integration.base_refresh_status",
+            "value": "applied_clean"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": {
+          "phase": "S8",
+          "work_unit_id": null,
+          "segment": "pre_integration"
+        }
+      },
+      "intent": "recheck_current_base_and_review_without_repair_count",
+      "reason_code": "BASE_REFRESH_CLEAN_REQUIRES_RECHECK"
+    },
+    {
+      "id": "TR-BASE-REFRESH-CONFLICT",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 8,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.integration.base_refresh_status",
+            "value": "conflict"
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          },
+          {
+            "op": "ne",
+            "path": "facts.integration.return_position",
+            "value": null
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "facts.integration.return_position"
+      },
+      "intent": "resolve_conflict_at_approved_stage_then_repeat_review_without_repair_count",
+      "reason_code": "BASE_REFRESH_CONFLICT_IS_NOT_PRODUCT_NONCONFORMANCE"
+    },
+    {
+      "id": "TR-BASE-REFRESH-FAILED-OR-CANCELLED",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 9,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "in",
+            "path": "facts.integration.base_refresh_status",
+            "values": [
+              "failed",
+              "cancelled"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "facts.run.termination",
+            "value": "confirmed"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "show_owner_integration_failure_or_cancellation",
+      "reason_code": "BASE_REFRESH_NOT_COMPLETED"
+    },
+    {
+      "id": "TR-BASE-REFRESH-UNKNOWN",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "run_finished",
+      "priority": 1,
+      "when": {
+        "op": "eq",
+        "path": "facts.integration.base_refresh_status",
+        "value": "unknown"
+      },
+      "to": {
+        "state": "RECOVERY",
+        "position": "same"
+      },
+      "intent": "reconcile_base_refresh_effect_without_resending",
+      "reason_code": "BASE_REFRESH_EFFECT_UNKNOWN"
+    },
+    {
+      "id": "TR-WAIT-CANCEL-BEFORE-MERGE",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": "owner_decision_observed",
+      "priority": 3,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.owner_decision.kind",
+            "value": "cancel_request"
+          },
+          {
+            "op": "eq",
+            "path": "facts.merge.status",
+            "value": "not_requested"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "CANCELLED",
+        "position": "same"
+      },
+      "intent": "record_owner_cancellation_before_merge",
+      "reason_code": "OWNER_CANCELLED_BEFORE_MERGE"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-NO-DEPLOY-MANUAL-CLOSE",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 25,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.close_status",
+            "value": "owner_closed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.close_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.acceptance_target_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "record_owner_close_after_acceptance",
+      "reason_code": "OWNER_CLOSED_ACCEPTED_CHANGE"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-NO-DEPLOY-WAIT-CLOSE",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 26,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "intent": "request_owner_close_after_acceptance",
+      "reason_code": "OWNER_CLOSE_REQUIRED",
+      "wait_kind": "owner_decision"
+    },
+    {
+      "id": "TR-POST-MERGE-PASS-DEPLOY-MANUAL-WAIT",
+      "from": {
+        "state": "EVALUATING"
+      },
+      "event": "observations_updated",
+      "priority": 27,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "position.segment",
+            "value": "post_integration"
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.omitted_by_owner",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_deploy_after_acceptance.value",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": {
+          "phase": "S9",
+          "work_unit_id": null,
+          "segment": "deployment"
+        }
+      },
+      "intent": "request_owner_deployment_action",
+      "reason_code": "OWNER_DEPLOYMENT_ACTION_REQUIRED",
+      "wait_kind": "owner_decision"
+    },
+    {
+      "id": "TR-DEPLOYMENT-PASS-MANUAL-CLOSE",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "deployment_result_observed",
+      "priority": 11,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.deployment.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": false
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.close_status",
+            "value": "owner_closed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.close_authorized",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.completion.acceptance_target_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "COMPLETED",
+        "position": "same"
+      },
+      "intent": "record_owner_close_after_deployment_acceptance",
+      "reason_code": "OWNER_CLOSED_DEPLOYMENT_ACCEPTED_CHANGE"
+    },
+    {
+      "id": "TR-DEPLOYMENT-PASS-MANUAL-WAIT",
+      "from": {
+        "state": "RUNNING"
+      },
+      "event": "deployment_result_observed",
+      "priority": 12,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.deployment.result",
+            "value": "passed"
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.required",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.evaluation.target_digest_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "policy_values.post_merge.automatic_close_after_acceptance.value",
+            "value": false
+          }
+        ]
+      },
+      "to": {
+        "state": "WAITING",
+        "position": "same"
+      },
+      "intent": "request_owner_close_after_deployment_acceptance",
+      "reason_code": "OWNER_CLOSE_REQUIRED_AFTER_DEPLOYMENT",
+      "wait_kind": "owner_decision"
+    },
+    {
+      "id": "TR-COMPLETED-LATE-DEPLOYMENT-NEW-CHANGE",
+      "from": {
+        "state": "COMPLETED"
+      },
+      "event": "owner_decision_observed",
+      "priority": 10,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.deployment.late_owner_request",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.late_request_change_identity",
+            "value": "new_change"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.status",
+            "value": "valid"
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.action_matches",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.authorization.target_matches",
+            "value": true
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": {
+          "phase": "S9",
+          "work_unit_id": null,
+          "segment": "deployment"
+        }
+      },
+      "intent": "start_new_deployment_change_bound_to_completed_target",
+      "reason_code": "LATE_DEPLOYMENT_REQUEST_NEW_CHANGE"
+    },
+    {
+      "id": "TR-COMPLETED-LATE-DEPLOYMENT-IDENTITY-UNDECIDED",
+      "from": {
+        "state": "COMPLETED"
+      },
+      "event": "owner_decision_observed",
+      "priority": 1,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.deployment.late_owner_request",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "facts.deployment.late_request_change_identity",
+            "value": "undecided"
+          }
+        ]
+      },
+      "to": {
+        "state": "BLOCKED",
+        "position": "same"
+      },
+      "intent": "ask_owner_change_identity",
+      "reason_code": "LATE_DEPLOYMENT_CHANGE_IDENTITY_UNDECIDED"
+    },
+    {
+      "id": "TR-WAIT-INPUT-CHANGED",
+      "from": {
+        "state": "WAITING"
+      },
+      "event": [
+        "observations_updated",
+        "owner_decision_observed",
+        "conversation_started",
+        "quota_recovered"
+      ],
+      "priority": 20,
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "path": "facts.wait.condition",
+            "value": "satisfied"
+          },
+          {
+            "op": "any",
+            "conditions": [
+              {
+                "op": "eq",
+                "path": "facts.wait.condition_changed",
+                "value": true
+              },
+              {
+                "op": "eq",
+                "path": "facts.evaluation.target_digest_matches",
+                "value": false
+              },
+              {
+                "op": "eq",
+                "path": "facts.evaluation.reused_evidence_target_digest_matches",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "to": {
+        "state": "READY",
+        "position": "same"
+      },
+      "intent": "create_fresh_binding_and_re_evaluate_without_reusing_old_evidence",
+      "reason_code": "WAIT_INPUT_OR_TARGET_CHANGED"
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "FB-WAITING",
+      "state": "WAITING",
+      "intent": "observe_more",
+      "same_state": true,
+      "reason_code": "NO_SATISFIED_WAIT_RULE"
+    },
+    {
+      "id": "FB-RECOVERY",
+      "state": "RECOVERY",
+      "intent": "observe_more_without_resending",
+      "same_state": true,
+      "reason_code": "NO_RECONCILIATION_RESULT"
+    },
+    {
+      "id": "FB-PAUSED",
+      "state": "PAUSED",
+      "intent": "none",
+      "same_state": true,
+      "reason_code": "PAUSED_UNTIL_VALID_RESUME"
+    },
+    {
+      "id": "FB-BLOCKED",
+      "state": "BLOCKED",
+      "intent": "show_current_blocker",
+      "same_state": true,
+      "reason_code": "OWNER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "id": "FB-RUNNING",
+      "state": "RUNNING",
+      "intent": "observe_run_result",
+      "same_state": true,
+      "reason_code": "RUN_NOT_TERMINAL"
+    },
+    {
+      "id": "FB-TERMINAL",
+      "states": [
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "intent": "none",
+      "same_state": true,
+      "reason_code": "TERMINAL_STATE"
+    },
+    {
+      "id": "FB-OTHER",
+      "states": [
+        "READY",
+        "EVALUATING"
+      ],
+      "intent": "show_owner_decision",
+      "same_state": false,
+      "next_state": "BLOCKED",
+      "reason_code": "NO_SAFE_RULE_MATCH"
+    }
+  ],
+  "invariant_checks": [
+    {
+      "invariant": "IV-01",
+      "checks": [
+        "CHK-01",
+        "CHK-02"
+      ],
+      "rule_ids": [
+        "TR-EVAL-S9-READY-FOR-MERGE",
+        "TR-WAIT-BASE-ADVANCED",
+        "TR-WAIT-MERGE-APPLIED",
+        "TR-WAIT-MERGE-INVALID-APPLIED"
+      ]
+    },
+    {
+      "invariant": "IV-02",
+      "checks": [
+        "CHK-03"
+      ],
+      "rule_ids": [
+        "TR-EVAL-FAIL-POST-INTEGRATION",
+        "TR-EVAL-FAIL-POST-INTEGRATION-OPEN-REMEDIATION",
+        "TR-EVAL-FAIL-POST-INTEGRATION-MULTIPLE-REMEDIATIONS",
+        "TR-EVAL-FAIL-POST-INTEGRATION-UNAUTHORIZED",
+        "TR-POST-MERGE-PASS-NO-DEPLOY",
+        "TR-POST-MERGE-PASS-DEPLOY",
+        "TR-POST-MERGE-PASS-DEPLOY-OMITTED",
+        "TR-DEPLOYMENT-PASS",
+        "TR-DEPLOYMENT-FAIL",
+        "TR-COMPLETED-LATE-DEPLOYMENT-NEW-CHANGE",
+        "TR-COMPLETED-LATE-DEPLOYMENT-IDENTITY-UNDECIDED"
+      ]
+    },
+    {
+      "invariant": "IV-03",
+      "checks": [
+        "CHK-04",
+        "CHK-05"
+      ],
+      "rule_ids": [
+        "TR-READY-START",
+        "TR-PAUSE-RESUME",
+        "TR-BLOCKED-OWNER-RESOLVED",
+        "TR-CANCEL-BEFORE-MERGE",
+        "TR-WAIT-MERGE-APPLIED",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-POST-MERGE-PASS-NO-DEPLOY-MANUAL-CLOSE",
+        "TR-POST-MERGE-PASS-NO-DEPLOY-WAIT-CLOSE",
+        "TR-POST-MERGE-PASS-DEPLOY-MANUAL-WAIT",
+        "TR-DEPLOYMENT-PASS-MANUAL-CLOSE",
+        "TR-DEPLOYMENT-PASS-MANUAL-WAIT",
+        "TR-COMPLETED-LATE-DEPLOYMENT-NEW-CHANGE"
+      ]
+    },
+    {
+      "invariant": "IV-04",
+      "checks": [
+        "CHK-06"
+      ],
+      "rule_ids": [
+        "TR-EVAL-FAIL-IN-SCOPE",
+        "TR-EVAL-REPAIR-LIMIT-REACHED",
+        "TR-WAIT-BASE-ADVANCED",
+        "TR-STOP-AUTO-WAIT",
+        "TR-RECOVERY-ABSENT"
+      ]
+    },
+    {
+      "invariant": "IV-05",
+      "checks": [
+        "CHK-07",
+        "CHK-08"
+      ],
+      "rule_ids": [
+        "TR-STOP-AUTO-WAIT",
+        "TR-STOP-LIMIT-REACHED",
+        "TR-STOP-RETRY-NOT-AUTHORIZED",
+        "TR-STOP-UNKNOWN-BLOCK",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-WAIT-AUTO-RESUME-UNVERIFIED",
+        "TR-WAIT-AUTO-DENIED",
+        "TR-WAIT-AUTO-LIMIT-REACHED",
+        "TR-RECOVERY-RETRY-NOT-AUTHORIZED",
+        "TR-RECOVERY-LIMIT-REACHED",
+        "TR-EVAL-FAIL-IN-SCOPE",
+        "TR-EVAL-REPAIR-LIMIT-REACHED",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-UNVERIFIED",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-LIMIT",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-DENIED"
+      ]
+    },
+    {
+      "invariant": "IV-06",
+      "checks": [
+        "CHK-09",
+        "CHK-10",
+        "CHK-11",
+        "CHK-12",
+        "CHK-13",
+        "CHK-14",
+        "CHK-15"
+      ],
+      "rule_ids": [
+        "TR-RUN-FINISHED-MALFORMED",
+        "TR-EVAL-PASS-NEXT",
+        "TR-EVAL-S9-READY-FOR-MERGE",
+        "TR-EVAL-FAIL-IN-SCOPE",
+        "TR-EVAL-FAIL-OUT-OF-SCOPE",
+        "TR-EVAL-FAIL-POST-INTEGRATION",
+        "TR-EVAL-FAIL-POST-INTEGRATION-OPEN-REMEDIATION",
+        "TR-EVAL-FAIL-POST-INTEGRATION-MULTIPLE-REMEDIATIONS",
+        "TR-EVAL-FAIL-POST-INTEGRATION-UNAUTHORIZED",
+        "TR-RECOVERY-APPLIED",
+        "TR-POST-MERGE-PASS-NO-DEPLOY",
+        "TR-POST-MERGE-PASS-DEPLOY",
+        "TR-POST-MERGE-PASS-DEPLOY-OMITTED",
+        "TR-DEPLOYMENT-PASS",
+        "TR-BASE-REFRESH-CLEAN",
+        "TR-BASE-REFRESH-CONFLICT",
+        "TR-WAIT-INPUT-CHANGED"
+      ]
+    },
+    {
+      "invariant": "IV-07",
+      "checks": [
+        "CHK-16"
+      ],
+      "rule_ids": [
+        "TR-RUN-TERMINATION-UNKNOWN",
+        "TR-READY-START",
+        "TR-STOP-AUTO-WAIT",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-RECOVERY-ABSENT",
+        "TR-PAUSE-RESUME",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-RETRY",
+        "TR-WAIT-INPUT-CHANGED"
+      ]
+    },
+    {
+      "invariant": "IV-08",
+      "checks": [
+        "CHK-17"
+      ],
+      "rule_ids": [
+        "TR-RECOVERY-APPLIED",
+        "TR-RECOVERY-ABSENT",
+        "TR-RECOVERY-RETRY-NOT-AUTHORIZED",
+        "TR-RECOVERY-LIMIT-REACHED",
+        "TR-RECOVERY-UNRESOLVED",
+        "TR-RECOVERY-OPERATION-ID-MISMATCH",
+        "TR-RECOVERY-DEADLINE-EXCEEDED",
+        "TR-WAIT-MERGE-UNKNOWN",
+        "TR-WAIT-MERGE-CLOSED",
+        "TR-WAIT-MERGE-INVALID-APPLIED",
+        "TR-STOP-EFFECT-UNRESOLVED",
+        "TR-DEPLOYMENT-FAIL",
+        "TR-RUN-OUTPUT-UNRECEIVABLE-EFFECT-UNKNOWN",
+        "TR-BASE-REFRESH-UNKNOWN"
+      ]
+    },
+    {
+      "invariant": "IV-09",
+      "checks": [
+        "CHK-18"
+      ],
+      "rule_ids": [
+        "TR-READY-START",
+        "TR-READY-CAPACITY-BLOCK",
+        "TR-READY-SHARED-EXECUTOR-WAIT",
+        "TR-STOP-AUTO-WAIT",
+        "TR-WAIT-AUTO-RESUME"
+      ]
+    },
+    {
+      "invariant": "IV-10",
+      "checks": [
+        "CHK-09"
+      ],
+      "rule_ids": [
+        "TR-RUN-FINISHED-MALFORMED"
+      ]
+    },
+    {
+      "invariant": "IV-11",
+      "checks": [
+        "CHK-19"
+      ],
+      "rule_ids": [
+        "TR-STOP-REQUESTED",
+        "TR-STOP-REQUEST-OUTSIDE-SCOPE",
+        "TR-STOP-CONFIRMED",
+        "TR-STOP-CONFIRMED-LATE",
+        "TR-STOP-DEADLINE-EXCEEDED"
+      ]
+    },
+    {
+      "invariant": "IV-12",
+      "checks": [
+        "CHK-20",
+        "CHK-21"
+      ],
+      "rule_ids": [
+        "TR-WAIT-CONDITION-SATISFIED",
+        "TR-WAIT-AUTO-RESUME",
+        "TR-WAIT-AUTO-DENIED",
+        "TR-WAIT-AUTO-LIMIT-REACHED",
+        "TR-WAIT-CONDITION-IMPOSSIBLE",
+        "TR-WAIT-DEADLINE-EXCEEDED",
+        "TR-RECOVERY-DEADLINE-EXCEEDED",
+        "TR-READY-WAIT-DEPENDENCY",
+        "TR-READY-SHARED-EXECUTOR-WAIT",
+        "TR-READY-DEPENDENCY-CYCLE",
+        "TR-READY-DEPENDENCY-DEFERRED",
+        "TR-WAIT-CANCEL-BEFORE-MERGE"
+      ]
+    }
+  ],
+  "operational_assumptions": [
+    {
+      "id": "OP-1C",
+      "input": "confirmed quota signal for Claude Code",
+      "unverified_part": "Noninteractive `-p` actual quota terminal event/result/exit status in 2.1.358; normal rate_limit_event is not a stop.",
+      "replacement_point": "Only after matching a version-bound terminal quota signal, set facts.run.failure_class/facts.stop.cause_class=quota_confirmed and cause_signal_verified=true.",
+      "observed": "Claude Code 2.1.358 normal `claude -p` runs emitted rate_limit_event; past interactive CLI records contain 116 genuine usage_limit_reached/429/rejected stops in 2.1.296-2.1.337."
+    },
+    {
+      "id": "OP-1X",
+      "input": "confirmed quota signal for Codex",
+      "unverified_part": "A real quota stop and its terminal message/rate_limit_reached_type in the installed build.",
+      "replacement_point": "Set quota_confirmed only if version-bound terminal signal is observed; otherwise failure_class/cause_class=unknown.",
+      "observed": "Codex CLI 0.180.0 session files expose rate_limits used_percent/resets_at; exec --json terminal event/exit alone cannot separate limit from interrupt."
+    },
+    {
+      "id": "OP-2",
+      "input": "OS boot time after Run start",
+      "unverified_part": "How restart is distinguished from process loss and how residual work/effects are reconciled.",
+      "replacement_point": "Use pc_restart_confirmed only after the required observations are available; otherwise use unknown.",
+      "observed": "No PC/WSL stop/restart observation was run."
+    },
+    {
+      "id": "OP-3",
+      "input": "process/run observations before and after conversation close",
+      "unverified_part": "Windowsですべてのウィンドウを閉じた場合のWSL停止と、確認後に背後へ移したRunの継続結果。各観測は1回のみ。",
+      "replacement_point": "次のconversation_startedでは、Runの終端と外部効果を実際に観測した値で入力する。閉じ方だけから継続・停止を推定しない。",
+      "observed": "Claude Code 2.1.358、信頼済み作業ツリーで1秒ごとに時刻を書く処理を使った。run_in_background後の/exitは停止・背後へ移動・会話継続の選択を求め、選択まで会話と処理が続いた。run_in_backgroundの画面を閉じるとSIGTERMを受け1秒以内に停止した。setsidで切り離した処理は/exit後も画面を閉じた後も続いた。各条件1回。Windowsの全ウィンドウを閉じた場合と、背後へ移動を選んだ後の結果は未確認。"
+    },
+    {
+      "id": "OP-6",
+      "input": "observed process start/stop timestamps",
+      "unverified_part": "Long run, write in progress, child agent run, and general stop-effect bound.",
+      "replacement_point": "stop_effect_deadline_seconds remains null until owner value and representative evidence; short measurement only supports test branch choice.",
+      "observed": "WU-G short sleep: Claude SIGTERM/SIGINT 0.87-0.97s; Codex SIGTERM/SIGINT 0.67s once; SIGKILL left child processes."
+    },
+    {
+      "id": "OP-7",
+      "input": "Codex run output, hook/evidence and termination",
+      "unverified_part": "Hook firing and role-specific tool restrictions; quota equivalence.",
+      "replacement_point": "Output-file existence is not success; use a completed terminal event and version-bound evidence.",
+      "observed": "Codex --output-schema and -o worked in a scratch run; interrupted -o file existed but was empty."
+    }
+  ],
+  "known_incompleteness": [
+    "Rules using null or provisional policy values fail closed until those values are approved or observed; no production default is implied.",
+    "Owner identity cannot be machine-proven by this state definition. authorization.status=valid is an observation supplied by a separately designed authorization boundary, not an identity claim by AI.",
+    "The exact observation adapter, durable storage, runner protocol, guardrail enforcement, and receipt schema are outside this WU-B transition file and must be designed in their assigned work units.",
+    "The definition contains initial proposed transitions only. It does not decide the final AI classification of the 50 as-is IDs; that proposal is in the non-normative review-cases.md and OD-B is still required.",
+    {
+      "id": "Q-01a",
+      "topic": "automatic resume attempt limit",
+      "fact": "counter semantics are fixed; only the production limit is unresolved and remains null.",
+      "options": [
+        "Numeric options are recorded in issue_pipeline/design/895-method-design.md §10."
+      ],
+      "recommendation": "Keep the value null until §10 and owner decision supply the production value."
+    },
+    {
+      "id": "Q-01b",
+      "topic": "unattended fix and mechanical recheck limit",
+      "fact": "completed and total counter semantics are fixed; only the production limit is unresolved and remains null.",
+      "options": [
+        "Numeric options are recorded in issue_pipeline/design/895-method-design.md §10."
+      ],
+      "recommendation": "Keep the value null until §10 and owner decision supply the production value."
+    },
+    {
+      "id": "Q-01c",
+      "topic": "stop effect deadline",
+      "fact": "stop request and termination semantics are fixed; only the production deadline is unresolved and remains null.",
+      "options": [
+        "Numeric options are recorded in issue_pipeline/design/895-method-design.md §10."
+      ],
+      "recommendation": "Keep the value null until §10 and owner decision supply the production value."
+    },
+    {
+      "id": "Q-01d",
+      "topic": "mechanical result wait deadline",
+      "fact": "only the production deadline is unresolved and remains null.",
+      "options": [
+        "Numeric options are recorded in issue_pipeline/design/895-method-design.md §10."
+      ],
+      "recommendation": "Keep the value null until §10 and owner decision supply the production value."
+    },
+    {
+      "id": "Q-STOP-TARGET-MATCH",
+      "topic": "stop scope and target matching",
+      "fact": "R-18/R-29 require a Run, Change, or global scope and a target, but do not define target ID matching, global target representation, or the source of the applicability proof.",
+      "options": [
+        "The definition compares scope-specific stable Run/Change IDs and defines a global target representation.",
+        "The adapter supplies an applicability proof bound to the raw request scope, target, and current Run."
+      ],
+      "recommendation": "Use the adapter-bound applicability proof while retaining the raw scope and target in facts. Keep global target encoding and unknown-proof handling unresolved until their boundary contract is decided."
+    },
+    {
+      "id": "Q-LATE-DEPLOY",
+      "topic": "later owner request after omitted deployment",
+      "fact": "Permission to request deployment later is decided. Same Change versus new Change identity is not decided.",
+      "options": [
+        "resume the completed Change at a deployment-only position",
+        "create a new deployment Change referencing the completed Change"
+      ],
+      "recommendation": "A new deployment Change preserves R-24 completed-result immutability while binding to the original accepted target. The definition contains only a proposal for this path."
+    },
+    {
+      "id": "Q-BASE-FAIL",
+      "topic": "failed or cancelled base refresh recovery",
+      "fact": "Conflict, failure, cancellation, and unknown effect are distinct; automatic retry after known failure/cancellation is not fixed.",
+      "options": [
+        "block for owner response",
+        "retry once after proving effect absent"
+      ],
+      "recommendation": "Block for owner response until operation and work area are reconciled."
+    },
+    {
+      "id": "Q-REVIEW-SLICES",
+      "topic": "multi-slice independent review proof",
+      "fact": "Completeness is an explicit input, but the exact slice/result schema is not fixed here.",
+      "options": [
+        "one result per approved slice",
+        "one aggregate result with coverage proof"
+      ],
+      "recommendation": "Use one result per approved slice plus a coverage digest."
+    },
+    {
+      "id": "Q-POLICY-CONTROL",
+      "topic": "fast partial policy pause/re-enable/rollback operation",
+      "fact": "This definition accepts an observed active profile/partial override; actual out-of-band config mutation and process stop are outside the pure evaluator.",
+      "options": [
+        "separately authorized control plane",
+        "ordinary Change only"
+      ],
+      "recommendation": "Use a separately authorized control plane for immediate pause/re-enable/rollback; implementation mechanics belong in design and later implementation."
+    }
+  ],
+  "triggers": [
+    "conversation_started",
+    "owner_response",
+    "run_finished",
+    "quota_recovered"
+  ],
+  "trigger_contract": {
+    "meaning": "外部から評価を起動できる契機。定期起動、timer、polling、service webhookを追加しない。",
+    "subevent_meaning": "event.kindは4契機の中で今回受け取った観測種別であり、単独では実行を起動しない。",
+    "allowed_subevents_by_trigger": {
+      "conversation_started": [
+        "conversation_started",
+        "observations_updated",
+        "run_ended_unknown",
+        "merge_result_observed",
+        "deployment_result_observed",
+        "wait_deadline_observed"
+      ],
+      "owner_response": [
+        "start_requested",
+        "owner_decision_observed",
+        "stop_requested",
+        "resume_requested",
+        "cancel_requested",
+        "merge_result_observed",
+        "observations_updated",
+        "wait_deadline_observed"
+      ],
+      "run_finished": [
+        "run_finished",
+        "run_ended_unknown",
+        "run_stop_confirmed",
+        "deployment_result_observed",
+        "observations_updated",
+        "wait_deadline_observed"
+      ],
+      "quota_recovered": [
+        "quota_recovered",
+        "observations_updated"
+      ]
+    },
+    "wait_deadline": "期限超過は許可された4契機で受け取った観測時刻から呼出側が算出し、subeventとして渡す。定義はtimerを起動しない。",
+    "merge_and_ci": "merge、CI、統合先の観測はowner_responseまたはconversation_startedで渡す。定期的な状態取得を定義に含めない。"
+  }
+}
