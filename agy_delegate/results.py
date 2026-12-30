@@ -1,4 +1,4 @@
-"""agy 固有失敗信号を全件保持する（JSON型は agy 1.3.3 実測契約）。"""
+"""agy 固有失敗信号を全件保持する（応答の型は output_contract の CONTRACT_VERSION の版で実測した契約で検査する）。"""
 
 import re
 

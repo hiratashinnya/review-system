@@ -47,7 +47,7 @@
 | `settings_profile_layout_unsupported` | 実行ファイルのある Windows の利用者ディレクトリが `Users` の直下にない。 | オーナーに、条件に合う Windows プロファイルと正規のインストールで利用できるか確認を依頼する。 |
 | `executable_identity_unverified` | 許されない symlink、別名の確認に必要なホームの不明、実体の解決失敗、読み取り不能、読み取り中の変更、または 256 MiB 超過。 | 正規の実体と途中のディレクトリの在否・権限を確認し、更新や置換が済んでから再依頼する。別名の確認にはホームの情報も確かめる。正規の実体が 256 MiB を超えるならラッパーと Windows 補助スクリプトの上限により使えないため、オーナーに報告する。 |
 | `executable_identity_mismatch` | WSL と Windows で実行ファイルの SHA-256 が異なるか、版照会後に内容が変わったり読み取れなくなったりした。 | 更新・置換の終了を待つ。差が残れば両側が同じ正規のインストールを見ているか確認する。読めない場合は `executable_identity_unverified` の回復に従う。 |
-| `agy_version_unverified_or_mismatch` | 版が異なるか、版照会が起動できない、10 秒で終わらない、非 0 で終わる、または標準エラーに空白以外が出る。 | 版が異なる場合は [版が上がったときの再確認](../../agy_delegate/README.md#agy-の版が上がって止まったとき) に従う。時間切れなら手動で依頼し直す。起動失敗なら実体・実行権限・WSL から Windows の実行ファイルを起動できるかを確認する。終了や出力が異常ならオーナーが Windows 側のインストールを確認し、必要なら修復する。原因を絞れなければ確認した事実を主文脈に返す。 |
+| `agy_version_unverified_or_mismatch` | 版が異なるか、版照会が起動できない、10 秒で終わらない、非 0 で終わる、または標準エラーに空白以外が出る。 | [agy の版が上がって止まったとき](../../agy_delegate/README.md#agy-の版が上がって止まったとき) の順に、main の受理版と版照会の出力を確かめる。新しい版の違いなら、その手順で受理版と検査を更新する。版照会の出力が表示されなければ、起動できないか 10 秒で終わっていないので、手動で 1 回だけ依頼し直す。続くなら、実体・実行権限・WSL から Windows の実行ファイルを起動できるかを確認する。終了や出力の異常が新しい版の仕様でなければ、オーナーが Windows 側のインストールを確認し、必要なら修復する。原因を絞れなければ、確認した事実をオーナーに報告する。 |
 | `windows_binding_unverified` | Windows 側の照合が失敗したか、時間切れになった。 | [Windows 側の照合を調べる](#windows-側の照合を調べる) に従う。 |
 
 ### global の設定
@@ -123,8 +123,8 @@
 |---|---|---|
 | `print_timeout`・`process_timeout` | 時間切れ。後者はラッパーが外側から打ち切った。 | 残った変更を確認する。再依頼できる場合は `--print-timeout` を延ばすか依頼を分ける。次の run が `agy_process_still_running` で止まれば、その回復に従う。 |
 | `d0_denied_actions` | agy が応答の `denied_actions` に拒否を報告した。 | 許可を広げず、同じ依頼を再試行しない。当該実行の記録を確認して停止を報告する。 |
-| `json_invalid`・`field_invalid:<欄>`・`unknown_output_fields` | JSON が読めないか、欄の欠落・型・未知の欄などで応答が受理版の契約に合わない。 | 部分応答を成果として扱わない。続く場合は、主文脈が確認用の worktree を作り、[応答の形を見る](../../agy_delegate/README.md#応答の形を見る) の手順で契約との違いを調べる。agy は直接起動しない。 |
-| `agy_error_present`・`status_not_success`・`nonzero_exit`・`no_output`・`stderr_error`・`stderr_unrecognized` | agy が失敗を報告した、非 0 で終わった、または標準エラーに失敗表示や未知の内容があった。 | 当該の実行記録の `error` と `stderr_length`、公開された終了コードと status を確認する。ログインやクォータなど、確認できた原因を除く。自動で再試行しない。 |
+| `json_invalid`・`field_invalid:<欄>`・`unknown_output_fields` | JSON が読めないか、欄の欠落・型・未知の欄などで応答が受理版の契約に合わない。 | 部分応答を成果として扱わない。続く場合は、主文脈が確認用の worktree を作り、[agy の出力を見る](../../agy_delegate/README.md#agy-の出力を見る) の手順で契約との違いを調べる。agy は直接起動しない。 |
+| `agy_error_present`・`status_not_success`・`nonzero_exit`・`no_output`・`stderr_error`・`stderr_unrecognized` | agy が失敗を報告した、非 0 で終わった、または標準エラーに失敗表示や未知の内容があった。 | 当該の実行記録の `error` と `stderr_length`、公開された終了コードと status を確認する。ログインやクォータなど、確認できた原因を除く。自動で再試行しない。原因が分からなければ、主文脈が確認用の worktree を作り、[agy の出力を見る](../../agy_delegate/README.md#agy-の出力を見る) の手順で標準エラーの中身を確かめる。agy は直接起動しない。 |
 
 ## Windows 側の照合を調べる
 
