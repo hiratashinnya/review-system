@@ -26,7 +26,7 @@
 
 | 理由 | 出るとき | 回復 |
 |---|---|---|
-| `workspace_is_main_worktree`・`workspace_not_linked_worktree` | 本体の作業ツリー、または linked worktree の root 以外を渡した。 | `guidance` に沿って主文脈が `git worktree add` で worktree を用意し、その root を `--workspace` に渡す。 |
+| `workspace_is_main_worktree`・`workspace_not_linked_worktree` | 本体の作業ツリー、または linked worktree の root 以外を渡した。 | `guidance` に沿って主文脈が `git worktree add` で worktree を用意し、その root を[依頼元に指定して](../../agy_delegate/README.md#普段の使い方)依頼し直す。 |
 | `workspace_missing` | 依頼元が無いか、途中に通常ファイルがあって辿れない。 | 実在する linked worktree の root を渡す。 |
 | `workspace_contains_other_worktree` | 内側に別の worktree が登録されている。内側のディレクトリだけを消しても登録が残っていれば出る。 | 内側に登録が無い linked worktree の root を渡す。残った登録を消すかは主文脈がオーナーに確認する。 |
 | `permission_path_invalid` | パスが相対、symlink や `..` を通る、ディレクトリでない、使えない文字を含む、または長さや権限のため辿れない。 | パスや権限を直し、条件を満たす linked worktree の root を、symlink や `..` を含まない絶対パスで渡す。 |
@@ -52,15 +52,17 @@
 
 ### global の設定
 
+許可の規則に入る定数（実行面・指示文・許可コマンド）が違う版のラッパーは、互いの書いた global を管理形と認めない。そのため、worktree ごとに交互に使うと互いに止まる。使う worktree を同じ版にそろえてから、保全からやり直す。そろえずにやり直すと、もう一方の版が止まる。
+
 | 理由 | 出るとき | 回復 |
 |---|---|---|
 | `settings_global_unreadable_or_invalid` | global が無いか、アクセス権・symlink や junction・読み取り中の変更などにより、通常ファイルとして 1 MiB 以下の内容を読めない。JSON オブジェクトとして一意に読めないか、baseline の指紋を作れない場合も出る。`run`・`inspect` では `permissions` が無いかオブジェクトでない場合も出る。 | オーナーが設定の置き場とファイル種別・権限を直す。中身に問題があれば、agy の画面で保存し直すかファイルを修復する。並行する書き手の終了を待ち、保全からやり直す。読める JSON オブジェクトの `permissions` だけが原因なら手で補わず、主文脈が保全からやり直す。 |
 | `settings_global_credits_not_disabled` | 初回適用時の `useG1Credits` が省略でも厳密な `false` でもない。 | オーナーが agy の `/config` で確認し、`useG1Credits` を `false` にしてから、保全からやり直す。 |
 | `settings_global_ask_present` | `ask` に規則がある。 | 画面での変更や設定の復元など、管理形から外れた理由を確かめ、保全からやり直す。 |
 | `settings_global_allow_too_broad` | 読み書きの対象が複数あるか、対象が本体の作業ツリーなど依頼元にできない場所を指す。元の worktree の場所に別のディレクトリがある場合や、対象の存在を確かめられない場合も出る。 | 設定が指す場所と変わった理由を確かめ、保全からやり直す。 |
-| `settings_global_command_not_read_only` | コマンド規則が管理形の読み取り専用コマンド規則と一致しない。 | 設定の変更や、規則の異なる版で書いた可能性を確認し、使用するラッパーの版をそろえて保全からやり直す。 |
-| `settings_global_corpus_deny_missing`・`settings_global_execution_deny_missing`・`settings_global_instruction_deny_missing` | corpus・実行面・エージェントへの指示文のうち、該当する書込拒否規則が足りない。 | 設定の変更や、規則の異なる版で書いた可能性を確認し、使用するラッパーの版をそろえて保全からやり直す。 |
-| `settings_global_unrecognized` | 未知の規則・群、規則の型の不正、読み書きの対象の欠落、別の distro の表記などがある。`WSL_DISTRO_NAME` が無いか条件外でも出る。 | 環境変数が原因なら [distro の条件](../../agy_delegate/README.md#依頼元にできる場所) に合わせて再依頼する。設定が変わった場合は経緯を確認し、使用するラッパーの版をそろえて保全からやり直す。 |
+| `settings_global_command_not_read_only` | コマンド規則が管理形の読み取り専用コマンド規則と一致しない。 | 設定が変わった経緯を確認する。版の違う worktree を交互に使っていれば、上のとおり版をそろえる。その後、保全からやり直す。 |
+| `settings_global_corpus_deny_missing`・`settings_global_execution_deny_missing`・`settings_global_instruction_deny_missing` | corpus・実行面・エージェントへの指示文のうち、該当する書込拒否規則が足りない。 | 設定が変わった経緯を確認する。版の違う worktree を交互に使っていれば、上のとおり版をそろえる。その後、保全からやり直す。 |
+| `settings_global_unrecognized` | 未知の規則・群、規則の型の不正、読み書きの対象の欠落、別の distro の表記などがある。`WSL_DISTRO_NAME` が無いか条件外でも出る。 | 環境変数が原因なら [distro の条件](../../agy_delegate/README.md#依頼元にできる場所) に合わせて再依頼する。それ以外は、設定が変わった経緯を確認する。版の違う worktree を交互に使っていれば、上のとおり版をそろえる。その後、保全からやり直す。 |
 | `settings_global_write_failed` | 置換に失敗した。書く前に依頼元が移動・消失した、distro やパスから Windows 表記を作れない、global を読み直せない、または内容を JSON に書き出せない場合も出る。 | global は置換前のまま。空き容量・ディレクトリの権限・distro・依頼元の条件を直し、`run` は再依頼、`setup apply` は同じ保全物で再適用する。読取の異常は `settings_global_unreadable_or_invalid` に従う。深すぎる入れ子など内容の異常を直したら、保全からやり直す。 |
 | `settings_global_write_unverified` | 書いた global を今回の依頼元の管理形として読み直せない。書込後に変わった場合や、1 MiB を超えた場合も出る。`setup apply` の最終確認でこの理由だけなら、2 回の読み取りの間に変更された可能性もある。 | 並行する書き手を止め、`inspect` の理由・分類・`write_root_sha256` から設定と依頼元を確認する。設定は自動で戻らない。変更が許可を広げないことを確かめ、必要な修正をして保全からやり直す。 |
 | `settings_global_changed_during_run` | 版照会後に global が変わったか、読めなくなった。同じ内容でも依頼元の条件が変わり、管理形として認められなくなれば出る。 | 並行する書き手を止め、併記された理由に従う。設定と依頼元を確認してから再依頼する。 |
@@ -121,7 +123,7 @@
 |---|---|---|
 | `print_timeout`・`process_timeout` | 時間切れ。後者はラッパーが外側から打ち切った。 | 残った変更を確認する。再依頼できる場合は `--print-timeout` を延ばすか依頼を分ける。次の run が `agy_process_still_running` で止まれば、その回復に従う。 |
 | `d0_denied_actions` | agy が応答の `denied_actions` に拒否を報告した。 | 許可を広げず、同じ依頼を再試行しない。当該実行の記録を確認して停止を報告する。 |
-| `json_invalid`・`field_invalid:<欄>`・`unknown_output_fields` | JSON が読めないか、欄の欠落・型・未知の欄などで応答が受理版の契約に合わない。 | 部分応答を成果として扱わない。続く場合は [版の再確認手順](../../agy_delegate/README.md#agy-の版が上がって止まったとき) に沿って応答の形を確認する。 |
+| `json_invalid`・`field_invalid:<欄>`・`unknown_output_fields` | JSON が読めないか、欄の欠落・型・未知の欄などで応答が受理版の契約に合わない。 | 部分応答を成果として扱わない。続く場合は、主文脈が確認用の worktree を作り、[応答の形を見る](../../agy_delegate/README.md#応答の形を見る) の手順で契約との違いを調べる。agy は直接起動しない。 |
 | `agy_error_present`・`status_not_success`・`nonzero_exit`・`no_output`・`stderr_error`・`stderr_unrecognized` | agy が失敗を報告した、非 0 で終わった、または標準エラーに失敗表示や未知の内容があった。 | 当該の実行記録の `error` と `stderr_length`、公開された終了コードと status を確認する。ログインやクォータなど、確認できた原因を除く。自動で再試行しない。 |
 
 ## Windows 側の照合を調べる

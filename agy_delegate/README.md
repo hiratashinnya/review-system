@@ -12,7 +12,7 @@ agy に作業を依頼する Python ラッパーです。Python の標準ライ�
 
 | 条件 | 満たさないとき |
 |---|---|
-| linked worktree の root である | 本体の作業ツリーの root なら `workspace_is_main_worktree`、linked worktree の root でなければ `workspace_not_linked_worktree` と案内を返します。agy を起動せずに止まります。`git worktree add` で worktree を作り、その root を `--workspace` に渡して依頼し直してください。 |
+| linked worktree の root である | 本体の作業ツリーの root なら `workspace_is_main_worktree`、linked worktree の root でなければ `workspace_not_linked_worktree` と案内を返します。agy を起動せずに止まります。`git worktree add` で worktree を作り、その root を [依頼元に指定して](#普段の使い方) 依頼し直してください。 |
 | 内側に別の登録済み worktree がない | `workspace_contains_other_worktree` で止まります。内側のディレクトリを消しても Git に登録が残っていれば該当します。 |
 | 実在するディレクトリの絶対パスである | symlink や `..` を通るパスは使えません。 |
 | パスが許可された文字だけで成り立つ | 使えるのは ASCII 英数字、半角空白、`/`、`_`、`.`、`:`、`-`、ひらがな、カタカナ、CJK 統合漢字（拡張 A を含む）です。引用符、タブ、括弧、`%` などは使えません。 |
@@ -62,7 +62,16 @@ Windows の利用者ディレクトリは実行ファイルの配置から決ま
 
 ## 普段の使い方
 
-初回の設定適用が済んだら、主文脈が `agy-delegate` に依頼します。担当は自分のセッションの worktree の root を `--workspace` に渡します。依頼ごとの設定準備は不要です。時刻の経過、`agy_delegate` のコードの変更、worktree の追加だけでは止まりません。
+初回の設定適用が済んだら、主文脈が `agy-delegate` に依頼します。依頼ごとの設定準備は不要です。
+
+担当が `--workspace` に渡す依頼元は、次のように決まります。担当は自分の判断で別の worktree を選びません。
+
+- 呼出元が依頼元を指定したら、その root を渡します。
+- 指定がなければ、担当は自分のセッションの worktree の root を渡します。
+
+本体の作業ツリーのセッションから依頼するときは、主文脈が `git worktree add` で worktree を作り、その root を依頼元に指定します。指定せずに依頼して止まったときも、同じセッションからこの形で依頼し直せます。依頼元が別の worktree でも、担当は自分のセッションのリポジトリの root でラッパーを起動します（[CLI](#cli)）。
+
+時刻の経過、`agy_delegate` のコードの変更、worktree の追加だけでは止まりません。例外は、許可の規則に入る定数（実行面・指示文・許可コマンド）が変わったときです。ラッパーは、定数の違う版が書いた global を管理形と認めずに止まります。定数の違う worktree のラッパーを交互に使うと、互いに止まります。使う worktree を同じ版にそろえてから、[保全と適用](#初回の設定適用) をやり直してください。そろえずにやり直すと、もう一方の版が止まります。
 
 `run` は、現在の global がいずれかの依頼元の管理形で、baseline とも一致するとき、`permissions` を今回の依頼元の管理形に切り替えます。すでにその管理形なら書き込みません。
 
@@ -95,7 +104,7 @@ python3 -m agy_delegate setup backup --executable <agy>
 python3 -m agy_delegate setup apply --executable <agy> --workspace <依頼元> --backup <backup_path> --backup-sha256 <sha256>
 ```
 
-リポジトリの root を cwd にして起動します。動くのは、その worktree にあるラッパーです。
+リポジトリの root を cwd にして起動します。動くのは、cwd の作業ツリーにあるラッパーです。`--workspace` に別の worktree を渡しても、そこにあるラッパーには替わりません。担当の gate は、セッションのリポジトリの root と違う cwd を拒否します。
 
 `<agy>` には、Windows の利用者ディレクトリ（`Users/<windows-user>`）の `AppData/Local/agy/bin/agy.exe` の実体か、それを指す `~/.local/bin/agy` を渡します。パスや依頼文は引数配列か安全な引用で渡してください。ラッパーはシェルを介さずに agy を起動します。
 
@@ -244,7 +253,7 @@ Select-String -Pattern '<検索語>' -Path '<パス>' [-SimpleMatch]
 
 ## 実測出力契約
 
-受理版は [`output_contract.py`](output_contract.py) の `CONTRACT_VERSION`（現在は `1.4.8`）です。固定の project を付けて `--version` を実行します。終了コードが 0、前後の空白を除いた標準エラーが空、前後の空白を除いた標準出力が受理版と一致する場合だけ通ります。確認した版は結果と実行記録に残ります。
+受理版は [`output_contract.py`](output_contract.py) の `CONTRACT_VERSION` の値です。固定の project を付けて `--version` を実行します。終了コードが 0、前後の空白を除いた標準エラーが空、前後の空白を除いた標準出力が受理版と一致する場合だけ通ります。確認した版は結果と実行記録に残ります。
 
 | agy の出力項目 | 契約 |
 |---|---|
@@ -261,21 +270,39 @@ Select-String -Pattern '<検索語>' -Path '<パス>' [-SimpleMatch]
 
 ## agy の版が上がって止まったとき
 
-`agy_version_unverified_or_mismatch` が版の違いによる場合は、次の手順で受理版を更新します。版照会そのものの失敗は [回復手順](../.ai/troubleshooting/agy-delegate.md) を参照してください。
+`agy_version_unverified_or_mismatch` が版の違いによる場合は、まず main の `CONTRACT_VERSION` を確かめます。新しい版に更新済みなら、main を取り込んだ作業ツリーのラッパーで依頼し直してください。更新がまだなら、主文脈が次の手順で受理版を更新します。版照会そのものの失敗は [回復手順](../.ai/troubleshooting/agy-delegate.md) を参照してください。
 
-1. 確認用の worktree を作り、作業ブランチのラッパーで `CONTRACT_VERSION` だけを新しい版に変えます。版が違うと依頼を渡す agy が起動しないため、このラッパーで確認します。
-2. 新しい版の出力 JSON が契約に合うことを確かめます。形が変わっていれば、契約も同じ作業ブランチで直します。
+1. 確認用の worktree を作り、作業ブランチのラッパーで `CONTRACT_VERSION` だけを新しい版に変えます。版が違うと依頼を渡す agy が起動しないため、この worktree の root を cwd にして、このラッパーで確認します。
+2. 新しい版の出力 JSON が契約に合うことを確かめます。`json_invalid`・`field_invalid:<欄>`・`unknown_output_fields` が出たら、[応答の形を見る](#応答の形を見る) の手順で違いを調べ、契約も同じ作業ブランチで直します。
 3. 依頼元への読み書き、corpus・実行面・指示文への書き込み拒否、読み取り専用コマンドの許可と範囲外の拒否を実機で確かめ、作業の Issue に結果を記録します。
 4. 通常の `run` の前後を比べ、global の `permissions` 以外の値と、project・shared が変わらないことを確かめます。
-5. 確認が済んだら PR で受理版を更新します。それまでは main の定数を維持します。
+5. 確認が済んだら、1つの PR で次をまとめて更新します。それまでは main の定数を維持します。
+   - `output_contract.py` の `CONTRACT_VERSION`。形が変わった場合は、契約の検査と [実測出力契約](#実測出力契約) の表。
+   - `tests/fixtures/agy_delegate/<版>/` に置く新しい版の秘匿済みの記録と、[実測出力契約](#実測出力契約) にある記録へのリンク。
+   - 版の値や記録のパスを書いた試験。
 
 baseline との違いで止まる場合は、変化が許可を広げないことを確かめてから `setup backup` と `setup apply` をやり直してください。
 
+### 応答の形を見る
+
+応答が契約に合わないとき、実行記録に残るのは理由と既知の欄だけで、未知の欄の名前も agy の標準出力も残りません。主文脈が、確認用の worktree だけでラッパーに一時の変更を加えて調べます。agy は直接起動せず、必ずラッパーの `run` を使います。起動前の検査は変わりません。
+
+1. `agy_delegate/results.py` の `normalize` の末尾にある `return result` の直前に、`result.response = stdout` の1行を足します。
+2. 確認用の worktree の root を cwd にして、`--workspace` にも同じ root を渡し、秘密を含まない短い依頼を `run` で渡します。この結果は成果に使いません。
+3. 報告の `run_id` から `tmp/agy/<run_id>/result.json`（`0600`）を開きます。`response` に agy の標準出力がそのまま入っているので、欄の名前と型を [実測出力契約](#実測出力契約) の表と比べます。JSON として読めない出力も、ここで確かめられます。
+4. Issue と PR には、欄の名前と型だけを書きます。試験データは、今の版の秘匿済みの記録と同じ形にします。応答やエラーの文、会話 ID、利用者名、秘密の値は、どちらにも載せません。
+5. 足した1行は commit しません。契約を直す前に取り除き、差分に残っていないことを確かめます。
+
 ## 設定を元に戻す
 
+次の手順は、global の `settings.json` の全体を、初回の適用の前に保全した内容に置き換えます。許可だけでなく、ほかの値も保全した時点に戻ります。
+
 1. agy の画面を閉じ、`run` や `setup apply` が動いていないことを確かめます。
-2. run lock を保持して、保全物を global の `settings.json` に書き戻します。`run` や `setup apply` が lock を保持していると、`flock` はコピーせずに終了コード 1 を返します。`cp` 自身が終了コード 1 を返す場合もあるため、エラーの内容を確認してください。
-3. 書き戻したファイルの SHA-256 が `setup backup` の報告値と一致することを確かめます。
+2. `setup backup` で今の設定を控えます。控えを作れなければ書き戻さず、報告の理由を [回復手順](../.ai/troubleshooting/agy-delegate.md) で解消してください。
+3. 書き戻す保全物を選びます。初回の `setup apply` の前に作り、作業の Issue に記録したものを使います。適用した後に作った保全物は、2. の控えも含めて、適用した後の許可が入っているため使いません。
+4. run lock を保持して、選んだ保全物を global の `settings.json` に書き戻します。`run` や `setup apply` が lock を保持していると、`flock` はコピーせずに終了コード 1 を返します。`cp` 自身が終了コード 1 を返す場合もあるため、エラーの内容を確認してください。
+5. 書き戻したファイルの SHA-256 が、選んだ保全物の `setup backup` の報告値と一致することを確かめます。
+6. 保全した後に変えた許可以外の設定が要る場合は、2. の控えで値を確かめ、オーナーが agy の画面で設定し直します。
 
 ```sh
 flock -n ~/.local/state/agy-delegate/managed/v1/run.lock cp -- '<保全物>' '<global の settings.json>'

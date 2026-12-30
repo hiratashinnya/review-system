@@ -8,11 +8,11 @@
 
 呼出元の依頼・実行権限・既存停止条件を最初に確認する。#513 の停止中にラッパーを代替経路として使わない。D0 に該当すれば既存証拠の確認と停止報告だけを行う。ラッパーを生の agy、別 transport、別会話で迂回しない。
 
-「依頼元」は `--workspace` に渡す linked worktree の root。担当は自分のセッションの worktree の root を渡す。本体の作業ツリーでは `workspace_is_main_worktree` と案内が返る。担当の gate では `git` を使えないため、worktree を作ってから依頼し直すよう呼出元へ返す。
+「依頼元」は `--workspace` に渡す linked worktree の root。呼出元が依頼元を指定したら、その root を渡す。指定がなければ、自分のセッションの worktree の root を渡す。自分の判断で別の worktree を選ばない（[普段の使い方](../../agy_delegate/README.md#普段の使い方)）。本体の作業ツリーを渡すと、agy を起動せずに `workspace_is_main_worktree` と案内が返る。担当の gate では `git` を使えないため、worktree を作り、その root を依頼元に指定して依頼し直すよう呼出元へ返す。
 
 - 実在する絶対パスを使い、symlink と `..` を避ける。使える文字は ASCII 英数字、半角空白、`/`、`_`、`.`、`:`、`-`、ひらがな、カタカナ、CJK 統合漢字（拡張 A を含む）。パスの要素は点や半角空白で終えてはならない。
 - WSL の distro 名は ASCII 英数字、`_`、`.`、`-` だけで、空や末尾が点の名前は使えない。条件を満たす場所に worktree を用意するよう呼出元へ返す。詳細は [依頼元にできる場所](../../agy_delegate/README.md#依頼元にできる場所)。
-- 正規の実行ファイルと cwd を確認する。リポジトリの root を cwd にしてラッパーを起動する。gate は別の cwd を拒否する。依頼を渡す子プロセスの cwd は依頼元。
+- 正規の実行ファイルと cwd を確認する。自分のセッションのリポジトリの root を cwd にして、そこにあるラッパーを起動する。依頼元が別の worktree でも cwd は変えない。gate は別の cwd を拒否する。依頼を渡す子プロセスの cwd は依頼元。
 
 設定の検査は必須。`inspect` は何も書かない診断で、合格しても `run` の成功は保証できない。
 `run` は毎回、global の `permissions` を確認し、必要なら今回の依頼元の管理形へ切り替える。担当は設定を手で変更せず、許可も広げない。保全と初回適用の `setup` は主文脈が行う。[初回の設定適用](../../agy_delegate/README.md#初回の設定適用)
@@ -79,7 +79,7 @@ prompt は安全に引数として渡し、shell 文字列へ連結しない。�
 
 ## 現在の利用制約（運用状態の正本）
 
-- Claude Code の主文脈は、初回の設定適用が済み、依頼元が linked worktree の root なら、この担当に委譲できる。依頼のたびにオーナーや主文脈が設定を書き換えるなどの準備は要らない。時刻の経過、`agy_delegate` のコード変更、worktree の追加だけでは止まらない。
+- Claude Code の主文脈は、初回の設定適用が済み、依頼元が linked worktree の root なら、この担当に委譲できる。依頼のたびにオーナーや主文脈が設定を書き換えるなどの準備は要らない。時刻の経過、`agy_delegate` のコード変更、worktree の追加だけでは止まらない。例外は、許可の規則に入る定数（実行面・指示文・許可コマンド）が違う版のラッパーを使うとき。worktree ごとに交互に使うと互いに止まるので、主文脈が版をそろえてから保全と適用をやり直す。[普段の使い方](../../agy_delegate/README.md#普段の使い方)
 - project・shared の層に許可がある場合や、global の許可が管理形でない場合は起動できない。
 - 受理する agy の版は [`output_contract.py`](../../agy_delegate/output_contract.py) の `CONTRACT_VERSION` が示す1つだけ。版が上がると停止する。[再確認の手順](../../agy_delegate/README.md#agy-の版が上がって止まったとき)
 - 運用上はマシン全体で1件ずつ実行する。ラッパーは実行 UID のホームにある run lock を使い、同じ lock を使う依頼を worktree をまたいで1件に制限する。別々の worktree からの同時実行は #891 で扱う。
