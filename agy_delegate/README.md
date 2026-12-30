@@ -133,7 +133,8 @@ python3 -m agy_delegate setup apply --executable <agy> --workspace <依頼元> -
 
 - `--caller-state ready|stopped` は必須です。呼出元が起動してよいと確認できたときだけ `ready` を渡してください。`stopped` は `caller_stopped` で止まります。
 - `--prompt` には空でない依頼文を、`--print-timeout` には1〜3600の整数秒を渡します。この秒数に10秒を足しても agy が終わらなければ、ラッパーが打ち切ります。複数の `--prompt` は全件が終わってから、入力順に1行ずつ報告します。
-- 継続には `--conversation <会話 ID>` を使います。画像回収には `--images --brain <brain ディレクトリ>` を使い、実在するディレクトリを渡します。
+- 継続には `--conversation <会話 ID>` を使います。
+- 画像回収には `--images --brain <brain ディレクトリ>` を使います。`--brain` には、`<agy>` の実体がある Windows の利用者ディレクトリの `.gemini/antigravity-cli/brain` を、WSL のパス（例: `/mnt/c/Users/<windows-user>/.gemini/antigravity-cli/brain`）で渡します。渡すのは brain 自体で、その下にある会話 ID ごとのディレクトリではありません。この置き場は agy 1.4.8 で確かめたもので、版が変わると移ることがあります。返された会話 ID のディレクトリが brain の下に無ければ、置き場が移っていないかを確かめてください。
 - 任意の agy フラグ、検査の省略、自動再試行はありません。
 
 | 欄 | 内容 |
@@ -287,7 +288,7 @@ Select-String -Pattern '<検索語>' -Path '<パス>' [-SimpleMatch]
    - `tests/fixtures/agy_delegate/<版>/` に置く新しい版の秘匿済みの記録と、[実測出力契約](#実測出力契約) にある記録へのリンク。記録は、手順2で取った標準出力から、[agy の出力を見る](#agy-の出力を見る) の手順6のとおりに作ります。
    - 版の値や記録のパスを書いた試験と、記録の欄を照合する試験。
 
-手順3に進む前に baseline との違いで止まった場合は、変化が許可を広げないことを確かめてから `setup backup` と `setup apply` をやり直してください。許可を広げる変化なら、先にオーナーが元の値に戻します。
+手順3に進む前に baseline との違いで止まった場合は、[変化が許可を広げないことを確かめて](../.ai/troubleshooting/agy-delegate.md#変化が許可を広げないことを確かめる) から、`setup backup` と `setup apply` をやり直してください。許可が広がっていた場合と、決められない場合の次の手も、リンク先にあります。
 
 ### agy の出力を見る
 

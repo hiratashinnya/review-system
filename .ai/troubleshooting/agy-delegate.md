@@ -13,7 +13,22 @@
 
 担当は設定・lock・ファイルを直さず、理由と確認できた事実を呼出元へ返す。`setup backup`・`setup apply` と lock の後始末は主文脈が行う。Windows 側のプロセス、インストール、管理設定、agy の画面はオーナーが扱う。
 
-以下の「保全からやり直す」は、主文脈が README の [初回の設定適用](../../agy_delegate/README.md#初回の設定適用) に沿って保全と適用を行うことを指す。
+以下の「保全からやり直す」は、主文脈が README の [初回の設定適用](../../agy_delegate/README.md#初回の設定適用) に沿って保全と適用を行うことを指す。適用した後に global の `permissions` 以外の値や project・shared の設定が変わったとき、または baseline を使えないときは、先に [変化が許可を広げないことを確かめる](#変化が許可を広げないことを確かめる)。
+
+### 変化が許可を広げないことを確かめる
+
+適用の検査は、動作モードなどの値が許可を広げるかを見ない。主文脈が先に確かめ、次の手が決まるまで `setup apply` を行わない。
+
+1. 変わった値を調べる。
+   - global: 最後に baseline を書いた適用に使った保全物と、今の中身を比べる。Issue #607 の `setup apply` の記録で `settings_sha256_before` に値がある最後の回（失敗した回も含む）を探し、ファイルの SHA-256 がその値と同じ保全物を使う。[設定を元に戻す](../../agy_delegate/README.md#設定を元に戻す) ときの保全物とは選び方が違う。記録がそろっていて、値がある回が無ければ、`--backup` に渡した保全物と比べる。`permissions` は適用が管理形に置き換えるので比べない。
+   - project・shared: 前の中身は残っていない（baseline にあるのは有無と SHA-256 だけ）。今の中身にある値を、すべて新しく足された値とみなす。適用はファイルが無い状態も認めるので、消えた値は問わない。
+2. 変わった値のうち、agy が読み書き・実行できる範囲か、確認を求めるかどうかに関わるものを見る（例: 動作モードの `agentMode`）。
+3. 上から順に当てはめて、次の手を決める。
+   - 許可を広げる値があれば、オーナーが agy の画面で元の値に戻す（project・shared では、その値を取り除く）。戻したら手順1からやり直す。
+   - 記録か保全物が足りずに比べられないか、許可を広げるか分からない値があれば、オーナーの判断を仰ぐ。広げると判断された値はオーナーが直し、手順1からやり直す。広げないと判断されたら、保全からやり直す。
+   - どちらでもなければ、保全からやり直す。
+
+設定の中身には秘密や利用者名が入りうる。Issue と PR には、値の名前と判断だけを書く。
 
 ### 呼出元の状態と引数
 
@@ -64,7 +79,7 @@
 | `settings_global_corpus_deny_missing`・`settings_global_execution_deny_missing`・`settings_global_instruction_deny_missing` | corpus・実行面・エージェントへの指示文のうち、該当する書込拒否規則が足りない。 | 設定が変わった経緯を確認する。版の違う worktree を交互に使っていれば、上のとおり版をそろえる。その後、保全からやり直す。 |
 | `settings_global_unrecognized` | 未知の規則・群、規則の型の不正、読み書きの対象の欠落、別の distro の表記などがある。`WSL_DISTRO_NAME` が無いか条件外でも出る。 | 環境変数が原因なら [distro の条件](../../agy_delegate/README.md#依頼元にできる場所) に合わせて再依頼する。それ以外は、設定が変わった経緯を確認する。版の違う worktree を交互に使っていれば、上のとおり版をそろえる。その後、保全からやり直す。 |
 | `settings_global_write_failed` | 置換に失敗した。書く前に依頼元が移動・消失した、distro やパスから Windows 表記を作れない、global を読み直せない、または内容を JSON に書き出せない場合も出る。 | global は置換前のまま。空き容量・ディレクトリの権限・distro・依頼元の条件を直し、`run` は再依頼、`setup apply` は同じ保全物で再適用する。読取の異常は `settings_global_unreadable_or_invalid` に従う。深すぎる入れ子など内容の異常を直したら、保全からやり直す。 |
-| `settings_global_write_unverified` | 書いた global を今回の依頼元の管理形として読み直せない。書込後に変わった場合や、1 MiB を超えた場合も出る。`setup apply` の最終確認でこの理由だけなら、2 回の読み取りの間に変更された可能性もある。 | 並行する書き手を止め、`inspect` の理由・分類・`write_root_sha256` から設定と依頼元を確認する。設定は自動で戻らない。変更が許可を広げないことを確かめ、必要な修正をして保全からやり直す。 |
+| `settings_global_write_unverified` | 書いた global を今回の依頼元の管理形として読み直せない。書込後に変わった場合や、1 MiB を超えた場合も出る。`setup apply` の最終確認でこの理由だけなら、2 回の読み取りの間に変更された可能性もある。 | 並行する書き手を止め、`inspect` の理由・分類・`write_root_sha256` から設定と依頼元を確認する。設定は自動で戻らない。[変更が許可を広げないことを確かめ](#変化が許可を広げないことを確かめる)、必要な修正をして保全からやり直す。 |
 | `settings_global_changed_during_run` | 版照会後に global が変わったか、読めなくなった。同じ内容でも依頼元の条件が変わり、管理形として認められなくなれば出る。 | 並行する書き手を止め、併記された理由に従う。設定と依頼元を確認してから再依頼する。 |
 
 ### project と shared の設定
@@ -73,7 +88,7 @@
 |---|---|---|
 | `settings_project_permissions_present`・`settings_shared_permissions_present` | 初回適用の検査で、該当層の `permissions`・`allow`・`ask`・`deny` のいずれかに設定値が見つかった。 | オーナーが agy の画面で該当する層の許可を取り除いてから、保全からやり直す。 |
 | `settings_project_layer_unreadable_or_invalid`・`settings_shared_layer_unreadable_or_invalid` | 該当層を JSON オブジェクトとして読めない。ファイルの種別、大きさ、権限、symlink や junction に問題がある場合も出る。 | `settings_global_unreadable_or_invalid` と同様に、オーナーが該当するファイルと途中のディレクトリを確認して直す。その後、保全からやり直す。 |
-| `settings_project_layer_changed`・`settings_shared_layer_changed` | 該当層の有無や内容が baseline と異なるか、読み直せない。適用の最終確認でも出る。 | 並行する書き手を止める。読めないときは該当層の読み取りの回復に従う。変化が許可を広げないことを確かめ、保全からやり直す。 |
+| `settings_project_layer_changed`・`settings_shared_layer_changed` | 該当層の有無や内容が baseline と異なるか、読み直せない。適用の最終確認でも出る。 | 並行する書き手を止める。読めないときは該当層の読み取りの回復に従う。[変化が許可を広げないことを確かめ](#変化が許可を広げないことを確かめる)、保全からやり直す。 |
 
 ### 保全と baseline
 
@@ -82,10 +97,10 @@
 | `settings_backup_inside_git_worktree` | 固定の保全先か、その祖先に `.git` がある。ホームやその上も対象。 | 主文脈がオーナーと `.git` の用途を確認する。不要な残置物なら保全して除き、使用中の作業ツリーなら保全先を含まない場所へ移す。保全先は引数で変えられない。 |
 | `settings_backup_exists` | 同じ名前の保全物が既にある。既存の保全物はそのまま。 | `setup backup` をもう一度行う。 |
 | `settings_backup_unreadable`・`settings_backup_sha256_mismatch` | 保全物を読めないか、その SHA-256 が指定値と異なる。 | 保全報告を JSON として読み、`backup_path` と `sha256` の値をそのまま渡す。`\u` のエスケープ表示は JSON として読んだ値を使う。それでも出る場合はその保全物を使わず、保全からやり直す。 |
-| `settings_global_differs_from_backup` | 保全してから global が変わった。適用済みの設定に同じ保全物を使っても出る。 | 変化が許可を広げないことを確かめ、保全からやり直す。 |
+| `settings_global_differs_from_backup` | 保全してから global が変わった。適用済みの設定に同じ保全物を使っても出る。 | [変化が許可を広げないことを確かめ](#変化が許可を広げないことを確かめる)、保全からやり直す。 |
 | `settings_backup_unwritable`・`settings_baseline_unwritable` | 保全物または baseline を書けない。書込に失敗した baseline は置換されない。 | 空き容量と置き場・祖先の種別、symlink、所有者、モードを確かめる。`getent passwd "$(id -u)"` で、実行 UID のエントリと `..` を含まない絶対パスのホームも確認する。原因を直して保全からやり直す。 |
 | `settings_baseline_missing` | 初回適用前、または baseline が消えた、壊れた、読み取り中に変わった、もしくは安全に読めない。passwd からホームを得られない場合も出る。 | 読み取り中に変わったなら書き手が終わってから確認する。置き場と利用者情報は `settings_baseline_unwritable` と同じ観点で確認する。原因を直し、baseline が無いか使えなければ保全からやり直す。 |
-| `settings_global_other_members_changed` | global の `permissions` 以外の値が baseline と異なる。適用の最終確認でも出る。 | 並行する書き手を止め、変化が許可を広げないことを確かめてから保全からやり直す。 |
+| `settings_global_other_members_changed` | global の `permissions` 以外の値が baseline と異なる。適用の最終確認でも出る。 | 並行する書き手を止め、[変化が許可を広げないことを確かめ](#変化が許可を広げないことを確かめる)、保全からやり直す。 |
 
 ### lock と残ったプロセス
 
@@ -113,9 +128,9 @@
 
 | 理由 | 出るとき | 回復 |
 |---|---|---|
-| `brain_unavailable` | `--images` を指定したが、`--brain` が無いか実在するディレクトリを指さない。途中の権限や長すぎるパスが原因の場合もある。 | パスと権限を直し、実在するディレクトリを `--brain` に渡す。 |
-| `brain_invalid`・`image_path_escape`・`image_symlink_or_nonfile` | brain や会話ディレクトリを安全に開けないか、対象の画像が symlink、通常ファイル以外、または読み取り不能。 | symlink でない brain を渡し、画像の置き場とパス・権限を確認する。再依頼できる場合は新しい会話で依頼する。 |
-| `image_source_replaced`・`image_baseline_unavailable`・`image_missing` | 取得元が変わった、過去と今回の画像を区別できない、または今回の画像が無い。 | 取得元を変える処理を止め、再依頼できる場合は新しい会話で依頼する。他会話や最新画像から補わない。 |
+| `brain_unavailable` | `--images` を指定したが、`--brain` が無いか実在するディレクトリを指さない。途中の権限や長すぎるパスが原因の場合もある。 | パスと権限を直し、[brain の置き場](../../agy_delegate/README.md#run-の引数と報告) を `--brain` に渡す。 |
+| `brain_invalid`・`image_path_escape`・`image_symlink_or_nonfile` | brain や会話ディレクトリを安全に開けないか、対象の画像が symlink、通常ファイル以外、または読み取り不能。 | 先に、渡した `--brain` が [brain の置き場](../../agy_delegate/README.md#run-の引数と報告) と同じか確かめる。symlink でない brain を渡し、画像の置き場とパス・権限を確認する。再依頼できる場合は新しい会話で依頼する。 |
+| `image_source_replaced`・`image_baseline_unavailable`・`image_missing` | 取得元が変わった、過去と今回の画像を区別できない、または今回の画像が無い。 | 先に、渡した `--brain` が [brain の置き場](../../agy_delegate/README.md#run-の引数と報告) と同じか確かめ、違えば直す。取得元を変える処理を止め、再依頼できる場合は新しい会話で依頼する。他会話や最新画像から補わない。 |
 
 ### agy の応答と時間切れ
 
