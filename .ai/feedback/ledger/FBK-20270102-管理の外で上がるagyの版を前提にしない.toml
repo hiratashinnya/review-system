@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20270102-管理の外で上がるagyの版を前提にしない"
+topic = "管理の外で上がるagyの版を前提にしない"
+theme = "品質原則"
+occurred_at = 2027-01-02
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/README.md", "agy_delegate/adr/ADR-20261205-agy常用化のため安全設計を7点見直す.toml", "agy_delegate/change_plan/CP-607.toml", "change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 900
+round = 75
+finding_ids = ["F-607-179"]
+
+[narrative]
+background = '''
+Issue #607 の実機確認は、手元の agy が 1.4.8 から 1.5.7 に上がっていて止まった。agy のログには 2026-11-13 に自動更新を始めた記録があり、ラッパーを通さずに agy を動かすと更新されうる。計画は、確かめた1つの版との完全一致を保ち、版が上がるたびに人が実機で確かめて PR で定数を更新する形にしていた。主文脈は、審査の指摘5件（版を上げる前の確認の不足など）をこの計画のまま直すかを尋ねた。
+'''
+recommendation = '''
+受け付ける版は1つだけのままとし、審査の指摘5件を今の計画の文章で直す。版が上がったら止まり、人が確かめてから PR で受理版を更新する。
+'''
+recommendation_reason = '''
+確かめていない版で拒否を見逃さないため。2026-12-04 の「agy 本体の版が上がって止まることは不合格にしない」というオーナー判断にも沿っていたため。
+'''
+uncertainty = '''
+オーナーの指摘は agy の版についてのもので、管理できないほかの前提（会話の記録の形など）をどこまで同じ考えで見直すかは確かめていない。自動の確認の項目と、確認できない変化の扱いは、計画と審査で決める。
+'''
+owner_verbatim = '''
+版を上げる云々はagyのバージョンか？管理外で上げられたらどうする？コントロールできないものを前提にしてはいかんのでは?
+'''
+inferred_reason = '''
+推測：オーナーの逐語のとおり、管理の外で変わるものを固定した値で前提にすると、変わるたびに使えなくなる。このあと主文脈が示した3案から、オーナーは「A: 道具が自分で確かめる」（agy が変わったらラッパーが安全の確認を自動で行い、全部合格なら受け入れ、1つでも外れたら止める）を選んだ。
+'''
