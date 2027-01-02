@@ -1,12 +1,31 @@
 # Issue #895 設計基盤（2b WU-A / P2'）
 
+## 現在の設計入口
+
+このREADMEの後半は、2026-12-29時点のWU-A入力台帳を歴史記録として残したものです。現在の設計・工程・担当を確認するときは、次の資料を参照してください。
+
+| 知りたいこと | 現在の入口 |
+|---|---|
+| 全体の方式、16工程の担い手、例外、配備と完了の分担 | `issue_pipeline/architecture/architecture_v0.9.6.md`。経緯・根拠は `architecture_v0.9.6_records.md`、Issue #895からの引継ぎは `handoff-895.md` |
+| 唯一の工程定義と再生資料 | `issue_pipeline/transition/change-lifecycle.json`（`definition_version` 1.0.0。機械が読む正本）、説明は `change-lifecycle.md`、再生集合は `replay-cases.json`、照合資料は `review-cases.md` |
+| 方式比較、原因と解消先の対応、適合チェックリストと製品検証案 | `issue_pipeline/design/895-method-design.md`、`895-resolution-map.md`、`895-conformance.md`、`design/README.md` |
+| #895の作業計画・受入条件の検証設計 | `issue_pipeline/change_plan/CP-895.md` と `issue_pipeline/verification_design/VD-895.md` |
+
+現行資料は同じ16工程定義 1.0.0 とarchitecture v0.9.6を参照します。CP/VD/READMEの追加更新と、まだ行っていない全体レビュー・オーナー判断・最終区分の検査状況は、各本文とPRの最新記録で確認してください。
+
+## 当時の入力台帳（WU-Aの歴史記録）
+
+以下はWU-Aの母集合とP2'の入力を固定した当時の記録です。現在の設計入口や進捗の説明ではありません。本文中の `tmp/issue-895/` は、このリポジトリに含まれない手元の作業記録を指します。
+
+---
+
 ## 範囲と使い方
 
 本書は `issue_pipeline/change_plan/CP-895.md` の P2'・WU-A だけを実施した入力台帳である。方式比較、to-be、データ構造、実装設計はここでは扱わない。#895 の AC、`issue_pipeline/verification_design/VD-895.md`、ChangePlan は変更していない。
 
 WU-A の母集合は、本書の「固定した母集合」に列挙した Issue 本文・凍結 PFD/GAP・関連 Issue 再検索・承認済み制約を合わせたものとする。後続作業はこの母集合の ID と出典を参照する。新しい不具合を追加するときは独立レビュー開始前後の境界に従い、開始前なら本書を更新し、開始後なら CP の規則で子 Issue へ送る。P3の中間独立レビュー開始時刻は2026-12-29 15:42:45 +0900、対象HEADは`045e1d7101408abe0fb04aef05694c04f1a3481c`。
 
-AC1 の判断結果は [Issue #895 本文写し](../tmp/issue-895/issue-895-body-live-20261211-acrev.md) の Scope 1 と §2「着手順」を正本とし、ここでは再決定しない。
+AC1 の判断結果は手元の作業記録（2026-12-11 の Issue #895 本文写し）の Scope 1 と §2「着手順」を正本とし、ここでは再決定しない。
 
 ### 入力資料
 
@@ -80,7 +99,7 @@ PFD §10 は本文の既存記述と矛盾するとき優先する。読み替�
 
 ### 関連 Issue の再検索
 
-2026-12-13 に GitHub Issue Search API で `repo:hiratashinnya/review-system "#895" is:issue is:open` を検索した（state=open、返却上限100、結果57件、`incomplete_results=false`）。#895 本体を除く参照候補56件は以下。これは検索ヒット母集団であり、関連 Issue 集合と同義ではない。固定した分類は [Issue #895 本文写し](../tmp/issue-895/issue-895-body-live-20261211-acrev.md) §§2-1〜2-4 と凍結 PFD §7.2 を併用する。
+2026-12-13 に GitHub Issue Search API で `repo:hiratashinnya/review-system "#895" is:issue is:open` を検索した（state=open、返却上限100、結果57件、`incomplete_results=false`）。#895 本体を除く参照候補56件は以下。これは検索ヒット母集団であり、関連 Issue 集合と同義ではない。固定した分類は、手元の作業記録（Issue #895 本文写し `tmp/issue-895/issue-895-body-live-20261211-acrev.md`） §§2-1〜2-4 と凍結 PFD §7.2 を併用する。
 
 `#310`, `#375`, `#409`, `#513`, `#534`, `#559`, `#562`, `#576`, `#578`, `#607`, `#652`, `#662`, `#663`, `#694`, `#699`, `#713`, `#714`, `#721`, `#724`, `#745`, `#750`, `#751`, `#752`, `#753`, `#756`, `#784`, `#785`, `#786`, `#792`, `#793`, `#802`, `#803`, `#810`, `#823`, `#824`, `#825`, `#826`, `#832`, `#838`, `#839`, `#840`, `#848`, `#857`, `#858`, `#863`, `#868`, `#869`, `#873`, `#875`, `#885`, `#893`, `#894`, `#896`, `#897`, `#898`, `#899`。
 
@@ -175,7 +194,7 @@ Issue 本文写し §2-3 と CP §2 の対象整理を出典にし、#694 の番
 
 ## P2' PoC 結果の登録
 
-入力は [PoC 記録](../tmp/issue-895/poc-result.md) の結果である。2026-12-13 に Claude Code 2.1.339 で4回実施。再実施せず、scratch や実験コードは設計 PR へ含めない。
+入力は手元の作業記録（`tmp/issue-895/poc-result.md`）の結果である。2026-12-13 に Claude Code 2.1.339 で4回実施。再実施せず、scratch や実験コードは設計 PR へ含めない。
 
 | 主要項目 | 既実施結果 | WU-B へ渡す条件・限界（この段では設計しない） |
 |---|---|---|
