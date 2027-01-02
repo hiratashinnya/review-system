@@ -137,13 +137,13 @@ mainへ取り込む成果物があるIssueは、変更不要の工程も根拠�
 | 既存決定 | 今回の設計での扱い |
 |---|---|
 | FBK-20261017 工程別worktreeと前進時の同一branch継承 | Runと工程記録を同じworktree・branchへ結び付ける。 |
-| #829 上限出力を伴う停止だけ同じ役割を再dispatch | 既存決定を保つ。機械が原因を確認できる停止への拡張は、終了・外部影響の確認、有限回数、model/reasoning設定維持を条件とする後続のオーナー決定として扱う。 |
+| #829 上限出力を伴う停止だけ同じ役割を再dispatch | 2027-01-01 のオーナー決定で広げる。終了と外部影響を確かめ、原因が定義の `stop_causes` で自動の再試行を認めたものなら、同じ工程で2回まで（時間切れは別に1回）やり直す。model/reasoning の設定は下げない。原因不明は再試行せず本人に知らせる。 |
 | #859 AC9 台帳最小化、生存判定にlockを使わない | 冗長な状態台帳やlock/PIDを既定で増やさない。 |
 | #354 / #559 残留reviewerを古い作業面へ送らない | reviewerの対象を固定し、残留中の古い作業面を使わせない。 |
 | #354 / #559 branch不明時の残留確認 | 対象branchが不明なら、無関係と確認できない残留を無視しない。一方、全dispatchを一律拒否する方式へ戻さない。 |
 | #662 released・回収済み前の継承拒否 | 回収・releaseの順序を迂回しない。 |
 | #858 Issue木変更の前後記録と実反映 | Issue木の変更は既存記録と実反映の手順に従う。本設計で子Issueを変更しない。 |
-| #426 adopt-branchのlocal ref tip不一致拒否 | defense-in-depthとして維持する。ただし一次根拠との照合は未完了であり、確認済みとは扱わない。 |
+| #426 adopt-branchのlocal ref tip不一致拒否 | 多重の守りとして維持する。根拠はオーナーの方針（Issue #426 のコメント、2026-08-24：作業場所の解放時に直すことを優先し、両立するなら adopt 側も変える）、`.ai/rationale/gitgate-adopt.md` の stage 4、merge 済みの PR #432（2027-01-02 照合）。最終案そのものへの承認の文は見つかっていない。 |
 | #517 write/read-only roleからTask/Agentを出さない | 工程制御の移管を理由にrole権限を広げない。 |
 | 承認外source差分・未追跡sourceの拒否 | 緩和しない。 |
 | 是正当事者のkarte ingest禁止 | 原本の作成・評価と是正を同じ文脈にしない。 |
@@ -169,22 +169,31 @@ mainへ取り込む成果物があるIssueは、変更不要の工程も根拠�
 
 ### 7.3 関連Issueとの担当境界
 
-工程の順序、受け渡し、完了責務を#895が扱い、権限や改ざん防止の強制は各所有Issueが扱う。旧版で示された分担は次のとおり。関連Issueの現行本文を全件照合した完了表ではない。
+工程の順序・受渡し・完了責務は#895、認可・真正性・改ざん防止の機械強制は所有Issueが担う。次の担当境界は**architecture_v0.9.6.md §8.10のowner決定（2026-12-24）**で決まっている。
 
-| 対象 | 担当境界 | 未確認・保留 |
-|---|---|---|
-| #893 hook/CLI起動のPython信頼境界 | 起動方式は#893。本設計は起動方式を前提として工程gateの失敗時方針を扱う。 | 起動方式そのものは未選定。 |
-| #694 項目4・5・7、項目10の起動方法 | #893の実装・起動責務へ渡す。 | #694に対する個別変更はここで提案しない。 |
-| #694 項目6・8 | #694側に残す。 | 本設計で先取りしない。 |
-| #694 項目10の工程gate異常方針 | #895で方針を決め、#893へ実装要求として渡す候補。 | 最終割当は未確定。 |
-| #694 項目11のworktree隔離検査 | 検査判定は本設計に沿わせ、role許可表は#694に残す。 | 許可表の各行は本Issueで決めない。 |
-| #803 W1/W2の作業面隔離、E2のWrite制限hook依存 | #895の工程gateと#893の起動境界に合わせる。 | hook許可の実装は決めない。P2投稿経路の目的確認も未了。 |
-| #857 / #784 reviewer・triager原本binding | 認可・改ざん防止と工程の受理・差戻しを分け、binding強制の詳細を所有Issueへ残す。 | どちらのIssueに#895側の個別項目が属するか未確定。 |
-| #826 actor/target/OID binding | 強制は#826側、工程内の照合箇所は#895側の候補。 | 目的の確認待ち。 |
-| #873 分割条件と次phase dispatch | 次工程へ渡す条件を本設計へ対応させる。 | #873の実装詳細は先取りしない。 |
-| #310 是正ループ継続・停止、取り込み未完了 | 工程の継続・停止判断を本設計へ対応させる。 | 個別の遷移規則は定義へ委ねる。 |
+| 対象 | #895が決める工程契約 | 関連Issueが担う安全強制・実装 | 状態 |
+|---|---|---|---|
+| #893 hook/CLIのPython信頼境界 | 工程gate異常時の処置。起動不一致を合格にしない | Python起動root、`-P`、版guardなど起動方式 | 起動方式は#893の設計対象 |
+| #694 item 1–3 | 工程継続・latest owner・同一branch・作業面の契約 | 移管されたgate/author continuationの実装は#662 | 移管済み |
+| #694 item 4/5/7、item10 startup | gate結果・工程のfailure/wait条件 | hook/CLI起動とPython import trustは#893 | 移管済み |
+| #694 item 6/8/9、item11(a)(b)(e)(f)(g) | 工程判断やRun bindingを変える場合の適合制約 | Codex hook root、quote、文書一覧、環境摩擦の残件は#694 | #694が保持 |
+| #694 item10 gate failure | 異常時にALLOWを出さず、工程stateを偽らないpolicy | policyに従う起動/回復adapterは#893候補。issue分割は案 | 通さずに止め、復旧を確かめてから続ける。定義の `infrastructure_failure` に従う |
+| #694 item11(c)/(d) | 残留worktree guardの対象・終了証拠 | 同一のresidue/liveness pathは#559。別経路なら#694に残す | #559観測との一致条件を#694 ACへ記録 |
+| #803 pr-reviewer権限分離 | review原本の受理、投稿主体・時点、隔離作業面handoff | 投稿経路、隔離、最小Write権限、異常時拒否 | 境界は 2026-12-24、投稿方式（プログラムが全文を転送）は 2027-01-02 に決定 |
+| #857 上位工程の指摘自動確定 | 正規review原本・dispositionの受渡し、停止/再開 | 原本真正性・target binding、承認済policyの自動確定。許可範囲は拡張しない | 2026-12-24に決定 |
+| #826 branch operation/start binding | 着手・work-surface handoff・再開・統合のstate transition | verb authorization、actor/target/OID束縛、拒否 | 2026-12-24に決定 |
+| #784 finding-triager提案mode | 原本受理→独立triage→提案/判断待ち、failure return | 原本保護、別Run/old version拒否、独立性、suggest-only、無断更新拒否 | 2026-12-24に決定 |
+| #875 handoff recovery | 工程ごとの完了証跡・後工程の開始条件・failure state | handoff回収とcollect/release adapter | 機構は実装裁量、条件はP1/P2 |
+| #868 resume worktree | location/branch/commitをRunにbindし不一致を拒否 | worktree保持・再生成・回復のadapter | 記録した commit から作り直し、新しいRunで始める。照合できなければ止める |
+| #810 reviewer handoff | step 11の評価・finding recordと対象版binding | path guard、reviewer handoff/retry、Write排他 | 検査した場所だけに書く。出し直しは新しい試行として追記する |
+| #793 review envelope | step 11の評価結果とfinding処置を要求 | canonical envelope/report grammarとparser | 書式と ID の規則は1か所に置き、合わなければ起動前に拒否する |
+| #885 stacked entry | step 1/2のworkflow recordとstart gate接点 | stacked branch/base_pr/base_oidの入口binding | 最初の版では積まない（2027-01-02 決定）。#885 は残して後で検討 |
+| #663 ST/IT-TC | step 9 test-means作成とindependent review、step 10 implementation | 既存role名へのmapping | mapping detailは実装で決めてよい |
+| #714 SubagentStop | 終了照合前に後工程へ進めないwait/stop条件 | receipt/hold hookと実行基盤の回収処理 | 機構は実装裁量、終端条件はJSON |
+| #409/#896 ledger | 工程recordとRun identityの必要項目を定義 | AgentRun lifecycle/close gate (#409) とworktree ledger (#896)の永続所有 | 実行の状態は #409、#896 は dispatch と agent_id の対応だけ |
+| #426 local ref tip mismatch | 同一branchでの安全なresumeでもlocal-ref拒否を通す | worktree解放時のref cleanupを優先し、両立時にadopt側変更 | 根拠はIssueコメント 2026-08-24、stage 4、PR #432を2027-01-02照合 |
 
-関連Issueの現行本文から作る完全な判断母集団と根拠参照は未作成である。特に#857/#784の細分境界と#426の一次根拠は、確認済みと記載しない。
+2026-12-24の決定では、#803/#857/#826/#784の工程境界は確認済みである。旧版の「目的確認待ち」を残さない。各方式の根拠と、採らなかった案は [対応表](895-resolution-map.md) §2.2 と §6 に置く。
 
 ## 8. 実機観測と公式資料
 

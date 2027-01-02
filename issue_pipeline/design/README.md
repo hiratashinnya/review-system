@@ -1,10 +1,15 @@
-# Issue #895 設計文書（WU-B）
+# Issue #895 設計文書
 
 ## 読む順
 
-1. [895-method-design.md](895-method-design.md)：第4版。方式比較、責務境界、受け渡す観測値と受理条件、公式文書と実機観測、移行・検証の候補。
-2. [issue_pipeline/transition/](../transition/)：工程遷移の唯一の規範定義と初回再生用ケース。工程順・状態別規則・50遷移の区分は方式設計へ複製しない。
+1. [工程の定義の説明](../transition/change-lifecycle.md)：16工程の順序、終わりの条件、止まったときの行き先。規範は [change-lifecycle.json](../transition/change-lifecycle.json) 1.0.0 の一つだけで、ほかの文書に遷移の規則を複製しない。
+2. [895-method-design.md](895-method-design.md)：方式の比較、責任の分け方、定義を動かすプログラムへの要求、既存の決定との関係、実機の観測。
+3. [895-conformance.md](895-conformance.md)：ほかの Issue の PR が設計に反していないかを見るチェックリストと、修正の完了（#898）を判定する検証。
+4. [895-resolution-map.md](895-resolution-map.md)：不具合・欠け・関連 Issue と、解消先・実装のまとまり・順番の対応。
+5. [architecture/](../architecture/)：設計書 v0.9.6、その記録編、要件書。
 
-方式設計はtransition定義を実行する側の責務・入力・証拠・失敗時の扱いを定める。遷移の判定規則を別に持たない。transition定義の参照先は `issue_pipeline/transition/change-lifecycle.json` v0.3.0 である。`replay-cases.json` と `review-cases.md` は説明と未実行の確認案であり、規範ではない。最終再読ではJSON parseとreplay-cases.jsonのdefinition binding一致を確認した。停止要求の対象を現在のRunと照合する方法は未決で、定義の `Q-STOP-TARGET-MATCH` に選択肢と推奨を置いた。
+[replay-cases.json](../transition/replay-cases.json) と [review-cases.md](../transition/review-cases.md) は、定義を過去の事例で確かめた記録であり、規範ではない。
 
-正式採否、AC3の全判断母集団、50遷移の最終区分、通過IDの経路trace、AC17の未観測条件は未確定または未作成である。本文の案は承認済み実装仕様ではない。
+## まだ決まっていないこと
+
+方式の採否、過去の50の動きの最終区分、定義と設計書の最終承認は、オーナーの判断前である。したがって、ここにある文書は承認済みの実装仕様ではない。

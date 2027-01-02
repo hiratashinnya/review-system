@@ -16,8 +16,8 @@
 
 | 文書・対象 | 版・基準値 |
 |---|---|
-| 設計書 `architecture_v0.9.6.md` | SHA-256 `fb188f525dc2e1478d12f9ed9c3b98be07f54dd0dfb37881bf0d5efb6b04266d` |
-| 記録編 `architecture_v0.9.6_records.md` | SHA-256 `ecbfd8a508c9a5eef0efc084b83e7545886ef9d86f6a0a87dce12997e9288598` |
+| 設計書 `architecture_v0.9.6.md` | SHA-256 `4d68b6e6aa0e7ae5ec67660ebfb504c055aa172f0a856f0645ff950fc9fc24f0` |
+| 記録編 `architecture_v0.9.6_records.md` | SHA-256 `3d7ff18da427a4facd92d91789cdfbe689e4ae53aaa63bff4234004c05bd1b19` |
 | v0.9.5 設計書（当時の写し） | SHA-256 `1aa1b2c9847b39afd2c3961a2a64aebb4fe009f41d07da01818317b5e18242fc`（元ファイルの控え `28ecfa42…`） |
 | v0.9.5 記録編（当時の写し） | SHA-256 `20623c23227341076d911c3a506f9c06352c49da45884255a9261b1384d856d1`（元ファイルの控え `783231ac…`） |
 | #895 の README・CP・VD | 要件書を作った時の基準：branch `issue-895-pipeline-redesign`、commit `50cc893becdc44b41135aa9400216d95c8e86cb1` |
