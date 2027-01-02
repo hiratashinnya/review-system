@@ -92,6 +92,21 @@ mainへ取り込む成果物があるIssueは、変更不要の工程も根拠�
 
 この表の配属先は、アーキテクチャ・安全境界・検査計画で確定する。定義外の項目を遷移条件へ押し込まず、担当決定までは未割当として追跡する。既存50事例、WF事例の最終分類・最終再生結果は、この設計書だけでは確定しない。
 
+### 信号の読み取りと実行の境界
+
+実機の観測（§8）から、次もプログラムへの要求とする。どれも工程の順序や行き先は変えない。
+
+| 要求 | なければ起きること |
+|---|---|
+| 実行先と版ごとに、「どの信号の組がそろえば、どの停止原因か」の判定表を1つ持つ。組がそろわなければ原因不明とする。版が変わったら、確かめ直すまでその版の判定を使わない | 終了コード1だけで利用上限と決め、誤って待つか、誤ってやり直す |
+| 止める信号を送るときは、誰が何のために止めたか（本人の要求、時間の上限）を先に記録する | 自分で止めた実行を、原因不明や PC の停止と取り違える |
+| 原因不明やログイン切れで知らせるときは、読み取った信号をそのまま添える | 本人が何を直せばよいか分からない |
+| 工程の Run は、会話から切り離して起動する。会話機能の背後実行を使わない | 会話の画面を閉じると、作業が途中で止まる |
+| Run の開始条件の確認と、Run の登録（作業場所・branch・外部操作の範囲）を、途中に割り込めない一つの操作にする。残った登録は、前の Run の終了を確かめてから外す | ほぼ同時の2つの起動が、どちらも「動いている Run はない」と見て通る |
+| Run に、作業場所・branch・対象の commit を結び付け、再開のときに照合する。違えば止めて知らせる | 別の作業場所へ、保存した続きを当てはめる |
+| 作業場所を `/tmp` の下に置かない。作業の受け渡しにも `/tmp` を使わない。使うなら書ける範囲から外す | Codex の通常の設定では、作業フォルダの外でも `/tmp` は書けるので、ほかの Run のファイルを変えられる |
+| 終了は、結果の行、イベント、子プロセスの有無を合わせて確かめる。出力ファイルがあること、成功の応答が来たことだけで終わったとしない | 背後の処理が動いているうちに、次の工程を始める |
+
 ## 6. Python資産の扱い
 
 オーケストレーターをC#/.NET 10にする判断は、2026-12-13のオーナー回答として **tmp/issue-895/HANDOFF-main.md** に記録されている。既存Pythonを一括移植せず、工程進行の正本と専門機能を分ける。
@@ -183,10 +198,53 @@ mainへ取り込む成果物があるIssueは、変更不要の工程も根拠�
 | 4. 二重起動防止 | 記録・資料から、同じ実行を同時に再開させない仕組みがオーケストレーターにあるとは確認できない。 | 二重起動拒否と一つの書込み主体の管理は自前で設ける。 | 具体方式、競合時の動作、実装・実行証拠。 |
 | 5. 別folderからの再開 | Claude公式資料はsession IDやtranscript pathによる再開を説明するが、別folderからの実機再開は試していない。Codexのfolder条件は旧版記録の資料要約にあり、今回実機確認していない。 | handoff時と再開時のcommit、承認済み対象、変更範囲を照合する。 | Codexの元資料に基づく詳細、Claude/Codex両方の別folder再開条件と実機結果。 |
 | 6. 切り離し起動と停止 | 短い`sleep`中の観測ではClaude Code 2.1.358のSIGTERMは約0.9秒・終了コード143・結果行なし、SIGINTは約0.9秒・終了コード0でもerror resultだった。Codex CLI 0.180.0はSIGTERM/SIGINT各1回で約0.7秒・終了コード1。SIGKILL後は両方で子processが残った。 | 終了コードだけで正常終了としない。強制終了後は子processと外部影響を照合する。 | 長時間、書込み中、agent実行中での停止。Codexは通常signal各1回のみ。 |
-| 7. Codex出力の同等確認 | `--output-schema` と `-o` は動作した。中断時にも `-o` のファイルが空で作られた。通常終了時は `turn.completed` が出た。 | 出力ファイルの存在を完了証拠にしない。イベントと内容を確認する。 | hookが非対話起動で動くか、roleごとの道具制限がClaudeと同等か。 |
+| 7. Codex出力の同等確認 | `--output-schema` と `-o` は動作した。中断時にも `-o` のファイルが空で作られた。通常終了時は `turn.completed` が出た。hook は非対話の実行でも動き、66実行で115件の命令を実際に差し止めた。`-s read-only` は書込みを拒み、`-s workspace-write` は作業フォルダの外を拒んだが、`/tmp` の中は書けた（2027-01-02、各1回）。 | 出力ファイルの存在を完了証拠にしない。イベントと内容を確認する。書ける範囲は `/tmp` も含めて決める。 | 信頼していない hook の扱い、役割ごとに道具の名前で制限できるか。 |
 | 8. GitHub統合先条件 | GitHubの保護branch公式ページを今回開き、public repositoryのGitHub Freeで保護branchを使えること、required status checksを設定できることを確認した。 | 保護設定を追加境界として使えるが、設計だけでリポジトリ設定済みとはみなさない。 | このrepositoryの実設定。rulesets・merge queue・プラン説明の詳細は旧版記録からの引継ぎのみ。 |
 
 旧版の成立性PoCでは、Claude Code 2.1.339の短い実行4回でrole別tools、hookのdeny、構造化出力を確認した。直接起動を拒否してもbash経由で迂回できた例がある。Claudeの短いrunに限るため、Codex同等性、長いRun、resume、全hook・権限境界を証明したものではない。
+
+次の表は、8前提を証拠の種類で分け、現行定義にある受け口を名前で示す。低レベルのOS・CLI信号に対応する専用の `fact_catalog` 項目はない。信号を工程実行の終了・原因へ結び付ける部分は設計案であり、定義JSONを変更したものではない。信号をどう読み取るかはプログラムへの要求とし、§5 の「信号の読み取りと実行の境界」にまとめる。どの信号も、決められなければ「原因不明」として止めて知らせる行き先が定義にある。表に出てくる `2b-wug-…` は、リポジトリに入れていない観測の作業記録である。
+
+### 8前提の区分と対応
+
+| 前提 | 区分 | 根拠（文書・URL、または観測版・日付） | 現行定義の受け口（JSONに実在する名前） |
+|---|---|---|---|
+| 1. Claude / Codex の利用上限 | 実機で確かめる | `2b-wug-observations-r1.md`・`2b-wug-limits-r1.md`（Claude Code 2.1.358、Codex CLI 0.180.0、2026-12-29）。[Claude Code: Run programmatically](https://code.claude.com/docs/en/headless)、[Codex: Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) | event: `run_finished`。fact: 専用項目なし。stop_causes: `usage_limit`、`unknown_execution_failure_cause`。waits: `usage_limit_recovery_time`、`owner_action`。execution_rules: `stop_cause_observed` → `confirm_and_lookup_stop_cause` |
+| 2. PC停止・再起動 | 実機で確かめる | `2b-wug-observations-r1.md`（WSL2、2026-12-29、再起動1回。ただし対象Runは先に結果を返した） | event: `run_finished`、`run_termination_verified`。fact: 専用項目なし。stop_causes: `computer_interruption`、`unknown_execution_failure_cause`。waits: `run_termination_reconciliation`、`retry_trigger`、`owner_action`。execution_rules: `run_finished` → `evaluate_current_step`、`run_termination_verified` → `pause_after_termination_preserving_state` |
+| 3. 会話を閉じた後の継続 | 実機で確かめる | `2b-wug-observations-r1.md`（Claude Code 2.1.358、2026-12-29、4通りを各1回） | event: `run_finished`、`run_termination_verified`。fact: 専用項目なし。stop_causes: `computer_interruption`、`unknown_execution_failure_cause`。waits: `run_termination_reconciliation`、`retry_trigger`、`owner_action`。execution_rules: `conversation_started` → `reconcile_running_run_then_recheck_all_waits`。会話を閉じるevent型はない |
+| 4. 二重起動防止 | 設計で自前に防ぐ | [Claude Code: Manage sessions](https://code.claude.com/docs/en/sessions)（調査記録2026-12-29）。同じsessionの同時再開は記録を混ぜうる | event: `run_finished`。fact: 排他・lock専用項目なし。stop_causes: 該当なし。wait: `run_termination_reconciliation`。execution_rules: `step_start_check_completed` → `start_step_or_enter_owner_wait`（未解決Runについて作業場所・branch・外部操作がすべて別だと機械が証明できない場合は開始を保留）、`conversation_started` → `reconcile_running_run_then_recheck_all_waits` |
+| 5. 別folderからの再開 | 文書で決まる | [Claude Code: Run programmatically](https://code.claude.com/docs/en/headless)、[Claude Code: Manage sessions](https://code.claude.com/docs/en/sessions)、[Codex: Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)（出典記録2026-12-29） | event: folder条件を持つ型なし。fact: cwd・folder・session対応の項目なし。stop_causes: 該当なし。wait: `run_termination_reconciliation`。execution_rules: `owner_resume_requested` → `resume_reconciliation_or_saved_position` |
+| 6. 切り離し起動と停止 | 実機で確かめる | [Claude Code: Run programmatically](https://code.claude.com/docs/en/headless)（停止の説明）。`2b-wug-observations-r1.md`（Claude Code 2.1.358、Codex CLI 0.180.0、2026-12-29） | event: `run_finished`、`run_termination_verified`。fact: signal・exit code専用項目なし。stop_causes: `computer_interruption`、`unknown_execution_failure_cause`。waits: `run_termination_reconciliation`、`retry_trigger`、`owner_action`。execution_rules: `run_finished` → `evaluate_current_step`、`stop_cause_observed` → `confirm_and_lookup_stop_cause` |
+| 7. Codex出力・hook・役割別制限 | 実機で確かめる | `2b-wug-observations-r1.md`（Codex CLI 0.180.0、2026-12-29、追記2027-01-02）。[Codex: developer commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli)、[Codex: hooks](https://learn.chatgpt.com/docs/hooks)、[Codex: subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | event: `run_finished`、`exception_observed`。fact: hook・role専用項目なし。stop_causes: `malformed_output`、`permission_denied`、`unknown_execution_failure_cause`。waits: `run_termination_reconciliation`、`retry_trigger`、`owner_action`。execution_rules: `run_finished`、`stop_cause_observed` |
+| 8. GitHub統合先の条件 | 文書で決まる | [GitHub: Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)、[GitHub: Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)、[GitHub: Merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)、[GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)（出典記録2026-12-29） | events: `integration_target_advanced_before_merge`、`integration_target_advanced_after_merge`、`owner_merge_committed`。facts: `s11_candidate_is_current`、`s12_start_merge_target_identified`。wait: `owner_merge`。execution_rules: `integration_target_advanced` → `invalidate_only_step11_pass`、`owner_merge_committed` → `record_owner_merge_and_advance` |
+
+### 観測した信号と分岐
+
+「原因が確かめられた」は、終了コードや単独の出力欄だけでは真にしない。下表の複数信号を同一Runへ結び、プロセス終了と外部影響を確認してから `run_finished` / `stop_cause_observed` に進める案である。定義は「確かめた原因」を受け取って行き先を決めるだけで、信号の組から原因を決める条件は持たない。CLI の版ごとに変わるので、工程の定義と分けてプログラムの側に置く。分岐の「ある」は、この読み取りの結果を受ける行き先が定義にあるという意味である。
+
+| 信号 | 実行先・版・観測回数 | 読み取り案（event / fact） | 定義の行き先 | 分岐 |
+|---|---|---|---|---|
+| `rate_limit_event.status=allowed`。同じ出力に `overageStatus=rejected` もある | Claude Code 2.1.358、8/8回 | これは利用上限停止ではない。`overageStatus` の拒否だけも原因にしない。factなし。終端eventにしない | Runが続く間は現位置を維持。後で実行が止まった場合だけ終了照合 | ある（継続扱い）。上限の分岐には使わない |
+| `apiError=usage_limit_reached`、`error=rate_limit` / 429、同じ記録の `rate_limit_info.status=rejected`・`rateLimitType`・`resetsAt` | Claude Code 2.1.296〜2.1.337の対話CLI履歴、116件。2.1.358の `-p` では未観測 | この組と同一Runの終端失敗・終了確認がそろった場合だけ `usage_limit` とする案。factなし。`run_finished` 後に原因を確定 | `usage_limit_recovery_time`。通常の同工程再試行上限到達時は `owner_action` | ある（行き先あり）。信号の組の条件は §5 |
+| Codexの `token_count.rate_limits`（使用率・reset・`rate_limit_reached_type` 等） | Codex CLI 0.180.0、履歴1,863件中、直近40ファイルの1,824行を調査。上限停止なし、使用率最大83% | 使用率・resetは実行中の状態情報であり停止原因ではない。factなし | 停止していない限り現位置。停止後に他の終端信号と照合 | ある（未停止は続行）。上限到達の判定材料としては未検証 |
+| Codex `turn.failed.error.message` の利用上限の文言（`hit your usage limit` など）と exit 1 | Codex CLI 0.180.0 のソース調査。動かしているプログラムにも同じ文言と版番号があることを確認（2027-01-02、読み取りだけ）。本物の上限は0回 | `turn.failed` とソースにある利用上限の文言が同じ Run にそろい、プロセスも終わっていれば `usage_limit` とする案。文言だけ、exit 1 だけなら原因不明。版が変わったら文言を確かめ直す | `usage_limit_recovery_time`。組が欠ければ `unknown_execution_failure_cause` → `owner_action` | ある。本物の出力は未確認 |
+| Codex `error` event のUsageLimitReached系文言候補。ただし `turn.failed` なし | Codex CLI 0.180.0 source調査、実機回数なし | retry中のerror eventもあり得るため終端とみなさない。Run中なら待つ。終了したのにterminal eventがなければ原因不明。factなし | 実行中・終了不明は `run_termination_reconciliation`。終了確認後も対応がなければ `unknown_execution_failure_cause` → `owner_action` | ある（一般の不明原因経路）。上限確定分岐はない |
+| `error=server_error` とHTTP 500 | Claude Code の対話の履歴（版・件数は記録なし） | 同じ Run の失敗の終わり方と、プロセスの終了がそろえば `temporary_execution_failure` とする案。error 欄だけでは確定しない。工程を動かすプログラム自身の故障（`infrastructure_failure`）とは分ける | `retry_trigger`（5分空けて、同じ工程で2回まで）。上限に達したら `owner_action` | ある（原因を確かめた後） |
+| `error=authentication_failed` | Claude Code の対話の履歴（版・件数は記録なし） | 専用の停止原因はない。推定で新しい分類を足さず、読み取った信号を知らせに載せる | `unknown_execution_failure_cause` → `owner_action`。本人がログインし直して「解決した」と答えると、同じ位置から続く | ある（止めて知らせる経路） |
+| SIGTERM、exit 143、`result` 行なし | Claude Code 2.1.358、3回、0.87〜0.97秒 | 誰が止めたかで分ける。本人の停止要求なら要求として扱い、時間の上限でプログラムが止めたなら `execution_time_limit_reached`、起動識別子が変わっていれば `computer_interruption`。どれの記録もなければ原因不明。exit 143 だけで決めない | 順に、`request:stop`、`retry_trigger`（時間切れは1回まで）、`retry_trigger`、`owner_action`。終了が未確認なら `run_termination_reconciliation` | ある |
+| SIGINT、exit 0、`is_error=true`、`terminal_reason=aborted_tools` | Claude Code 2.1.358、3回、約0.87秒 | exit 0 でも成功にしない。止めた者の分け方は SIGTERM と同じ | SIGTERM と同じ | ある |
+| SIGKILL、exit -9、親process終了後も子processが残る | Claude Code 2.1.358は有効2/3回、Codex CLI 0.180.0は1回 | 子processが残る間はRun終了にしない。`run_finished`を確定せず、process有無と外部影響を照合 | `run_termination_reconciliation` の `still_running_or_unknown` → 同wait。未解決なら `owner_action` | ある |
+| Codex SIGTERM / SIGINT、exit 1、`turn.completed` なし | Codex CLI 0.180.0、各1回、約0.67秒 | 止めた者の分け方は Claude の SIGTERM と同じ。exit 1 と `turn.completed` の欠落だけでは原因不明 | Claude の SIGTERM と同じ | ある |
+| `boot_id` が前後で変わる | WSL2、2026-12-29、1回。対象Runは再起動前に終了済み | 起動ID差だけではRun中断としない。再起動前の実行中記録、終端receiptなし、再起動後のprocess不存在がそろえば `computer_interruption` とする案。factなし | `conversation_started` → `run_termination_reconciliation`。組がそろわない場合はunknown扱い | ある（再開時照合）。信号の組の条件は §5 |
+| `result=success` の後も背後のprocessが残る | Claude Code 2.1.358、1回（結果約2秒後にも稼働） | `result`だけで `run_finished` としない。子processが動く間は実行終了未確認。factなし | `run_termination_reconciliation` の `still_running_or_unknown` → 同wait | ある |
+| 会話機能の背後実行で `/exit`。閉じる前に停止・背後移動・待機の選択が出る | Claude Code 2.1.358、1回。選ぶまで会話は閉じず、処理も続く | 工程の Run は会話機能の背後実行では起動せず、切り離して起動する（§5）。この選択は工程の Run には出ない | 対象外。会話側で動かした処理は工程の記録に使わない | 要らない（起動の仕方で避ける） |
+| 会話機能の背後実行を画面ごと閉じるとSIGTERMで停止 | Claude Code 2.1.358、1回、1秒以内 | 上と同じ理由で、工程の Run には当てはまらない。誤って会話機能で起動されたものは正規の Run として受け入れない | 正規の Run が同じ終わり方をした場合は、SIGTERM の行に従う | ある |
+| `setsid` で切り離したRunは `/exit` 後も画面を閉じた後も継続 | Claude Code 2.1.358、各1回 | 新会話開始時に稼働中記録を検出し、`conversation_started` による照合へ。factなし | 稼働中なら `run_termination_reconciliation` の同wait。終端確認後に保存位置へ戻る | ある（次回会話での照合）。会話close自体のeventはない |
+| 中断後に `-o` の空ファイルが作られた | Codex CLI 0.180.0。回数の記録なし | ファイルの存在・空であることを成功や形式不良と決めない。`turn.completed`・終端出力・signalを合わせる。factなし | interruptionを確認したら `computer_interruption` → `retry_trigger`。正常完了なのに必須出力が空なら `malformed_output` → `retry_trigger`。決められなければ `unknown_execution_failure_cause` → `owner_action` | ある（一般分岐）。空ファイルの扱いは §5 |
+| Codex PreToolUse hookによる `Command blocked ...` | Codex CLI 0.180.0、非対話66実行中115件（50実行） | 明示denyが同じRunにあり、それが終端原因なら `permission_denied`。deny後もRunが正常終了したなら停止原因ではない。factなし | terminal failureなら `owner_action`（自動再試行なし）。実行継続中は現位置 | ある（原因として確認された場合）。hook deny専用factはない |
+| PreToolUse開始後の完了行なし | Codex CLI 0.180.0、17件（6実行）、理由不明 | 開始と完了の欠落だけではhook失敗・Run失敗と決めない。process状態を照合。factなし | 稼働・終了不明なら `run_termination_reconciliation`。終了後も原因不明なら `unknown_execution_failure_cause` → `owner_action` | ある（unknown fallback）。hook固有の説明分岐はない |
+
+Codex hookの実行自体は上記66実行で確認済みだが、未信頼hookの挙動と役割ごとの許可表は未確認である。Codexの正常完了で観測された `thread.started`、`turn.started`、`item.*`、`turn.completed` の並びは、完了eventと終了状態の照合に使う。`turn.completed` の欠落だけでは原因を決めず、上記の停止signal・process終了と同じRunへ結び付ける。
 
 ### 公式資料の確認範囲
 
