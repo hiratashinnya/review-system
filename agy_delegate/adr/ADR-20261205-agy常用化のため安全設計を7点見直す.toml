@@ -4,7 +4,7 @@ topic = "agy常用化のため安全設計を7点見直す"
 decided_at = 2026-12-05
 phase = "solution_planning"
 recorded_by = "Claude Code (AI) change-planner"
-affected_assets = [".ai/agents/agy-delegate.md", ".github/workflows/conflict-repair-verify.yml", ".github/workflows/tests.yml", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/records.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
+affected_assets = [".ai/agents/agy-delegate.md", ".github/workflows/conflict-repair-verify.yml", ".github/workflows/tests.yml", "agy_delegate/README.md", "agy_delegate/cli.py", "agy_delegate/exclusive_run.py", "agy_delegate/output_contract.py", "agy_delegate/records.py", "agy_delegate/runner.py", "agy_delegate/runtime.py", "agy_delegate/workspace_batch.py", "docs/methods/agy-runtime-cohort-628.md"]
 supersedes = ""
 owner_decision_refs = ["FBK-20261006-harnessの全テストをtests-tool-へ移す", "FBK-20261030-p11は専用stepのみで実行するbとする", "FBK-20261204-agyの1件ずつしか動けない制約は是正する", "FBK-20261204-agyの安全設計は5点すべてを見直す", "FBK-20261204-agyは設定を変えたままにし使い勝手から見直す", "FBK-20261204-撤去issueの中でacを書き直す", "FBK-20261205-標準ライブラリ同名のpyは全エージェントで防ぐ", "FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261207-安全検査を試すstorageテストも消さず書き直す", "FBK-20261207-残す挙動を試すテストは消さず書き直す", "FBK-20261209-ロックを取れない依頼は待たずに失敗させる"]
 
@@ -30,7 +30,7 @@ chosen = '''
    代わりの安全策: 毎 run、書く前に現在の permissions が管理形であることを確かめ（違えば起動しない）、書いた後に読み直して照合する。書くのは run lock の保持者だけ。permissions 以外のメンバは setup apply 時の fingerprint との一致を毎 run 求める（useG1Credits の厳密な false と欠落だけを同じとみなす #628 の正規化を残す）。
 2. 証明の24時間期限
    替えた: 期限付きの proof を廃止し、時刻の経過では止めない。
-   残した: 受理版 1.4.8 の完全一致、実行ファイルの配置と同一性、子の自動更新の無効、admin 候補 file と gateway 環境変数の不存在の照合。実行ファイルの同一性は、proof の binding の代わりに、同じ run の中で WSL 側が計算した SHA-256 と Windows helper が返す値の一致、および版照会の前後での WSL 側の値の一致で確かめる（計算は既存の cohort_executable.py を残して使う）。
+   残した: 受理版（確かめた1つの版）の完全一致、実行ファイルの配置と同一性、子の自動更新の無効、admin 候補 file と gateway 環境変数の不存在の照合。実行ファイルの同一性は、proof の binding の代わりに、同じ run の中で WSL 側が計算した SHA-256 と Windows helper が返す値の一致、および版照会の前後での WSL 側の値の一致で確かめる（計算は既存の cohort_executable.py を残して使う）。
    代わりの安全策: 過去の校正の証拠を再利用せず、上の照合と設定・層の照合を毎 run 実測する。
 3. コードへの束縛
    替えた: 校正 source の hash による束縛を廃止し、agy_delegate のコード変更では止めない。
@@ -62,10 +62,13 @@ project/shared 層は #628 と同じく一般の schema を推測せず、setup 
 ロックを取れない依頼は待たずに失敗させる（オーナー判断 2026-12-09・FBK-20261209-ロックを取れない依頼は待たずに失敗させる。AC U3 もオーナー確認のうえ書き換えられた）: run lock も依頼元ごとの workspace lock も取得を1回だけ試み、取れなければ待たずに失敗し、agy を（版照会を含め）起動せず、設定を書かず、理由を返す。理由は run lock が agy_run_lock_busy、workspace lock が workspace_lock_busy（既存の workspace_lock_timeout を改める）。どちらの lock も強制解除も自動削除もしない。取得の順（workspace lock の後に run lock）は変えず、run lock を取れなかった run は取得済みの workspace lock を解放して返る。Windows helper の agy の残存の確認は run lock の取得の後にだけ行い、別の run の実行中に来た依頼が lock の理由で失敗するようにする。1回の呼出しの複数の依頼は、前の依頼の run が両方の lock を解放してから次を始め（run lock の fd は子プロセスへ継承しない）、後の依頼は自分の前の依頼の lock では失敗しない。会話の継続（--conversation）の印は、設定の分類・Windows helper の照合・版照会とその後の再照合がすべて通った後、依頼を渡す agy の起動の直前にだけ書き、lock・分類・照合・版照会で止まった run は旧会話記録を変えない（印より前に返る run は会話記録を書かない）。そのため、これらの通常の失敗の後も同じ会話を継続して依頼し直せる（1b 審査 round 25 の F-607-60。採らなかった案は alternatives）。
 この決定で、これまでの次の決定を覆す。(1) 後の依頼を run lock で待たせる決定（保持者が取得時に記録した期限＋30秒まで、期限を読めないときは3720秒までの有限の待機と、そのための期限の記録。AC U3 の旧文言「後の依頼は失敗ではなく前の依頼の完了を待って実行される」に基づく）。(2) 同じ依頼元の別々の呼出しの workspace lock の待機の上限に run lock の待機の上限を足す決定（オーナー判断 2026-12-08 の案B）。あわせて、workspace lock の待機の上限（print_timeout＋10秒）と再試行も外す。覆した2つの決定は alternatives に置いた。
 
+拒否を agy の会話ログからも見つける（オーナー判断 2027-01-02 の「A: 会話の記録も読む」）: 依頼を渡す agy を起動した run のたびに、agy が手元に残す会話の記録（以下「会話ログ」と書く。<Windows の利用者 directory>/.gemini/antigravity-cli/brain/<会話 ID>/.system_generated/logs/transcript.jsonl）を、agy の終了の後、run lock を放す前に1回読む。今回の依頼の分に拒否の行（status が ERROR で error が「permission check failed for」から始まる）があれば、ラッパーの denied_actions に足して失敗とする。記録が見つからない・読めない・形が確かめた版と違うときも、denial_record_unverified で失敗とする。会話の継続では、起動の前に控えた内容が終了の後の内容の前置きとバイト単位で一致することを確かめ、後ろに足された行だけを今回の分とする。置き場は実行ファイルの配置から決め、探索しない。AC と VD は変えない。詳細は CP-607-agy-delegate の interfaces の「会話ログ」にある。
+受理版を 1.4.8 から 1.5.7 に上げる（オーナー判断 2027-01-02 の「A: PR #900 で対応」）: 受け付ける版は1つだけのままとする。拒否の検出を先に入れ、そのラッパーで新しい版の実機の確認（README の手順）が全部合格した後にだけ、定数・記録・試験を更新する。
+
 #628 の経路の廃止に伴う削除の扱い: 廃止する module と、それだけを試験するテストを削除する。削除する module を import していても、新しい設計で残る挙動を試験しているテストは消さず書き直す（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す）。削除するテストだけが通っていた残す module の行と分岐を失わないことは、2a の計測と記録、2a の独立レビュー、2b の照合で確かめ、2a の担当はその結果を理由に止まらない（オーナー判断 2026-12-07 の案A）。工程の担当は追跡 file を削除できないので、削除は主文脈が 2a の独立レビューの後・2b の前に1つの commit で行う。対象・条件・手順は CP-607 の「承認を求める削除」にある。
 '''
 rationale = '''
-owner_decision_refs の範囲（1b 審査 round 31 の F-607-78）: 本 ADR の本文が根拠として引く feedback ledger の FBK は、すべて owner_decision_refs に載せる。台帳に FBK の無いオーナー判断（例: オーナー判断 2026-12-19 の2件）は、owner_decision_refs が台帳の id だけを受けるので載せず、本文に日付と審査 finding で引く（CP-607 の selected_solution の「owner_decisions の範囲」と同じ扱い）。2026-12-19 の2件に FBK が無いのは、オーナー本人の指示による運用である（1b 審査 round 32 の F-607-79）。出典は Issue #607 の作業中のオーナーの回答（2026-12-04、AskUserQuestion への回答）で、要旨は「FBK はオーナーが AI の判断を覆したときに使うもので、承認は覆しではない」。2件は AI の推奨を承認した判断なので、この指示に従って FBK を作っていない。この運用は .ai/skills/decision-capture/SKILL.md の「AI案の承認も対象となる」という記述と食い違う（文書の食い違いは主文脈が別途扱う）。この指示より前には、推奨どおりの承認を記録した FBK もある（本 ADR が引く FBK-20261030-p11は専用stepのみで実行するbとする と FBK-20261006-harnessの全テストをtests-tool-へ移す。どちらも divergence = approval）。
+owner_decision_refs の範囲（1b 審査 round 31 の F-607-78）: 本 ADR の本文が根拠として引く feedback ledger の FBK は、すべて owner_decision_refs に載せる。台帳に FBK の無いオーナー判断（例: オーナー判断 2026-12-19 の2件と 2027-01-02 の2件）は、owner_decision_refs が台帳の id だけを受けるので載せず、本文に日付と審査 finding で引く（CP-607 の selected_solution の「owner_decisions の範囲」と同じ扱い）。2026-12-19 の2件に FBK が無いのは、オーナー本人の指示による運用である（1b 審査 round 32 の F-607-79）。出典は Issue #607 の作業中のオーナーの回答（2026-12-04、AskUserQuestion への回答）で、要旨は「FBK はオーナーが AI の判断を覆したときに使うもので、承認は覆しではない」。2026-12-19 の2件と 2027-01-02 の2件は AI の推奨を承認した判断なので、この指示に従って FBK を作っていない。この運用は .ai/skills/decision-capture/SKILL.md の「AI案の承認も対象となる」という記述と食い違う（文書の食い違いは主文脈が別途扱う）。この指示より前には、推奨どおりの承認を記録した FBK もある（本 ADR が引く FBK-20261030-p11は専用stepのみで実行するbとする と FBK-20261006-harnessの全テストをtests-tool-へ移す。どちらも divergence = approval）。
 オーナー判断（owner_decision_refs のうち 2026-12-04 の4件）:稼働化は #607 の中で行う。設定は変えたままでよく、使い勝手から見直す。5点（期限・コードへの束縛・単一の作業ディレクトリ・全コマンド拒否・アカウント申告）を見直す。書込は依頼元 worktree の中だけでよいが、1件ずつしか依頼できない状態は是正する（大規模改修が要るなら別 Issue）。
 run ごとの切替を選んだ理由: agy の設定はワイルドカードを持たずディレクトリ指定が再帰で効き、worktree は本体の作業ツリーの中にあるため、設定を固定して全 worktree へ書けるようにすると本体の作業ツリーごと許すことになる。依頼元ごとに書込範囲を1つにするには、run の直前に切り替えるしかない。
 run lock で1件ずつにした理由: 設定はマシン全体で1つのため、切替と agy の実行を lock で1件ずつにすれば、別の依頼元の範囲が混ざらない。lock 1つと runner の順序の変更で済み、大規模改修に当たらない。
@@ -81,6 +84,10 @@ linked worktree だけを依頼元にした理由: 本体の作業ツリーを�
 1回の呼出しの複数の依頼を入力の順に1件ずつにした理由（オーナー判断 2026-12-08 の案1）: run lock で agy の実行はマシン全体で1件ずつになるので、別の依頼元の依頼をスレッドで並列に投入しても agy は並列に動かず（後のスレッドの依頼は run lock を取れず、2026-12-09 の決定の後は待たずに失敗する）、並列の上限の値も意味を持たない。仕組みを外せば、run の流れは1件の run の繰り返しだけになる。run_parallel を run_in_order に改めるのは、挙動が並列でなくなり、名前だけで責務が伝わるようにするため（共通 guidance のコード構築原則）。
 祖先と子孫の重なりの検査と待機の上限の和を外した理由（F-607-51。現行のコードで確かめた）: 重なりの検査（agy_delegate/workspace_batch.py:19-23）は、permission_root で依頼元を束ねて別々の workspace をスレッドで同時に走らせる変更（commit fb11ab26）で、重なる2つの木を同時に実行させないために足されたもので、workspace lock は依頼元ごと（agy_delegate/records.py:17-23 の W/tmp/agy、44-60 の execution_lock）なので祖先と子孫の lock は別々だった。1件ずつの実行では、次の依頼の run は前の run の lock の解放の後に始まり、別々の呼出しの run も run lock で1件ずつになるので、検査が防ぐ相手が無い。祖先と子孫を混ぜた依頼は、新しい依頼元の条件（linked worktree の root で、他の登録済み worktree を内側に含まない）で、登録済みの worktree を含む祖先か worktree の root でない子孫が1件ずつ止まり、その理由は一括の ValueError より具体的である。CLI は --workspace を1つだけ受ける（agy_delegate/cli.py:19）ので、この検査には API からしか届かない。待機の上限の和（agy_delegate/workspace_batch.py:32-39）は、同じ workspace の依頼を pool で同時に投入して workspace lock を取り合っていた形から、同じ workspace の依頼を1つのスレッドで順に実行する形へ改めたとき（commit fa5ce923、F-606-04）に足されたが、順に実行する形では k 件目が lock を待ち始める時点で先行の依頼は lock を放し終えており（execution_lock は finally で解放し、_run はその後に返る）、和は自分の先行の依頼を待つためには使われない。和が効くのは別の呼出しが同じ依頼元の lock を持つときだけで、そのとき k 件目だけを単独の run より長く待たせる根拠は無い（2026-12-09 の決定で lock の待機そのものを外したので、和の計算は前提ごと無くなった）。
 残す挙動を試すテストを消さず書き直し、カバレッジの保存を確かめる理由（FBK-20261207-残す挙動を試すテストは消さず書き直す、FBK-20261207-安全検査を試すstorageテストも消さず書き直す、オーナー判断 2026-12-07）: 削除する module を import するテストを一律に消すと、残す挙動（本番の verify_runtime が止まらないこと、private_file_bytes の file の検査など）を試験する唯一の試験まで失われる。同じ種類の取りこぼしが審査で3回続いたため、名前での列挙ではなく、削除するテストだけが通る残す行と分岐の計測で取りこぼしを見つける。
+会話ログも読む理由（オーナー判断 2027-01-02。実測は Issue #607 のコメント https://github.com/hiratashinnya/review-system/issues/607#issuecomment-8305395587 ）: agy 1.5.7 は、deny の規則に一致した書込を拒否しても JSON の denied_actions に載せず、status を SUCCESS で返す。書込は防げているが、ラッパーは仕事が終わっていない依頼を成功と報告し、U2 の「拒否記録に残る」「ラッパーが失敗を返す」を満たせない。会話ログには、拒否された5件すべてに操作の種類と対象を持つ行があり、成功した5件には無かった。1.4.8 以前で deny の規則の拒否がどう出たかは実測が無い。
+継続の今回の分を前置きの一致で決める理由: 時刻（created_at は秒の単位）や step_index の大小は、agy が番号や時刻をどう付けるかという別の前提を足す。前置きの一致は「後ろに足される」という1つの前提だけで、崩れれば止まる側に倒れる。
+終了の後に1回だけ読む理由: 実測した10件で、記録の最後の書込は子プロセスの終了の 0.35〜1.40 秒前だった。待ち時間の定数を置かず、成功の候補では最後の行が応答の行であることを求めて、書きかけの記録を成功にしない。
+受理版の更新を拒否の検出の後に置く理由: 版を上げる手順は「拒む操作が denied_actions にある」ことを合格の条件にしており、検出が無いと満たせない。先に版だけを上げると、拒否を成功と報告するラッパーが普段使いできる状態になる。
 '''
 tracking_status = "filed"
 tracking_issue = 891
@@ -136,6 +143,14 @@ run lock の下では agy は並列に動かず、後のスレッドの依頼は
 
 [[alternatives]]
 option = '''
+AC U2 を緩め、deny の規則の拒否は対象が変わらなければ合格とし、ラッパーの失敗を求めない
+'''
+rejection_reason = '''
+仕事が終わっていないのに成功と報告されるままになり、依頼側が気づけない。オーナー判断（2027-01-02）で、AC の文言は変えず、会話ログを読む案を選んだ。
+'''
+
+[[alternatives]]
+option = '''
 API の名前 run_parallel を据え置き、max_concurrency の引数だけを外す
 '''
 rejection_reason = '''
@@ -148,6 +163,14 @@ agy の project 層に依頼元ごとの設定を置き、別々の worktree か
 '''
 rejection_reason = '''
 project 層に設定を置く状態は U3 で起動しない側の条件であり、project 層の効力と合成も実測していない。同時実行は #891 で扱う。
+'''
+
+[[alternatives]]
+option = '''
+agy の応答の文章から拒否を探し、会話ログは読まない
+'''
+rejection_reason = '''
+応答は agy が書く文章で、拒否されたことが書かれなければ見逃す。オーナー判断（2027-01-02）で、会話ログを読む案を選んだ。
 '''
 
 [[alternatives]]
@@ -272,6 +295,22 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
+会話ログに status が ERROR の行が1つでもあれば、拒否でなくても失敗にする
+'''
+rejection_reason = '''
+測っていない言い回しの拒否も見逃さないが、無い file を読もうとしただけの道具の失敗でも、agy がやり直して終えた依頼まで失敗になり、普段使い（U1）を止める。拒否の形の行は denied、permission か denied の語を含む未知の ERROR は確かめられないとして失敗、ほかの ERROR は失敗にしない、と分けた。拒否でない ERROR の行は実測が無く、この線引きは change-planner（代行）の判断である。
+'''
+
+[[alternatives]]
+option = '''
+会話ログを、--brain で渡された directory から読むか、brain の中の最も新しい記録を探して読む
+'''
+rejection_reason = '''
+--brain は画像の依頼だけが渡す値で、普段の依頼には無い。渡し間違いで確認先が変わる。最も新しい記録の探索は、別の会話（手で使った agy など）の記録を今回のものと取り違えうる。設定の file と同じく実行ファイルの配置から決め、返された会話 ID の記録だけを読む。
+'''
+
+[[alternatives]]
+option = '''
 依頼元に本体の作業ツリーも認め、台帳・他の worktree・.claude/worktrees を deny で除く
 '''
 rejection_reason = '''
@@ -300,6 +339,14 @@ option = '''
 '''
 rejection_reason = '''
 試しに当てると削除するテスト11件中少なくとも9件が該当した。入口や道具として残す部品を使うだけのテストも拾い、2a が必ず止まる。オーナー判断（2026-12-07）で、削除するテストだけが通る残す行と分岐の計測による判定に置き換えた。
+'''
+
+[[alternatives]]
+option = '''
+受理版を 1.4.8 と 1.5.7 の2つにするか、1.5.7 以上を受け付ける
+'''
+rejection_reason = '''
+会話ログは agy の内部の形式で、形も言い回しも版で変わりうる。1.4.8 の会話ログと、deny の規則の拒否の出方は実測が無い。確かめていない版を受け付けると、拒否を見逃して成功と報告するおそれがある。
 '''
 
 [[alternatives]]
@@ -344,6 +391,14 @@ rejection_reason = '''
 
 [[alternatives]]
 option = '''
+継続の今回の分を、created_at が起動の時刻より後か、step_index が前回の最大より大きいかで決める
+'''
+rejection_reason = '''
+agy の時計と番号の付け方という、確かめていない前提が増える。記録が書き直されたときに、気づかずに以前の拒否を今回の分とするか、今回の拒否を落とすおそれがある。前置きの一致なら、書き直されれば止まる。
+'''
+
+[[alternatives]]
+option = '''
 設定を固定し、本体の作業ツリー全体への書込を許す
 '''
 rejection_reason = '''
@@ -368,11 +423,11 @@ rejection_reason = '''
 
 [consequences]
 positive = '''
-主文脈は準備操作なしに、どの linked worktree からでも agy-delegate へ依頼できる。安全の判定が毎 run の実測になり、期限切れや束縛の違いでは止まらない。lock を取れない依頼は待たずにすぐ失敗して理由を返すので、依頼側は長く待たされず、別の手段を選べる。lock の待機の仕組み（期限の記録・待機の上限）を持たないので、ラッパーが単純になる。
+主文脈は準備操作なしに、どの linked worktree からでも agy-delegate へ依頼できる。安全の判定が毎 run の実測になり、期限切れや束縛の違いでは止まらない。lock を取れない依頼は待たずにすぐ失敗して理由を返すので、依頼側は長く待たされず、別の手段を選べる。lock の待機の仕組み（期限の記録・待機の上限）を持たないので、ラッパーが単純になる。deny の規則で拒否された操作も、拒否した操作として記録され、依頼は失敗と報告される。
 '''
 negative = '''
-マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、別の run の実行中に来た依頼は、別の worktree からでも同じ worktree からでも待たずに失敗する（agy_run_lock_busy・workspace_lock_busy）。依頼側は、別の run が終わってから依頼し直すか、別の手段で行う必要がある（オーナーは受容。FBK-20261209-ロックを取れない依頼は待たずに失敗させる）。依頼元に終了したプロセスの残した stale な workspace lock があると、その依頼元からの依頼は、主文脈が取り除くまで workspace_lock_busy で失敗し続ける（自動削除しない。回復の手順は文書の troubleshooting に置く）。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import するか子プロセスとして起動すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、既存の file と directory への deny の効き、まだ存在しない file（root の CLAUDE.local.md・AGENTS.override.md）への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST と CP-607 の deny の確認の run（e1〜e3。まだ存在しない file への deny は e3 で、オーナー判断 2026-12-07）で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。依頼元の下位 directory に agy が新しく CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md を置く経路は G の列挙で閉じない（agy の設定にワイルドカードが無い。オーナー判断 2026-12-06 で残余リスクとして利用者向け文書に書く。CLAUDE.local.md・AGENTS.override.md は同じ種類として主文脈が同じ判断を当てはめた）。Claude Code は下位 directory の CLAUDE.md・CLAUDE.local.md を、その directory の別の file を読む・書く・編集したときに読み込み、Codex は cwd がその directory か、さらに下になれば、その directory の AGENTS.override.md を（無ければ AGENTS.md を）読み込む。これらと root の CLAUDE.local.md・AGENTS.override.md を Claude Code・Codex が読み込むことは、2026-12-19 に主文脈が公式文書で確かめた（確認の記録は Issue #607 のコメント https://github.com/hiratashinnya/review-system/issues/607#issuecomment-7860341680 の「1.」。G の7件は公式文書と食い違わない）。読込の挙動そのものは実機では確かめていない。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。tests/agy_delegate の試験を実行する step を、後の変更が tests.yml と conflict-repair-verify.yml の両方から同時に消すと、CI は緑のままその試験を実行しなくなり、機械では検出されない（片方だけの削除は tests/conflict_repair/test_verification_check.py が検出する。先例の4つの suite と同じ残余リスクで、FBK-20261030-p11は専用stepのみで実行するbとする の当てはめ。採らなかった常駐の照合の案は alternatives。試験を tests/agy_delegate に置き専用 step で実行する進め方はオーナー判断 2026-12-19 で続けるとし、tests/unit に置く案は alternatives）。本 PR は tests.yml を変えるので、merge まで conflict-repair-verification の「Require unchanged tests workflow」（cmp）が通らず、衝突の解消が要ったときは通常の PR の CI の結果で確かめる（オーナー判断 2026-12-19。F-607-74 の案A）。
+マシン全体の agy 設定は依頼元向けに変わったまま残り、オーナーが手で agy を使うときにも影響する（オーナーは受容）。agy の実行は machine-wide に1件ずつで、別の run の実行中に来た依頼は、別の worktree からでも同じ worktree からでも待たずに失敗する（agy_run_lock_busy・workspace_lock_busy）。依頼側は、別の run が終わってから依頼し直すか、別の手段で行う必要がある（オーナーは受容。FBK-20261209-ロックを取れない依頼は待たずに失敗させる）。依頼元に終了したプロセスの残した stale な workspace lock があると、その依頼元からの依頼は、主文脈が取り除くまで workspace_lock_busy で失敗し続ける（自動削除しない。回復の手順は文書の troubleshooting に置く）。本体の作業ツリーからは依頼できない（agy を起動せずに案内を返して止まる）。ラッパー自身や .claude 配下、hook・gate から import される gitgate・issue_start・dsv2 などの package（実行面 E）を agy に書かせる依頼はできない。hook や gate が新しい package を import するか子プロセスとして起動すると E が広がり、E の定数の更新が要る（UT が不一致で失敗する）。普段使いの依頼では、agy が読み取り専用コマンドを実際に実行したかを呼出し側が確かめる手段は agy の応答（自己申告）しかない（ラッパーの実行記録にツール呼出の記録は無く、管理形は依頼元の read_file も許す。会話ログからは拒否の有無だけを読み、実行の証拠には使わない。オーナー判断 2026-12-05 で残余リスクとして文書に書く。実機検証では、コマンドの出力にしか出ない更新時刻を期待アンカーに含めて区別する）。読み取り専用コマンドの許可規則の受理、既存の file と directory への deny の効き、まだ存在しない file（root の CLAUDE.local.md・AGENTS.override.md）への deny の効き、許可外の操作を headless で拒否する agy の既定の挙動は、実機の ST と CP-607 の deny の確認の run（e1〜e3。まだ存在しない file への deny は e3 で、オーナー判断 2026-12-07）で確かめるまで未検証である。#893 が解消するまで、agy が依頼元の直下などに標準ライブラリと同名の file（json.py 等）を作り、次の run のラッパーや、主文脈が依頼元で起動する gitgate・hook の gate がそれを標準ライブラリより先に import する経路が残る（実行面の deny はこの経路を閉じない。同じ経路は agy 以外のエージェントにも元からある。オーナー判断 2026-12-06 で、#893 の解消までの残余リスクとして利用者向け文書に書く。同じ種類の sitecustomize.py・usercustomize.py の経路も、#893 で塞ぐまで同じく残る）。エージェントへの指示文 G（CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md・.ai・.agents・.github）を agy に書かせる依頼はできず、指示文の素案は G の外に書かせて、採用時にロールが反映する手間が増える。依頼元の下位 directory に agy が新しく CLAUDE.md・CLAUDE.local.md・AGENTS.md・AGENTS.override.md を置く経路は G の列挙で閉じない（agy の設定にワイルドカードが無い。オーナー判断 2026-12-06 で残余リスクとして利用者向け文書に書く。CLAUDE.local.md・AGENTS.override.md は同じ種類として主文脈が同じ判断を当てはめた）。Claude Code は下位 directory の CLAUDE.md・CLAUDE.local.md を、その directory の別の file を読む・書く・編集したときに読み込み、Codex は cwd がその directory か、さらに下になれば、その directory の AGENTS.override.md を（無ければ AGENTS.md を）読み込む。これらと root の CLAUDE.local.md・AGENTS.override.md を Claude Code・Codex が読み込むことは、2026-12-19 に主文脈が公式文書で確かめた（確認の記録は Issue #607 のコメント https://github.com/hiratashinnya/review-system/issues/607#issuecomment-7860341680 の「1.」。G の7件は公式文書と食い違わない）。読込の挙動そのものは実機では確かめていない。依頼元の中の、hook・gate の起動口からの import 閉包に入らないコード（テスト・maintainability_lint 等の CLI）は E に入らず、agy が書き換えうる。主文脈が明示して実行するまでは動かず、書換えは実行記録の差分と PR の差分に現れる。tests/agy_delegate の試験を実行する step を、後の変更が tests.yml と conflict-repair-verify.yml の両方から同時に消すと、CI は緑のままその試験を実行しなくなり、機械では検出されない（片方だけの削除は tests/conflict_repair/test_verification_check.py が検出する。先例の4つの suite と同じ残余リスクで、FBK-20261030-p11は専用stepのみで実行するbとする の当てはめ。採らなかった常駐の照合の案は alternatives。試験を tests/agy_delegate に置き専用 step で実行する進め方はオーナー判断 2026-12-19 で続けるとし、tests/unit に置く案は alternatives）。本 PR は tests.yml を変えるので、merge まで conflict-repair-verification の「Require unchanged tests workflow」（cmp）が通らず、衝突の解消が要ったときは通常の PR の CI の結果で確かめる（オーナー判断 2026-12-19。F-607-74 の案A）。拒否の検出は、agy の内部の file（会話ログ）の置き場・形・言い回しに頼る。置き場か形が変われば、仕事が終わっていても denial_record_unverified で失敗する。言い回しだけが変わり、permission も denied も含まなければ見逃すので、受理版の完全一致と、版を上げるときの拒否の確認（deny の規則の拒否と、許可していないコマンドの拒否の両方）と継続の確認で防ぐ。同じ版でも、測っていない種類の拒否（read_file の拒否、agy が別の会話として動かす下請けの中の拒否など）が同じ形になるとは確かめていない。継続で記録が後ろに足されることも、受理版の更新の前の実機の確認まで未検証である。会話ログが消えた会話は継続できない。
 '''
 followups = '''
-別々の worktree からの同時実行は #891 で扱う。標準ライブラリと同名の file と sitecustomize.py・usercustomize.py を hook・ツールが import する経路は #893 で塞ぐ（#607 はそれを待たない）。U2 で headless の既定拒否が成り立たない、実行面か指示文の deny（まだ存在しない file への deny を含む）が効かない、通常の run で permissions 以外か project/shared が変わる、許可の規則が受理されない、のいずれかが分かれば本判断を見直す（CP-607 の failure_behavior）。
+別々の worktree からの同時実行は #891 で扱う。標準ライブラリと同名の file と sitecustomize.py・usercustomize.py を hook・ツールが import する経路は #893 で塞ぐ（#607 はそれを待たない）。U2 で headless の既定拒否が成り立たない、実行面か指示文の deny（まだ存在しない file への deny を含む）が効かない、通常の run で permissions 以外か project/shared が変わる、許可の規則が受理されない、継続で会話ログが後ろに足されない、会話ログの形が確かめたものと違う、のいずれかが分かれば本判断を見直す（CP-607 の failure_behavior）。
 '''
