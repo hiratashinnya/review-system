@@ -1,11 +1,11 @@
 """git不要の前後差分と観測不能の明示。"""
 
 import json
+import os
 import unittest
-from unittest.mock import patch
 
-from agy_delegate.runner import run
 from agy_delegate.workspace_changes import snapshot, changes
+from tests.agy_delegate.child_boundary import ChildBoundary
 from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic
 
 
@@ -25,8 +25,7 @@ class WorkspaceChangesTests(unittest.TestCase):
         (workspace / "added").write_text("new")
         (workspace / "tmp/agy").mkdir(parents=True)
         (workspace / "tmp/agy/record").write_text("ignored")
-        (workspace / ".git").mkdir()
-        (workspace / ".git/index").write_text("ignored")
+        (workspace / ".git").write_text("ignored")
         self.assertEqual(changes(before, snapshot(workspace)), [
             {"path": "added", "change": "added"}, {"path": "deleted", "change": "deleted"},
             {"path": "modified", "change": "modified"}])
@@ -38,13 +37,18 @@ class WorkspaceChangesTests(unittest.TestCase):
         record = self.fake.workspace / "tmp/agy" / result.run_id / "result.json"
         self.assertEqual(json.loads(record.read_text())["workspace_changes"], result.workspace_changes)
 
+    @unittest.skipIf(os.geteuid() == 0, "root は権限検査を回避するため")
     def test_after_snapshot_failure_is_not_reported_as_no_changes(self):
-        with patch("agy_delegate.runner.snapshot", side_effect=[{}, ValueError("workspace_snapshot_incomplete")]):
-            result = run_synthetic(self.fake.request())
+        """依頼を渡す agy が終わった後の snapshot だけを、読めない file で失敗させる。"""
+        boundary = ChildBoundary(self.fake.executable)
+        boundary.after["model"] = lambda: (self.fake.workspace / "unreadable").touch(mode=0)
+        result = run_synthetic(self.fake.request(), boundary)
         self.assertIn("workspace_snapshot_incomplete", result.reasons)
         self.assertIn("observation_incomplete", result.workspace_change_limitations)
         self.assertEqual(result.classification, "failed")
 
     def test_unstarted_execution_explicitly_reports_observation_not_performed(self):
-        result = run(self.fake.request())
-        self.assertIn("observation_not_performed", result.workspace_change_limitations)
+        self.fake.machine.write_global({"allow": []})
+        result = run_synthetic(self.fake.request())
+        self.assertEqual(result.agy_launches, 0)
+        self.assertEqual(result.workspace_change_limitations, ["observation_not_performed"])

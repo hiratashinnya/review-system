@@ -1,0 +1,41 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261208-壊れたゲートは儀式なしで迂回する"
+topic = "壊れたゲートは儀式なしで迂回する"
+theme = "開発工程"
+occurred_at = 2026-12-08
+decision_point = "policy"
+overridden_role = "main-thread"
+divergence = "alternative-means"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["change_plan/CP-607.toml"]
+supersedes = "FBK-20261208-多wuは代行で通しハーネス修正を待たない"
+
+[[source]]
+issue = 607
+pr = 0
+round = 15
+finding_ids = ["F-607-46"]
+
+[narrative]
+background = '''
+#607 工程1b で、継続検査（issue_start/author_continuation.py:12・:29-37）が正当な工程の並び（1本の branch で work unit 5つの 2a/2b を順に行う、2a の是正後に 2b を行う、上限以外の STOP 後に再開する）を拒否することが分かった。主文脈は、ハーネスを先に直す案X を推奨し、オーナーが代行で通す案Z を選んだ後も、代行のたびのオーナー承認と、その経路を CP へ書き足す改訂を提案した。旧エントリ FBK-20261208-多wuは代行で通しハーネス修正を待たない は、オーナーの判断理由を「#607 の進行の優先」「止まる箇所ごとの承認つき代行」と推測したが、オーナーから誤りと指摘された。本エントリで置き換える。
+'''
+recommendation = '''
+主文脈の推奨：#607 を止めて継続検査を先に直す（案X）。代行で通す場合も、代行のたびにオーナー承認を取り、その経路を CP に明記する。
+'''
+recommendation_reason = '''
+gate の迂回を重ねると統制が弱まると考えたため。
+'''
+uncertainty = '''
+代行で通した工程が、gate の本来の検査（台帳・receipt・remote exact OID）を失う範囲は詳しく見積もっていない。
+'''
+owner_verbatim = '''
+案Z：5 つのまま代行で通す
+壊れているハーネスを守ることで得られる品質などない。無駄な儀式をするな。
+目的を果たせ。
+あと、そのFBKは間違っている。
+'''
+inferred_reason = '''
+推測：オーナーの逐語のとおり、正当な工程を拒否する壊れた gate を守っても品質は得られない。代行のたびの承認や CP への迂回経路の追記は儀式であり、#607 の目的の達成を優先する。品質は独立レビューと役割の分離で担保し、壊れた gate の遵守では担保しない。
+'''

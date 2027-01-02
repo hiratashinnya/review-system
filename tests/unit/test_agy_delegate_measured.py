@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -77,12 +78,14 @@ class MeasuredContractTests(unittest.TestCase):
         self.assertIn("conversation_id_invalid", result.reasons)
         self.assertIn("unknown_output_fields", result.reasons)
 
-    def test_output_gate_removed_but_uncalibrated_runtime_prevents_launch(self):
+    def test_unknown_executable_layout_prevents_launch(self):
         fake = FakeWorkspace()
         self.addCleanup(fake.close)
-        with patch("agy_delegate.runner.execute") as child:
-            result = run(fake.request())
-        self.assertIn("runtime_cohort_unverified", result.reasons)
-        self.assertIn("settings_executable_layout_unsupported", result.reasons)
-        self.assertNotIn("output_contract_unverified", result.reasons)
+        copied = fake.workspace / "fake-agy"
+        copied.write_bytes(fake.executable.read_bytes())
+        copied.chmod(0o700)
+        with patch("subprocess.run") as child:
+            result = run(replace(fake.request(), executable=copied))
+        self.assertEqual(result.reasons, ["settings_executable_layout_unsupported"])
+        self.assertFalse((fake.workspace / "tmp").exists())
         child.assert_not_called()

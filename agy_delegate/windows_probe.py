@@ -28,7 +28,7 @@ def read_windows_binding(request: Request) -> dict:
                                capture_output=True, timeout=20,
                                check=False, env=child_environment())
         if child.returncode or child.stderr.strip() or len(child.stdout) > 65536:
-            raise ValueError("cohort_windows_binding_unverified")
+            raise ValueError("windows_binding_unverified")
         return validated_windows_reply(load_json(child.stdout.decode("utf-8-sig")), nonce)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
-        raise ValueError("cohort_windows_binding_unverified") from None
+        raise ValueError("windows_binding_unverified") from None

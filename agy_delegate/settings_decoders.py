@@ -9,7 +9,7 @@ RULE = re.compile(r"(command|read_file|write_file|read_url|execute_url|mcp|unsan
 
 
 def decode_global_permissions(data: object) -> PermissionGroups:
-    """optional群は明示rule無しとして記録し、不正群は停止へ渡す。"""
+    """省略された群は明示rule無しとして omitted に、不正な群は規則を読まず invalid に、名前を記録する。"""
     if not isinstance(data, dict):
         raise ValueError("global_object_required")
     permissions = data.get("permissions", {})

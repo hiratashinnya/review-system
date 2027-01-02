@@ -3,33 +3,28 @@
 import json
 import subprocess
 import unittest
-from unittest.mock import patch
 
-from agy_delegate.process import execute
-from agy_delegate.runner import run
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, synthetic_success
+from tests.agy_delegate.child_boundary import ChildBoundary, raising
+from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_success
 
 
 class ProcessTimeoutTests(unittest.TestCase):
     def setUp(self):
         self.fake = FakeWorkspace()
         self.addCleanup(self.fake.close)
+        self.boundary = ChildBoundary(self.fake.executable)
 
-    def test_production_without_calibrated_cohort_never_launches(self):
-        with patch("agy_delegate.runner.execute") as child:
-            result = run(self.fake.request())
-        child.assert_not_called()
-        self.assertIn("runtime_cohort_unverified", result.reasons)
+    def test_unverified_windows_environment_never_launches(self):
+        self.boundary.reply_changes = {"gateway_environment_present": True}
+        result = run_synthetic(self.fake.request(), self.boundary)
+        self.assertEqual(result.reasons, ["windows_binding_unverified"])
+        self.assertEqual(self.boundary.counts, {"os": 1, "version": 0, "model": 0})
 
     def test_duration_arguments_follow_measured_help_without_certifying_timeout_result(self):
         request = self.fake.request()
-        completed = subprocess.CompletedProcess([], 0, json.dumps(synthetic_success()), "")
-        with patch("agy_delegate.process.verified_version", return_value="1.4.8"), patch(
-            "agy_delegate.process.subprocess.run", return_value=completed
-        ) as child:
-            result = execute(request, "run")
-        arguments, options = child.call_args
-        argv = arguments[0]
+        result = run_synthetic(request, self.boundary)
+        kind, argv, options = self.boundary.calls[-1]
+        self.assertEqual(kind, "model")
         self.assertEqual(argv[:3], [str(request.executable.resolve()), "--project", "default-cli-project"])
         self.assertEqual(options["env"]["AGY_CLI_DISABLE_AUTO_UPDATE"], "true")
         self.assertEqual(argv[argv.index("--print-timeout") + 1], f"{request.print_timeout}s")
@@ -38,10 +33,11 @@ class ProcessTimeoutTests(unittest.TestCase):
         self.assertEqual(result.classification, "success_candidate")
 
     def timeout(self, stdout, stderr):
-        timeout = subprocess.TimeoutExpired(["fake"], 1, output=stdout, stderr=stderr)
-        with patch("agy_delegate.process.verified_version", return_value="1.4.8"), patch("agy_delegate.process.subprocess.run", side_effect=timeout) as child:
-            result = execute(self.fake.request(), "run")
-        child.assert_called_once()
+        self.boundary.before["model"] = raising(subprocess.TimeoutExpired(["fake"], 1, output=stdout, stderr=stderr))
+        for record in (self.fake.workspace / "tmp/agy").glob("conversation-*.json"):
+            record.unlink()  # 同じ会話 ID を返す次の run を conversation_id_reused にしない
+        result = run_synthetic(self.fake.request(), self.boundary)
+        self.assertEqual(result.agy_prompt_launches, 1)
         self.assertNotEqual(result.exit_code, 0)
         self.assertTrue(result.truncated)
         self.assertEqual(result.classification != "success_candidate", result.exit_code != 0)

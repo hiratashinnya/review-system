@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from .image_source import fingerprint, held_directory, read_images
+from .recorded_text import recordable_text
 from .results import valid_id
 
 
@@ -21,7 +22,7 @@ def image_snapshot(brain: Path, conversation: str | None) -> dict:
 
 
 def collect_images(brain: Path, conversation: str, before: dict, destination: Path) -> list[str]:
-    """検査した記述子から読んだ同じバイト列でハッシュ比較と書出しを行い、パス再解決を挟まない。"""
+    """検査した記述子から読んだ同じバイト列でハッシュ比較と書出しを行い、パス再解決を挟まない。写しは、記録に書ける名前にする。"""
     if "brain" not in before:
         raise ValueError("image_baseline_unavailable")
     with held_directory(brain, "brain_invalid") as brain_fd:
@@ -42,7 +43,7 @@ def collect_images(brain: Path, conversation: str, before: dict, destination: Pa
     destination.mkdir(exist_ok=False)
     paths = []
     for name, data in changed.items():
-        target = destination / name
+        target = destination / recordable_text(name)
         with open(target, "xb") as stream:
             stream.write(data)
         paths.append(str(target))

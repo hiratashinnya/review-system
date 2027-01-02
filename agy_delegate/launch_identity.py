@@ -1,9 +1,20 @@
-"""実行前に許可したleaf shimだけを一度解決し、同canonical pathを後段へ渡す。"""
+"""実行前に許可したleaf shimだけを一度解決し、同canonical pathと、その配置で決まる設定の file を後段へ渡す。"""
 
 from dataclasses import replace
 from pathlib import Path
 
+from .settings_layer_types import SettingsFiles
+from .settings_sources import settings_files
 from .types import Request
+
+
+def located_launch(request: Request) -> tuple[Request, SettingsFiles]:
+    """canonical な実行ファイルを持つ依頼と、その配置で決まる設定の file。決まらなければ、理由の名前の ValueError。"""
+    try:
+        request = canonical_launch_request(request)
+    except (OSError, RuntimeError, ValueError):
+        raise ValueError("executable_identity_unverified") from None
+    return request, settings_files(request.executable)
 
 
 def canonical_launch_request(request: Request) -> Request:

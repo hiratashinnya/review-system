@@ -146,7 +146,7 @@ live metadata に存在する namespaced label だけを使う。legacy の `bug
 - `Claude Code`: Claude Code 固有の hooks、agents、settings、workflow
 - `Codex`: Codex 固有の hooks、agents、skills、config
 - `GitHub Copilot`: Copilot 固有の skills、prompts、agents、instructions
-- `agy`: agy CLI/MCP 固有の連携・認証・委譲
+- `agy`: agy CLI 固有の連携・認証・委譲
 - `Shared`: 複数 harness が共有する契約・同期基盤。該当する個別 harness も併記する
 - `Other`: 上記以外の具体的 harness。本文へ harness 名を書く
 

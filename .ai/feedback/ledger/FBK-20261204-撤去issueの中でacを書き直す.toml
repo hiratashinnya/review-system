@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261204-撤去issueの中でacを書き直す"
+topic = "撤去issueの中でacを書き直す"
+theme = "開発工程"
+occurred_at = 2026-12-04
+decision_point = "scope-split"
+overridden_role = "main-thread"
+divergence = "alternative-means"
+confidence_of_inference = "low"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["verification_design/VD-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+#607 はブリッジ撤去の Issue だったが、撤去後に agy-delegate が普段使いで動かないと分かり、2026-11-29 にレビューを経ずに稼働化の AC が5件足された。オーナーは、これまでの承認をすべて無効とし、Issue の AC が本来の目的に即しているかを問うた。主文脈は、追加 AC が #628 の「設定を恒久には変えない」意図的設計と矛盾し、手段を指定し、1回成功では使える状態を確かめられないことを示し、進め方を尋ねた。
+'''
+recommendation = '''
+#607 は撤去の確認だけで閉じる方向に戻し、稼働化は新しい Issue に分ける。新しい Issue では使い方を先に決め、結果の形の AC を着手前に独立レビューにかける。
+'''
+recommendation_reason = '''
+撤去と稼働化は目的が別で、#575 も撤去をオーナー実行の別単位として分けていたため。
+'''
+uncertainty = '''
+AC の書き直しと Issue の close はオーナーの事前確認を要する。
+'''
+owner_verbatim = '''
+候補2: #607 内で AC を書き直す
+'''
+inferred_reason = '''
+推測：Issue を増やす手間より、1つの Issue の中で AC を正すほうを選んだ可能性がある。理由の逐語は無い。
+'''

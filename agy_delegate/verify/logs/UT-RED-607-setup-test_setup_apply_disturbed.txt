@@ -1,0 +1,69 @@
+test_change_after_the_comparison_is_not_overwritten (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_after_the_comparison_is_not_overwritten)
+UT-TC-607-setup-07b: 照合の後、baseline を書く間に lock を取らない別のプログラムが global か層を変えたら、設定を書かない。 ... FAIL
+test_change_after_the_write_is_not_reported_as_success (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_after_the_write_is_not_reported_as_success)
+UT-TC-607-setup-07d: 書いた直後に変わった permissions・ほかのメンバ・層は、それぞれの理由になる。設定は元へ戻さない。 ... FAIL
+test_change_just_before_the_lock_is_refused (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_just_before_the_lock_is_refused)
+UT-TC-607-setup-07a: 照合は run lock の中で行う。lock を取る直前に終わった別の run の設定を、上書きしない。 ... FAIL
+test_failed_write_keeps_the_settings (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_failed_write_keeps_the_settings)
+UT-TC-607-setup-07c: baseline を書けなければ何も変えない。設定を書けなければ、設定は元のままで baseline は残る。直せば同じ保全物で適用できる。 ... FAIL
+
+======================================================================
+FAIL: test_change_after_the_comparison_is_not_overwritten (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_after_the_comparison_is_not_overwritten)
+UT-TC-607-setup-07b: 照合の後、baseline を書く間に lock を取らない別のプログラムが global か層を変えたら、設定を書かない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/test_setup_apply_disturbed.py", line 33, in setUp
+    super().setUp()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_change_after_the_write_is_not_reported_as_success (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_after_the_write_is_not_reported_as_success)
+UT-TC-607-setup-07d: 書いた直後に変わった permissions・ほかのメンバ・層は、それぞれの理由になる。設定は元へ戻さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/test_setup_apply_disturbed.py", line 33, in setUp
+    super().setUp()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_change_just_before_the_lock_is_refused (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_change_just_before_the_lock_is_refused)
+UT-TC-607-setup-07a: 照合は run lock の中で行う。lock を取る直前に終わった別の run の設定を、上書きしない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/test_setup_apply_disturbed.py", line 33, in setUp
+    super().setUp()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+======================================================================
+FAIL: test_failed_write_keeps_the_settings (tests.agy_delegate.test_setup_apply_disturbed.SetupApplyDisturbedTest.test_failed_write_keeps_the_settings)
+UT-TC-607-setup-07c: baseline を書けなければ何も変えない。設定を書けなければ、設定は元のままで baseline は残る。直せば同じ保全物で適用できる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/test_setup_apply_disturbed.py", line 33, in setUp
+    super().setUp()
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/setup_case.py", line 40, in setUp
+    backup, apply = map(require_module, ("agy_delegate.setup_backup", "agy_delegate.setup_apply"))
+    ^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a8b245e654b080bb0/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.setup_backup
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.042s
+
+FAILED (failures=4)

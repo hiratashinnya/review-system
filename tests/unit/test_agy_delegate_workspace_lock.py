@@ -1,50 +1,27 @@
-"""workspace_lock の契約検査。"""
+"""workspace_lock の契約検査（取得は1回だけ試み、保持中は待たずに失敗する）。"""
 
-import inspect
-import io
-import json
-import os
-import threading
+import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
-from dataclasses import fields, replace
+from pathlib import Path
 from unittest.mock import patch
 
-from agy_delegate.cli import main
-from agy_delegate.process import execute
-from agy_delegate.records import execution_lock, save_record, state_root
-from agy_delegate.results import normalize
-from agy_delegate.runner import run, run_parallel
-from agy_delegate.types import Request, Result
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_success
+from agy_delegate.records import execution_lock, state_root
 
 
 class WorkspaceLockTests(unittest.TestCase):
     def setUp(self):
-        self.fake = FakeWorkspace()
-        self.addCleanup(self.fake.close)
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = state_root(Path(temporary.name))
+        self.lock = self.root / "workspace.lock"
 
-    def args(self):
-        return ["run", "--workspace", str(self.fake.workspace), "--settings", str(self.fake.settings),
-                "--executable", str(self.fake.executable), "--prompt", "text", "--print-timeout", "1"]
-
-    def test_workspace_lock_waits_until_release(self):
-        root = state_root(self.fake.workspace)
-        started, acquired = threading.Event(), threading.Event()
-        errors = []
-        def contender():
-            started.set()
-            try:
-                with execution_lock(root):
-                    acquired.set()
-            except Exception as error:
-                errors.append(error)
-        with execution_lock(root):
-            thread = threading.Thread(target=contender)
-            thread.start()
-            self.assertTrue(started.wait(1))
-            self.assertFalse(acquired.wait(0.1))
-        thread.join(2)
-        self.assertFalse(thread.is_alive())
-        self.assertTrue(acquired.is_set())
-        self.assertEqual(errors, [])
+    def test_held_workspace_lock_fails_without_waiting_and_is_kept(self):
+        with execution_lock(self.root):
+            with patch("time.sleep", side_effect=AssertionError("waited_for_lock")):
+                with self.assertRaisesRegex(ValueError, "^workspace_lock_busy$"):
+                    with execution_lock(self.root):
+                        self.fail("保持中の lock を取れた")
+            self.assertTrue(self.lock.is_dir())
+        self.assertFalse(self.lock.exists())
+        with execution_lock(self.root):
+            self.assertTrue(self.lock.is_dir())

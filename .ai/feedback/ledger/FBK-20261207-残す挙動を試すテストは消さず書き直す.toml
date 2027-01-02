@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261207-残す挙動を試すテストは消さず書き直す"
+topic = "残す挙動を試すテストは消さず書き直す"
+theme = "検証・追跡"
+occurred_at = 2026-12-07
+decision_point = "review-finding"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "medium"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 11
+finding_ids = ["F-607-40"]
+
+[narrative]
+background = '''
+#607 工程1b の独立審査 round 11 が、削除予定のテストのうち5件（test_agy_delegate_runtime_cohort.py・_runtime_cohort_changes.py・_merge_guard.py・_merge_guard_contract.py・_permission_root.py）が、廃止する proof の層を通して、新しい設計でも残る挙動（production の verify_runtime の正常系、受理版の完全一致、版照会の後の再照合、不正な global JSON、symlink と .. の依頼元の拒否）を試験していると指摘した（F-607-40）。
+'''
+recommendation = '''
+案b：5件は削除のままにし、残す挙動を受け持つ代わりのテストを名前と対応で CP に書く。production の verify_runtime を実際に通す正常系は必ず残す。
+'''
+recommendation_reason = '''
+削除一覧を小さく保てるため。審査担当も案b を基本に推奨した。
+'''
+uncertainty = '''
+書き直しにかかる作業量（新しい設計の fixture への作り替え）は見積もっていない。
+'''
+owner_verbatim = '''
+案 a：5 件を消さず書き直す
+'''
+inferred_reason = '''
+推測：代わりのテストの対応を後から照合するより、残す挙動を試している既存のテストを連続させて書き直すほうが、退行の取りこぼしが無く確実だと判断したと読める。
+'''

@@ -10,7 +10,7 @@ from tests.unit.test_agent_command_gate import payload as claude_payload, run_ga
 from tests.unit.test_codex_agent_command_gate import payload as codex_payload, run_gate as codex_gate
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMAND = "python3 -m agy_delegate run --workspace /tmp/work --settings /tmp/settings --executable /tmp/agy --prompt text --print-timeout 120 --caller-state ready"
+COMMAND = "python3 -m agy_delegate run --workspace /tmp/work --executable /tmp/agy --prompt text --print-timeout 120 --caller-state ready"
 
 
 class GateTests(unittest.TestCase):

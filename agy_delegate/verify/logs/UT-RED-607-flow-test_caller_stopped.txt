@@ -1,0 +1,25 @@
+test_stopped_caller_never_launches_agy (tests.agy_delegate.test_caller_stopped.CallerStoppedTest.test_stopped_caller_never_launches_agy)
+IT-TC-607-01: ほかの前提が通常の依頼と同じでも、停止中なら理由を返して失敗し、起動の引数を記録する agy に何も渡らない。 ... FAIL
+
+======================================================================
+FAIL: test_stopped_caller_never_launches_agy (tests.agy_delegate.test_caller_stopped.CallerStoppedTest.test_stopped_caller_never_launches_agy)
+IT-TC-607-01: ほかの前提が通常の依頼と同じでも、停止中なら理由を返して失敗し、起動の引数を記録する agy に何も渡らない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_caller_stopped.py", line 27, in test_stopped_caller_never_launches_agy
+    code, report = self.run_command("stopped")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_caller_stopped.py", line 16, in run_command
+    request = self.request
+              ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+FAILED (failures=1)

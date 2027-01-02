@@ -1,4 +1,4 @@
-"""許可rootと実行workspaceのcanonical包含境界を検査する。"""
+"""許可の対象にする directory の path の検査。"""
 
 from pathlib import Path
 
@@ -17,30 +17,3 @@ def checked_directory(path: Path) -> Path:
     except (OSError, RuntimeError):
         raise ValueError("permission_path_invalid") from None
     return path
-
-
-def effective_permission_root(workspace: Path, permission_root: Path | None = None) -> Path:
-    """省略はworkspace。caller指定の親も内部proofによる起動照合を別途要する。"""
-    workspace = checked_directory(workspace)
-    root = checked_directory(workspace if permission_root is None else permission_root)
-    if not workspace.is_relative_to(root):
-        raise ValueError("permission_workspace_outside_root")
-    return root
-
-
-def corpus_roots(rules: object, root: Path) -> tuple[Path, ...]:
-    """既知literalのroot/子corpus denyだけを受け、未知構文を安全扱いしない。"""
-    if type(rules) is not list:
-        raise ValueError("permission_corpus_rules_invalid")
-    paths = []
-    for rule in rules:
-        if type(rule) is not str or not rule.startswith("write_file(") or not rule.endswith("/doc-system-v2/nodes)"):
-            raise ValueError("permission_corpus_rules_invalid")
-        value = rule[len("write_file("):-len("/doc-system-v2/nodes)")]
-        path = Path(value)
-        if str(path) != value or checked_directory(path) != path or not path.is_relative_to(root):
-            raise ValueError("permission_corpus_rules_invalid")
-        paths.append(path)
-    if root not in paths or len(paths) != len(set(paths)):
-        raise ValueError("permission_corpus_rules_invalid")
-    return tuple(sorted(paths))

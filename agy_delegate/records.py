@@ -2,13 +2,13 @@
 
 import json
 import os
-import time
 from contextlib import contextmanager
 from .record_data import execution_record
 from pathlib import Path
 
 from .atomic_record_write import atomic_private_write as _private_write, remove_marker
 from .conversation_records import RECORD_TYPES, validate_record
+from .lock_attempts import started_attempt
 from .results import valid_id
 from .strict_json import load_json
 from .types import Request, Result
@@ -38,22 +38,19 @@ def check_conversation(root: Path, request: Request) -> None:
         data = load_json(record.read_text(encoding="utf-8"))
     except (OSError, ValueError, UnicodeError):
         raise ValueError("conversation_record_missing_or_invalid") from None
-    validate_record(data, str(request.workspace.resolve()), request.conversation, request.permission_root)
+    validate_record(data, str(request.workspace.resolve()), request.conversation)
 
 
 @contextmanager
-def execution_lock(root: Path, *, wait_seconds: int = 130):
-    """内部書込の読取申告に依存しないよう、全実行を workspace 単位で直列化。"""
+def execution_lock(root: Path, attempts: list | None = None):
+    """依頼元ごとの lock。取得は1回だけ試み、在れば待たずに busy の ValueError とする。attempts に試行を記録する。"""
     lock = root / "workspace.lock"
-    deadline = time.monotonic() + wait_seconds
-    while True:
-        try:
-            lock.mkdir(exist_ok=False)
-            break
-        except FileExistsError:
-            if time.monotonic() >= deadline:
-                raise ValueError("workspace_lock_timeout") from None
-            time.sleep(0.02)
+    attempt = started_attempt(attempts, "workspace", blocking=False)
+    try:
+        lock.mkdir(exist_ok=False)
+    except FileExistsError:
+        raise ValueError("workspace_lock_busy") from None
+    attempt["acquired"] = True
     try:
         yield
     finally:
@@ -61,7 +58,7 @@ def execution_lock(root: Path, *, wait_seconds: int = 130):
 
 
 def save_record(root: Path, request: Request, result: Result) -> list[Path]:
-    """印の削除は confirm_record に委ね、結果→会話の削除順で印を返す。
+    """印の削除は confirm_record に委ね、結果→会話の削除順で印を返す。依頼を渡す起動が無い run は、会話記録も印も書かない。
     独立 unlink の残存: 結果側失敗は両印を残す。会話側失敗は result.json が確定して見えるが継続を拒否する。"""
     data = execution_record(request, result)
     result_path = root / result.run_id / "result.json"
@@ -70,7 +67,7 @@ def save_record(root: Path, request: Request, result: Result) -> list[Path]:
                if success else data)
     _private_write(result_path, json.dumps(initial, ensure_ascii=False))
     markers = []
-    for identity in {result.conversation_id, request.conversation} - {None}:
+    for identity in ({result.conversation_id, request.conversation} - {None} if result.agy_prompt_launches else ()):
         if valid_id(identity):
             path = root / f"conversation-{identity}.json"
             if path.is_symlink():

@@ -1,87 +1,53 @@
-"""許可rootの包含・literal追加deny・raw templateの境界。"""
+"""依頼元の path の境界と、許可を広げる・守りを欠く規則を持つ global の拒否。"""
 
-import json
-import unittest
-from dataclasses import replace
 from pathlib import Path
-from unittest.mock import patch
 
-from agy_delegate.logical_settings import read_logical_settings
-from agy_delegate.native_policy import expected_file_only_rules
-from agy_delegate.permission_paths import checked_directory, effective_permission_root
-from agy_delegate.permissions import expected_rules, inspect_settings
-from agy_delegate.request_policy import policy_snapshot, request_path_binding
-from agy_delegate.runner import run
-from tests.unit.agy_delegate_fixtures import FakeWorkspace
+from agy_delegate.permission_paths import checked_directory
+from tests.agy_delegate.settings_fixtures import CORPUS, expected_managed_form, native_root
+from tests.unit.agy_runtime_cohort_fixture import RuntimeCohortFixture
 
 
-class PermissionRootTests(unittest.TestCase):
+class PermissionRootTests(RuntimeCohortFixture):
     def setUp(self):
-        self.fake = FakeWorkspace()
-        self.addCleanup(self.fake.close)
-        self.root = self.fake.workspace
-        self.a, self.b = self.root / "a", self.root / "b"
-        self.a.mkdir()
-        self.b.mkdir()
+        super().setUp()
+        self.native = native_root(self.workspace)
+        self.form = expected_managed_form(self.native)
 
-    def shared_rules(self):
-        rules = expected_rules(self.root)
-        rules["deny"].extend(f"write_file({path}/doc-system-v2/nodes)" for path in (self.a, self.b))
-        self.fake.settings.write_text(json.dumps({"permissions": rules}))
-        return rules
+    def test_alias_dotdot_and_missing_workspace_fail_before_any_child(self):
+        alias = self.workspace.with_name("alias")
+        alias.symlink_to(self.workspace, target_is_directory=True)
+        for workspace, reason in ((alias, "permission_path_invalid"),
+                                  (self.workspace / ".." / self.workspace.name, "permission_path_invalid"),
+                                  (self.workspace.with_name("missing"), "workspace_missing")):
+            with self.subTest(workspace=workspace.name):
+                self.assertEqual(self.run_request(workspace=workspace).reasons, [reason])
+        self.assertEqual(sum(self.counts.values()), 0)
 
-    def test_omitted_and_explicit_same_root_preserve_binding(self):
-        request = self.fake.request()
-        with patch.dict("os.environ", {"WSL_DISTRO_NAME": "Synthetic"}):
-            self.assertEqual(request_path_binding(request), request_path_binding(replace(request, permission_root=self.root)))
-        self.assertEqual(effective_permission_root(self.root), self.root)
-        self.assertEqual(policy_snapshot(request)[2], (self.root,))
+    def test_relative_and_cyclic_directories_are_rejected(self):
+        cyclic = self.workspace / "cyclic"
+        cyclic.symlink_to(cyclic)
+        for path in (Path("relative"), cyclic):
+            with self.subTest(path=path.name), self.assertRaisesRegex(ValueError, "^permission_path_invalid$"):
+                checked_directory(path)
 
-    def test_child_shared_deny_template_and_native_profile_are_bounded(self):
-        self.shared_rules()
-        request = replace(self.fake.request(), workspace=self.a, permission_root=self.root)
-        root, _, roots = policy_snapshot(request)
-        self.assertEqual(roots, (self.root, self.a, self.b))
-        self.assertEqual(inspect_settings(request.settings, root), [])
-        with patch.dict("os.environ", {"WSL_DISTRO_NAME": "Synthetic"}):
-            native = expected_file_only_rules(root, corpus_roots=roots)
-        self.assertEqual([len(native[group]) for group in ("allow", "ask", "deny")], [2, 0, 4])
-        self.assertEqual(native["deny"][-1], "command(regex:.*)")
-
-    def test_root_outside_missing_alias_and_dotdot_fail_before_any_child(self):
-        alias = self.root / "alias"
-        alias.symlink_to(self.a, target_is_directory=True)
-        requests = [replace(self.fake.request(), permission_root=self.a),
-                    replace(self.fake.request(), workspace=alias),
-                    replace(self.fake.request(), permission_root=self.root / "missing"),
-                    replace(self.fake.request(), workspace=self.a / "..")]
-        with patch("subprocess.run") as child:
-            for request in requests:
-                self.assertTrue(run(request).reasons)
-        child.assert_not_called()
-        with self.assertRaises(ValueError):
-            checked_directory(Path("relative"))
-
-    def test_extra_deny_unknown_syntax_outside_and_duplicate_are_rejected(self):
-        rules = self.shared_rules()
-        extras = ["command(regex:.*)", f"write_file({self.root}/a/../b/doc-system-v2/nodes)",
-                  f"write_file({self.a}//doc-system-v2/nodes)", "write_file(/tmp/doc-system-v2/nodes)",
-                  f"write_file({self.a}/doc-system-v2/nodes/**)", rules["deny"][0]]
-        for extra in extras:
+    def test_extra_deny_unknown_syntax_and_outside_are_rejected(self):
+        for extra in ("command(regex:.*)", f"write_file({self.native}/a/../b/{CORPUS})",
+                      f"write_file({self.native}//{CORPUS})", f"write_file(/tmp/{CORPUS})",
+                      f"write_file({self.native}/{CORPUS}/**)"):
             with self.subTest(extra=extra):
-                self.fake.settings.write_text(json.dumps({"permissions": rules | {"deny": rules["deny"] + [extra]}}))
-                self.assertTrue(inspect_settings(self.fake.settings, self.root))
+                self.machine.write_global(self.form | {"deny": [*self.form["deny"], extra]})
+                self.assertEqual(self.run_request().reasons, ["settings_global_unrecognized"])
+        self.assertEqual(sum(self.counts.values()), 0)
 
-    def test_raw_bytes_changes_hash_without_reinterpreting_template(self):
-        first = read_logical_settings(self.fake.settings, self.root)
-        self.fake.settings.write_bytes(self.fake.settings.read_bytes() + b"\n")
-        second = read_logical_settings(self.fake.settings, self.root)
-        self.assertNotEqual(first[0], second[0])
-        self.assertEqual(first[1], second[1])
+    def test_duplicated_managed_rules_are_accepted(self):
+        """重複は規則の集合の差ではない。管理形として受理し、書き直さない。"""
+        repeated = {group: rules + rules for group, rules in self.form.items()}
+        raw = self.machine.write_global(repeated)
+        self.assertEqual(self.run_request().reasons, [])
+        self.assertEqual(self.files["global"].read_bytes(), raw)
 
-    def test_child_corpus_deny_and_root_corpus_deny_are_required(self):
-        request = replace(self.fake.request(), workspace=self.a, permission_root=self.root)
-        with self.assertRaisesRegex(ValueError, "^permission_workspace_corpus_deny_missing$"):
-            policy_snapshot(request)
-        self.fake.settings.write_text(json.dumps({"permissions": expected_rules(self.a)}))
-        self.assertTrue(inspect_settings(self.fake.settings, self.root))
+    def test_corpus_deny_of_the_requester_is_required(self):
+        deny = [rule for rule in self.form["deny"] if rule != f"write_file({self.native}/{CORPUS})"]
+        self.machine.write_global(self.form | {"deny": deny})
+        self.assertEqual(self.run_request().reasons, ["settings_global_corpus_deny_missing"])
+        self.assertEqual(sum(self.counts.values()), 0)

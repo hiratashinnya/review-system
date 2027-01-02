@@ -32,10 +32,18 @@ try {
     $admin = Join-Path $env:ProgramData 'Antigravity/admin_settings.json'
     Require-PlainAncestors $admin
     $gatewayEnvironment = Test-GatewayVariableNames ([Environment]::GetEnvironmentVariables().Keys)
-    @{ok=$true;nonce=$nonce;windows_os_sha256=(Snapshot-TextHash ([Environment]::OSVersion.VersionString));windows_principal_sha256=(Snapshot-TextHash $principal);executable_sha256=$exeBefore;files=$first;admin_gateway_candidate_absent=(!(Test-Path -LiteralPath $admin));gateway_environment_present=$gatewayEnvironment;update_disabled_for_child=$true;os_cwd_observed=$false;settings_writes=0;agy_launches=0} | ConvertTo-Json -Depth 8 -Compress
+    $phase = 'check_running_processes'
+    $running = $false
+    foreach ($process in (Get-Process | Where-Object { $_.ProcessName -ieq [IO.Path]::GetFileNameWithoutExtension($exe) })) {
+        # Fail closed: an agy process whose image path cannot be read counts as running.
+        $image = $null
+        try { $image = $process.MainModule.FileName } catch { }
+        if (!$image -or [IO.Path]::GetFullPath($image) -ieq $exe) { $running = $true }
+    }
+    @{ok=$true;nonce=$nonce;windows_os_sha256=(Snapshot-TextHash ([Environment]::OSVersion.VersionString));windows_principal_sha256=(Snapshot-TextHash $principal);executable_sha256=$exeBefore;files=$first;admin_gateway_candidate_absent=(!(Test-Path -LiteralPath $admin));gateway_environment_present=$gatewayEnvironment;update_disabled_for_child=$true;os_cwd_observed=$false;agy_process_running=$running;settings_writes=0;agy_launches=0} | ConvertTo-Json -Depth 8 -Compress
 } catch {
     $failureType = if ($_.Exception.GetType().Name -cin @('RuntimeException','ParseException','ArgumentException','IOException','UnauthorizedAccessException','CommandNotFoundException','ParameterBindingException')) { $_.Exception.GetType().Name } else { 'unknown' }
     $failureCode = if ($_.Exception.Message -ceq 'request_invalid') { 'request_invalid' } else { 'unclassified_no_raw_message' }
-    @{ok=$false;nonce=$nonce;reason='cohort_windows_binding_unverified';phase=$phase;failure_type=$failureType;failure_code=$failureCode;settings_writes=0;agy_launches=0} | ConvertTo-Json -Compress
+    @{ok=$false;nonce=$nonce;reason='windows_binding_unverified';phase=$phase;failure_type=$failureType;failure_code=$failureCode;settings_writes=0;agy_launches=0} | ConvertTo-Json -Compress
     exit 2
 }

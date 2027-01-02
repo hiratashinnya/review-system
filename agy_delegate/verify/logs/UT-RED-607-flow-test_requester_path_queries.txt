@@ -1,0 +1,77 @@
+test_registration_through_a_symlink_loop_is_unreadable (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable)
+UT-TC-607-flow-14b: 登録の gitdir の指す先が循環する symlink で決まらなければ、内包を確かめられない（依頼元の中を指しても同じ）。 ... 
+  test_registration_through_a_symlink_loop_is_unreadable (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable) (place='空白 日本語', raising=False)
+UT-TC-607-flow-14b: 登録の gitdir の指す先が循環する symlink で決まらなければ、内包を確かめられない（依頼元の中を指しても同じ）。 ... FAIL
+  test_registration_through_a_symlink_loop_is_unreadable (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable) (place='wt-b', raising=False)
+UT-TC-607-flow-14b: 登録の gitdir の指す先が循環する symlink で決まらなければ、内包を確かめられない（依頼元の中を指しても同じ）。 ... FAIL
+test_run_and_inspect_name_the_unreadable_metadata (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_run_and_inspect_name_the_unreadable_metadata)
+UT-TC-607-flow-14c: 14a の依頼元を渡した run と inspect。worktree の作り直しを案内せず、子プロセスも lock も記録も無い。 ... FAIL
+test_unreadable_marker_never_decides_the_requester (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester)
+UT-TC-607-flow-14a: .git を読めない依頼元は、root でないと確定しない。.git が symlink なら、その先を読めなくても確定する。 ... 
+  test_unreadable_marker_never_decides_the_requester (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester) (raising=False)
+UT-TC-607-flow-14a: .git を読めない依頼元は、root でないと確定しない。.git が symlink なら、その先を読めなくても確定する。 ... FAIL
+  test_unreadable_marker_never_decides_the_requester (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester) (raising=True)
+UT-TC-607-flow-14a: .git を読めない依頼元は、root でないと確定しない。.git が symlink なら、その先を読めなくても確定する。 ... FAIL
+
+======================================================================
+FAIL: test_registration_through_a_symlink_loop_is_unreadable (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable) (place='空白 日本語', raising=False)
+UT-TC-607-flow-14b: 登録の gitdir の指す先が循環する symlink で決まらなければ、内包を確かめられない（依頼元の中を指しても同じ）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_requester_path_queries.py", line 83, in test_registration_through_a_symlink_loop_is_unreadable
+    self.assertEqual(self.verified(self.workspace), UNREADABLE)
+AssertionError: ('workspace_contains_other_worktree',) != 'worktree_metadata_unreadable'
+
+======================================================================
+FAIL: test_registration_through_a_symlink_loop_is_unreadable (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_registration_through_a_symlink_loop_is_unreadable) (place='wt-b', raising=False)
+UT-TC-607-flow-14b: 登録の gitdir の指す先が循環する symlink で決まらなければ、内包を確かめられない（依頼元の中を指しても同じ）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_requester_path_queries.py", line 83, in test_registration_through_a_symlink_loop_is_unreadable
+    self.assertEqual(self.verified(self.workspace), UNREADABLE)
+AssertionError: () != 'worktree_metadata_unreadable'
+
+======================================================================
+FAIL: test_run_and_inspect_name_the_unreadable_metadata (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_run_and_inspect_name_the_unreadable_metadata)
+UT-TC-607-flow-14c: 14a の依頼元を渡した run と inspect。worktree の作り直しを案内せず、子プロセスも lock も記録も無い。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_requester_path_queries.py", line 87, in test_run_and_inspect_name_the_unreadable_metadata
+    request, closed = self.request, self.close(self.other)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_unreadable_marker_never_decides_the_requester (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester) (raising=False)
+UT-TC-607-flow-14a: .git を読めない依頼元は、root でないと確定しない。.git が symlink なら、その先を読めなくても確定する。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_requester_path_queries.py", line 67, in test_unreadable_marker_never_decides_the_requester
+    self.assertEqual(self.verified(closed), UNREADABLE)
+AssertionError: ('workspace_not_linked_worktree',) != 'worktree_metadata_unreadable'
+
+======================================================================
+FAIL: test_unreadable_marker_never_decides_the_requester (tests.agy_delegate.test_requester_path_queries.RequesterPathQueryTest.test_unreadable_marker_never_decides_the_requester) (raising=True)
+UT-TC-607-flow-14a: .git を読めない依頼元は、root でないと確定しない。.git が symlink なら、その先を読めなくても確定する。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_requester_path_queries.py", line 73, in test_unreadable_marker_never_decides_the_requester
+    self.assertEqual((reasons, bool(workspace_guidance(reasons))), (("workspace_not_linked_worktree",), True))
+AssertionError: Tuples differ: ('worktree_metadata_unreadable', False) != (('workspace_not_linked_worktree',), True)
+
+First differing element 0:
+'worktree_metadata_unreadable'
+('workspace_not_linked_worktree',)
+
+- ('worktree_metadata_unreadable', False)
++ (('workspace_not_linked_worktree',), True)
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.078s
+
+FAILED (failures=5)

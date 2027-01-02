@@ -61,6 +61,6 @@ class LocalReadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonical_launch_request(replace(fake.request(), executable=wrong))
         shim.unlink()
-        shim.symlink_to(fake.workspace, target_is_directory=True)
+        shim.symlink_to(fake.executable.parent, target_is_directory=True)
         with patch("pathlib.Path.home", return_value=home), self.assertRaises(ValueError):
             canonical_launch_request(replace(fake.request(), executable=shim / fake.executable.name))

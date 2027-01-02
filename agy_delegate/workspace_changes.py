@@ -6,6 +6,7 @@ import stat
 from pathlib import Path
 
 from .image_source import FILE_FLAGS, held_directory
+from .recorded_text import recordable_text
 
 LIMITATIONS = (
     "before_after_only_transient_changes_not_observable",
@@ -22,7 +23,7 @@ def snapshot(workspace: Path) -> dict[str, str]:
     try:
         with held_directory(workspace, "workspace_snapshot_incomplete") as directory_fd:
             _snapshot_directory(directory_fd, Path(), result)
-    except OSError as error:
+    except (OSError, RecursionError) as error:
         raise ValueError("workspace_snapshot_incomplete") from error
     return result
 
@@ -54,6 +55,7 @@ def _regular_digest(directory_fd: int, name: str) -> str:
 
 
 def changes(before: dict[str, str], after: dict[str, str]) -> list[dict[str, str]]:
-    return [{"path": path, "change": "added" if path not in before else
+    """path は、記録に書ける形に替えて返す。"""
+    return [{"path": recordable_text(path), "change": "added" if path not in before else
              "deleted" if path not in after else "modified"}
             for path in sorted(before.keys() | after.keys()) if before.get(path) != after.get(path)]

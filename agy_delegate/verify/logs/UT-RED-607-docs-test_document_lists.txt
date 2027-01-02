@@ -1,0 +1,95 @@
+test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions)
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。 ... 
+  test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='agy_delegate/README.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。 ... FAIL
+  test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='.ai/agents/agy-delegate.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。 ... FAIL
+  test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='.ai/skills/agy-delegate/SKILL.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。 ... FAIL
+test_execution_surface (tests.agy_delegate.test_document_lists.DocumentListsTest.test_execution_surface)
+UT-TC-607-docs-01b: 書かせられない実行面 E の一覧（README と担当の共通本文）。 ... 
+  test_execution_surface (tests.agy_delegate.test_document_lists.DocumentListsTest.test_execution_surface) (document='agy_delegate/README.md')
+UT-TC-607-docs-01b: 書かせられない実行面 E の一覧（README と担当の共通本文）。 ... FAIL
+  test_execution_surface (tests.agy_delegate.test_document_lists.DocumentListsTest.test_execution_surface) (document='.ai/agents/agy-delegate.md')
+UT-TC-607-docs-01b: 書かせられない実行面 E の一覧（README と担当の共通本文）。 ... FAIL
+test_read_only_commands (tests.agy_delegate.test_document_lists.DocumentListsTest.test_read_only_commands)
+UT-TC-607-docs-01a: 許可する読み取り専用コマンドの一覧（README）。 ... 
+  test_read_only_commands (tests.agy_delegate.test_document_lists.DocumentListsTest.test_read_only_commands) (document='agy_delegate/README.md')
+UT-TC-607-docs-01a: 許可する読み取り専用コマンドの一覧（README）。 ... FAIL
+
+======================================================================
+FAIL: test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='agy_delegate/README.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_surfaces.AGENT_INSTRUCTION_PATHS
+
+======================================================================
+FAIL: test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='.ai/agents/agy-delegate.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_surfaces.AGENT_INSTRUCTION_PATHS
+
+======================================================================
+FAIL: test_agent_instructions (tests.agy_delegate.test_document_lists.DocumentListsTest.test_agent_instructions) (document='.ai/skills/agy-delegate/SKILL.md')
+UT-TC-607-docs-01c: 書かせられない指示文 G の一覧（README と、担当と呼出元の共通本文）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_surfaces.AGENT_INSTRUCTION_PATHS
+
+======================================================================
+FAIL: test_execution_surface (tests.agy_delegate.test_document_lists.DocumentListsTest.test_execution_surface) (document='agy_delegate/README.md')
+UT-TC-607-docs-01b: 書かせられない実行面 E の一覧（README と担当の共通本文）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_surfaces.EXECUTION_SURFACE_PATHS
+
+======================================================================
+FAIL: test_execution_surface (tests.agy_delegate.test_document_lists.DocumentListsTest.test_execution_surface) (document='.ai/agents/agy-delegate.md')
+UT-TC-607-docs-01b: 書かせられない実行面 E の一覧（README と担当の共通本文）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_surfaces.EXECUTION_SURFACE_PATHS
+
+======================================================================
+FAIL: test_read_only_commands (tests.agy_delegate.test_document_lists.DocumentListsTest.test_read_only_commands) (document='agy_delegate/README.md')
+UT-TC-607-docs-01a: 許可する読み取り専用コマンドの一覧（README）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 52, in assert_listed
+    self.assertEqual(sorted(listed_names(text, f"{module}.{attribute}")), expected)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a2ece4d7e8ae688d1/tests/agy_delegate/test_document_lists.py", line 24, in listed_names
+    raise AssertionError(f"implementation_missing: 文書に一覧の目印が無い: {constant}")
+AssertionError: implementation_missing: 文書に一覧の目印が無い: agy_delegate.managed_commands.READ_ONLY_COMMAND_NAMES
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+FAILED (failures=6)

@@ -1,0 +1,65 @@
+test_run_stopped_before_the_locks_reports_its_own_times_only (tests.agy_delegate.test_run_observations.RunObservationTest.test_run_stopped_before_the_locks_reports_its_own_times_only)
+UT-TC-607-flow-02c: 事前検査で止まった run は、受付と終了の時刻だけを持ち、lock を試みず、設定も読まない。 ... FAIL
+test_settings_changed_by_agy_show_in_the_exit_observation (tests.agy_delegate.test_run_observations.RunObservationTest.test_settings_changed_by_agy_show_in_the_exit_observation)
+UT-TC-607-flow-02b: agy の終了直後の値を記録する。設定が変わっていても、その run は止めず、次の run が分類で止まる。 ... FAIL
+test_successful_run_reports_every_observation (tests.agy_delegate.test_run_observations.RunObservationTest.test_successful_run_reports_every_observation)
+UT-TC-607-flow-02a: 時刻の順、起動の数、lock の試行、設定と書込範囲の指紋を返し、同じ値を実行記録に残す。 ... FAIL
+
+======================================================================
+FAIL: test_run_stopped_before_the_locks_reports_its_own_times_only (tests.agy_delegate.test_run_observations.RunObservationTest.test_run_stopped_before_the_locks_reports_its_own_times_only)
+UT-TC-607-flow-02c: 事前検査で止まった run は、受付と終了の時刻だけを持ち、lock を試みず、設定も読まない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_observations.py", line 47, in test_run_stopped_before_the_locks_reports_its_own_times_only
+    observed = asdict(self.run_request(prompt=""))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_settings_changed_by_agy_show_in_the_exit_observation (tests.agy_delegate.test_run_observations.RunObservationTest.test_settings_changed_by_agy_show_in_the_exit_observation)
+UT-TC-607-flow-02b: agy の終了直後の値を記録する。設定が変わっていても、その run は止めず、次の run が分類で止まる。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_observations.py", line 39, in test_settings_changed_by_agy_show_in_the_exit_observation
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_successful_run_reports_every_observation (tests.agy_delegate.test_run_observations.RunObservationTest.test_successful_run_reports_every_observation)
+UT-TC-607-flow-02a: 時刻の順、起動の数、lock の試行、設定と書込範囲の指紋を返し、同じ値を実行記録に残す。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/test_run_observations.py", line 21, in test_successful_run_reports_every_observation
+    result = self.run_request()
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a149e739e2d00afa2/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.035s
+
+FAILED (failures=3)

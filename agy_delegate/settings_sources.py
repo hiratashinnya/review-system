@@ -4,7 +4,7 @@ import stat
 from pathlib import Path
 
 from .settings_decoders import decode_global_permissions
-from .settings_layer_types import SettingsLayer, SettingsResolution
+from .settings_layer_types import SettingsFiles, SettingsLayer, SettingsResolution
 
 UNVERIFIED = (
     "settings_global_binding_unverified",
@@ -14,13 +14,22 @@ UNVERIFIED = (
 )
 
 
+def settings_files(executable: Path) -> SettingsFiles:
+    """canonical な実行ファイルの配置から、設定の3層の file を決める。決まらなければ、配置の理由の ValueError。"""
+    resolution = resolve_candidate_sources(executable)
+    unsupported = [reason for reason in resolution.reasons if reason not in UNVERIFIED]
+    if unsupported:
+        raise ValueError(*unsupported)
+    return SettingsFiles(*(layer.path for layer in resolution.layers if layer.path))
+
+
 def resolve_candidate_sources(executable: Path) -> SettingsResolution:
-    """aliasや未知配置は探索せず停止。cache・別UUID・Request.settingsへfallbackしない。"""
+    """aliasや未知配置は探索せず停止。cache・別UUIDへfallbackしない。"""
     try:
         if not executable.is_absolute() or ".." in executable.parts:
             raise ValueError("settings_executable_layout_unsupported")
         if executable.is_symlink():
-            if executable != Path.home() / ".local/bin/agy":
+            if executable != _resolvable_alias():
                 raise ValueError("settings_executable_symlink_unsupported")
             before = executable.lstat()
             try:
@@ -52,3 +61,11 @@ def resolve_candidate_sources(executable: Path) -> SettingsResolution:
         SettingsLayer("shared_user", root / "config/config.json"),
         SettingsLayer("admin", None),
     ), UNVERIFIED)
+
+
+def _resolvable_alias() -> Path:
+    """解決を許す唯一の symlink の path。HOME も passwd の entry も無く home を引けなければ ValueError。"""
+    try:
+        return Path.home() / ".local/bin/agy"
+    except RuntimeError:
+        raise ValueError("settings_executable_home_unavailable") from None

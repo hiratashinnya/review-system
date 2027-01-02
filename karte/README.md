@@ -350,8 +350,8 @@ profile は filesystem・network の規則だけを定める。MCP サーバの�
 Codex が実行するコマンドは `agent_type` を持たず、Codex 版 gate のロール専用層（karte verb の許可表を含む）の対象外で、
 Codex 経路で効くのは gate ではなく permission profile である（`docs/methods/codex-workspace-binding.md:160-163`）。
 これは「現時点の構成の確認」であって機械的保証ではない。将来 repository または利用者設定に context-mode 等の MCP サーバが
-追加されると、Codex gate は検査せず verb のロール拒否は成り立たない。残る限界として、`agy` は別の agent CLI を起動する橋渡しで
-Codex gate は MCP ツール一般を検査しない。`agy` 経由で karte verb が実行できるかは未確認である。
+追加されると、Codex gate は検査せず verb のロール拒否は成り立たない。この連携の `agy` は `python3 -m agy_delegate` からだけ起動する子プロセスである。
+管理形が許す読み取り専用コマンドは `Get-ChildItem` と `Select-String` に限る。Codex gate は MCP ツール一般を検査しない。
 この回帰を検出する試験・gate は今回追加していない（オーナー決定）。根拠の詳細は `.ai/rationale/karte-handoff-verification.md` §4。
 
 カルテの改ざん防止（`karte/model.py` の「改ざん防止の機械的裏付けと既知の限界」）と同じく、

@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261206-agyにエージェントへの指示文を書かせない"
+topic = "agyにエージェントへの指示文を書かせない"
+theme = "品質原則"
+occurred_at = 2026-12-06
+decision_point = "review-finding"
+overridden_role = "change-planner"
+divergence = "widening"
+confidence_of_inference = "high"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["agy_delegate/change_plan/CP-607.toml", "change_plan/CP-607.toml"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 0
+round = 10
+finding_ids = ["F-607-32"]
+
+[narrative]
+background = '''
+#607 工程1b の F-607-32 是正で、agy の書込を拒否する実行面 E を「hook・gate の起動口から import で辿れる package の閉包」と定義し直した。change-planner 代行が、エージェントへの指示文（CLAUDE.md・AGENTS.md・.ai・.agents・.github）は実行されるコードではないので E に入らないが、次のセッションやサブエージェントが確認なしに読み込み、.claude/rules は .claude ごと禁止済みで扱いがそろわない、と報告した。
+'''
+recommendation = '''
+案A：指示文を E に入れない。書き換えは実行記録の差分と PR の差分に出るので、レビューで捕まえる。
+'''
+recommendation_reason = '''
+.ai や .github を禁止すると、文書の素案を agy に書かせる主な使い方ができなくなるため。
+'''
+uncertainty = '''
+agy に指示文の素案を別の場所へ書かせる運用で、使い勝手がどれだけ落ちるかは未確認。
+'''
+owner_verbatim = '''
+案 C：全部入れる（推奨）
+'''
+inferred_reason = '''
+推測：主文脈は案 C を推奨として提示しており、オーナーはそれを選んだ。指示文は commit 前でも新しいセッションに読み込まれ、差分レビューでは間に合わないため、普段使いでは構造で閉じる方針（.claude/rules の禁止と一貫）を優先したと読める。
+'''

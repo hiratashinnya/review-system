@@ -1,0 +1,226 @@
+test_changed_file_is_recorded_by_the_same_name_as_reported (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported)
+UT-TC-607-flow-13a: run の間に、表せない名前の directory の中で、表せない名前の file が増える・消える・変わる。成功のまま。 ... FAIL
+test_collected_image_can_be_opened_from_the_record (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_collected_image_can_be_opened_from_the_record)
+UT-TC-607-flow-13b: agy が表せない名前の画像を作る。実行記録の path で、回収した画像を開ける。 ... FAIL
+test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons)
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... 
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='response', reasons=[])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='status', reasons=['status_not_success'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='error', reasons=['agy_error_present'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='denied_actions', reasons=['d0_denied_actions'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='conversation_id', reasons=['conversation_id_invalid'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+  test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='conversation_id', reasons=['conversation_id_invalid'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。 ... FAIL
+test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason)
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。 ... 
+  test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason) (prompt='a\x00b')
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。 ... FAIL
+  test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason) (prompt='a\ud800b')
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。 ... FAIL
+test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason)
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。 ... FAIL
+
+======================================================================
+FAIL: test_changed_file_is_recorded_by_the_same_name_as_reported (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_changed_file_is_recorded_by_the_same_name_as_reported)
+UT-TC-607-flow-13a: run の間に、表せない名前の directory の中で、表せない名前の file が増える・消える・変わる。成功のまま。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 44, in test_changed_file_is_recorded_by_the_same_name_as_reported
+    code, report, _ = self.reported_run(self.request.prompt)
+                                        ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_collected_image_can_be_opened_from_the_record (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_collected_image_can_be_opened_from_the_record)
+UT-TC-607-flow-13b: agy が表せない名前の画像を作る。実行記録の path で、回収した画像を開ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 55, in test_collected_image_can_be_opened_from_the_record
+    code, _, saved = self.reported_run(prompt, "--images", "--brain", str(brain))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='response', reasons=[])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='status', reasons=['status_not_success'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='error', reasons=['agy_error_present'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='denied_actions', reasons=['d0_denied_actions'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='conversation_id', reasons=['conversation_id_invalid'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_reply_is_recorded_with_its_own_reasons (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_reply_is_recorded_with_its_own_reasons) (field='conversation_id', reasons=['conversation_id_invalid'])
+UT-TC-607-flow-13c: agy の応答の各欄が、表せない文字（JSON の escape で届く）か、長すぎる会話 ID を持つ。会話記録も書ける。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 69, in test_reply_is_recorded_with_its_own_reasons
+    code, report, saved = self.reported_run(json.dumps({"output": reply}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 21, in reported_run
+    arguments = ["run", "--workspace", str(self.request.workspace), "--executable", str(self.exe), "--prompt", prompt,
+                                           ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason) (prompt='a\x00b')
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 80, in test_text_of_an_exception_is_not_a_reason
+    self.assert_failed_without_text(self.run_request(prompt=prompt), prompts=1)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason) (prompt='a\ud800b')
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 80, in test_text_of_an_exception_is_not_a_reason
+    self.assert_failed_without_text(self.run_request(prompt=prompt), prompts=1)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+======================================================================
+FAIL: test_text_of_an_exception_is_not_a_reason (tests.agy_delegate.test_run_recorded_text.RecordedTextTest.test_text_of_an_exception_is_not_a_reason)
+UT-TC-607-flow-13d: 起動に渡せない文字を持つ依頼と、検証の後に壊れた旧会話記録。例外の文面も、例外そのものも外へ出さない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/test_run_recorded_text.py", line 81, in test_text_of_an_exception_is_not_a_reason
+    self.assertEqual(self.run_request().exit_code, 0)
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 47, in run_request
+    request = replace(self.request, **changes)
+                      ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/unit/agy_runtime_cohort_fixture.py", line 33, in request
+    return new_request(workspace=self.workspace, executable=self.exe, print_timeout=1, caller_state="ready",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a63af5ef020d82c04/tests/agy_delegate/synthetic_machine.py", line 26, in new_request
+    raise AssertionError(f"implementation_missing: Request から {sorted(remaining)} を除いた run の流れ")
+AssertionError: implementation_missing: Request から ['permission_root', 'settings'] を除いた run の流れ
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.111s
+
+FAILED (failures=11)

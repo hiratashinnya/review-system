@@ -1,0 +1,87 @@
+test_groups_that_are_not_lists (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_groups_that_are_not_lists)
+UT-TC-607-managed-17i: 非 list の群と文字列でない群の要素は unrecognized（J23・J39）。 ... FAIL
+test_other_operations_in_allow (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_other_operations_in_allow)
+UT-TC-607-managed-17h: allow に別の操作を足すと管理形でない。理由は J23 の該当集合に限る。 ... FAIL
+test_requester_in_other_distro_or_with_dot_dot (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_requester_in_other_distro_or_with_dot_dot)
+UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P（既存・不在）、distro の不在・空・S の外を拒否（J23・J37）。 ... FAIL
+test_unreadable_or_invalid (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_unreadable_or_invalid)
+UT-TC-607-managed-17g: 不在・directory・symlink、JSON・UTF-8・重複 key、最上位または permissions の非 object は unreadable_or_invalid。 ... FAIL
+test_unrecognized_differences (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_unrecognized_differences)
+UT-TC-607-managed-17f: 余分な deny、未知の群、allow の省略や read_file・write_file の片方の欠落。 ... FAIL
+
+======================================================================
+FAIL: test_groups_that_are_not_lists (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_groups_that_are_not_lists)
+UT-TC-607-managed-17i: 非 list の群と文字列でない群の要素は unrecognized（J23・J39）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/test_managed_classification_unrecognized.py", line 52, in test_groups_that_are_not_lists
+    require_attr(MODULE, "classify_global_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_classification
+
+======================================================================
+FAIL: test_other_operations_in_allow (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_other_operations_in_allow)
+UT-TC-607-managed-17h: allow に別の操作を足すと管理形でない。理由は J23 の該当集合に限る。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/test_managed_classification_unrecognized.py", line 44, in test_other_operations_in_allow
+    require_attr(MODULE, "classify_global_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_classification
+
+======================================================================
+FAIL: test_requester_in_other_distro_or_with_dot_dot (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_requester_in_other_distro_or_with_dot_dot)
+UT-TC-607-managed-17j: 別 distro、..、字種 S の外を含む P（既存・不在）、distro の不在・空・S の外を拒否（J23・J37）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/test_managed_classification_unrecognized.py", line 59, in test_requester_in_other_distro_or_with_dot_dot
+    require_attr(MODULE, "classify_global_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_classification
+
+======================================================================
+FAIL: test_unreadable_or_invalid (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_unreadable_or_invalid)
+UT-TC-607-managed-17g: 不在・directory・symlink、JSON・UTF-8・重複 key、最上位または permissions の非 object は unreadable_or_invalid。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/test_managed_classification_unrecognized.py", line 25, in test_unreadable_or_invalid
+    require_attr(MODULE, "classify_global_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_classification
+
+======================================================================
+FAIL: test_unrecognized_differences (tests.agy_delegate.test_managed_classification_unrecognized.UnrecognizedTest.test_unrecognized_differences)
+UT-TC-607-managed-17f: 余分な deny、未知の群、allow の省略や read_file・write_file の片方の欠落。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/test_managed_classification_unrecognized.py", line 21, in test_unrecognized_differences
+    self.assert_reason_inputs("17f")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/classification_case.py", line 58, in assert_reason_inputs
+    require_attr(MODULE, "classify_global_permissions")
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-a9732ba793821595c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_classification
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.024s
+
+FAILED (failures=5)

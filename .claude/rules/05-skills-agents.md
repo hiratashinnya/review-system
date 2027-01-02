@@ -13,7 +13,7 @@
 - サブエージェント（点検・分析）：`spec-inspector`（仕様点検）・`structured-analysis`（DFD 分解）・`asset-auditor`（資産の重複/矛盾/競合監査・read-only）
 - サブエージェント（ノード検索）：`dsv2-lookup`（**dsv2-native**＝`python3 -m dsv2 index` の meta.json を grep/python でフィルタ→ `Read` で本文取得、辺は `dsv2 deps`/`dependents` で関連ノードのみ取得・ダイジェスト返却＝context 圧縮。ノード内容に対し read-only・`Bash` は `dsv2` CLI 実行のみ。旧名 `docidx-lookup`・v1 専用 `docidx` との混同を避けるため issue #173 で改名）
 - サブエージェント（著作・調停）：`requirements-author`・`spec-author`・`analysis-author`・`design-author`・`verification-author`・`reconciliation-validator`（read-only 構造検証）・`reconciliation`（検証合格後の書込専任）
-- サブエージェント（外部委譲）：`agy-delegate`（agy 直接実行ラッパーで調査・素案・画像等を委譲。Claude は `skills:` で silent-failure-diagnosis を読み、Codex は共通本文を必読とする。環境・許可設定検査に合格しなければ起動しない。設定上はワークツリー全体の書込を認め、corpus はディレクトリの再帰 write_file deny で除外する。個々の依頼の変更範囲と正本規約に従い、corpus の確定著作は author→validator→reconciliation に戻す。起動ゲートは agy 内部の各操作を検査せず、Write/Edit 非保有は書込禁止の保証ではない）
+- サブエージェント（外部委譲）：`agy-delegate`（agy 直接実行ラッパーで調査・素案・画像等を委譲。Claude は `skills:` で silent-failure-diagnosis を読み、Codex は共通本文を必読とする。環境・許可設定検査に合格しなければ起動しない。設定上はワークツリー全体の書込を認め、corpus はディレクトリの再帰 write_file deny で除外する。依頼元の実行面とエージェントへの指示文も書込許可から除外し、対象の一覧は `agy_delegate/README.md` で読める（正本は実装の定数で、`agy_delegate/managed_surfaces.py` にある）。個々の依頼の変更範囲と正本規約に従い、corpus の確定著作は author→validator→reconciliation に戻す。起動ゲートは agy 内部の各操作を検査せず、Write/Edit 非保有は書込禁止の保証ではない）
 - サブエージェント（Issue 運用・`/issue-pipeline` のファンアウト先）：
   - `issue-investigator` は必要時の事実・原因・影響調査、`ac-designer` は全Issue必須の1a VD著作、`change-planner` は1a合格後の1b CP/ADR著作を担う。
   - `plan-reviewer` は1a単独と1b整合を無条件に別dispatchで審査し、`test-writer` は2a UT-TD/UT-TCのRed著作、`pr-reviewer` は2a単独と2b PRを別dispatchで審査する。

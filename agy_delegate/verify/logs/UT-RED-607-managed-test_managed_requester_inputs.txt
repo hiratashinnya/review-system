@@ -1,0 +1,62 @@
+test_functions_write_only_the_settings_directory (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_functions_write_only_the_settings_directory)
+UT-TC-607-managed-29c: 正しい W でも、3関数は W と他の配置に何も作らない。書くのは settings.json の置換だけ（I3）。 ... FAIL
+test_invalid_requester_is_refused_without_writing (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_invalid_requester_is_refused_without_writing)
+UT-TC-607-managed-29a: 不正な W は3関数とも ValueError。設定（現在は別の P の管理形）・設定の directory・W の中を変えない。 ... FAIL
+test_unknown_distribution_is_refused_without_writing (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_unknown_distribution_is_refused_without_writing)
+UT-TC-607-managed-29b: distro が無い・空・字種 S の外なら write_managed_permissions は ValueError で書かない（15c と同じ入力）。 ... FAIL
+
+======================================================================
+FAIL: test_functions_write_only_the_settings_directory (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_functions_write_only_the_settings_directory)
+UT-TC-607-managed-29c: 正しい W でも、3関数は W と他の配置に何も作らない。書くのは settings.json の置換だけ（I3）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_requester_inputs.py", line 80, in test_functions_write_only_the_settings_directory
+    calls = self.calls()
+            ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_requester_inputs.py", line 27, in calls
+    generate = require_attr("agy_delegate.managed_permissions", "managed_permissions")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_invalid_requester_is_refused_without_writing (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_invalid_requester_is_refused_without_writing)
+UT-TC-607-managed-29a: 不正な W は3関数とも ValueError。設定（現在は別の P の管理形）・設定の directory・W の中を変えない。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_requester_inputs.py", line 49, in test_invalid_requester_is_refused_without_writing
+    calls = self.calls()
+            ^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_requester_inputs.py", line 27, in calls
+    generate = require_attr("agy_delegate.managed_permissions", "managed_permissions")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_permissions
+
+======================================================================
+FAIL: test_unknown_distribution_is_refused_without_writing (tests.agy_delegate.test_managed_requester_inputs.RequesterInputTest.test_unknown_distribution_is_refused_without_writing)
+UT-TC-607-managed-29b: distro が無い・空・字種 S の外なら write_managed_permissions は ValueError で書かない（15c と同じ入力）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/test_managed_requester_inputs.py", line 66, in test_unknown_distribution_is_refused_without_writing
+    write = require_attr(MODULE, "write_managed_permissions")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 35, in require_attr
+    module = require_module(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hiras/ws_claude/review-system/.claude/worktrees/agent-aef503cb0f90e032c/tests/agy_delegate/managed_support.py", line 30, in require_module
+    raise AssertionError(f"implementation_missing: {name}") from None
+AssertionError: implementation_missing: agy_delegate.managed_switch
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.015s
+
+FAILED (failures=3)

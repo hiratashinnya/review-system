@@ -1,0 +1,31 @@
+schema = "issue-envelope/v1.0"
+schema_version = 1
+id = "TD-607-docs"
+producer = "test-writer"
+phase = "test_design"
+artifact_type = "TestDesign"
+issue = 607
+run_id = "run-607-20261205-1"
+target_key = "issue-607-ac-designer-1a-v2"
+input_refs = ["CP-607"]
+input_digest = "6fd747dd6254edb648bc90a7f7cf53347fa75b3fe9496a77cec3f25d6287f372"
+snapshot_oid = "1ea7758bd84851c380b750d08fe42d56ec6f8eb1"
+status = "ready"
+verification = ["Red の理由は全試験とも implementation_missing だけ。見本の文書と壊した見本での確認は UT-TD の 5.、一覧の書き方の契約は 1.、2b への対応表は 3. にある。", "著作は test-writer の代行（Claude）。Codex は起動していない。"]
+unresolved_findings = []
+owner_decisions = ["FBK-20261206-agyにエージェントへの指示文を書かせない", "FBK-20261208-ロック待ちの細部は実装で決める", "FBK-20261208-壊れたゲートは儀式なしで迂回する", "FBK-20261208-多wuは代行で通しハーネス修正を待たない"]
+unresolved_owner_decisions = []
+next_expected_artifact = ""
+stop_reason = ''
+work_unit = "WU-607-docs"
+ut_td = ["agy_delegate/verify/designs/UT-TD-607-docs.md"]
+ut_tc = ["tests/agy_delegate/test_document_lists.py"]
+
+[[red_evidence]]
+tc = "tests/agy_delegate/test_document_lists.py"
+tc_sha256 = "aa1c4784a40aefd6aa5795d8cad37c5b337b87a23cb5114cd8a9095467f44bf2"
+log = "agy_delegate/verify/logs/UT-RED-607-docs-test_document_lists.txt"
+log_sha256 = "5f496dfd92411242177e288f5e3dafafe2e2eafd4ca41234056e7904b99f3464"
+command = "python3 -B -m unittest tests.agy_delegate.test_document_lists -v"
+exit_code = 1
+failure_reason = "implementation_missing"

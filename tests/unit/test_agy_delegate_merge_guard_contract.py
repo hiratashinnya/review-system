@@ -1,9 +1,8 @@
-"""停止理由名の接尾辞を変えても受入ガードが赤であることを検査。"""
+"""停止理由があれば、その名前や原因に依らず受入ガードが赤になることを検査。"""
 
 import unittest
 from unittest.mock import patch
 
-from agy_delegate.settings_layer_types import SettingsResolution
 from tests.unit import test_agy_delegate_merge_guard as guard_module
 
 
@@ -18,15 +17,12 @@ class MergeGuardContractTests(unittest.TestCase):
         guard = self.make_guard()
         with patch("tests.unit.test_agy_delegate_merge_guard.verify_runtime",
                    return_value=["settings_layer_inventory_incomplete"]):
-            with self.assertRaisesRegex(AssertionError, "Issue #628"):
+            with self.assertRaisesRegex(AssertionError, "Issue #607"):
                 guard.test_production_runtime_has_no_unverified_stop_reasons()
 
-    def test_runtime_without_fixed_reasons_still_fails_inventory(self):
-        from pathlib import Path
-        from agy_delegate.settings_layers import inspect_layer_resolution
-        reasons = inspect_layer_resolution(SettingsResolution(), Path("/synthetic"))
-        self.assertIn("settings_layer_inventory_incomplete", reasons)
+    def test_production_reason_fails_the_guard(self):
+        """baseline の無い環境では、差し替えない verify_runtime の理由でガードが赤になる。"""
         guard = self.make_guard()
-        with patch("tests.unit.test_agy_delegate_merge_guard.verify_runtime", return_value=reasons):
-            with self.assertRaisesRegex(AssertionError, "Issue #628"):
-                guard.test_production_runtime_has_no_unverified_stop_reasons()
+        (guard.store / "baseline.json").unlink()
+        with self.assertRaisesRegex(AssertionError, "Issue #607.*settings_baseline_missing"):
+            guard.test_production_runtime_has_no_unverified_stop_reasons()

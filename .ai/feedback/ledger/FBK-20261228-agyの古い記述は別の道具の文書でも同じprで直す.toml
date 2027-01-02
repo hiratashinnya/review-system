@@ -1,0 +1,38 @@
+schema = "feedback-ledger/v1.3"
+id = "FBK-20261228-agyの古い記述は別の道具の文書でも同じprで直す"
+topic = "agyの古い記述は別の道具の文書でも同じprで直す"
+theme = "記録管理"
+occurred_at = 2026-12-28
+decision_point = "disposition"
+overridden_role = "main-thread"
+divergence = "reversal"
+confidence_of_inference = "low"
+recorded_by = "Claude Code (AI)"
+affected_assets = ["karte/README.md"]
+supersedes = ""
+
+[[source]]
+issue = 607
+pr = 900
+round = 0
+finding_ids = []
+
+[narrative]
+background = '''
+Issue #607 WU-607-docs の工程2a の担当が、`karte/README.md` の「既知の限界」に、agy を「別の agent CLI を起動する橋渡し」と書いた記述（撤去済みの旧 MCP bridge が前提）が残っていると報告した。この文書は、承認済みの計画（ルート CP の WU-607-docs の scope）と受け入れ条件 U5 (2) の対象の文書のどちらにも入っていない。主文脈は扱いを2案（A: ハーネスの不具合を集める Issue #895 に書き残し、この PR では触らない、B: この PR で一緒に直す）で尋ねた。
+'''
+recommendation = '''
+A: Issue #895 に書き残し、この PR では触らない。
+'''
+recommendation_reason = '''
+agy の作り直しとは別の道具の文書で、受け入れ条件の対象ではなく、実害もほぼ無いため。
+'''
+uncertainty = '''
+選択肢を選んだ回答だけで、理由は述べられていない。計画の範囲外の文書でも、この Issue の変更に関わる古い記述は同じ PR で直すという一般の方針なのか、この1件だけの判断なのかは確かめていない。
+'''
+owner_verbatim = '''
+B: この PR で直す
+'''
+inferred_reason = '''
+推測：agy の作り直しで見つかった古い記述は、別の Issue に回さず、気づいた PR で終わらせるほうがよい、と判断した可能性がある。
+'''

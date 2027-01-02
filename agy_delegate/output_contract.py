@@ -1,4 +1,4 @@
-"""1.4.8成功schema。拒否・timeout・ERRORの同版実効確認はruntime gateに残す。"""
+"""CONTRACT_VERSION の版で実測した、成功の応答の形とその検査。拒否・timeout・ERROR の応答は results が成功にしない。"""
 
 import math
 from typing import cast

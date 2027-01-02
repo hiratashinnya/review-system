@@ -6,8 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from agy_delegate.conversation_continuation import mark_continuation_started
-from agy_delegate.runner import run
-from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic, synthetic_runtime
+from tests.unit.agy_delegate_fixtures import FakeWorkspace, run_synthetic
 
 
 class ConversationRecordTests(unittest.TestCase):
@@ -99,7 +98,7 @@ class ConversationRecordTests(unittest.TestCase):
 
     def test_continuation_is_not_launched_when_marking_old_record_fails(self):
         before = self.record.read_text()
-        with patch("agy_delegate.runner.mark_continuation_started",
+        with patch("agy_delegate.conversation_continuation._atomic_private_write",
                    side_effect=OSError("synthetic mark failure")):
             result = self.execute(self.fake.request(conversation="conversation-1"))
         self.assertNotEqual(result.exit_code, 0)
@@ -777,7 +776,7 @@ class ConversationRecordTests(unittest.TestCase):
     def test_all_conversations_are_written_before_any_marker_is_removed(self):
         from agy_delegate import records
         from agy_delegate.types import Result
-        result = Result("multiple-records", classification="success_candidate", conversation_id="other")
+        result = Result("multiple-records", classification="success_candidate", conversation_id="other", agy_prompt_launches=1)
         result_path = self.record.parent / result.run_id / "result.json"
         result_path.parent.mkdir(mode=0o700)
         summaries = [self.record, self.record.parent / "conversation-other.json"]
@@ -905,7 +904,7 @@ class ConversationRecordTests(unittest.TestCase):
         from agy_delegate.types import Result
         for classification in ("failed", "denied", "preflight_failed"):
             with self.subTest(classification=classification):
-                result = Result(classification, classification=classification, conversation_id="conversation-1")
+                result = Result(classification, classification=classification, conversation_id="conversation-1", agy_prompt_launches=1)
                 result_path = self.record.parent / result.run_id / "result.json"
                 result_path.parent.mkdir(mode=0o700)
                 with patch("agy_delegate.records._private_write", wraps=records._private_write) as write, \
