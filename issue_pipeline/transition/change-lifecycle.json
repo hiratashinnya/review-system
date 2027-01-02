@@ -1,0 +1,4915 @@
+{
+  "_readme": "読み方：stepsは16工程、event_transition.rulesは正常遷移を表す。execution_rulesはon/when/thenで記す共通進行規則で、名前はexecution_rule_namesに固定する。待ち・停止原因・外部操作・工程結果の分岐はwaits、stop_causes、operations、resultsの4表から引く。外部操作のapprovalはoperation_approval_namesのいずれか。実行状態はposition、passed_records、merged、state、wait、request、operation、countsだけで表す。stateはREADY、RUNNING、EVALUATING、WAITING、RECOVERY、BLOCKED、PAUSED、COMPLETED、CANCELLEDのいずれか。operationは未解決の送信前記録またはnullで、停止・再開をまたいで保持する。",
+  "definition_id": "issue-895-change-lifecycle",
+  "definition_status": "owner_decision_pending",
+  "source_basis": [
+    "tmp/issue-895/briefs/codex-steps-draft-brief.md",
+    "tmp/issue-895/briefs/codex-steps-draft-r2-brief.md",
+    "tmp/issue-895/step-conditions-check-r1.md",
+    "tmp/issue-895/steps-check/structure.py（読み取りのみ）",
+    "2026-12-25のIssue close時点の決定",
+    "2026-12-31の工程数、順序、レビュー、戻り先、Q1決定",
+    "Issue #895 のオーナー例外決定表（2027-01-01）"
+  ],
+  "fact_catalog": [
+    {
+      "name": "s01_start_request_readable",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "start",
+      "description_ja": "変更依頼と対象を読める"
+    },
+    {
+      "name": "s01_start_baseline_readable",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "start",
+      "description_ja": "現行基準版と既知の依存先を識別できる"
+    },
+    {
+      "name": "s01_request_bound",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "exit",
+      "description_ja": "依頼、対象、基準版、依存先がこの記録へ固定されている"
+    },
+    {
+      "name": "s01_scope_and_ac_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "exit",
+      "description_ja": "目的、対象範囲、除外範囲、受入条件がそろい相互に参照されている"
+    },
+    {
+      "name": "s01_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "exit",
+      "description_ja": "必須入力、対象の存在、依存先、受入条件の参照が機械検査に合格している"
+    },
+    {
+      "name": "s01_ac_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "exit",
+      "description_ja": "工程1のauthor_idsとevaluator_idsが記録され、受入条件を評価したAI IDが作成AI IDと異なり、独立点検に合格している"
+    },
+    {
+      "name": "s02_start_s01_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 2,
+      "record_phase": "start",
+      "description_ja": "工程1の有効な合格記録がある"
+    },
+    {
+      "name": "s02_start_approval_request_recorded",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 2,
+      "record_phase": "start",
+      "description_ja": "工程1の対象版に結び付く承認依頼が記録されている"
+    },
+    {
+      "name": "s02_owner_approval_present",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 2,
+      "record_phase": "exit",
+      "description_ja": "オーナーの着手承認が記録されている"
+    },
+    {
+      "name": "s02_approval_matches_s01",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 2,
+      "record_phase": "exit",
+      "description_ja": "承認が工程1の目的、範囲、受入条件の版と一致する"
+    },
+    {
+      "name": "s03_start_s02_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 3,
+      "record_phase": "start",
+      "description_ja": "工程2の有効な着手承認がある"
+    },
+    {
+      "name": "s03_start_s01_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 3,
+      "record_phase": "start",
+      "description_ja": "工程1の対象、範囲、受入条件の参照版が識別されている"
+    },
+    {
+      "name": "s03_ac_trace_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 3,
+      "record_phase": "exit",
+      "description_ja": "すべての受入条件が仕様または変更不要の根拠へ結び付いている"
+    },
+    {
+      "name": "s03_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 3,
+      "record_phase": "exit",
+      "description_ja": "仕様の構造、対象版、受入条件との対応が機械検査に合格している"
+    },
+    {
+      "name": "s03_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 3,
+      "record_phase": "exit",
+      "description_ja": "author_idsとevaluator_idsが記録され、仕様を評価したAI IDが仕様作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s04_start_s03_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 4,
+      "record_phase": "start",
+      "description_ja": "工程3の有効な合格記録がある"
+    },
+    {
+      "name": "s04_start_s01_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 4,
+      "record_phase": "start",
+      "description_ja": "工程1の受入条件の参照版が識別されている"
+    },
+    {
+      "name": "s04_all_spec_and_ac_covered",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 4,
+      "record_phase": "exit",
+      "description_ja": "仕様と受入条件の全項目に検証条件、期待結果、合否基準が対応している"
+    },
+    {
+      "name": "s04_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 4,
+      "record_phase": "exit",
+      "description_ja": "対応表と検証条件の機械検査に合格している"
+    },
+    {
+      "name": "s04_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 4,
+      "record_phase": "exit",
+      "description_ja": "author_idsとevaluator_idsが記録され、検証設計を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s05_start_s04_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 5,
+      "record_phase": "start",
+      "description_ja": "工程4の有効な合格記録がある"
+    },
+    {
+      "name": "s05_start_s03_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 5,
+      "record_phase": "start",
+      "description_ja": "工程3の仕様版が識別されている"
+    },
+    {
+      "name": "s05_io_and_process_mapping_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 5,
+      "record_phase": "exit",
+      "description_ja": "受入条件、仕様、情報、イベント、処理の対応が閉じている"
+    },
+    {
+      "name": "s05_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 5,
+      "record_phase": "exit",
+      "description_ja": "分析の必須欄と対応関係の機械検査に合格している"
+    },
+    {
+      "name": "s05_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 5,
+      "record_phase": "exit",
+      "description_ja": "author_idsとevaluator_idsが記録され、分析を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s06_start_s05_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 6,
+      "record_phase": "start",
+      "description_ja": "工程5の有効な合格記録がある"
+    },
+    {
+      "name": "s06_start_s03_and_s04_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 6,
+      "record_phase": "start",
+      "description_ja": "工程3の仕様と工程4の検証設計の参照版が識別されている"
+    },
+    {
+      "name": "s06_analysis_to_design_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 6,
+      "record_phase": "exit",
+      "description_ja": "分析要素と設計要素の対応が閉じている"
+    },
+    {
+      "name": "s06_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 6,
+      "record_phase": "exit",
+      "description_ja": "設計の必須欄と対応関係の機械検査に合格している"
+    },
+    {
+      "name": "s06_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 6,
+      "record_phase": "exit",
+      "description_ja": "author_idsとevaluator_idsが記録され、設計を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s07_start_s06_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "start",
+      "description_ja": "工程6の有効な合格記録がある"
+    },
+    {
+      "name": "s07_start_prior_artifacts_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "start",
+      "description_ja": "工程1・3〜6の参照版と作業対象版が識別されている"
+    },
+    {
+      "name": "s07_plan_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "exit",
+      "description_ja": "作業単位、依存順、範囲、開始候補版が計画に含まれている"
+    },
+    {
+      "name": "s07_all_ac_and_checks_allocated",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "exit",
+      "description_ja": "全受入条件と検証義務が作業単位へ割り当てられている"
+    },
+    {
+      "name": "s07_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "exit",
+      "description_ja": "計画構造、依存順、割当の機械検査に合格している"
+    },
+    {
+      "name": "s07_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 7,
+      "record_phase": "exit",
+      "description_ja": "author_idsとevaluator_idsが記録され、計画を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s08_start_s07_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 8,
+      "record_phase": "start",
+      "description_ja": "工程7の有効な合格記録がある"
+    },
+    {
+      "name": "s08_start_plan_version_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 8,
+      "record_phase": "start",
+      "description_ja": "承認対象の計画版が識別されている"
+    },
+    {
+      "name": "s08_owner_approval_present",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 8,
+      "record_phase": "exit",
+      "description_ja": "オーナーの計画承認が記録されている"
+    },
+    {
+      "name": "s08_approval_matches_s07_plan",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 8,
+      "record_phase": "exit",
+      "description_ja": "承認対象が工程7の計画版と一致する"
+    },
+    {
+      "name": "s09_start_s08_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 9,
+      "record_phase": "start",
+      "description_ja": "工程8の有効な計画承認がある"
+    },
+    {
+      "name": "s09_start_next_unit_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 9,
+      "record_phase": "start",
+      "description_ja": "計画順に次の未完了作業単位が識別されている"
+    },
+    {
+      "name": "s09_unit_obligations_covered",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 9,
+      "record_phase": "exit",
+      "description_ja": "作業単位の検証義務がテスト、検査、または根拠付きの既存手段へ対応している"
+    },
+    {
+      "name": "s09_machine_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 9,
+      "record_phase": "exit",
+      "description_ja": "作業単位、義務対応、テスト版の機械検査に合格している"
+    },
+    {
+      "name": "s09_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 9,
+      "record_phase": "exit",
+      "description_ja": "作業単位のauthor_idsとevaluator_idsが記録され、評価AI IDがテスト作成AI IDと異なる独立レビューに合格している"
+    },
+    {
+      "name": "s10_start_s09_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 10,
+      "record_phase": "start",
+      "description_ja": "同じ作業単位の工程9が有効な合格記録を持つ"
+    },
+    {
+      "name": "s10_start_s08_plan_approved",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 10,
+      "record_phase": "start",
+      "description_ja": "工程8が承認した計画版と作業単位が識別されている"
+    },
+    {
+      "name": "s10_unit_scope_matches_plan",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 10,
+      "record_phase": "exit",
+      "description_ja": "実装または変更不要の根拠が承認済み作業範囲と一致する"
+    },
+    {
+      "name": "s10_unit_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 10,
+      "record_phase": "exit",
+      "description_ja": "当該作業単位の機械検査が合格している"
+    },
+    {
+      "name": "s10_unit_version_bound",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 10,
+      "record_phase": "exit",
+      "description_ja": "実装記録が使用した先行候補版と出力版へ結び付いている"
+    },
+    {
+      "name": "s11_start_all_units_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "start",
+      "description_ja": "計画中の全作業単位に有効な工程9・10の合格記録がある"
+    },
+    {
+      "name": "s11_start_candidate_version_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "start",
+      "description_ja": "全体候補版が一意に識別されている"
+    },
+    {
+      "name": "s11_candidate_is_current",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "exit",
+      "description_ja": "候補が工程11の評価時点の統合先を含み全入力版と一致する"
+    },
+    {
+      "name": "s11_all_required_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "exit",
+      "description_ja": "候補版に対する全必須検査が合格している"
+    },
+    {
+      "name": "s11_independent_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "exit",
+      "description_ja": "候補の全author_idsとevaluator_idsを記録し、評価AI IDが候補の作成AI IDと異なる。複数の評価に分ける場合も、全範囲と範囲をまたぐ点が少なくとも一つの評価で覆われるまで独立レビュー合格にしない。"
+    },
+    {
+      "name": "s11_findings_disposition_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 11,
+      "record_phase": "exit",
+      "description_ja": "各指摘の処置が記録され未解決の阻害指摘がない"
+    },
+    {
+      "name": "s12_start_s11_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 12,
+      "record_phase": "start",
+      "description_ja": "工程11の有効な候補評価合格記録があり、候補版が識別されている"
+    },
+    {
+      "name": "s12_start_merge_target_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 12,
+      "record_phase": "start",
+      "description_ja": "候補版と統合先版が識別されている"
+    },
+    {
+      "name": "s12_owner_merge_verified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 12,
+      "record_phase": "exit",
+      "description_ja": "mergeイベントの実行者IDが設定済みオーナー本人で、統合結果を確認できる"
+    },
+    {
+      "name": "s12_candidate_binding_verified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 12,
+      "record_phase": "exit",
+      "description_ja": "merge候補版が有効な工程11評価記録の候補版と一致する"
+    },
+    {
+      "name": "s12_final_close_authorized_in_merge",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 12,
+      "record_phase": "exit",
+      "description_ja": "merge記録に完了後のIssue closeを機械が行うオーナー承認が含まれている"
+    },
+    {
+      "name": "s13_start_merge_verified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 13,
+      "record_phase": "start",
+      "description_ja": "工程12のmerge事象と記録を確認できる"
+    },
+    {
+      "name": "s13_start_integrated_target_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 13,
+      "record_phase": "start",
+      "description_ja": "merge後または是正merge後の統合版が識別されている"
+    },
+    {
+      "name": "s13_integrated_version_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 13,
+      "record_phase": "exit",
+      "description_ja": "検証対象の統合版が一意に記録されている"
+    },
+    {
+      "name": "s13_required_checks_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 13,
+      "record_phase": "exit",
+      "description_ja": "統合版の必須検査が合格している"
+    },
+    {
+      "name": "s13_required_review_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 13,
+      "record_phase": "exit",
+      "description_ja": "工程11の独立レビューが有効ならそのevaluator_idsと候補author_idsの相違を適用し、無効なら別AIの評価IDと対象author_idsの相違を確認した統合後レビューに合格している"
+    },
+    {
+      "name": "s14_start_s13_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 14,
+      "record_phase": "start",
+      "description_ja": "工程13の有効な統合後検証合格がある"
+    },
+    {
+      "name": "s14_start_deployment_decision_present",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 14,
+      "record_phase": "start",
+      "description_ja": "merge時に提示された配備要否、時点、対象の決定がある"
+    },
+    {
+      "name": "s14_deploy_decision_recorded",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 14,
+      "record_phase": "exit",
+      "description_ja": "配備要否と根拠が記録されている"
+    },
+    {
+      "name": "s14_deploy_action_or_noop_complete",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 14,
+      "record_phase": "exit",
+      "description_ja": "定めた手順による配備、または配備不要の根拠確認が完了している"
+    },
+    {
+      "name": "s14_target_version_matches_s13",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 14,
+      "record_phase": "exit",
+      "description_ja": "実行または不要判断の対象版が工程13の統合版と一致する"
+    },
+    {
+      "name": "s15_start_s14_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 15,
+      "record_phase": "start",
+      "description_ja": "工程14の有効な配備結果または配備不要記録がある"
+    },
+    {
+      "name": "s15_start_acceptance_target_identified",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 15,
+      "record_phase": "start",
+      "description_ja": "受入対象と受入条件が識別されている"
+    },
+    {
+      "name": "s15_independent_acceptance_pass",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 15,
+      "record_phase": "exit",
+      "description_ja": "工程15のevaluator_idsに含まれる受入AI IDが工程14 author_idsに含まれる配備実施者IDと異なり、配備版または配備不要根拠の受入に合格している"
+    },
+    {
+      "name": "s15_acceptance_matches_s14",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 15,
+      "record_phase": "exit",
+      "description_ja": "受入証拠が工程14の対象版と判断に一致している"
+    },
+    {
+      "name": "s15_result_reported",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 15,
+      "record_phase": "exit",
+      "description_ja": "受入結果が所定の宛先へ通知されている"
+    },
+    {
+      "name": "s16_start_s15_passed",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "start",
+      "description_ja": "工程15の有効な合格記録がある"
+    },
+    {
+      "name": "s16_start_prior_records_valid",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "start",
+      "description_ja": "工程1〜15の必要な記録と全作業単位記録が各評価時点で有効である"
+    },
+    {
+      "name": "s16_start_close_authorized",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "start",
+      "description_ja": "工程12のmergeに完了後closeの承認が含まれている"
+    },
+    {
+      "name": "s16_all_stage_records_valid",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "exit",
+      "description_ja": "全工程記録が各評価時点に対して有効で、必要な証拠がそろっている"
+    },
+    {
+      "name": "s16_all_ac_evidence_present",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "exit",
+      "description_ja": "全受入条件に最終統合版の証拠が対応している"
+    },
+    {
+      "name": "s16_no_open_obligations",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 16,
+      "record_phase": "exit",
+      "description_ja": "阻害指摘、検証義務、必要な是正が残っていない"
+    },
+    {
+      "name": "s01_start_mergeable_artifact_exists",
+      "value_type": "boolean",
+      "allowed_values": [
+        true,
+        false
+      ],
+      "record_step": 1,
+      "record_phase": "start",
+      "description_ja": "mainに取り込む成果物がある"
+    }
+  ],
+  "event_schema": {
+    "event_record_fields": [
+      {
+        "name": "event_id",
+        "value_type": "string"
+      },
+      {
+        "name": "event_type",
+        "value_type": "string",
+        "allowed_values": [
+          "allowed_retry_trigger_observed",
+          "conversation_started",
+          "corrective_issue_merged",
+          "exception_observed",
+          "execution_started",
+          "external_operation_reconciled",
+          "external_operation_result_observed",
+          "failure_cause_identified",
+          "fallback_decided",
+          "finding_classified",
+          "infrastructure_recovery_checked",
+          "integration_target_advanced_after_merge",
+          "integration_target_advanced_before_merge",
+          "main_repair_completed",
+          "operation_send_requested",
+          "owner_approval_rejected",
+          "owner_cancel_requested",
+          "owner_continue_decided",
+          "owner_early_end_decided",
+          "owner_merge_committed",
+          "owner_pr_close_intent_received",
+          "owner_response_pending",
+          "owner_response_received",
+          "owner_resume_requested",
+          "owner_retain_remove_decided",
+          "owner_stop_requested",
+          "owner_treatment_selected",
+          "rollback_checked",
+          "run_finished",
+          "run_termination_verified",
+          "stage_result_recorded",
+          "step_entry_check_completed",
+          "usage_limit_recovered",
+          "wait_condition_lost"
+        ]
+      },
+      {
+        "name": "current_step",
+        "value_type": "integer",
+        "allowed_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "name": "result",
+        "value_type": "string",
+        "allowed_values": [
+          "pass",
+          "fail",
+          "pending"
+        ]
+      },
+      {
+        "name": "cause_artifacts",
+        "value_type": "array[{artifact_id:string,work_unit_id:string_or_null}]",
+        "description_ja": "原因成果物IDと作業単位IDの組。作業単位に属さない成果物のwork_unit_idはnull。"
+      },
+      {
+        "name": "target_version_before",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "target_version_after",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "deployment_replacement_state",
+        "value_type": "string_or_null",
+        "allowed_values": [
+          "none",
+          "complete",
+          "partial",
+          null
+        ],
+        "description_ja": "工程14の不合格時に対象が未入替・入替済み・部分入替のどれか。工程14以外はnull。"
+      },
+      {
+        "name": "owner_id",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "corrective_issue_id",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "merge_event_id",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "record_id",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "work_unit_id",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "candidate_version",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "integrated_version",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "final_close_authorization_included",
+        "value_type": "boolean_or_null"
+      },
+      {
+        "name": "observed_facts",
+        "value_type": "object",
+        "description_ja": "観測された事実。fact_catalogで定義した事実名で記録する。"
+      },
+      {
+        "name": "evidence_refs",
+        "value_type": "array[string]",
+        "description_ja": "実行、照合、本人の返事を裏付ける記録への参照。"
+      },
+      {
+        "name": "active_operation_running",
+        "value_type": "boolean_or_null"
+      },
+      {
+        "name": "merged",
+        "value_type": "boolean_or_null"
+      },
+      {
+        "name": "operation_kind",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "operation_status",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "close_outcome",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "pending_control_action",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "run_termination_verified",
+        "value_type": "boolean_or_null"
+      },
+      {
+        "name": "owner_decision",
+        "value_type": "string_or_null"
+      },
+      {
+        "name": "run_finish_kind",
+        "value_type": "string_or_null"
+      }
+    ],
+    "required_by_event": {
+      "owner_response_pending": [
+        "current_step"
+      ],
+      "owner_approval_rejected": [
+        "current_step",
+        "cause_artifacts"
+      ],
+      "integration_target_advanced_before_merge": [
+        "current_step",
+        "target_version_before",
+        "target_version_after"
+      ],
+      "owner_merge_committed": [
+        "current_step",
+        "owner_id",
+        "merge_event_id",
+        "target_version_after",
+        "candidate_version",
+        "integrated_version",
+        "final_close_authorization_included"
+      ],
+      "stage_result_recorded": [
+        "current_step",
+        "result",
+        "record_id",
+        "work_unit_id",
+        "deployment_replacement_state"
+      ],
+      "corrective_issue_merged": [
+        "current_step",
+        "corrective_issue_id",
+        "merge_event_id",
+        "target_version_after",
+        "integrated_version"
+      ],
+      "integration_target_advanced_after_merge": [
+        "current_step",
+        "target_version_before",
+        "target_version_after"
+      ],
+      "exception_observed": [
+        "current_step",
+        "observed_facts",
+        "evidence_refs",
+        "merged"
+      ],
+      "owner_cancel_requested": [
+        "current_step",
+        "active_operation_running",
+        "merged"
+      ],
+      "run_finished": [
+        "run_termination_verified",
+        "run_finish_kind"
+      ],
+      "run_termination_verified": [
+        "run_termination_verified",
+        "pending_control_action"
+      ]
+    },
+    "conditional_constraints": [
+      {
+        "when": {
+          "field": "current_step",
+          "operator": "in",
+          "value": [
+            9,
+            10
+          ]
+        },
+        "require": {
+          "field": "work_unit_id",
+          "operator": "not_null"
+        }
+      },
+      {
+        "when": {
+          "field": "event_type",
+          "operator": "eq",
+          "value": "owner_merge_committed"
+        },
+        "require": {
+          "field": "final_close_authorization_included",
+          "operator": "eq",
+          "value": true
+        }
+      },
+      {
+        "when": {
+          "field": "event_type",
+          "operator": "eq",
+          "value": "exception_observed"
+        },
+        "require": {
+          "field": "observed_facts",
+          "operator": "not_null"
+        }
+      },
+      {
+        "when": {
+          "field": "event_type",
+          "operator": "eq",
+          "value": "owner_stop_requested"
+        },
+        "require": {
+          "field": "active_operation_running",
+          "operator": "not_null"
+        }
+      },
+      {
+        "when": {
+          "field": "event_type",
+          "operator": "eq",
+          "value": "owner_cancel_requested"
+        },
+        "require": {
+          "field": "merged",
+          "operator": "not_null"
+        }
+      }
+    ]
+  },
+  "artifact_catalog": [
+    {
+      "artifact_id": "s01_change_definition",
+      "producer_step": 1,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s02_start_authorization",
+      "producer_step": 2,
+      "cardinality": "one",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s03_specification",
+      "producer_step": 3,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s04_specification_verification_design",
+      "producer_step": 4,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s05_structured_analysis",
+      "producer_step": 5,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s06_architecture",
+      "producer_step": 6,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s07_implementation_plan",
+      "producer_step": 7,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s08_approved_plan",
+      "producer_step": 8,
+      "cardinality": "one",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s09_unit_test_means",
+      "producer_step": 9,
+      "cardinality": "per_work_unit",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s10_unit_implementation",
+      "producer_step": 10,
+      "cardinality": "per_work_unit",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s11_candidate_assessment",
+      "producer_step": 11,
+      "cardinality": "one",
+      "cause_eligible": true
+    },
+    {
+      "artifact_id": "s12_merge_event",
+      "producer_step": 12,
+      "cardinality": "one",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s12_final_close_authorization",
+      "producer_step": 12,
+      "cardinality": "one",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s12_integrated_snapshot",
+      "producer_step": 12,
+      "cardinality": "one_per_merge_event",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s13_verified_integrated_snapshot",
+      "producer_step": 13,
+      "cardinality": "one_per_post_merge_target",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s13_post_merge_assessment",
+      "producer_step": 13,
+      "cardinality": "one_per_post_merge_target",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s14_deployment_result",
+      "producer_step": 14,
+      "cardinality": "one_per_post_merge_target",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s15_deployment_acceptance",
+      "producer_step": 15,
+      "cardinality": "one_per_post_merge_target",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s16_completion_record",
+      "producer_step": 16,
+      "cardinality": "one",
+      "cause_eligible": false
+    },
+    {
+      "artifact_id": "s16_issue_close_result",
+      "producer_step": 16,
+      "cardinality": "one",
+      "cause_eligible": false
+    }
+  ],
+  "record_envelope": {
+    "version_binding": {
+      "consumed_artifact_versions": "成果物IDをキー、消費した不変版IDを値とするobject",
+      "produced_artifact_versions": "成果物IDをキー、生成した不変版IDを値とするobject",
+      "version_id_immutable": true,
+      "same_content_may_reuse_version_id": true,
+      "changed_content_requires_new_version_id": true
+    },
+    "record_isolation": {
+      "append_only": true,
+      "distinct_record_key_per_step": true,
+      "steps_9_and_10_key_includes": "work_unit_id",
+      "prior_record_overwrite_allowed": false,
+      "invalid_record_retained_as_history": true
+    },
+    "evidence_refs": "References to the machine checks, independent review, and owner event that support the fact values.",
+    "actor_identity_binding": {
+      "field_types": {
+        "author_ids": "array[string]",
+        "evaluator_ids": "array[string]",
+        "author_run_ids": "array[string]",
+        "inherited_context_run_ids": "array[string]"
+      },
+      "author_ids": "Required actor IDs for the AI or person that authored the assessed artifacts or performed the step action.",
+      "evaluator_ids": "Required actor IDs for the actors that evaluated the step exit conditions; includes the independent reviewer when review is required.",
+      "author_run_ids": "Required execution IDs for runs that authored the assessed artifacts or performed the step action.",
+      "inherited_context_run_ids": "Required IDs of prior runs whose context was inherited by an authoring run; exclude the authoring run itself.",
+      "execution_identity_required_fields_for_all_step_records": [
+        "author_run_ids",
+        "inherited_context_run_ids"
+      ],
+      "writer_context_separation_rule": "common_rules.review_policy.writer_separation",
+      "review_distinctness": "For every required independent review, the reviewing AI ID in evaluator_ids must not occur in the assessed artifacts' author_ids.",
+      "step_15_distinctness": "The step 15 acceptance AI ID in evaluator_ids must not occur in step 14 author_ids, which include the deployment actor."
+    },
+    "execution_control_record": {
+      "append_only": true,
+      "fields": {
+        "current_step": "工程位置。停止・待機だけでは変更しない。",
+        "state": {
+          "meaning": "いま動いているか、待っているか、止まっているか",
+          "allowed_values_source": "common_rules.exception_rule.shared_rule.execution_state.allowed_values"
+        },
+        "reason": "停止・待機の理由。状態名に理由を混ぜない。",
+        "counts": {
+          "verified_same_step_retries_by_step": "工程ごとの現在のAI再試行回数。再試行dispatch開始時に加算し、適格なCodexからClaudeへの切替も数える。",
+          "verified_timeout_retries_by_step": "工程ごとの現在の時間切れ再試行回数。時間切れ後の再試行dispatch開始時に加算し、通常のAI再試行とは別に数える。",
+          "restore_previous_version_attempts_by_fault_instance": "故障インスタンスごとの前版復旧操作の開始回数。操作開始時に加算し、結果不明でも保持する。上限は1回。",
+          "automatic_corrections_by_issue": "1 Issue内の現在の軽微な指摘修正と機械検査だけの差戻しの完了回数。修正と必要な再検査が終わった回だけ数える。 誤った「取り込む変更なし」報告を別AIが否定した後の修正と必要な再確認も含む。",
+          "same_finding_unresolved_by_finding_id": "指摘IDごとの現在の修正と再検査の完了回数。あとで直す予定の指摘と中断実行は含めない。",
+          "total_by_issue": {
+            "verified_same_step_retries_by_step": "工程ごとのAI再試行のIssue累計。対応するdispatch開始時に加算し、数え直しでは減らさない。",
+            "verified_timeout_retries_by_step": "工程ごとの時間切れ再試行のIssue累計。対応するdispatch開始時に加算し、数え直しでは減らさない。",
+            "automatic_corrections_by_issue": "軽微な指摘修正と機械検査だけの差戻しのIssue累計。修正と必要な再検査が完了した回に加算し、数え直しでは減らさない。 誤った「取り込む変更なし」報告の修正と必要な再確認も含む。",
+            "same_finding_unresolved_by_finding_id": "指摘IDごとの修正・再検査完了回数のIssue累計。対応する完了回に加算し、数え直しでは減らさない。"
+          }
+        }
+      },
+      "pause_or_block_does_not_erase_pass_records": true
+    }
+  },
+  "common_rules": {
+    "normal_sequence": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      "work_unit_pairs",
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "no_step_skip": true,
+    "pass_rule": {
+      "operator": "all_equals",
+      "fact_value": true,
+      "required_evidence_present": true,
+      "record_version_bindings_current_for_phase": true
+    },
+    "work_unit_loop": {
+      "unit_order_source": "s07_implementation_plan.work_units",
+      "unit_order": "plan_array_order",
+      "sequence_per_unit": [
+        9,
+        10
+      ],
+      "repeat_until": {
+        "operator": "all_units_satisfy",
+        "unit_set": "s07_implementation_plan.work_units",
+        "required_records": [
+          {
+            "step": 9,
+            "exit_facts_all_equal": true
+          },
+          {
+            "step": 10,
+            "exit_facts_all_equal": true
+          }
+        ]
+      },
+      "step_9_candidate_dependency": "none",
+      "step_10_candidate_input": {
+        "first_unit": {
+          "artifact_id": "s07_implementation_plan",
+          "field": "starting_candidate_version"
+        },
+        "later_units": {
+          "artifact_id": "s10_unit_implementation",
+          "work_unit_id": "previous_work_unit_id"
+        }
+      },
+      "invalidation": {
+        "prior_unit_step_10_output_version_changes": {
+          "affected_step": 10,
+          "affected_unit_order": "greater_than_changed_unit",
+          "record_input_binding": "work_unit_loop.step_10_candidate_input.later_units",
+          "invalidate_when": {
+            "operator": "ne",
+            "left": "record.candidate_input_version",
+            "right": "selected_predecessor_output_version"
+          },
+          "propagate_changed_outputs_until_fixed_point": true
+        },
+        "later_unit_step_9": {
+          "invalidate_when": {
+            "operator": "any_ne",
+            "left": "record.consumed_artifact_versions",
+            "right": "selected_artifact_versions"
+          }
+        }
+      }
+    },
+    "version_invalidation": {
+      "record_input_comparison": {
+        "left": "record.consumed_artifact_versions[artifact_id]",
+        "operator": "eq",
+        "right": "selected_artifact_versions[artifact_id]",
+        "record_valid_if": "all_inputs_equal"
+      },
+      "on_input_version_mismatch": {
+        "record_status": "invalid",
+        "outputs_status": "requires_recompute"
+      },
+      "dependency_edge": {
+        "producer_values": "producer_record.produced_artifact_versions",
+        "consumer_values": "consumer_record.consumed_artifact_versions",
+        "edge_match_fields": [
+          "artifact_id",
+          "version_id"
+        ]
+      },
+      "propagation": {
+        "trigger": "producer_output_version_changed",
+        "invalidate": "consumer_records_with_matching_old_version_edge",
+        "repeat_until": "fixed_point",
+        "retain_record_when": "all_consumed_version_ids_equal_selected_version_ids"
+      },
+      "work_unit_candidate_edge": {
+        "step": 10,
+        "binding_source": "common_rules.work_unit_loop.step_10_candidate_input",
+        "step_9_has_candidate_edge": false
+      },
+      "pre_merge_integration_target_advance": {
+        "event_type": "integration_target_advanced_before_merge",
+        "replace_selected_artifact": "current_integration_target",
+        "invalidate_record": "s11_candidate_assessment",
+        "retain_other_records_when_inputs_equal": true,
+        "next_step": 11,
+        "conflict_resolution": {
+          "when_conflict_resolved_and_producer_artifact_content_changed": {
+            "first": "rerun_independent_review_for_the_artifact_producing_step",
+            "then": 11,
+            "counts_as_return": false
+          },
+          "when_no_conflict": "recheck_step_11_only",
+          "when_only_reference_version_changes": {
+            "invalidate_producer_step_review": false,
+            "retain_prior_step_reviews": true,
+            "recheck_step": 11
+          }
+        }
+      },
+      "owner_merge_seal": {
+        "event_type": "owner_merge_committed",
+        "seal_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "validity_label": "valid_as_of_owner_merge",
+        "ignore_later_main_advance_for_sealed_steps": true
+      },
+      "post_merge_main_advance": {
+        "event_type": "integration_target_advanced_after_merge",
+        "invalidate_sealed_steps": [],
+        "retain_steps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "corrective_issue_merge": {
+        "event_type": "corrective_issue_merged",
+        "invalidate_steps_bound_to_older_post_merge_target": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "resume_step": 13,
+        "target_version_source": "event.target_version_after"
+      },
+      "resume_position": {
+        "operation": "first_position_without_valid_pass",
+        "sequence_source": "common_rules.normal_sequence",
+        "expand_work_units_from": "common_rules.work_unit_loop.unit_order_source",
+        "phase_validity": {
+          "steps_1_through_12_after_merge": "valid_as_of_owner_merge",
+          "steps_13_through_16": "valid_for_selected_post_merge_target"
+        },
+        "position_key": [
+          "step",
+          "work_unit_id_or_null"
+        ],
+        "validity_source": "common_rules.pass_rule_and_version_invalidation",
+        "work_unit_position_order": "step_order_then_plan_array_order",
+        "pending_evaluation_output": {
+          "when": "completed_execution_output_waiting_for_evaluation",
+          "applies_only_when": "pending_output_position_equals_selected_resume_position",
+          "if_position_differs": "ignore_pending_output",
+          "version_check": "record_input_comparison",
+          "if_all_consumed_versions_equal_selected": "evaluate_saved_output",
+          "if_any_input_version_differs": {
+            "apply": "on_input_version_mismatch",
+            "discard_saved_output": true,
+            "next_position": "selected_resume_position",
+            "start_new_execution": true,
+            "counts_as_retry": false
+          }
+        }
+      },
+      "description_ja": "版IDの比較と依存辺の固定点計算で無効範囲を決める。再開位置は有効な合格がない最初の位置とし、その位置の評価待ち出力だけを版比較して扱う。同じ版なら評価を続け、版が違えば出力を捨てて同位置で新しい実行を始める。他の位置に残る出力は使わない。"
+    },
+    "cause_selection": {
+      "source_path": "event.cause_artifacts",
+      "artifact_lookup_key": "artifact_catalog.artifact_id",
+      "eligible_field": "cause_eligible",
+      "eligible_value": true,
+      "invalidate_records": "all_cause_artifacts",
+      "target_field": [
+        "producer_step",
+        "work_unit_id"
+      ],
+      "allowed_target_set": "steps[event.current_step].return.allowed_targets",
+      "selection_operation": "earliest_position_by_producer_step_then_plan_work_unit_order",
+      "approval_artifact_ids": [
+        "s02_start_authorization",
+        "s08_approved_plan"
+      ],
+      "approval_artifacts_are_cause_eligible": false,
+      "no_cause_action": {
+        "action": "record_unresolved",
+        "status": "cause_required",
+        "next_step": null
+      },
+      "unknown_artifact_action": {
+        "action": "record_unresolved",
+        "status": "cause_required",
+        "next_step": null
+      },
+      "description_ja": "原因成果物IDと作業単位IDの組を照合し、原因に挙がったすべての成果物を作った記録と、不合格を判定した工程の記録を無効化する。戻り先は工程番号、次に計画配列の作業順で最初の位置を選ぶ。",
+      "work_unit_match": "cause_artifact.work_unit_id must match the producing record work_unit_id for steps 9 and 10; it is null for other steps."
+    },
+    "wait_states": [
+      {
+        "event_type": "owner_response_pending",
+        "allowed_current_steps": [
+          2,
+          8
+        ],
+        "next_step": "same_as_current_step"
+      },
+      {
+        "event_type": "owner_response_pending",
+        "allowed_current_steps": [
+          12
+        ],
+        "next_step": 12
+      }
+    ],
+    "merge_and_close": {
+      "owner_merge_role": "mergeは完了後にIssueを閉じることへのオーナー承認を含む。",
+      "actual_close_when": "step_16_all_exit_facts_true",
+      "actual_close_actor": "machine",
+      "close_record": "s16_issue_close_result",
+      "merge_records_sealed_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "post_merge_main_advance_effect": "sealed_step_records_remain_valid",
+      "warning_ja": "PR本文に自動close用の表記を置くとmerge時にIssueが先に閉じるため使わない。",
+      "execution_terminal_state": "COMPLETED",
+      "unknown_close_result": {
+        "state": "RECOVERY",
+        "resend_before_reconciliation": false,
+        "completed_only_after_verified_close": true
+      },
+      "completion_requires_verified_close": true,
+      "exceptional_close_outcomes": [
+        "cancelled_before_merge",
+        "cancelled_after_merge",
+        "取り込みなしで終了"
+      ],
+      "unreadable_owner_merge_result": {
+        "classification": "neither_merged_nor_unmerged",
+        "notify": "merge status could not be read",
+        "route": "wait:owner_merge",
+        "advance_allowed": false,
+        "completion_allowed": false,
+        "operations_requiring_not_merged": "do_not_execute_until_not_merged_is_verified"
+      }
+    },
+    "post_merge": {
+      "return_to_pre_merge_steps": false,
+      "correction_route": {
+        "issue_step_sequence": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "after_corrective_issue_merged": {
+          "resume_original_at": 13,
+          "target": "event.target_version_after"
+        }
+      },
+      "after_corrective_issue_merge": {
+        "resume_original_at": 13,
+        "target": "corrective_issue_merge_event.target_version_after"
+      },
+      "description_ja": "merge後の修正は別Issueで完了し、統合後版を工程13から再確認する。"
+    },
+    "review_policy": {
+      "independent_review_steps": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        15
+      ],
+      "step_10_review_at": 11,
+      "step_13": {
+        "reuse_pre_merge_review_when": {
+          "fact": "s11_independent_review_pass",
+          "value": true,
+          "record_phase_validity": "valid_as_of_owner_merge"
+        },
+        "otherwise": {
+          "reviewer_role": "independent_review_ai",
+          "review_required": true
+        }
+      },
+      "reviewer_must_differ_from_author": true,
+      "step_15_reviewer_must_differ_from_step_14_actor": true,
+      "review_identity_fields": {
+        "author_ids": "step record required field",
+        "evaluator_ids": "step record required field",
+        "required_distinctness": "evaluator_ids for an independent review is disjoint from the reviewed author_ids"
+      },
+      "step_10_review_author_source": "s10_unit_implementation_record.author_ids",
+      "step_15_deployment_actor_source": "s14_deployment_record.author_ids",
+      "review_conclusion_completeness": {
+        "required_for_steps": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11
+        ],
+        "applies_to": "all independent reviews at the listed steps",
+        "required_per_inspection_item": [
+          "conclusion",
+          "rationale"
+        ],
+        "includes_design_basic_principle_items": true,
+        "accept_only_when": "every_required_inspection_item_has_conclusion_and_rationale",
+        "missing_item_action": "reject_review"
+      },
+      "writer_separation": {
+        "same_execution_or_inherited_context_must_not_author_both": true,
+        "applies_to_corrective_changes": true,
+        "paired_artifact_steps": [
+          {
+            "artifact_step": 3,
+            "verification_step": 4
+          },
+          {
+            "artifact_step": 10,
+            "verification_step": 9,
+            "match_key": "work_unit_id"
+          },
+          {
+            "artifact_steps": [
+              5,
+              6,
+              7
+            ],
+            "verification_step": 4
+          }
+        ],
+        "separation_basis": "Compare author_run_ids union inherited_context_run_ids for each side; the two sets must be disjoint.",
+        "reject_when_intersection_non_empty": true
+      }
+    },
+    "change_propagation_check": {
+      "applicability": {
+        "scope": "changes to documents or definitions that have copies or references",
+        "machine_determines_scope_by_file_location": true,
+        "code_only_change": "not_applicable"
+      },
+      "plan_step": 7,
+      "plan_record_fields": [
+        "propagation_check_scope",
+        "propagation_change_items"
+      ],
+      "changed_subjects": [
+        "rule",
+        "value",
+        "term",
+        "owner",
+        "component"
+      ],
+      "change_item_fields": [
+        "before_and_after",
+        "old_wording",
+        "new_description_marker",
+        "target_location"
+      ],
+      "no_items_literal": "なし",
+      "verification_step": 11,
+      "verification_record_field": "propagation_hit_row_conclusions",
+      "machine_returns": [
+        "all_rows_matching_old_wording",
+        "all_locations_without_new_description_marker"
+      ],
+      "required_conclusion_per_returned_row": [
+        "conclusion",
+        "rationale"
+      ],
+      "allowed_conclusions": [
+        "fixed",
+        "unchanged",
+        "out_of_scope"
+      ],
+      "reviewer_searches_additional_terms_from_diff": true,
+      "missing_conclusion_or_rationale_action": "reject_review",
+      "terms_or_locations_added_during_verification": "record_with_conclusion_without_rewriting_the_plan",
+      "corrective_scope": "recheck_only_items_related_to_the_finding"
+    },
+    "deployment_deferral": {
+      "record_step": 14,
+      "record_field_for_omitted_changes": "deferred_changes",
+      "deferred_change_item": "change identifier and the omitted change contents",
+      "no_deployment_value": "all changes not deployed are recorded as pending",
+      "next_deployment": {
+        "include_all_still_pending_changes": true,
+        "show_in": [
+          "step_12_merge_request_content",
+          "step_14_deployment_content"
+        ],
+        "record_fields": [
+          "deferred_changes_included",
+          "deployment_content_refs"
+        ],
+        "content_refs": "evidence references for both step 12 and step 14 content"
+      }
+    }
+  },
+  "event_transition": {
+    "evaluation_model": {
+      "rule_order": "rules配列を先頭から評価し、最初に一致した規則だけを適用する。",
+      "predicate_operators": [
+        "eq",
+        "in",
+        "not_empty"
+      ],
+      "action_values": [
+        "advance",
+        "hold",
+        "return_to_cause_origin",
+        "refresh_target_and_recheck",
+        "seal_and_advance",
+        "restart_at",
+        "record_unresolved",
+        "close_issue"
+      ]
+    },
+    "cause_selection": "common_rules.cause_selection",
+    "rules": [
+      {
+        "id": "wait_for_owner_reply",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "owner_response_pending"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              2,
+              8,
+              12
+            ]
+          }
+        ],
+        "then": {
+          "action": "hold",
+          "next_step": "event.current_step"
+        }
+      },
+      {
+        "id": "owner_rejection_with_cause",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "owner_approval_rejected"
+          },
+          {
+            "path": "event.cause_artifacts",
+            "op": "not_empty",
+            "value": true
+          }
+        ],
+        "then": {
+          "action": "return_to_cause_origin",
+          "selector": "common_rules.cause_selection"
+        }
+      },
+      {
+        "id": "owner_rejection_without_cause",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "owner_approval_rejected"
+          },
+          {
+            "path": "event.cause_artifacts",
+            "op": "not_empty",
+            "value": false
+          }
+        ],
+        "then": {
+          "action": "record_unresolved",
+          "status": "cause_required",
+          "next_step": null
+        }
+      },
+      {
+        "id": "integration_target_advanced_before_merge",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "integration_target_advanced_before_merge"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              11,
+              12
+            ]
+          }
+        ],
+        "then": {
+          "action": "refresh_target_and_recheck",
+          "target_artifact": "current_integration_target",
+          "invalidate_record": "s11_candidate_assessment",
+          "next_step": 11
+        }
+      },
+      {
+        "id": "owner_merge_committed",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "owner_merge_committed"
+          },
+          {
+            "path": "event.current_step",
+            "op": "eq",
+            "value": 12
+          }
+        ],
+        "then": {
+          "action": "seal_and_advance",
+          "only_if": {
+            "fact_group": "s12_merge_record.exit_fact_values",
+            "operator": "all_eq",
+            "value": true
+          },
+          "seal_steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "record_step": 12,
+          "next_step": 13
+        }
+      },
+      {
+        "id": "pre_merge_stage_failure_with_cause",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "fail"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "path": "event.cause_artifacts",
+            "op": "not_empty",
+            "value": true
+          }
+        ],
+        "then": {
+          "action": "return_to_cause_origin",
+          "selector": "common_rules.cause_selection"
+        }
+      },
+      {
+        "id": "step14_failure_without_replacement",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "fail"
+          },
+          {
+            "path": "event.current_step",
+            "op": "eq",
+            "value": 14
+          },
+          {
+            "path": "event.deployment_replacement_state",
+            "op": "eq",
+            "value": "none"
+          }
+        ],
+        "then": {
+          "action": "restart_at",
+          "next_step": 14
+        }
+      },
+      {
+        "id": "pre_merge_stage_failure_without_cause",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "fail"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "path": "event.cause_artifacts",
+            "op": "not_empty",
+            "value": false
+          }
+        ],
+        "then": {
+          "action": "record_unresolved",
+          "status": "cause_required",
+          "next_step": null
+        }
+      },
+      {
+        "id": "post_merge_stage_failure",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "fail"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              13,
+              15
+            ]
+          }
+        ],
+        "then": {
+          "action": "hold",
+          "next_step": "event.current_step",
+          "correction_issue": "separate_issue_all_16_steps"
+        }
+      },
+      {
+        "id": "corrective_issue_merged",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "corrective_issue_merged"
+          }
+        ],
+        "then": {
+          "action": "restart_at",
+          "next_step": 13,
+          "post_merge_target": "event.target_version_after",
+          "invalidate_steps": [
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      },
+      {
+        "id": "main_advanced_after_merge",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "integration_target_advanced_after_merge"
+          }
+        ],
+        "then": {
+          "action": "hold",
+          "next_step": "event.current_step",
+          "effect": "no_invalidation_of_sealed_steps_1_through_12"
+        }
+      },
+      {
+        "id": "completion_stage_pass_closes_issue",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "pass"
+          },
+          {
+            "path": "event.current_step",
+            "op": "eq",
+            "value": 16
+          }
+        ],
+        "then": {
+          "action": "close_issue",
+          "only_if": {
+            "fact_group": "s16_completion_record.exit_fact_values",
+            "operator": "all_eq",
+            "value": true
+          },
+          "record_artifact": "s16_issue_close_result",
+          "confirm_external_result": true,
+          "completed_only_if": {
+            "external_operation": "issue_close",
+            "operation_outcome": "applied"
+          },
+          "if_unknown": {
+            "state": "RECOVERY",
+            "rule": "unknown_external_operation_result"
+          },
+          "if_not_applied": "retry_close_only_after_verified_not_applied"
+        }
+      },
+      {
+        "id": "stage_pass_uses_resume_position",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "pass"
+          },
+          {
+            "path": "event.current_step",
+            "op": "in",
+            "value": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "then": {
+          "action": "restart_at",
+          "next_step": "common_rules.version_invalidation.resume_position"
+        }
+      },
+      {
+        "id": "completion_check_failed",
+        "when": [
+          {
+            "path": "event.event_type",
+            "op": "eq",
+            "value": "stage_result_recorded"
+          },
+          {
+            "path": "event.result",
+            "op": "eq",
+            "value": "fail"
+          },
+          {
+            "path": "event.current_step",
+            "op": "eq",
+            "value": 16
+          }
+        ],
+        "then": {
+          "action": "restart_at",
+          "next_step": 16
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "purpose_scope_acceptance_criteria",
+      "name_ja": "目的・範囲・受入条件",
+      "start_conditions": [
+        {
+          "fact": "s01_start_request_readable",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "変更依頼と対象を読める"
+        },
+        {
+          "fact": "s01_start_baseline_readable",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "現行基準版と既知の依存先を識別できる"
+        },
+        {
+          "fact": "s01_start_mergeable_artifact_exists",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "mainに取り込む成果物がある"
+        }
+      ],
+      "roles": [
+        "machine",
+        "author_ai",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s01_change_definition"
+      ],
+      "consumes": [
+        "change_request",
+        "current_baseline",
+        "known_dependencies"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s01_request_bound",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "依頼、対象、基準版、依存先がこの記録へ固定されている"
+        },
+        {
+          "fact": "s01_scope_and_ac_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "目的、対象範囲、除外範囲、受入条件がそろい相互に参照されている"
+        },
+        {
+          "fact": "s01_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "必須入力、対象の存在、依存先、受入条件の参照が機械検査に合格している"
+        },
+        {
+          "fact": "s01_ac_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1のauthor_idsとevaluator_idsが記録され、受入条件を評価したAI IDが作成AI IDと異なり、独立点検に合格している"
+        }
+      ],
+      "record": {
+        "key": "s01_change_definition_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 2,
+      "name": "start_authorization",
+      "name_ja": "着手の承認",
+      "start_conditions": [
+        {
+          "fact": "s02_start_s01_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1の有効な合格記録がある"
+        },
+        {
+          "fact": "s02_start_approval_request_recorded",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1の対象版に結び付く承認依頼が記録されている"
+        }
+      ],
+      "roles": [
+        "machine",
+        "owner"
+      ],
+      "produces": [
+        "s02_start_authorization"
+      ],
+      "consumes": [
+        "s01_change_definition"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s02_owner_approval_present",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "オーナーの着手承認が記録されている"
+        },
+        {
+          "fact": "s02_approval_matches_s01",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "承認が工程1の目的、範囲、受入条件の版と一致する"
+        }
+      ],
+      "record": {
+        "key": "s02_start_authorization_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          2
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 3,
+      "name": "specification",
+      "name_ja": "仕様",
+      "start_conditions": [
+        {
+          "fact": "s03_start_s02_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程2の有効な着手承認がある"
+        },
+        {
+          "fact": "s03_start_s01_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1の対象、範囲、受入条件の参照版が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s03_specification"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s02_start_authorization"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s03_ac_trace_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "すべての受入条件が仕様または変更不要の根拠へ結び付いている"
+        },
+        {
+          "fact": "s03_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "仕様の構造、対象版、受入条件との対応が機械検査に合格している"
+        },
+        {
+          "fact": "s03_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "author_idsとevaluator_idsが記録され、仕様を評価したAI IDが仕様作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s03_specification_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 4,
+      "name": "specification_verification_design",
+      "name_ja": "仕様の確かめ方",
+      "start_conditions": [
+        {
+          "fact": "s04_start_s03_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程3の有効な合格記録がある"
+        },
+        {
+          "fact": "s04_start_s01_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1の受入条件の参照版が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s04_specification_verification_design"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s03_specification"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s04_all_spec_and_ac_covered",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "仕様と受入条件の全項目に検証条件、期待結果、合否基準が対応している"
+        },
+        {
+          "fact": "s04_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "対応表と検証条件の機械検査に合格している"
+        },
+        {
+          "fact": "s04_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "author_idsとevaluator_idsが記録され、検証設計を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s04_specification_verification_design_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 5,
+      "name": "structured_analysis",
+      "name_ja": "構造化分析",
+      "start_conditions": [
+        {
+          "fact": "s05_start_s04_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程4の有効な合格記録がある"
+        },
+        {
+          "fact": "s05_start_s03_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程3の仕様版が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s05_structured_analysis"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s03_specification",
+        "s04_specification_verification_design"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s05_io_and_process_mapping_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "受入条件、仕様、情報、イベント、処理の対応が閉じている"
+        },
+        {
+          "fact": "s05_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "分析の必須欄と対応関係の機械検査に合格している"
+        },
+        {
+          "fact": "s05_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "author_idsとevaluator_idsが記録され、分析を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s05_structured_analysis_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          3,
+          4,
+          5
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 6,
+      "name": "architecture",
+      "name_ja": "アーキテクチャ設計",
+      "start_conditions": [
+        {
+          "fact": "s06_start_s05_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程5の有効な合格記録がある"
+        },
+        {
+          "fact": "s06_start_s03_and_s04_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程3の仕様と工程4の検証設計の参照版が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s06_architecture"
+      ],
+      "consumes": [
+        "s03_specification",
+        "s04_specification_verification_design",
+        "s05_structured_analysis"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s06_analysis_to_design_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "分析要素と設計要素の対応が閉じている"
+        },
+        {
+          "fact": "s06_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "設計の必須欄と対応関係の機械検査に合格している"
+        },
+        {
+          "fact": "s06_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "author_idsとevaluator_idsが記録され、設計を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s06_architecture_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 7,
+      "name": "implementation_plan",
+      "name_ja": "実現計画",
+      "start_conditions": [
+        {
+          "fact": "s07_start_s06_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程6の有効な合格記録がある"
+        },
+        {
+          "fact": "s07_start_prior_artifacts_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1・3〜6の参照版と作業対象版が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s07_implementation_plan"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s03_specification",
+        "s04_specification_verification_design",
+        "s05_structured_analysis",
+        "s06_architecture"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s07_plan_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "作業単位、依存順、範囲、開始候補版が計画に含まれている"
+        },
+        {
+          "fact": "s07_all_ac_and_checks_allocated",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "全受入条件と検証義務が作業単位へ割り当てられている"
+        },
+        {
+          "fact": "s07_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "計画構造、依存順、割当の機械検査に合格している"
+        },
+        {
+          "fact": "s07_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "author_idsとevaluator_idsが記録され、計画を評価したAI IDが作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s07_implementation_plan_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids",
+          "propagation_check_scope",
+          "propagation_change_items"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 8,
+      "name": "plan_approval",
+      "name_ja": "計画の承認",
+      "start_conditions": [
+        {
+          "fact": "s08_start_s07_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程7の有効な合格記録がある"
+        },
+        {
+          "fact": "s08_start_plan_version_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "承認対象の計画版が識別されている"
+        }
+      ],
+      "roles": [
+        "machine",
+        "owner"
+      ],
+      "produces": [
+        "s08_approved_plan"
+      ],
+      "consumes": [
+        "s07_implementation_plan"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s08_owner_approval_present",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "オーナーの計画承認が記録されている"
+        },
+        {
+          "fact": "s08_approval_matches_s07_plan",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "承認対象が工程7の計画版と一致する"
+        }
+      ],
+      "record": {
+        "key": "s08_plan_approval_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 9,
+      "name": "unit_test_means",
+      "name_ja": "テストを作る（作業単位ごと）",
+      "start_conditions": [
+        {
+          "fact": "s09_start_s08_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程8の有効な計画承認がある。工程9自身の過去成果物の合格は開始条件にしない。"
+        },
+        {
+          "fact": "s09_start_next_unit_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "計画順に次の未完了作業単位が識別されている"
+        }
+      ],
+      "roles": [
+        "author_ai",
+        "machine",
+        "independent_review_ai"
+      ],
+      "produces": [
+        "s09_unit_test_means"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s03_specification",
+        "s04_specification_verification_design",
+        "s06_architecture",
+        "s07_implementation_plan",
+        "s08_approved_plan"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s09_unit_obligations_covered",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "作業単位の検証義務がテスト、検査、または根拠付きの既存手段へ対応している"
+        },
+        {
+          "fact": "s09_machine_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "作業単位、義務対応、テスト版の機械検査に合格している"
+        },
+        {
+          "fact": "s09_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "作業単位のauthor_idsとevaluator_idsが記録され、評価AI IDがテスト作成AI IDと異なる独立レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s09_unit_test_record:{work_unit_id}",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ],
+        "work_unit_id_required": true
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 10,
+      "name": "unit_implementation",
+      "name_ja": "実装（作業単位ごと）",
+      "start_conditions": [
+        {
+          "fact": "s10_start_s09_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "同じ作業単位の工程9が有効な合格記録を持つ"
+        },
+        {
+          "fact": "s10_start_s08_plan_approved",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程8が承認した計画版と作業単位が識別されている"
+        }
+      ],
+      "roles": [
+        "implementation_ai",
+        "machine"
+      ],
+      "produces": [
+        "s10_unit_implementation"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s03_specification",
+        "s06_architecture",
+        "s07_implementation_plan",
+        "s08_approved_plan",
+        "s09_unit_test_means"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s10_unit_scope_matches_plan",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "実装または変更不要の根拠が承認済み作業範囲と一致する"
+        },
+        {
+          "fact": "s10_unit_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "当該作業単位の機械検査が合格している"
+        },
+        {
+          "fact": "s10_unit_version_bound",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "実装記録が使用した先行候補版と出力版へ結び付いている"
+        }
+      ],
+      "record": {
+        "key": "s10_unit_implementation_record:{work_unit_id}",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ],
+        "work_unit_id_required": true
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 11,
+      "name": "whole_candidate_verification_and_review",
+      "name_ja": "全体検証とレビュー",
+      "start_conditions": [
+        {
+          "fact": "s11_start_all_units_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "計画中の全作業単位に有効な工程9・10の合格記録がある"
+        },
+        {
+          "fact": "s11_start_candidate_version_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "全体候補版が一意に識別されている"
+        }
+      ],
+      "roles": [
+        "machine",
+        "independent_review_ai",
+        "finding_disposition_authority"
+      ],
+      "produces": [
+        "s11_candidate_assessment"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s02_start_authorization",
+        "s03_specification",
+        "s04_specification_verification_design",
+        "s05_structured_analysis",
+        "s06_architecture",
+        "s07_implementation_plan",
+        "s08_approved_plan",
+        "s09_unit_test_means",
+        "s10_unit_implementation",
+        "current_integration_target"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s11_candidate_is_current",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "候補が工程11の評価時点の統合先を含み全入力版と一致する"
+        },
+        {
+          "fact": "s11_all_required_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "候補版に対する全必須検査が合格している"
+        },
+        {
+          "fact": "s11_independent_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "候補の全author_idsとevaluator_idsを記録し、評価AI IDが候補の作成AI IDと異なる。複数の評価に分ける場合も、全範囲と範囲をまたぐ点が少なくとも一つの評価で覆われるまで独立レビュー合格にしない。"
+        },
+        {
+          "fact": "s11_findings_disposition_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "各指摘の処置が記録され未解決の阻害指摘がない"
+        }
+      ],
+      "record": {
+        "key": "s11_whole_candidate_assessment_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids",
+          "propagation_hit_row_conclusions"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 12,
+      "name": "owner_merge",
+      "name_ja": "merge（オーナー）",
+      "start_conditions": [
+        {
+          "fact": "s12_start_s11_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程11の有効な候補評価合格記録があり、候補版が識別されている"
+        },
+        {
+          "fact": "s12_start_merge_target_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "候補版と統合先版が識別されている"
+        }
+      ],
+      "roles": [
+        "machine",
+        "owner"
+      ],
+      "produces": [
+        "s12_merge_event",
+        "s12_final_close_authorization",
+        "s12_integrated_snapshot"
+      ],
+      "consumes": [
+        "s11_candidate_assessment",
+        "current_integration_target",
+        "owner_merge_event"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s12_owner_merge_verified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "mergeイベントの実行者IDが設定済みオーナー本人で、統合結果を確認できる"
+        },
+        {
+          "fact": "s12_candidate_binding_verified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "merge候補版が有効な工程11評価記録の候補版と一致する"
+        },
+        {
+          "fact": "s12_final_close_authorized_in_merge",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "merge記録に完了後のIssue closeを機械が行うオーナー承認が含まれている"
+        }
+      ],
+      "record": {
+        "key": "s12_merge_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 13,
+      "name": "post_merge_verification",
+      "name_ja": "統合後の検証",
+      "start_conditions": [
+        {
+          "fact": "s13_start_merge_verified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程12のmerge事象と記録を確認できる"
+        },
+        {
+          "fact": "s13_start_integrated_target_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "merge後または是正merge後の統合版が識別されている"
+        }
+      ],
+      "roles": [
+        "machine",
+        "independent_review_ai_if_needed"
+      ],
+      "produces": [
+        "s13_verified_integrated_snapshot",
+        "s13_post_merge_assessment"
+      ],
+      "consumes": [
+        "s12_integrated_snapshot",
+        "corrective_issue_merge_event"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s13_integrated_version_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "検証対象の統合版が一意に記録されている"
+        },
+        {
+          "fact": "s13_required_checks_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "統合版の必須検査が合格している"
+        },
+        {
+          "fact": "s13_required_review_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程11の独立レビューが有効ならそのevaluator_idsと候補author_idsの相違を適用し、無効なら別AIの評価IDと対象author_idsの相違を確認した統合後レビューに合格している"
+        }
+      ],
+      "record": {
+        "key": "s13_post_merge_verification_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          13
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 14,
+      "name": "deployment",
+      "name_ja": "配備",
+      "start_conditions": [
+        {
+          "fact": "s14_start_s13_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程13の有効な統合後検証合格がある"
+        },
+        {
+          "fact": "s14_start_deployment_decision_present",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "merge時に提示された配備要否、時点、対象の決定がある"
+        }
+      ],
+      "roles": [
+        "conversational_ai",
+        "machine"
+      ],
+      "produces": [
+        "s14_deployment_result"
+      ],
+      "consumes": [
+        "s13_verified_integrated_snapshot",
+        "s13_post_merge_assessment"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s14_deploy_decision_recorded",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "配備要否と根拠が記録されている"
+        },
+        {
+          "fact": "s14_deploy_action_or_noop_complete",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "定めた手順による配備、または配備不要の根拠確認が完了している"
+        },
+        {
+          "fact": "s14_target_version_matches_s13",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "実行または不要判断の対象版が工程13の統合版と一致する"
+        }
+      ],
+      "record": {
+        "key": "s14_deployment_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids",
+          "deferred_changes",
+          "deferred_changes_included",
+          "deployment_content_refs"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          14
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 15,
+      "name": "deployment_acceptance",
+      "name_ja": "配備の受入",
+      "start_conditions": [
+        {
+          "fact": "s15_start_s14_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程14の有効な配備結果または配備不要記録がある"
+        },
+        {
+          "fact": "s15_start_acceptance_target_identified",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "受入対象と受入条件が識別されている"
+        }
+      ],
+      "roles": [
+        "independent_acceptance_ai",
+        "machine"
+      ],
+      "produces": [
+        "s15_deployment_acceptance"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s13_verified_integrated_snapshot",
+        "s14_deployment_result"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s15_independent_acceptance_pass",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程15のevaluator_idsに含まれる受入AI IDが工程14 author_idsに含まれる配備実施者IDと異なり、配備版または配備不要根拠の受入に合格している"
+        },
+        {
+          "fact": "s15_acceptance_matches_s14",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "受入証拠が工程14の対象版と判断に一致している"
+        },
+        {
+          "fact": "s15_result_reported",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "受入結果が所定の宛先へ通知されている"
+        }
+      ],
+      "record": {
+        "key": "s15_deployment_acceptance_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          13
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    },
+    {
+      "step": 16,
+      "name": "completion",
+      "name_ja": "完了",
+      "start_conditions": [
+        {
+          "fact": "s16_start_s15_passed",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程15の有効な合格記録がある"
+        },
+        {
+          "fact": "s16_start_prior_records_valid",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程1〜15の必要な記録と全作業単位記録が各評価時点で有効である"
+        },
+        {
+          "fact": "s16_start_close_authorized",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "工程12のmergeに完了後closeの承認が含まれている"
+        }
+      ],
+      "roles": [
+        "machine"
+      ],
+      "produces": [
+        "s16_completion_record",
+        "s16_issue_close_result"
+      ],
+      "consumes": [
+        "s01_change_definition",
+        "s02_start_authorization",
+        "s03_specification",
+        "s04_specification_verification_design",
+        "s05_structured_analysis",
+        "s06_architecture",
+        "s07_implementation_plan",
+        "s08_approved_plan",
+        "s09_unit_test_means",
+        "s10_unit_implementation",
+        "s11_candidate_assessment",
+        "s12_merge_event",
+        "s12_final_close_authorization",
+        "s13_verified_integrated_snapshot",
+        "s13_post_merge_assessment",
+        "s14_deployment_result",
+        "s15_deployment_acceptance"
+      ],
+      "exit_facts": [
+        {
+          "fact": "s16_all_stage_records_valid",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "全工程記録が各評価時点に対して有効で、必要な証拠がそろっている"
+        },
+        {
+          "fact": "s16_all_ac_evidence_present",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "全受入条件に最終統合版の証拠が対応している"
+        },
+        {
+          "fact": "s16_no_open_obligations",
+          "operator": "eq",
+          "value": true,
+          "description_ja": "阻害指摘、検証義務、必要な是正が残っていない"
+        }
+      ],
+      "record": {
+        "key": "s16_completion_record",
+        "required_fields": [
+          "record_id",
+          "step",
+          "work_unit_id_or_null",
+          "evaluated_at",
+          "consumed_artifact_versions",
+          "produced_artifact_versions",
+          "start_fact_values",
+          "exit_fact_values",
+          "evidence_refs",
+          "author_ids",
+          "evaluator_ids"
+        ]
+      },
+      "return": {
+        "allowed_targets": [
+          16
+        ],
+        "selection_source": "event_transition.cause_selection",
+        "select_when": []
+      }
+    }
+  ],
+  "limits": {
+    "max_verified_same_step_retries": 2,
+    "max_restore_previous_version_attempts_per_fault": 1,
+    "max_automatic_corrections_and_mechanical_returns": 4,
+    "max_verified_timeout_retries_per_step": 1,
+    "same_finding_unresolved_limit": 3,
+    "run_time_limit_minutes": 90,
+    "machine_result_deadline_minutes": 45,
+    "verified_retry_interval_minutes": 5,
+    "stop_response_limit_minutes": 1
+  },
+  "open_questions": [],
+  "execution_rules": [
+    {
+      "id": "start_gate",
+      "on": "step_start_check_completed",
+      "when": {
+        "state": "READY",
+        "condition": "start_conditions_all_pass"
+      },
+      "then": {
+        "action": "start_step_or_enter_owner_wait",
+        "approval_waits": {
+          "2": "wait:owner_approval_step_2",
+          "8": "wait:owner_approval_step_8",
+          "12": "wait:owner_merge"
+        },
+        "otherwise": "continue",
+        "unresolved_run_gate": {
+          "scope": "same_or_different_issue",
+          "allow_start_only_if_machine_proves_all_different": [
+            "work_location",
+            "branch",
+            "external_operations"
+          ],
+          "otherwise": "hold_ready",
+          "wait_for_unresolved_run": "wait:run_termination_reconciliation",
+          "apply_reconciliation_result_to": "unresolved_run_only",
+          "after_termination_verified": "recheck_start_gate"
+        }
+      },
+      "explanation_ja": "開始条件がそろった工程を開始する。工程2・8は本人承認、工程12は本人の手動mergeを待つ。終了未確認の実行が残り、分離を証明できない場合は開始せずREADYをhold_readyで保ち、既存実行だけを照合する。終了確認後にこの開始門を調べ直す。"
+    },
+    {
+      "id": "missing_start_condition",
+      "on": "step_start_check_completed",
+      "when": {
+        "state": "READY",
+        "condition": "start_condition_missing"
+      },
+      "then": {
+        "action": "route_start_condition_wait",
+        "if_only_missing_unfinished_prerequisite_issue": "wait:prerequisite_issue_completion",
+        "otherwise": "wait:owner_action"
+      },
+      "explanation_ja": "開始条件が不足している場合、未完了の先行Issueだけが不足なら先行Issue完了待ちへ入り、それ以外は理由を知らせてowner_actionで処置を待つ。"
+    },
+    {
+      "id": "execution_completion",
+      "on": "run_finished",
+      "when": {
+        "state": "RUNNING",
+        "condition": "execution_terminated"
+      },
+      "then": {
+        "action": "evaluate_current_step",
+        "if_termination_unverified": "wait:run_termination_reconciliation",
+        "if_verified": "evaluate"
+      },
+      "explanation_ja": "処理終了を確認してから現工程を評価する。終了が未確認なら照合を待つ。"
+    },
+    {
+      "id": "result_lookup",
+      "on": "step_result_recorded",
+      "when": {
+        "state": "EVALUATING",
+        "condition": "step_result_recorded"
+      },
+      "then": {
+        "action": "lookup_result_destination",
+        "table": "results",
+        "merge_guard": "統合後の戻り先は工程13より前にしない",
+        "counter_limit_destination_lookup": {
+          "automatic_corrections_by_issue": "stop_causes[automatic_correction_and_mechanical_return_limit].wait",
+          "verified_same_step_retries_by_step": "stop_causes[temporary_execution_failure].return_limit_destination"
+        }
+      },
+      "explanation_ja": "評価結果はresults表から引く。カウンター上限到達時の参照欄はcounter_limit_destination_lookupから引く。統合後に工程13より前へ戻す指定は工程13へ寄せる。"
+    },
+    {
+      "id": "stop_cause_lookup",
+      "on": "stop_cause_observed",
+      "when": {
+        "state": "RECOVERY",
+        "condition": "stop_cause_observed_after_termination_reconciled_without_unsafe_effect"
+      },
+      "then": {
+        "action": "confirm_and_lookup_stop_cause",
+        "table": "stop_causes",
+        "termination_reconciliation_completed": true,
+        "no_unsafe_external_effect_required": true,
+        "pending_request_precedence": {
+          "stop": "execution_rules.request_after_work_termination",
+          "cancel": "execution_rules.cancel_route",
+          "before": "stop_cause_lookup"
+        },
+        "cause_lookup": {
+          "source": "terminated_run_result",
+          "confirmed": "stop_causes[current_reason]",
+          "unconfirmed_or_unmatched": "stop_causes.unknown_execution_failure_cause",
+          "selected_row_for_following_treatment": "confirmed_reason_or_unknown_execution_failure_cause"
+        },
+        "return_to_run_termination_reconciliation": false,
+        "if_retry_limit_not_reached": "stop_causes[selected_row].wait",
+        "if_retry_limit_reached": "stop_causes[selected_row].return_limit_destination",
+        "if_retry_limit_not_configured": "stop_causes[selected_row].wait",
+        "preserve_current_reason_until_resolved": true,
+        "retry_counting": {
+          "automatic_retry_counter": "verified_same_step_retries_by_step",
+          "increment_when": "eligible_execution_or_evaluation_retry_dispatch_starts",
+          "codex_to_claude_switch_counts_as_retry": true,
+          "reset_on": "same_step_pass",
+          "timeout_retry_counter": "verified_timeout_retries_by_step",
+          "timeout_counter_is_separate": true,
+          "timeout_reset_on": "same_step_pass"
+        }
+      },
+      "explanation_ja": "終了と外部影響の照合が済み、安全に終了した後、停止・取消要求があれば先に適用する。要求がなければ停止原因を確かめてstop_causesの行を引き、原因不明・表にない原因はunknown_execution_failure_causeとして本人に知らせる。この規則から終了照合へ戻らない。"
+    },
+    {
+      "id": "wait_entry",
+      "on": "wait_selected",
+      "when": {
+        "state": "any",
+        "condition": "wait_recorded"
+      },
+      "then": {
+        "action": "record_wait_and_enter_wait_state",
+        "table": "waits",
+        "use_fields": [
+          "state",
+          "on_enter"
+        ]
+      },
+      "explanation_ja": "待ち名を記録し、waits表のstateにしてon_enterを行う。requiresは、待ちに入るとき・戻るとき・再開するとき・工程11の合格が無効になったときに確かめる。"
+    },
+    {
+      "id": "wait_outcome",
+      "on": "wait_response_received",
+      "when": {
+        "state": "any",
+        "condition": "listed_wait_outcome_observed"
+      },
+      "then": {
+        "action": "apply_wait_outcome",
+        "table": "waits.outcomes",
+        "unlisted_owner_answer": "同じ待ちで選択肢を示して聞き直す",
+        "approved_steps_2_and_8": "承認を工程の有効な合格記録として保存してからcontinue",
+        "owner_action_resolved": {
+          "operation_result_unknown": "wait:external_operation_reconciliation",
+          "origin_wait_present": "return_to_origin_wait",
+          "no_origin_wait": "continue"
+        },
+        "cause_after_merge": "wait:corrective_issue_completion_after_deployment_failure",
+        "continue_when_all_passed": "operate:close_issue_complete",
+        "merge_guard": "統合後の戻り先は工程13より前にしない",
+        "notify_reached_counter_with_issue_total": {
+          "when": "オーナーへの通知原因が設定済み回数上限への到達",
+          "include": [
+            "原因となった回数の現在値",
+            "その回数上限",
+            "counts.total_by_issueの原因カウンターに対応する累計"
+          ]
+        },
+        "reset_reached_counter_on": {
+          "owner_continue_decision": {
+            "continue": {
+              "counter": "automatic_corrections_by_issue",
+              "scope": "issue",
+              "only_counter_for_this_notification": true,
+              "set_current_value_to": 0,
+              "preserve_cumulative": "counts.total_by_issue.automatic_corrections_by_issue"
+            }
+          },
+          "owner_action": {
+            "resolved": {
+              "only_when": "owner_actionへの通知原因が設定済みの回数上限到達",
+              "counter_by_limit_setting": {
+                "max_verified_same_step_retries": "verified_same_step_retries_by_step[current_step]",
+                "max_verified_timeout_retries_per_step": "verified_timeout_retries_by_step[current_step]",
+                "same_finding_unresolved_limit": "same_finding_unresolved_by_finding_id[finding_id]"
+              },
+              "set_only_counter_that_caused_notification_to": 0,
+              "preserve_cumulative": "counts.total_by_issue"
+            }
+          }
+        },
+        "before_evaluating_waited_output": "common_rules.version_invalidation.resume_position.pending_evaluation_output"
+      },
+      "explanation_ja": "待ち結果はwaits表から引く。統合後にどの待ちから原因が選ばれてもcause_after_mergeの行き先を使う。停止・取消は共通request経路へ送り、owner_action解決後は未解決operationの有無で行き先を決める。"
+    },
+    {
+      "id": "wait_condition_lost",
+      "on": "wait_condition_lost",
+      "when": {
+        "state": "any",
+        "condition": "wait_condition_lost"
+      },
+      "then": {
+        "action": "handle_lost_wait",
+        "table": "waits.lost"
+      },
+      "explanation_ja": "待ちの前提が崩れたら、その行のlost行き先を使う。"
+    },
+    {
+      "id": "operation_record_before_send",
+      "on": "operation_send_requested",
+      "when": {
+        "state": "any",
+        "condition": "operation_send_requested"
+      },
+      "then": {
+        "action": "append_operation_before_send",
+        "fields": [
+          "name",
+          "target",
+          "requested_content",
+          "approval",
+          "originating_result",
+          "originating_wait"
+        ],
+        "unresolved_record_overwrite": false
+      },
+      "explanation_ja": "外への操作を送る前にoperationへ名前・対象・内容・承認名・起点結果・起点待ちを記録する。originating_waitは待ちから始めた操作の待ち名、それ以外はnullとする。未解決記録を上書きしない。"
+    },
+    {
+      "id": "operation_applied",
+      "on": "external_operation_result_observed",
+      "when": {
+        "state": "any",
+        "condition": "operation_applied_verified"
+      },
+      "then": {
+        "action": "route_applied_operation",
+        "table": "operations.success",
+        "evaluate_success": "現工程の終了条件を確かめる",
+        "resolved_record": "履歴に残し、未解決operation参照を解除する"
+      },
+      "explanation_ja": "外部操作の成功を確認したら、operations表のsuccessへ進む。evaluateなら同じ工程の終了条件を確かめる。"
+    },
+    {
+      "id": "operation_result_unknown",
+      "on": "external_operation_result_observed",
+      "when": {
+        "state": "any",
+        "condition": "operation_result_unknown"
+      },
+      "then": {
+        "action": "reconcile_unknown_operation",
+        "destination": "wait:external_operation_reconciliation",
+        "resend_before_reconciliation": false,
+        "reconciliation_evidence": "操作ごとに外部の読み戻しと実行側の記録を組み合わせて確かめる。足りなければ結果不明として扱う。"
+      },
+      "explanation_ja": "操作ごとに外部の読み戻しと実行側の記録を組み合わせて確かめる。足りなければ結果不明として照合を待ち、分かるまで送り直さない。"
+    },
+    {
+      "id": "operation_retry",
+      "on": "external_operation_result_observed",
+      "when": {
+        "state": "any",
+        "condition": "operation_not_applied_verified"
+      },
+      "then": {
+        "action": "resend_verified_unapplied_operation",
+        "table": "operations",
+        "use_current_operation_record": true
+      },
+      "explanation_ja": "未実行と確認できた場合だけ、同じoperation記録の操作を送り直す。"
+    },
+    {
+      "id": "end_requires_close_confirmation",
+      "on": "end_operation_result_observed",
+      "when": {
+        "state": "any",
+        "condition": "close_operation_applied_verified"
+      },
+      "then": {
+        "action": "end_only_after_close_confirmation",
+        "table": "operations.success",
+        "end_destination_required": true
+      },
+      "explanation_ja": "Issue closeが成功したと確認した場合だけendへ進む。"
+    },
+    {
+      "id": "request_capture",
+      "on": "owner_control_request_received",
+      "when": {
+        "state": "any",
+        "condition": "stop_or_cancel_requested"
+      },
+      "then": {
+        "action": "record_owner_request",
+        "stop": "request:stop",
+        "cancel": "request:cancel",
+        "active_work_termination": {
+          "when": "stop_or_cancel_requested_while_work_active",
+          "request_termination_immediately": true,
+          "deadline_from": "request_received_at",
+          "deadline_setting": "stop_response_limit_minutes",
+          "on_deadline_expired": "force_terminate",
+          "if_termination_unverified_after_force": "wait:owner_action"
+        }
+      },
+      "explanation_ja": "停止・取消の返事はどの状態でもrequestに記録する。"
+    },
+    {
+      "id": "request_after_work_termination",
+      "on": "run_termination_verified",
+      "when": {
+        "state": "any",
+        "condition": "active_work_terminated"
+      },
+      "then": {
+        "action": "pause_after_termination_preserving_state",
+        "do_not_reconcile_again_when_termination_verified": true,
+        "if_running_or_termination_unknown": "wait:run_termination_reconciliation",
+        "if_operation_result_unknown": "wait:external_operation_reconciliation",
+        "if_terminated_without_external_effect": "request:stop",
+        "if_cancel_requested_after_reconciliation": "cancel_route",
+        "preserve": [
+          "wait",
+          "operation",
+          "current_step",
+          "passed_records"
+        ],
+        "state_after_stop": "PAUSED",
+        "verified_termination_required_before_state_change": true
+      },
+      "explanation_ja": "停止・取消は動作の終了を確かめてから反映する。取消は結果不明のoperationを照合してからcancel_routeへ進む。停止時はwait・operation・工程位置・合格記録を保つ。"
+    },
+    {
+      "id": "resume",
+      "on": "owner_resume_requested",
+      "when": {
+        "state": "PAUSED",
+        "condition": "resume_requested"
+      },
+      "then": {
+        "action": "resume_reconciliation_or_saved_position",
+        "unresolved_operation": "wait:external_operation_reconciliation",
+        "otherwise_wait_exists": "waitのstateへ戻す",
+        "otherwise": "continue"
+      },
+      "explanation_ja": "再開時は結果不明operationの照合を最初に行い、解消後は保存した待ちがあればその待ちへ戻す。待ちがなければcontinueし、有効な合格がない最初の位置へ進む。全位置に有効な合格があれば完了操作へ進む。"
+    },
+    {
+      "id": "conversation_start",
+      "on": "conversation_started",
+      "when": {
+        "state": "any",
+        "condition": "running_run_recorded_or_wait_exists"
+      },
+      "then": {
+        "action": "reconcile_running_run_then_recheck_all_waits",
+        "if_running_run_recorded": "wait:run_termination_reconciliation",
+        "after_termination_verified": "apply_run_termination_reconciliation_outcome_then_recheck_all_remaining_waits",
+        "if_no_running_run_recorded": "recheck_all_remaining_waits",
+        "preserve": [
+          "current_step",
+          "passed_records",
+          "operation",
+          "request"
+        ]
+      },
+      "explanation_ja": "会話を開いたとき、RUNNINGと記録された実行があれば終了と外部影響を先に照合する。出力があれば現工程を評価し、出力がなければ停止原因を確認する。停止・取消要求が残っていれば先に適用し、その後に残っている待ちを調べ直す。"
+    },
+    {
+      "id": "cancel_route",
+      "on": "run_termination_verified",
+      "when": {
+        "state": "any",
+        "condition": "cancel_requested"
+      },
+      "then": {
+        "action": "apply_cancel_route",
+        "prerequisite": "active_work_terminated_and_unknown_operation_reconciled",
+        "before_merge": "operate:close_issue_cancel",
+        "after_merge": "wait:owner_retain_or_remove"
+      },
+      "explanation_ja": "取消要求の受信直後には閉じない。動作終了と結果不明operationの照合後に、統合前・後の取消経路へ進む。"
+    },
+    {
+      "id": "owner_merge_capture",
+      "on": "owner_merge_committed",
+      "when": {
+        "state": "any",
+        "condition": "owner_merge_event_observed"
+      },
+      "then": {
+        "action": "record_owner_merge_and_advance",
+        "record_step_12_pass_when_step_11_valid": true,
+        "record_step_12_pass_when_step_11_invalid": false,
+        "if_active_work_running_or_unknown": "wait:run_termination_reconciliation",
+        "after_active_work_termination_verified": "step:13",
+        "destination": "step:13",
+        "merge_actor": "owner_only",
+        "preserve_unresolved_operation": true
+      },
+      "explanation_ja": "本人のmerge事実を観測した場合だけ工程12を処理して工程13へ進む。工程12合格は工程11が有効なときだけ記録する。"
+    },
+    {
+      "id": "main_advance_capture",
+      "on": "integration_target_advanced",
+      "when": {
+        "state": "any",
+        "condition": "integration_target_advanced"
+      },
+      "then": {
+        "action": "invalidate_only_step11_pass",
+        "invalidate": "工程11の有効な合格だけ",
+        "preserve": [
+          "current_step",
+          "wait",
+          "operation",
+          "request",
+          "other_valid_pass_records"
+        ],
+        "before_merge_condition": "main_advanced_before_merge",
+        "after_merge_condition": "main_advanced_after_merge",
+        "after_merge_effect": "retain all sealed records"
+      },
+      "explanation_ja": "merge前のmain進行では工程11合格だけを無効化する。修復待ちの完了は保存位置からcontinueし、工程11へ飛ばさない。"
+    },
+    {
+      "id": "return_count",
+      "on": "cause_return_selected",
+      "when": {
+        "state": "EVALUATING",
+        "condition": "cause_selected_after_failure"
+      },
+      "then": {
+        "action": "increment_return_count",
+        "count_only": "不適合で成果物へ実際に戻る場合",
+        "do_not_count": [
+          "取込み",
+          "参照版の更新",
+          "本人の指示"
+        ]
+      },
+      "explanation_ja": "不適合で実際に成果物へ戻るときだけ差戻し回数を増やす。"
+    }
+  ],
+  "waits": [
+    {
+      "name": "owner_approval_step_2",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "工程1の対象版に結び付けて、工程2の着手承認を求める。",
+      "outcomes": {
+        "approved": "continue",
+        "rejected_with_cause": "cause",
+        "rejected_without_cause": "wait:failure_cause_identification",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_approval_step_8",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "識別した計画版について、工程8の承認を求める。",
+      "outcomes": {
+        "approved": "continue",
+        "rejected_with_cause": "cause",
+        "rejected_without_cause": "wait:failure_cause_identification",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_action",
+      "state": "BLOCKED",
+      "who": "本人",
+      "on_enter": "不足条件または安全に進めない理由を知らせ、処置を求める。直前の待ちをorigin_waitとして保持する。",
+      "origin_wait": "preserve_wait_on_entry_or_null",
+      "outcomes": {
+        "resolved": "return_to_origin_wait",
+        "cause_selected": "cause",
+        "cause_not_identified": "wait:failure_cause_identification",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_continue_decision",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "設定上限に達したことを知らせ、続行・停止・取消を尋ねる。",
+      "outcomes": {
+        "continue": "continue",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_finding_treatment",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "範囲外または実害のある指摘の処置を尋ねる。",
+      "outcomes": {
+        "resolved": "continue",
+        "return_to_cause": "cause",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "failure_cause_identification",
+      "state": "WAITING",
+      "who": "機械",
+      "on_enter": "不合格を生じさせた成果物を仕分け担当が推定する。",
+      "outcomes": {
+        "identified": "cause",
+        "still_unknown": "wait:owner_action"
+      },
+      "counter_by_outcome": {
+        "identified": "automatic_corrections_by_issue"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "run_termination_reconciliation",
+      "state": "RECOVERY",
+      "who": "機械",
+      "on_enter": "実行終了と外部への影響を操作単位で照合する。外部影響に問題のない終了は出力の有無で分け、出力ありは現工程の評価、出力なしは停止原因の確認へ進む。時間上限で停止した実行も同じ分岐を使う。",
+      "outcomes": {
+        "terminated_with_output": "evaluate",
+        "terminated_without_output": "stop_cause",
+        "still_running_or_unknown": "wait:run_termination_reconciliation",
+        "unsafe_effect": "wait:owner_action"
+      },
+      "outcome_precedence": {
+        "when": "owner_merge_committed_and_current_step_before_13",
+        "apply_before": "outcomes",
+        "rule": "execution_rules.owner_merge_capture"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "retry_trigger",
+      "state": "WAITING",
+      "who": "機械",
+      "on_enter": "許可された再試行契機を待つ。利用上限以外はverified_retry_interval_minutes（5分）が経過してから再実行する。利用上限はusage_limit_recovery_timeに示す回復時刻まで待ち、5分間隔を適用しない。時間経過だけの新しい起動契機は追加しない。 評価だけが中断し正常終了した実行の出力が残る場合は、その出力を評価し、作成・レビューの実行をやり直さない。評価の再試行も工程ごとの既存AI再試行回数で数える。",
+      "outcomes": {
+        "permitted_trigger": "continue",
+        "not_yet": "wait:retry_trigger"
+      },
+      "lost": "wait:owner_action",
+      "continue_resolution": "common_rules.version_invalidation.resume_position"
+    },
+    {
+      "name": "usage_limit_recovery_time",
+      "state": "WAITING",
+      "who": "機械",
+      "on_enter": "Codexの利用上限時は、同じ役で同等以上のモデル層・推論予算を持つClaudeが利用可能なら待たずに切り替える。両方が上限なら回復の早い方を待つ。",
+      "outcomes": {
+        "codex_capped_claude_available": "continue",
+        "earliest_provider_recovered": "continue",
+        "not_recovered": "wait:usage_limit_recovery_time"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "external_operation_reconciliation",
+      "state": "RECOVERY",
+      "who": "機械",
+      "on_enter": "操作ごとに外部の読み戻しと実行側の記録を組み合わせて確かめる。足りなければ結果不明として扱い、4つの共通結果からoperations表へ戻す。",
+      "outcomes": {
+        "applied": "operation_success",
+        "not_applied": "operation_resend",
+        "result_unknown": "wait:external_operation_reconciliation",
+        "unresolvable": "wait:owner_action"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "no_mergeable_change_independent_check",
+      "state": "RECOVERY",
+      "who": "機械",
+      "on_enter": "根拠を示して、別の人工知能に取り込む変更がないことを確かめさせる。",
+      "outcomes": {
+        "none_confirmed": "wait:owner_early_end_decision",
+        "mergeable_change_exists": "continue",
+        "inconclusive": "wait:no_mergeable_change_independent_check"
+      },
+      "lost": "wait:owner_action",
+      "counter_by_outcome": {
+        "mergeable_change_exists": "automatic_corrections_by_issue"
+      }
+    },
+    {
+      "name": "owner_early_end_decision",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "取り込む変更がない根拠を示し、取り込みなしで終了してよいか尋ねる。",
+      "outcomes": {
+        "approved": "operate:close_issue_without_mergeable_change",
+        "rejected": "continue",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_retain_or_remove",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "統合後の影響を示し、残すか取り除くか尋ねる。",
+      "outcomes": {
+        "retain": "operate:close_issue_abort",
+        "remove": "wait:corrective_issue_completion_after_cancel_removal",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "corrective_issue_completion_after_cancel_removal",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "取り除くための別Issueが16工程を完了するまで待つ。",
+      "outcomes": {
+        "completed": "operate:close_issue_abort",
+        "not_completed": "wait:corrective_issue_completion_after_cancel_removal"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "corrective_issue_completion_after_step13_failure",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "工程13の不合格を直す別Issueが完了するまで待つ。",
+      "outcomes": {
+        "completed": "step:13",
+        "not_completed": "wait:corrective_issue_completion_after_step13_failure"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "corrective_issue_completion_after_deployment_failure",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "配備内容の不具合を直す別Issueが完了するまで待つ。",
+      "outcomes": {
+        "completed": "step:13",
+        "not_completed": "wait:corrective_issue_completion_after_deployment_failure"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "main_repair_completion_pre_merge",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "統合先側を直す一つの別Issueが合格に戻るまで待つ。",
+      "outcomes": {
+        "completed": "continue",
+        "not_completed": "wait:main_repair_completion_pre_merge"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_main_repair_approval_pre_merge",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "統合先側を直す一つの別Issueの着手承認を求める。",
+      "outcomes": {
+        "approved": "wait:main_repair_completion_pre_merge",
+        "rejected": "wait:owner_action",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "main_repair_completion_post_merge",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "統合先側を直す一つの別Issueが合格に戻るまで待つ。",
+      "outcomes": {
+        "completed": "step:13",
+        "not_completed": "wait:main_repair_completion_post_merge"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_main_repair_approval_post_merge",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "統合先側を直す一つの別Issueの着手承認を求める。",
+      "outcomes": {
+        "approved": "wait:main_repair_completion_post_merge",
+        "rejected": "wait:owner_action",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "deployment_rollback_verification",
+      "state": "RECOVERY",
+      "who": "機械",
+      "on_enter": "配備を前の版へ戻したことを確認し、原因を分類する。",
+      "outcomes": {
+        "rollback_verified_step14_transient_failure": "step:14",
+        "rollback_verified_step14_content_defect": "wait:corrective_issue_completion_after_deployment_failure",
+        "rollback_verified_step15_failure": "wait:corrective_issue_completion_after_deployment_failure",
+        "rollback_unverified_or_cause_unknown": "wait:owner_action"
+      },
+      "counter_by_outcome": {
+        "rollback_verified_step14_transient_failure": "verified_same_step_retries_by_step"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "infrastructure_recovery",
+      "state": "RECOVERY",
+      "who": "機械",
+      "on_enter": "基盤の状態を確認する。前の正常な版へ戻す操作は故障1件につき一度だけ実行し、戻しても復旧しなければ still_unavailable として扱う。",
+      "outcomes": {
+        "recovered": "continue",
+        "still_unavailable": "wait:owner_fallback_approval",
+        "restore_previous_version": "operate:restore_previous_stable_version"
+      },
+      "restore_previous_version_limit": {
+        "counter": "restore_previous_version_attempts_by_fault_instance",
+        "counter_key": "fault_instance",
+        "limit_setting": "max_restore_previous_version_attempts_per_fault",
+        "count_on": "operation_start",
+        "exhausted_outcome": "still_unavailable"
+      },
+      "counter_by_outcome": {
+        "recovered": "verified_same_step_retries_by_step",
+        "restore_previous_version": "restore_previous_version_attempts_by_fault_instance"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_fallback_approval",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "対象、代替手段、終了条件を示して代替の承認を求める。 承認は故障1件につき一度とし、同じ故障の承認済み範囲内では聞き直さない。",
+      "outcomes": {
+        "approved_same_scope": "continue",
+        "declined": "wait:infrastructure_recovery",
+        "scope_or_fault_changed": "wait:owner_fallback_approval",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:infrastructure_recovery",
+      "approval_reuse": {
+        "key": "fault_instance",
+        "reuse_when": "same_fault_and_requested_work_within_approved_scope",
+        "request_again_when": "fault_or_scope_changed"
+      }
+    },
+    {
+      "name": "owner_pull_request_intent",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "PRが閉じられた意図を尋ね、誤操作・続行・停止・取消を選んでもらう。",
+      "outcomes": {
+        "accidental": "continue",
+        "continue": "continue",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "lost": "wait:owner_action"
+    },
+    {
+      "name": "owner_merge",
+      "state": "WAITING",
+      "who": "本人",
+      "on_enter": "候補版・統合先・工程12の承認内容を示し、本人が手動でmergeするのを待つ。機械・AIはmergeを実行しない。",
+      "requires": "valid_step_11_pass",
+      "if_requirement_not_met": "continue",
+      "outcomes": {
+        "merge_observed": "step:13",
+        "not_observed": "wait:owner_merge",
+        "unreadable": "wait:owner_merge",
+        "rejected_with_cause": "cause",
+        "rejected_without_cause": "wait:failure_cause_identification",
+        "stop": "request:stop",
+        "cancel": "request:cancel"
+      },
+      "unreadable_result_action": "notify_that_merge_status_cannot_be_read_and_remain_in_this_wait",
+      "lost": "wait:owner_pull_request_intent"
+    },
+    {
+      "name": "machine_result",
+      "state": "WAITING",
+      "who": "機械",
+      "on_enter": "対象版のCIなど機械の結果をmachine_result_deadline_minutes（45分）まで待つ。 同じ工程・同じ対象で待ち直しても期限を延長しない。工程11・13の待ちにも同じ期限を適用する。",
+      "deadline_setting": "machine_result_deadline_minutes",
+      "outcomes": {
+        "pending": "wait:machine_result",
+        "received": "evaluate",
+        "deadline_expired": "wait:owner_action"
+      },
+      "lost": "wait:owner_action",
+      "deadline_anchor": "first_entry_at_for_same_step_and_target"
+    },
+    {
+      "name": "prerequisite_issue_completion",
+      "state": "WAITING",
+      "who": "別Issue",
+      "on_enter": "開始条件のうち未完了の先行Issueだけが不足している場合、そのIssueの完了を待つ。",
+      "outcomes": {
+        "completed": "continue",
+        "still_open": "wait:prerequisite_issue_completion",
+        "cancelled_or_deferred": "wait:owner_action"
+      },
+      "lost": "wait:owner_action"
+    }
+  ],
+  "stop_causes": [
+    {
+      "name": "usage_limit",
+      "automatic_retry": true,
+      "wait": "wait:usage_limit_recovery_time",
+      "retry_limit_setting": "max_verified_same_step_retries",
+      "counts_as_return": false,
+      "return_limit_destination": "wait:owner_action",
+      "alternate_executor": {
+        "when_current_executor": "Codex",
+        "same_role_required": true,
+        "minimum_model_and_reasoning": "同等以上",
+        "eligible_executor": "Claude",
+        "when_available": "waits.usage_limit_recovery_time.outcomes.codex_capped_claude_available",
+        "counts_as_retry": true
+      },
+      "recovery_selection": "earliest_available_recovery"
+    },
+    {
+      "name": "temporary_execution_failure",
+      "automatic_retry": true,
+      "wait": "wait:retry_trigger",
+      "retry_limit_setting": "max_verified_same_step_retries",
+      "retry_interval_setting": "verified_retry_interval_minutes",
+      "counts_as_return": false,
+      "return_limit_destination": "wait:owner_action"
+    },
+    {
+      "name": "computer_interruption",
+      "automatic_retry": true,
+      "wait": "wait:retry_trigger",
+      "retry_limit_setting": "max_verified_same_step_retries",
+      "retry_interval_setting": "verified_retry_interval_minutes",
+      "counts_as_return": false,
+      "return_limit_destination": "wait:owner_action"
+    },
+    {
+      "name": "malformed_output",
+      "automatic_retry": true,
+      "wait": "wait:retry_trigger",
+      "retry_limit_setting": "max_verified_same_step_retries",
+      "retry_interval_setting": "verified_retry_interval_minutes",
+      "counts_as_return": true,
+      "return_limit_destination": "wait:owner_action"
+    },
+    {
+      "name": "unknown_execution_failure_cause",
+      "automatic_retry": false,
+      "wait": "wait:owner_action",
+      "counts_as_return": false
+    },
+    {
+      "name": "unsafe_external_effect",
+      "automatic_retry": false,
+      "wait": "wait:owner_action",
+      "counts_as_return": false
+    },
+    {
+      "name": "same_finding_unresolved_three_times",
+      "automatic_retry": false,
+      "wait": "wait:owner_action",
+      "counts_as_return": false,
+      "threshold_setting": "same_finding_unresolved_limit",
+      "counting_rule": {
+        "eligible_only_when": "finding_selected_for_correction",
+        "increment_when": "correction_and_reinspection_complete_and_same_finding_unresolved",
+        "exclude": [
+          "finding_planned_for_later_work",
+          "interrupted_or_incomplete_run"
+        ],
+        "recurrence_identity": "reviewer_links_recurrence_to_prior_finding_id",
+        "text_match_alone_is_identity": false
+      }
+    },
+    {
+      "name": "automatic_correction_and_mechanical_return_limit",
+      "automatic_retry": false,
+      "wait": "wait:owner_continue_decision",
+      "limit_setting": "max_automatic_corrections_and_mechanical_returns",
+      "counts_as_return": false,
+      "counting_rule": {
+        "count_scope": "issue",
+        "counted_events": [
+          "lightweight_in_scope_finding_correction",
+          "mechanical_only_failure_correction",
+          "incorrect_no_mergeable_change_report_corrected_after_independent_check"
+        ],
+        "increment_when": "correction_and_required_recheck_complete",
+        "exclude": [
+          "finding_planned_for_later_work",
+          "interrupted_or_incomplete_run"
+        ]
+      }
+    },
+    {
+      "name": "external_operation_result_unknown",
+      "automatic_retry": false,
+      "wait": "wait:external_operation_reconciliation",
+      "counts_as_return": false
+    },
+    {
+      "name": "infrastructure_failure",
+      "automatic_retry": false,
+      "wait": "wait:infrastructure_recovery",
+      "counts_as_return": false
+    },
+    {
+      "name": "permission_denied",
+      "automatic_retry": false,
+      "wait": "wait:owner_action",
+      "counts_as_return": false
+    },
+    {
+      "name": "out_of_scope_change_detected",
+      "automatic_retry": false,
+      "wait": "wait:owner_action",
+      "counts_as_return": false
+    },
+    {
+      "name": "pull_request_closed_with_unknown_intent",
+      "automatic_retry": false,
+      "wait": "wait:owner_pull_request_intent",
+      "counts_as_return": false
+    },
+    {
+      "name": "execution_time_limit_reached",
+      "automatic_retry": true,
+      "wait": "wait:retry_trigger",
+      "limit_setting": "run_time_limit_minutes",
+      "retry_limit_setting": "max_verified_timeout_retries_per_step",
+      "retry_interval_setting": "verified_retry_interval_minutes",
+      "counts_as_return": false,
+      "return_limit_destination": "wait:owner_action",
+      "verify_before_retry": "wait:run_termination_reconciliation",
+      "counter_is_separate_from": "max_verified_same_step_retries"
+    }
+  ],
+  "operations": [
+    {
+      "name": "send_change",
+      "success": "evaluate",
+      "approval": "不要",
+      "started_in_steps": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "create_pull_request",
+      "success": "evaluate",
+      "approval": "不要",
+      "started_in_steps": [
+        11
+      ],
+      "existing_pull_request_action": "reuse_existing_without_create"
+    },
+    {
+      "name": "create_issue",
+      "success": "return_to_operation_originating_wait",
+      "approval": "不要",
+      "started_from_waits": [
+        "corrective_issue_completion_after_cancel_removal",
+        "corrective_issue_completion_after_step13_failure",
+        "corrective_issue_completion_after_deployment_failure",
+        "main_repair_completion_pre_merge",
+        "main_repair_completion_post_merge"
+      ],
+      "only_when_target_issue_absent": true,
+      "if_target_issue_exists": "reuse_existing_without_create",
+      "new_issue_start_authorization": {
+        "issue_creation_is_not_start_approval": true,
+        "starts_at_step": 1,
+        "step_2_requires_owner_approval": true
+      },
+      "unknown_result": "use_existing_operation_record_reconciliation_before_any_resend"
+    },
+    {
+      "name": "deploy",
+      "success": "evaluate",
+      "approval": "merge に含まれる承認",
+      "started_in_steps": [
+        14
+      ]
+    },
+    {
+      "name": "rollback_deployment",
+      "success": "wait:deployment_rollback_verification",
+      "approval": "不要"
+    },
+    {
+      "name": "restore_previous_stable_version",
+      "success": "wait:infrastructure_recovery",
+      "approval": "不要"
+    },
+    {
+      "name": "close_issue_complete",
+      "success": "end:完了",
+      "approval": "merge に含まれる承認"
+    },
+    {
+      "name": "close_issue_cancel",
+      "success": "end:取消",
+      "requires": "not_merged",
+      "if_requirement_not_met": "wait:owner_retain_or_remove",
+      "requires_checked_at": [
+        "before_send",
+        "when_success_confirmed"
+      ],
+      "approval": "取消の要求"
+    },
+    {
+      "name": "close_issue_abort",
+      "success": "end:中止",
+      "approval": "中止の判断"
+    },
+    {
+      "name": "close_issue_without_mergeable_change",
+      "success": "end:取り込みなしで終了",
+      "approval": "取り込みなしで終了の承認"
+    }
+  ],
+  "results": [
+    {
+      "name": "pass_steps_1_to_11",
+      "result": "pass",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "before_merge": "continue"
+    },
+    {
+      "name": "pass_steps_13_to_15",
+      "result": "pass",
+      "steps": [
+        13,
+        14,
+        15
+      ],
+      "after_merge": "continue"
+    },
+    {
+      "name": "pass_step_16",
+      "result": "pass",
+      "steps": [
+        16
+      ],
+      "after_merge": "operate:close_issue_complete"
+    },
+    {
+      "name": "fail_with_known_cause_before_merge",
+      "result": "fail_with_cause",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "counts_as_return": true,
+      "before_merge": "cause",
+      "counter": "automatic_corrections_by_issue"
+    },
+    {
+      "name": "fail_with_unknown_cause_before_merge",
+      "result": "fail_without_identified_cause_artifact",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "before_merge": "wait:failure_cause_identification"
+    },
+    {
+      "name": "step_13_failure",
+      "result": "fail",
+      "steps": [
+        13
+      ],
+      "counts_as_return": false,
+      "after_merge": "wait:corrective_issue_completion_after_step13_failure"
+    },
+    {
+      "name": "step_14_failure_without_replacement",
+      "result": "fail",
+      "steps": [
+        14
+      ],
+      "counts_as_return": false,
+      "after_merge": "step:14",
+      "counter": "verified_same_step_retries_by_step"
+    },
+    {
+      "name": "step_14_failure_after_replacement",
+      "result": "fail",
+      "steps": [
+        14
+      ],
+      "counts_as_return": false,
+      "after_merge": "operate:rollback_deployment"
+    },
+    {
+      "name": "step_15_failure",
+      "result": "fail",
+      "steps": [
+        15
+      ],
+      "counts_as_return": false,
+      "after_merge": "operate:rollback_deployment"
+    },
+    {
+      "name": "minor_in_scope_finding",
+      "result": "finding_minor_in_scope",
+      "before_merge": "cause",
+      "after_merge": "wait:owner_finding_treatment",
+      "counter": "automatic_corrections_by_issue",
+      "notify_after_each_automatic_correction": true,
+      "notification_waits_for_reply": false
+    },
+    {
+      "name": "owner_decision_finding",
+      "result": "finding_requires_owner_decision",
+      "before_merge": "wait:owner_finding_treatment",
+      "after_merge": "wait:owner_finding_treatment"
+    },
+    {
+      "name": "no_mergeable_change",
+      "result": "no_mergeable_change",
+      "before_merge": "wait:no_mergeable_change_independent_check"
+    },
+    {
+      "name": "main_side_failure",
+      "result": "main_side_cause",
+      "before_merge": "wait:owner_main_repair_approval_pre_merge",
+      "after_merge": "wait:owner_main_repair_approval_post_merge"
+    },
+    {
+      "name": "step_16_failure",
+      "result": "fail",
+      "steps": [
+        16
+      ],
+      "counts_as_return": false,
+      "after_merge": "continue",
+      "counter": "verified_same_step_retries_by_step"
+    },
+    {
+      "name": "machine_result_pending",
+      "result": "pending",
+      "destination": "wait:machine_result",
+      "counts_as_return": false
+    }
+  ],
+  "operation_approval_names": [
+    "不要",
+    "merge に含まれる承認",
+    "取消の要求",
+    "中止の判断",
+    "取り込みなしで終了の承認"
+  ],
+  "execution_rule_names": {
+    "on": [
+      "step_start_check_completed",
+      "run_finished",
+      "step_result_recorded",
+      "stop_cause_observed",
+      "wait_selected",
+      "wait_response_received",
+      "wait_condition_lost",
+      "operation_send_requested",
+      "external_operation_result_observed",
+      "end_operation_result_observed",
+      "owner_control_request_received",
+      "run_termination_verified",
+      "owner_resume_requested",
+      "owner_merge_committed",
+      "integration_target_advanced",
+      "cause_return_selected",
+      "conversation_started"
+    ],
+    "when": {
+      "state": [
+        "READY",
+        "RUNNING",
+        "EVALUATING",
+        "WAITING",
+        "RECOVERY",
+        "BLOCKED",
+        "PAUSED",
+        "any"
+      ],
+      "condition": [
+        "start_conditions_all_pass",
+        "start_condition_missing",
+        "execution_terminated",
+        "step_result_recorded",
+        "stop_cause_observed",
+        "wait_recorded",
+        "listed_wait_outcome_observed",
+        "owner_action_resolved",
+        "wait_condition_lost",
+        "operation_send_requested",
+        "operation_applied_verified",
+        "operation_result_unknown",
+        "operation_not_applied_verified",
+        "close_operation_applied_verified",
+        "stop_or_cancel_requested",
+        "active_work_terminated",
+        "resume_requested",
+        "cancel_requested",
+        "owner_merge_event_observed",
+        "integration_target_advanced",
+        "main_advanced_before_merge",
+        "main_advanced_after_merge",
+        "cause_selected_after_failure",
+        "running_run_recorded_or_wait_exists"
+      ]
+    },
+    "then": [
+      "start_step_or_enter_owner_wait",
+      "evaluate_current_step",
+      "lookup_result_destination",
+      "confirm_and_lookup_stop_cause",
+      "record_wait_and_enter_wait_state",
+      "apply_wait_outcome",
+      "handle_lost_wait",
+      "append_operation_before_send",
+      "route_applied_operation",
+      "reconcile_unknown_operation",
+      "resend_verified_unapplied_operation",
+      "end_only_after_close_confirmation",
+      "record_owner_request",
+      "pause_after_termination_preserving_state",
+      "resume_reconciliation_or_saved_position",
+      "apply_cancel_route",
+      "record_owner_merge_and_advance",
+      "invalidate_only_step11_pass",
+      "increment_return_count",
+      "route_start_condition_wait",
+      "reconcile_running_run_then_recheck_all_waits"
+    ]
+  },
+  "definition_version": "1.0.0"
+}
